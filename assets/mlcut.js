@@ -16,7 +16,7 @@
         if (R() < .35) { const t = .25 + R() * .5, d = .6 + R() * J * .4, nx = -(c[1] - b[1]) / lv, ny = (c[0] - b[0]) / lv;   /* inward normal (clockwise walk) */
           pts.push([b[0] + (c[0] - b[0]) * t + nx * d, b[1] + (c[1] - b[1]) * t + ny * d]); } }
       el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
-    const pill = false, A = Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward */
+    const pill = false, A = Math.min(3.68, 1.38 + Math.min(w, h) / 60.9);   /* how far a cut may wander inward */
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
