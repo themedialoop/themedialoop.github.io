@@ -1156,7 +1156,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .fav-half{display:flex;align-items:center;gap:clamp(8px,.9vw,12px);padding-right:clamp(8px,.9vw,12px)}   /* each copy carries its own trailing gap, so the loop joins seamlessly */
 .fav-tr{display:flex;width:max-content;will-change:transform}
 @keyframes favMove{to{transform:translateX(-50%)}}
-.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(15px,1.35vw,19px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:2px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(15px,1.35vw,19px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
 .fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
@@ -1708,6 +1708,6 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
-<script src="../assets/mlcut.js?v=3" defer></script>
+<script src="../assets/mlcut.js?v=4" defer></script>
 </body>
 </html>

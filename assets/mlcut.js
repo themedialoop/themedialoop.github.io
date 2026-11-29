@@ -1,14 +1,20 @@
 /* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
-  const SEL = '.ab-pill,.card,a.more,.rv-b,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
+  const SEL = '.ab-pill,.card,a.more,.fav-p,.rv-b,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const done = new WeakMap(); let n = 0;
   const cutOne = el => {
     const w = el.offsetWidth, h = el.offsetHeight; if (w < 8 || h < 8) return;
     const key = w + 'x' + h; let st = done.get(el); if (!st) { st = { seed: 101 + n++ * 7919 }; done.set(el, st); } if (st.key === key) return; st.key = key;
     const R = rand(st.seed), cs = getComputedStyle(el); let r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
-    const pill = false, A = Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward (the keyword pills are left as clean rectangles) */
+    if (el.matches('.fav-p')) {   /* a slip snipped with four quick straight cuts: each side a touch off true, corners softly rounded, each a little different */
+      const j = () => R() * Math.min(2.4, h / 16), C = [[j(), j()], [w - j(), j()], [w - j(), h - j()], [j(), h - j()]], pts = [];
+      for (let i = 0; i < 4; i++) { const a = C[(i + 3) % 4], b = C[i], c = C[(i + 1) % 4], rr = Math.min(5 + R() * 6, h / 3);
+        const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v), p0 = [b[0] + u[0] / lu * rr, b[1] + u[1] / lu * rr], p2 = [b[0] + v[0] / lv * rr, b[1] + v[1] / lv * rr];
+        for (let k = 0; k <= 6; k++) { const t = k / 6, s = 1 - t; pts.push([s * s * p0[0] + 2 * s * t * b[0] + t * t * p2[0], s * s * p0[1] + 2 * s * t * b[1] + t * t * p2[1]]); } }
+      el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
+    const pill = false, A = Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward */
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
