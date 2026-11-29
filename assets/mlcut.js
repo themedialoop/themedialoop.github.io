@@ -1,0 +1,29 @@
+/* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
+   that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
+(() => {
+  const SEL = '.ab-pill,.card,a.more,.fav-p,.rv-b,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
+  const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const done = new WeakMap(); let n = 0;
+  const cutOne = el => {
+    const w = el.offsetWidth, h = el.offsetHeight; if (w < 8 || h < 8) return;
+    const key = w + 'x' + h; let st = done.get(el); if (!st) { st = { seed: 101 + n++ * 7919 }; done.set(el, st); } if (st.key === key) return; st.key = key;
+    const R = rand(st.seed), cs = getComputedStyle(el); let r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
+    const A = Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward */
+    /* walk the rounded rectangle */
+    const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
+    const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
+    const arc = (cx, cy, a0) => { const m = Math.max(2, Math.round(r * Math.PI / 2 / 6)); for (let i = 0; i < m; i++) { const a = a0 + Math.PI / 2 * i / m; push(cx + r * Math.cos(a), cy + r * Math.sin(a), -Math.cos(a), -Math.sin(a)); } };
+    edge(r, 0, w - r, 0, 0, 1); if (r) arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r, -1, 0); if (r) arc(w - r, h - r, 0);
+    edge(w - r, h, r, h, 0, -1); if (r) arc(r, h - r, Math.PI / 2); edge(0, h - r, 0, r, 1, 0); if (r) arc(r, r, Math.PI);
+    /* scissor strokes: inward depth set at knots every 30-80px, straight between them */
+    const N = P.length, depth = new Array(N); let k0 = 0, d0 = R() * A; const first = d0;
+    while (k0 < N) { const step = Math.max(3, Math.round((30 + R() * 50) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A;
+      for (let k = k0; k < k1; k++) depth[k] = d0 + (d1 - d0) * (k - k0) / (k1 - k0); k0 = k1; d0 = d1; }
+    el.style.clipPath = 'polygon(' + P.map(([x, y, nx, ny], k) => `${(x + nx * depth[k]).toFixed(1)}px ${(y + ny * depth[k]).toFixed(1)}px`).join(',') + ')';
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => cutOne(e.target)));
+  const watched = new WeakSet();
+  const scan = () => { for (const el of document.querySelectorAll(SEL)) { if (watched.has(el)) continue; watched.add(el); ro.observe(el); cutOne(el); } };
+  let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.body, { childList: true, subtree: true });
+  scan(); addEventListener('load', scan);
+})();

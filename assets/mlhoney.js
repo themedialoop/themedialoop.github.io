@@ -1,0 +1,82 @@
+/* The BSB honeycomb, cut from paper: hexagon halls divided the way Netsch divided them (an off-centre cross, one parallel
+   wall, sometimes a corner room). The band's top and bottom edges stay honeycomb: only whole halls, nothing cut off.
+   The halls blow in on a breeze from the left as the band arrives and blow out to the right as it leaves.
+   mode 'reveal': halls start blue and turn yellow, orange, pink or purple as you scroll (one colour per hall, neighbours differ).
+   mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
+(() => {
+  const BLUE = '#2c5494', GOLD = '#e7aa4d', ORANGE = '#e0773a', PINK = '#d8708e', PURPLE = '#9b6aa6', WARM = [GOLD, ORANGE, PINK, PURPLE];
+  const NS = 'http://www.w3.org/2000/svg';
+  const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const area = p => { let a = 0; for (let k = 0; k < p.length; k++) { const q = p[k], o = p[(k + p.length - 1) % p.length]; a += q[0] * o[1] - o[0] * q[1]; } return Math.abs(a) / 2; };
+  const clip = (poly, nx, ny, c) => { const out = []; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], fp = nx * p[0] + ny * p[1] - c, fq = nx * q[0] + ny * q[1] - c; if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+  const split = (p, nx, ny, c, g) => [clip(p, nx, ny, c - g / 2), clip(p, -nx, -ny, -(c + g / 2))].filter(q => q.length >= 3);
+  const inset = (pts, g) => { const n = pts.length, L = []; for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n], dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; L.push([x0 - dy / l * g, y0 + dx / l * g, dx, dy]); }
+    return L.map((b, i) => { const a = L[(i + n - 1) % n], den = a[2] * b[3] - a[3] * b[2]; if (Math.abs(den) < 1e-9) return [b[0], b[1]]; const t = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / den; return [a[0] + a[2] * t, a[1] + a[3] * t]; }); };
+  const rooms = (poly, R, g) => {   /* the BSB cut, refined */
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = x1 - x0, H = y1 - y0;
+    const pick = a => a[Math.floor(R() * a.length)];
+    const vx = x0 + W * pick([.42, .45, .55, .58]), hy = y0 + H * pick([.43, .46, .54, .57]); const q = {};
+    for (const sx of [0, 1]) for (const sy of [0, 1]) { let p = clip(poly, sx ? -1 : 1, 0, sx ? -(vx + g / 2) : vx - g / 2); p = clip(p, 0, sy ? -1 : 1, sy ? -(hy + g / 2) : hy - g / 2); if (p.length >= 3) q[sx + '' + sy] = [p]; }
+    const keys = Object.keys(q), big = keys.reduce((a, b) => area(q[a][0]) > area(q[b][0]) ? a : b); let p = q[big][0]; let bx = p.map(t => t[0]), by = p.map(t => t[1]);
+    q[big] = R() < .5 ? split(p, 1, 0, (Math.min(...bx) + Math.max(...bx)) / 2, g) : split(p, 0, 1, (Math.min(...by) + Math.max(...by)) / 2, g);
+    const ok = (1 - big[0]) + '' + (1 - big[1]), e = W / (2 + Math.SQRT2);
+    if (q[ok] && R() < .75) { p = q[ok][0]; bx = p.map(t => t[0]); by = p.map(t => t[1]);
+      if (R() < .5 && Math.max(...bx) - Math.min(...bx) > 2.4 * e) q[ok] = split(p, 1, 0, ok[0] === '0' ? x0 + e : x1 - e, g);
+      else if (Math.max(...by) - Math.min(...by) > 2.4 * e) q[ok] = split(p, 0, 1, ok[1] === '0' ? y0 + e : y1 - e, g); }
+    return Object.values(q).flat().filter(p => p.length >= 3 && area(p) > g * g * 3);
+  };
+  const scissor = (pts, R, wob, jit) => {   /* a hand-cut edge: corners a touch off, each side slightly bowed */
+    const p = pts.map(([x, y]) => [x + (R() * 2 - 1) * jit, y + (R() * 2 - 1) * jit]); let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+    for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, o = (R() * 2.4 - 1) * wob * L;
+      d += `Q${((a[0] + b[0]) / 2 + nx * o).toFixed(1)} ${((a[1] + b[1]) / 2 + ny * o).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+    return d + 'Z';
+  };
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+
+  window.mlHoney = (band, opt = {}) => {
+    const mode = opt.mode || 'reveal', seed = opt.seed || 7, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let halls = [], svg = null, lw = 0, lh = 0, lastY = scrollY, budget = 0;
+    const build = () => {
+      const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 2 && Math.abs(H - lh) < 2)) return; lw = W; lh = H;
+      const R0 = Math.max(56, Math.min(108, W / 13)), DX = Math.sqrt(3) * R0, DY = 1.5 * R0, line = Math.max(6, R0 * .075), rr = rand(seed);
+      const rows = Math.max(1, Math.floor((H - 2 * R0) / DY) + 1), top = (H - (2 * R0 + (rows - 1) * DY)) / 2 + R0;   /* only whole rows: the edge stays honeycomb */
+      halls = []; let html = '';
+      for (let j = 0; j < rows; j++) for (let i = -1; i * DX < W + DX; i++) {
+        const x = i * DX + (j % 2 ? DX / 2 : 0), y = top + j * DY;
+        if ((j === 0 || j === rows - 1) && rows > 2 && rr() < .18) continue;   /* a few gaps along the edge rows, for a ragged honeycomb edge */
+        const R = rand(seed * 977 + j * 131 + i * 17 + 5000), hex = [0, 1, 2, 3, 4, 5].map(s => [x + R0 * Math.cos(Math.PI / 6 + s * Math.PI / 3), y + R0 * Math.sin(Math.PI / 6 + s * Math.PI / 3)]);
+        let paths = '';
+        for (const p of rooms(inset(hex, line / 2), R, line)) { const cx = p.reduce((a, t) => a + t[0], 0) / p.length, cy = p.reduce((a, t) => a + t[1], 0) / p.length, an = (R() * 3.2 - 1.6) * Math.PI / 180, s = .978 + R() * .022;
+          paths += `<path d="${scissor(p.map(([a, b]) => [cx + ((a - cx) * Math.cos(an) - (b - cy) * Math.sin(an)) * s, cy + ((a - cx) * Math.sin(an) + (b - cy) * Math.cos(an)) * s]), R, .045, line * .23)}"/>`; }
+        const q = i - (j - (j & 1)) / 2, k = ((q - j) % 3 + 3) % 3;
+        const h = { x, y, k, d: Math.min(1, Math.max(0, x / W)) * .7 + R() * .3, dist: 220 + R() * 260, dy: (R() - .5) * 140, rot: (R() - .5) * 80,
+          t: .04 + Math.hypot(x - W / 2, y - H / 2) / Math.hypot(W / 2, H / 2) * .7 + R() * .15, warm: R() < .06 ? BLUE : [GOLD, ORANGE, R() < .5 ? PINK : PURPLE][k], on: null };
+        halls.push(h); html += `<g>${paths}</g>`;
+      }
+      band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;display:block;overflow:visible">${html}</svg>`;
+      svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 50%'; g.style.transition = 'fill .7s cubic-bezier(.3,.7,.2,1)'; });
+      halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < DX * 1.1));
+      if (mode === 'shuffle') halls.forEach(h => { const ban = h.nb.map(o => o.c); const opts = WARM.filter(c => !ban.includes(c)); h.c = (opts.length ? opts : WARM)[Math.floor(Math.random() * (opts.length || 4))]; h.g.style.fill = h.c; });
+      else halls.forEach(h => h.g.style.fill = BLUE);
+      update(true);
+    };
+    const update = force => {
+      if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
+      if (!force && (r.bottom < -200 || r.top > vh + 200)) { lastY = scrollY; return; }
+      const enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .7))), exit = Math.min(1, Math.max(0, (vh * .55 - r.bottom) / (vh * .55)));
+      for (const h of halls) {
+        const e = still ? 1 : ease((enter * 1.5 - h.d) / .5), f = still ? 0 : ease((exit * 1.5 - h.d) / .5), a = 1 - e;   /* blown in from the left, blown out to the right */
+        h.g.style.transform = a || f ? `translate(${((f - a) * h.dist).toFixed(1)}px,${((a + f) * h.dy).toFixed(1)}px) rotate(${((a - f) * h.rot).toFixed(1)}deg)` : '';
+        h.g.style.opacity = (e * (1 - f)).toFixed(3);
+      }
+      if (mode === 'reveal') { const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .75)));
+        for (const h of halls) { const on = p > h.t; if (on !== h.on) { h.on = on; h.g.style.fill = on ? h.warm : BLUE; } } }
+      else { budget += Math.abs(scrollY - lastY); while (budget > 45) { budget -= 45;   /* every little bit of scrolling, a couple of halls change colour */
+          for (let n = 0; n < 2; n++) { const h = halls[Math.floor(Math.random() * halls.length)], ban = [h.c, ...h.nb.map(o => o.c)], opts = WARM.filter(c => !ban.includes(c)); if (!opts.length) continue; h.c = opts[Math.floor(Math.random() * opts.length)]; h.g.style.fill = h.c; } } }
+      lastY = scrollY;
+    };
+    let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 140); }).observe(band); build();
+    return { build, update };
+  };
+})();
