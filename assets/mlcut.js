@@ -9,8 +9,8 @@
     const key = w + 'x' + h; let st = done.get(el); if (!st) { st = { seed: 101 + n++ * 7919 }; done.set(el, st); } if (st.key === key) return; st.key = key;
     const R = rand(st.seed), cs = getComputedStyle(el); let r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
     if (el.matches('.fav-p')) {   /* a slip snipped with four quick straight cuts: each side a touch off true, corners softly rounded, each a little different */
-      const j = () => R() * Math.min(2.4, h / 16), C = [[j(), j()], [w - j(), j()], [w - j(), h - j()], [j(), h - j()]], pts = [];
-      for (let i = 0; i < 4; i++) { const a = C[(i + 3) % 4], b = C[i], c = C[(i + 1) % 4], rr = Math.min(5 + R() * 6, h / 3);
+      const j = () => R() * Math.min(2.76, h / 13.9), C = [[j(), j()], [w - j(), j()], [w - j(), h - j()], [j(), h - j()]], pts = [];
+      for (let i = 0; i < 4; i++) { const a = C[(i + 3) % 4], b = C[i], c = C[(i + 1) % 4], rr = Math.min(4.6 + R() * 6.9, h / 3);
         const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v), p0 = [b[0] + u[0] / lu * rr, b[1] + u[1] / lu * rr], p2 = [b[0] + v[0] / lv * rr, b[1] + v[1] / lv * rr];
         for (let k = 0; k <= 6; k++) { const t = k / 6, s = 1 - t; pts.push([s * s * p0[0] + 2 * s * t * b[0] + t * t * p2[0], s * s * p0[1] + 2 * s * t * b[1] + t * t * p2[1]]); } }
       el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
