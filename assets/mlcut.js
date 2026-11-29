@@ -8,7 +8,8 @@
     const w = el.offsetWidth, h = el.offsetHeight; if (w < 8 || h < 8) return;
     const key = w + 'x' + h; let st = done.get(el); if (!st) { st = { seed: 101 + n++ * 7919 }; done.set(el, st); } if (st.key === key) return; st.key = key;
     const R = rand(st.seed), cs = getComputedStyle(el); let r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
-    const A = Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward */
+    const pill = el.matches('.fav-p'), A = pill ? Math.min(4.5, 2 + h / 18) : Math.min(3.2, 1.2 + Math.min(w, h) / 70);   /* how far a cut may wander inward; the keyword slips are cut more freely */
+    if (pill) { r = 0; el.style.rotate = ((R() - .5) * 3.2).toFixed(2) + 'deg'; }   /* rectangles snipped from paper, each laid down a touch askew */
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
@@ -17,7 +18,7 @@
     edge(w - r, h, r, h, 0, -1); if (r) arc(r, h - r, Math.PI / 2); edge(0, h - r, 0, r, 1, 0); if (r) arc(r, r, Math.PI);
     /* scissor strokes: inward depth set at knots every 30-80px, straight between them */
     const N = P.length, depth = new Array(N); let k0 = 0, d0 = R() * A; const first = d0;
-    while (k0 < N) { const step = Math.max(3, Math.round((30 + R() * 50) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A;
+    while (k0 < N) { const step = Math.max(3, Math.round(((pill ? 18 : 30) + R() * (pill ? 40 : 50)) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A;
       for (let k = k0; k < k1; k++) depth[k] = d0 + (d1 - d0) * (k - k0) / (k1 - k0); k0 = k1; d0 = d1; }
     el.style.clipPath = 'polygon(' + P.map(([x, y, nx, ny], k) => `${(x + nx * depth[k]).toFixed(1)}px ${(y + ny * depth[k]).toFixed(1)}px`).join(',') + ')';
   };

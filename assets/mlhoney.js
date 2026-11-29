@@ -5,7 +5,7 @@
    mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
 (() => {
   const BLUE = '#2c5494', GOLD = '#e7aa4d', ORANGE = '#e0773a', PINK = '#d8708e', PURPLE = '#9b6aa6', WARM = [GOLD, ORANGE, PINK, PURPLE];
-  const NS = 'http://www.w3.org/2000/svg';
+  const NS = 'http://www.w3.org/2000/svg', PAIRS_ALL = [['#e7aa4d', '#e0773a'], ['#d8708e', '#9b6aa6']];
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const area = p => { let a = 0; for (let k = 0; k < p.length; k++) { const q = p[k], o = p[(k + p.length - 1) % p.length]; a += q[0] * o[1] - o[0] * q[1]; } return Math.abs(a) / 2; };
   const clip = (poly, nx, ny, c) => { const out = []; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], fp = nx * p[0] + ny * p[1] - c, fq = nx * q[0] + ny * q[1] - c; if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
@@ -56,11 +56,15 @@
         halls.push(h); html += `<g>${paths}</g>`;
       }
       band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;display:block;overflow:visible">${html}</svg>`;
-      svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 50%'; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.ps.forEach(p => p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'); });
+      svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.fl = h.ps.map(p => { p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; const r = Math.random;   /* every slice rides the breeze on its own */
+          return { d: Math.min(.98, Math.max(0, h.d + (r() - .5) * .35)), dist: 200 + r() * 320, dy: (r() - .5) * 180, rot: (r() - .5) * 110 }; }); });
       halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < DX * 1.1));
       const mixed = !!opt.slices;
-      const paintSlices = h => { const n = h.ps.length; h.pc = h.pc || []; for (let k = 0; k < n; k++) { const ban = [h.pc[k - 1], k === n - 1 ? h.pc[0] : h.pc[k + 1]].filter(Boolean); if (!h.pc[k] || ban.includes(h.pc[k])) { const o = WARM.filter(c => !ban.includes(c) && !h.pc.slice(0, k).includes(c)); const o2 = o.length ? o : WARM.filter(c => !ban.includes(c)); h.pc[k] = o2[Math.floor(Math.random() * o2.length)]; } h.ps[k].style.fill = h.pc[k]; } };
-      if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
+      const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
+      const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
+      if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
+        h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
+      else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
       else if (mode === 'shuffle') halls.forEach(h => { const ban = h.nb.map(o => o.c); const opts = WARM.filter(c => !ban.includes(c)); h.c = (opts.length ? opts : WARM)[Math.floor(Math.random() * (opts.length || 4))]; h.g.style.fill = h.c; });
       else halls.forEach(h => h.g.style.fill = BLUE);
       update(true);
@@ -69,15 +73,16 @@
       if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
       if (!force && (r.bottom < -200 || r.top > vh + 200)) { lastY = scrollY; return; }
       const enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .7))), exit = Math.min(1, Math.max(0, (vh * .55 - r.bottom) / (vh * .55)));
-      for (const h of halls) {
-        const e = still ? 1 : ease((enter * 1.5 - h.d) / .5), f = still ? 0 : ease((exit * 1.5 - h.d) / .5), a = 1 - e;   /* blown in from the left, blown out to the right */
-        h.g.style.transform = a || f ? `translate(${((f - a) * h.dist).toFixed(1)}px,${((a + f) * h.dy).toFixed(1)}px) rotate(${((a - f) * h.rot).toFixed(1)}deg)` : '';
-        h.g.style.opacity = (e * (1 - f)).toFixed(3);
-      }
-      if (mode === 'reveal') { const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .75)));
+      for (const h of halls) h.ps.forEach((p, n) => { const q = h.fl[n];
+        const e = still ? 1 : ease((enter * 1.5 - q.d) / .5), f = still ? 0 : ease((exit * 1.5 - q.d) / .5), a = 1 - e;   /* blown in from the left, blown out to the right, slice by slice */
+        p.style.transform = a || f ? `translate(${((f - a) * q.dist).toFixed(1)}px,${((a + f) * q.dy).toFixed(1)}px) rotate(${((a - f) * q.rot).toFixed(1)}deg)` : '';
+        p.style.opacity = (e * (1 - f)).toFixed(3); });
+      if (mode === 'orange') { const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .75)));
+        for (const h of halls) h.ps.forEach((el, n) => { const q = h.sl[n]; if (!q.c) return; const on = p > q.t; if (on !== q.on) { q.on = on; el.style.fill = on ? q.c : ORANGE; } }); }
+      else if (mode === 'reveal') { const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .75)));
         for (const h of halls) { const on = p > h.t; if (on !== h.on) { h.on = on; h.g.style.fill = on ? h.warm : BLUE; } } }
       else { budget += Math.abs(scrollY - lastY); while (budget > 110) { budget -= 110;   /* every little bit of scrolling, a couple of halls change colour */
-          if (opt.slices) { const h = halls[Math.floor(Math.random() * halls.length)], n = h.ps.length, k = Math.floor(Math.random() * n), ban = h.pc.filter((_, i) => i !== k), o = WARM.filter(c => !ban.includes(c)), o2 = o.length ? o : WARM.filter(c => c !== h.pc[k] && c !== h.pc[(k + 1) % n] && c !== h.pc[(k + n - 1) % n]); if (o2.length) { h.pc[k] = o2[Math.floor(Math.random() * o2.length)]; h.ps[k].style.fill = h.pc[k]; } continue; }
+          if (opt.slices) { const h = halls[Math.floor(Math.random() * halls.length)]; h.pc = h.pc.map(c => c === PAIRS_ALL[h.pair][0] ? PAIRS_ALL[h.pair][1] : PAIRS_ALL[h.pair][0]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); budget -= 110; continue; }   /* now and then a hall swaps its two colours */
           for (let n = 0; n < 1; n++) { const h = halls[Math.floor(Math.random() * halls.length)], ban = [h.c, ...h.nb.map(o => o.c)], opts = WARM.filter(c => !ban.includes(c)); if (!opts.length) continue; h.c = opts[Math.floor(Math.random() * opts.length)]; h.g.style.fill = h.c; } } }
       lastY = scrollY;
     };
