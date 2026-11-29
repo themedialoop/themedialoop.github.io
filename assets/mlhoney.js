@@ -34,7 +34,7 @@
   const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 
   window.mlHoney = (band, opt = {}) => {
-    const mode = opt.mode || 'reveal', seed = opt.seed || 7, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mode = opt.mode || 'reveal', seed = opt.seed || 7, still = opt.still || mode === 'mix' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     let halls = [], svg = null, lw = 0, lh = 0, lastY = scrollY, budget = 0;
     const build = () => {
       const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 2 && Math.abs(H - lh) < 2)) return; lw = W; lh = H;
@@ -62,7 +62,9 @@
       const mixed = !!opt.slices;
       const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
-      if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
+      if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* yellow, pink and orange, intermixed slice by slice; touching slices never match; it stays put */
+        halls.forEach(h => { const cs = []; h.ps.forEach((el, n) => { const ban = [cs[n - 1], n === h.ps.length - 1 ? cs[0] : null]; const o = MIX.filter(c => !ban.includes(c)); const c = o[Math.floor(mr() * o.length)]; cs.push(c); el.style.fill = c; }); }); }
+      else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
       else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
       else if (mode === 'shuffle') halls.forEach(h => { const ban = h.nb.map(o => o.c); const opts = WARM.filter(c => !ban.includes(c)); h.c = (opts.length ? opts : WARM)[Math.floor(Math.random() * (opts.length || 4))]; h.g.style.fill = h.c; });
@@ -81,6 +83,7 @@
         for (const h of halls) h.ps.forEach((el, n) => { const q = h.sl[n]; if (!q.c) return; const on = p > q.t; if (on !== q.on) { q.on = on; el.style.fill = on ? q.c : ORANGE; } }); }
       else if (mode === 'reveal') { const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height * .75)));
         for (const h of halls) { const on = p > h.t; if (on !== h.on) { h.on = on; h.g.style.fill = on ? h.warm : BLUE; } } }
+      else if (mode === 'mix') {}
       else { budget += Math.abs(scrollY - lastY); while (budget > 110) { budget -= 110;   /* every little bit of scrolling, a couple of halls change colour */
           if (opt.slices) { const h = halls[Math.floor(Math.random() * halls.length)]; h.pc = h.pc.map(c => c === PAIRS_ALL[h.pair][0] ? PAIRS_ALL[h.pair][1] : PAIRS_ALL[h.pair][0]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); budget -= 110; continue; }   /* now and then a hall swaps its two colours */
           for (let n = 0; n < 1; n++) { const h = halls[Math.floor(Math.random() * halls.length)], ban = [h.c, ...h.nb.map(o => o.c)], opts = WARM.filter(c => !ban.includes(c)); if (!opts.length) continue; h.c = opts[Math.floor(Math.random() * opts.length)]; h.g.style.fill = h.c; } } }
