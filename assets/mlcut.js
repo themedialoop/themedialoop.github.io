@@ -20,7 +20,7 @@
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
-    const arc = (cx, cy, a0) => { const m = Math.max(2, Math.round(r * Math.PI / 2 / 6)); for (let i = 0; i < m; i++) { const a = a0 + Math.PI / 2 * i / m; push(cx + r * Math.cos(a), cy + r * Math.sin(a), -Math.cos(a), -Math.sin(a)); } };
+    const arc = (cx, cy, a0) => { const m = r > 14 ? 3 : 2; for (let i = 0; i < m; i++) { const a = a0 + Math.PI / 2 * (i + (R() - .5) * .25) / m;   /* the corner taken in a few short snips, not a smooth curve */ push(cx + r * Math.cos(a), cy + r * Math.sin(a), -Math.cos(a), -Math.sin(a)); } };
     edge(r, 0, w - r, 0, 0, 1); if (r) arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r, -1, 0); if (r) arc(w - r, h - r, 0);
     edge(w - r, h, r, h, 0, -1); if (r) arc(r, h - r, Math.PI / 2); edge(0, h - r, 0, r, 1, 0); if (r) arc(r, r, Math.PI);
     /* scissor strokes: inward depth set at knots every 30-80px, straight between them */
