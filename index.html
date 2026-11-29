@@ -252,7 +252,7 @@ html.intro.intro-out .top,html.intro.intro-out .hero .lede,html.intro.intro-out 
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding-block:18px;padding-left:max(var(--gutter), env(safe-area-inset-left, 0px));padding-right:max(var(--gutter), env(safe-area-inset-right, 0px));
   transition:background .4s ease, transform .4s ease}
-.top.solid{background:color-mix(in srgb, var(--cream) 82%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top.solid{background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .top .mark{width:118px;opacity:0;transform:translateY(-6px);transition:opacity .4s, transform .4s}
 .top.solid .mark{opacity:1;transform:none}
 .top nav{display:flex;gap:clamp(14px,2.4vw,34px);font-size:var(--step--1);letter-spacing:.02em}
@@ -715,7 +715,7 @@ html.st-blue .top:not(.open) .menu-btn{color:var(--cream)}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:linear-gradient(to bottom, var(--cream,#f2eedd) 0%, var(--cream,#f2eedd) 45%, color-mix(in srgb, var(--cream,#f2eedd) 70%, transparent) 70%, transparent 100%) !important;
+html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 </style>
@@ -2469,7 +2469,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 .bub .blob.sp-grin{background:none;animation:none}.bub .blob.sp-grin svg{width:100%;height:100%;overflow:visible}
 .bub .blob.sp-grin .body{animation:chFade 3.4s ease-in-out infinite alternate}   /* the cat fades away and back; the grin stays */
 @keyframes chFade{0%,20%{opacity:1}100%{opacity:.12}}
-.bub .blob.sp-rabbit{background:#fffdf7;box-shadow:inset 0 0 0 2.5px #2c5494;color:#2c5494}
+.bub .blob.sp-rabbit{background:#f2eedd;box-shadow:inset 0 0 0 2.5px #2c5494;color:#2c5494}
 @media (prefers-reduced-motion:reduce){.bub .blob.sp-grin .body{animation:none}}
 @keyframes bubSwell{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.bub .blob.shape svg{animation:none}.bub-hold{height:auto}.bub{position:relative;height:clamp(440px,60vh,660px)}.bub .blob{animation:none}.bub .sc,.bub .dot.on .sc{transition:none}}

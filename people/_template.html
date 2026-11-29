@@ -90,7 +90,7 @@ html.intro.intro-out .top,html.intro.intro-out .hero .lede,html.intro.intro-out 
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding-block:18px;padding-left:max(var(--gutter), env(safe-area-inset-left, 0px));padding-right:max(var(--gutter), env(safe-area-inset-right, 0px));
   transition:background .4s ease, transform .4s ease}
-.top.solid{background:color-mix(in srgb, var(--cream) 82%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top.solid{background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .top .mark{width:118px;opacity:0;transform:translateY(-6px);transition:opacity .4s, transform .4s}
 .top.solid .mark{opacity:1;transform:none}
 .top nav{display:flex;gap:clamp(14px,2.4vw,34px);font-size:var(--step--1);letter-spacing:.02em}
@@ -315,7 +315,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .person{margin-left:var(--side);max-width:none;padding-top:clamp(96px,13vh,150px);padding-inline:clamp(28px,4.4vw,80px)}
 .person > section:first-of-type{border-top:0;padding-top:0}
 .top{z-index:6}
-.top.solid{background:linear-gradient(90deg,transparent var(--side),color-mix(in srgb, var(--cream) 86%, transparent) var(--side));backdrop-filter:none;-webkit-backdrop-filter:none}
+.top.solid{background:linear-gradient(90deg,transparent var(--side),var(--cream) var(--side));backdrop-filter:none;-webkit-backdrop-filter:none}
 .menu-btn{color:var(--cream)}
 .top.open .menu-btn{color:var(--blue)}
 @media (min-width:901px){.p-topics{grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(100%,820px)}.p-topics strong{font-size:clamp(17px,1.35vw,21px)}}   /* on wide screens the interest cards stay smaller than the profile photo */
@@ -325,7 +325,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
   .p-side .p-photo-shadow{width:min(56vw,230px)}
   .p-side .p-intro h1{font-size:clamp(36px,10vw,52px)}
   .person{margin-left:0;padding-inline:calc(var(--gutter) - 16px);padding-top:clamp(40px,8vw,70px)}
-  .top.solid:not(.open){background:color-mix(in srgb, var(--cream) 86%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .top.solid:not(.open){background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .menu-btn{color:var(--blue)}
   /* while the blue header block is under it, the bar goes see-through and turns cream, so the net shows right to the top */
   .top.over-side:not(.open){background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -410,7 +410,7 @@ body{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem)}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:linear-gradient(to bottom, var(--cream,#f2eedd) 0%, var(--cream,#f2eedd) 45%, color-mix(in srgb, var(--cream,#f2eedd) 70%, transparent) 70%, transparent 100%) !important;
+html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 </style>
@@ -499,10 +499,10 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.018em !important}
 .ph-d{position:relative;width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box;background:#2c5494;color:#f2eedd;min-height:min(92vh,900px);display:flex;align-items:center;padding:clamp(110px,14vh,150px) clamp(22px,7vw,130px) clamp(90px,12vh,140px);overflow:hidden}
 .ph-d .ph-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .ph-d .ph-in{position:relative;width:100%}
-.ph-d .back{font:500 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#f2eedd;opacity:.8;display:inline-flex;gap:8px}
+.ph-d .back{font:500 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#f2eedd;display:inline-flex;gap:8px}
 .ph-d .ph-grid{display:flex;align-items:center;gap:clamp(28px,4vw,72px);margin-top:clamp(24px,3.5vw,44px)}
 .ph-d h1{font:900 clamp(46px,7vw,112px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:0;max-width:9ch;color:#f2eedd}
-.ph-d .role{font:400 clamp(18px,1.6vw,24px)/1.35 Inter,system-ui,sans-serif;margin:clamp(18px,2vw,28px) 0 0;color:#f2eedd;opacity:.92}
+.ph-d .role{font:400 clamp(18px,1.6vw,24px)/1.35 Inter,system-ui,sans-serif;margin:clamp(18px,2vw,28px) 0 0;color:#f2eedd}
 .ph-d .ph-photo{flex:none;width:clamp(190px,21vw,300px)}
 .ph-d .ph-photo img{width:100% !important;height:auto !important;max-width:none !important;aspect-ratio:1;object-fit:cover;display:block;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%}
 @media (max-width:760px){.ph-d{min-height:0;padding-bottom:150px}.ph-d .ph-grid{flex-direction:column;align-items:flex-start}.ph-d .ph-photo{width:56%}}
@@ -1327,7 +1327,7 @@ window.mlFavPills = (box, all, logo) => {
 .p-side{position:relative !important;width:auto !important;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))) !important;margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))) !important}
 .side-in{height:auto !important}
 .person{margin-left:0 !important}
-.top.solid:not(.open){background:color-mix(in srgb, var(--cream) 86%, transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top.solid:not(.open){background:var(--cream) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .menu-btn{color:var(--blue)}
 .top.over-side:not(.open){background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 .top.over-side.lift:not(.open){background:#2c5494 !important}   /* once the page moves, the bar turns solid blue so the name and photo slide under it cleanly */

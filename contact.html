@@ -91,7 +91,7 @@ html.intro.intro-out .top,html.intro.intro-out .hero .lede,html.intro.intro-out 
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding-block:18px;padding-left:max(var(--gutter), env(safe-area-inset-left, 0px));padding-right:max(var(--gutter), env(safe-area-inset-right, 0px));
   transition:background .4s ease, transform .4s ease}
-.top.solid{background:color-mix(in srgb, var(--cream) 82%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top.solid{background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .top .mark{width:118px;opacity:0;transform:translateY(-6px);transition:opacity .4s, transform .4s}
 .top.solid .mark{opacity:1;transform:none}
 .top nav{display:flex;gap:clamp(14px,2.4vw,34px);font-size:var(--step--1);letter-spacing:.02em}
@@ -307,7 +307,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .person{margin-left:var(--side);max-width:none;padding-top:clamp(96px,13vh,150px);padding-inline:clamp(28px,4.4vw,80px)}
 .person > section:first-of-type{border-top:0;padding-top:0}
 .top{z-index:6}
-.top.solid{background:linear-gradient(90deg,transparent var(--side),color-mix(in srgb, var(--cream) 86%, transparent) var(--side));backdrop-filter:none;-webkit-backdrop-filter:none}
+.top.solid{background:linear-gradient(90deg,transparent var(--side),var(--cream) var(--side));backdrop-filter:none;-webkit-backdrop-filter:none}
 .menu-btn{color:var(--cream)}
 .top.open .menu-btn{color:var(--blue)}
 @media (max-width:1700px) and (min-width:901px){.p-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -317,7 +317,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
   .p-side .p-photo-shadow{width:min(56vw,230px)}
   .p-side .p-intro h1{font-size:clamp(36px,10vw,52px)}
   .person{margin-left:0;padding-inline:calc(var(--gutter) - 16px);padding-top:clamp(40px,8vw,70px)}
-  .top.solid:not(.open){background:color-mix(in srgb, var(--cream) 86%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .top.solid:not(.open){background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .menu-btn{color:var(--blue)}
   /* while the blue header block is under it, the bar goes see-through and turns cream, so the net shows right to the top */
   .top.over-side:not(.open){background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -341,7 +341,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-topics li.rv.in{translate:0 0;rotate:0deg}
 
 /* ---------- the research page: big, lively type; years that fill in as you reach them ---------- */
-.top.solid:not(.open){background:color-mix(in srgb, var(--cream) 86%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top.solid:not(.open){background:var(--cream);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .menu-btn{color:var(--blue)}
 .research{padding-top:clamp(110px,16vh,170px)}
 .research .back{margin-bottom:clamp(26px,4vw,48px)}
@@ -421,7 +421,7 @@ button,input,select,textarea,optgroup{font-family:inherit}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:linear-gradient(to bottom, var(--cream,#f2eedd) 0%, var(--cream,#f2eedd) 45%, color-mix(in srgb, var(--cream,#f2eedd) 70%, transparent) 70%, transparent 100%) !important;
+html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 </style>
@@ -440,7 +440,7 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 .cf{display:grid;gap:clamp(22px,3vw,34px);max-width:760px;padding-bottom:clamp(30px,5vw,60px)}
 .cf label{display:block;font-size:clamp(19px,1.5vw,22px);font-weight:500;letter-spacing:-.01em;margin-bottom:12px;padding:0}
 .cf fieldset{border:0;margin:0;padding:0}
-.cf input,.cf textarea{width:100%;box-sizing:border-box;font:300 19px/1.45 Inter,sans-serif;color:var(--blue);background:#faf7ec;border:0;border-radius:20px;padding:16px 20px;outline:none}
+.cf input,.cf textarea{width:100%;box-sizing:border-box;font:300 19px/1.45 Inter,sans-serif;color:var(--blue);background:#f2eedd;border:0;border-radius:20px;padding:16px 20px;outline:none}
 .fld{position:relative;display:block}
 .fld svg{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);pointer-events:none;overflow:visible}
 .fld svg path{fill:var(--blue);transition:fill .25s}
