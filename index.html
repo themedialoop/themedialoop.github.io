@@ -797,6 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=3"></script>
+<script src="assets/mlfield.js?v=5"></script>
 <script src="assets/mlcut.js?v=7" defer></script>
 </head>
 <body>
@@ -4497,7 +4498,8 @@ html body .apply > canvas,html body .apply .kdots{display:none !important}
 .ap-stripes i{position:absolute;inset:-12% 0;animation:apStripe 9s ease-in-out infinite alternate}
 .ap-stripes i svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* seven equal hand-drawn stripes, bobbing gently up and down */
 @keyframes apStripe{from{translate:0 -4%}to{translate:0 4%}}
-html body .apply.apply:not(#_){background:#f2eedd !important;color:#2c5494 !important}
+html body .apply.apply:not(#_){background:#e7aa4d !important;color:#2c5494 !important}
+html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#e7aa4d !important}   /* a yellow card, its button blue */
 .ap-stripes-gap{display:block;height:clamp(60px,8vw,120px)}   /* the card itself in cream */
 html body .apply:not(#_) :is(.ap-kind,.ap-h,.ap-t){color:#2c5494 !important}
 @media (prefers-reduced-motion:reduce){.ap-stripes i{animation:none}}
@@ -4509,7 +4511,7 @@ html body .apply{position:relative;z-index:1}
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const VH = Math.max(innerHeight, document.documentElement.clientHeight), pad = Math.max(innerWidth < 700 ? 40 : 70, a.offsetHeight / 5 + 12, (VH - a.offsetHeight) / 2), vw = document.documentElement.clientWidth, hl = X(host);   /* a whole screen of stripes, the card in the middle */
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
-  let hc = null; const tile = () => { if (!hc && window.mlHoney) hc = mlHoney(band, { mode: 'reveal', seed: 7 }); };   /* the BSB honeycomb, blue, turning yellow, orange, pink and purple as you scroll */
+  let hc = null; const tile = () => { if (!hc && window.mlField) hc = mlField(band, { solid: true, level: true, color: '#2c5494', spots: ['#d8708e', '#e0773a', '#9b6aa6'], share: .16, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); };   /* the BSB field as cut paper: mostly blue pieces, a few pink, orange and purple */
   const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
@@ -4579,7 +4581,7 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
   const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H || (W === bw && H === bh)) return; bw = W; bh = H; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
     /* the same dot field as the rest of the page: Netsch's BSB plan in small organic dots in the palette, a light sprinkle of blue */
     const F = window.mlBSBDots ? mlBSBDots({ W, H, u: 170, seed: 27, keep: .5, gap: 4, edge: 6 }) : { dots: [] }; let n = 5; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: rnd() < .12 ? '#2c5494' : q.c, ring: q.ring && q.r > 6, ph: rnd() * 6.3, d: Math.hypot(q.x - W / 2, q.y - H / 2) / Math.hypot(W / 2, H / 2) })); };
+    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: '#2c5494', _r: rnd(), ring: q.ring && q.r > 6, ph: rnd() * 6.3, d: Math.hypot(q.x - W / 2, q.y - H / 2) / Math.hypot(W / 2, H / 2) })); };
   const draw = now => { raf = 0; build(); const t = reduce ? 0 : now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     const p = reduce || inAt === null ? 1 : Math.min(1, (now - inAt) / 1400);
     for (const d of D) { const e = reduce ? 1 : Math.min(1, Math.max(0, (p * 1.5 - d.d * .5) / .5)), k = e * e * (3 - 2 * e); if (k <= .01) continue;   /* the plan grows out from its centre */
