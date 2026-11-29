@@ -62,8 +62,8 @@
       const mixed = !!opt.slices;
       const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
-      if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* yellow, pink and orange, intermixed slice by slice; touching slices never match; it stays put */
-        halls.forEach(h => { const cs = []; h.ps.forEach((el, n) => { const ban = [cs[n - 1], n === h.ps.length - 1 ? cs[0] : null]; const o = MIX.filter(c => !ban.includes(c)); const c = o[Math.floor(mr() * o.length)]; cs.push(c); el.style.fill = c; }); }); }
+      if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
+        halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || 3))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
       else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
