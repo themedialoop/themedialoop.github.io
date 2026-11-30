@@ -4201,7 +4201,7 @@ html body #resources .res .r-name{letter-spacing:-.015em !important}
 /* Our Interests / Style / Invitation: a tilted line of dots from top edge to bottom edge, running into the open/close button, in the button's colour */
 html body .ab-pill summary > canvas.ab-line{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;margin:0 !important;flex:none !important;z-index:0;pointer-events:none;display:block !important}
 .ab-pill > summary > :not(canvas),.ab-pill > p{position:relative;z-index:1}
-html body .about-grid .ab-pill.ab-pill[open] > p:not(summary):not(canvas){padding-right:clamp(16px,3vw,40px) !important;max-width:none !important}
+html body .about-grid .ab-pill.ab-pill[open] > p:not(summary):not(canvas){padding-right:calc(clamp(40px,7vw,90px) + 48px + clamp(14px,2vw,24px)) !important;max-width:none !important}   /* no words run under the open/close button */
 .ab-pill > p > .ab-fl{display:block;pointer-events:none}   /* the text runs right up to its small gap before the line */
 </style>
 <script>
@@ -4685,6 +4685,10 @@ html body .ap-stripes:not(#_){overflow:visible}
 /* the Apply card pops in like the paper behind it, with a little spring */
 html body .apply.rv:not(#_){translate:0 0 !important;scale:.9;transition:opacity .35s ease, scale .6s cubic-bezier(.3,1.7,.5,1) !important}
 html body .apply.rv.in:not(#_){scale:1}
+</style>
+<style>
+/* buttons (send us a note, LinkedIn, more research, alumni, resource links): cut like the Favorite Things pills, a rectangle with snipped corners, not pointed ends */
+html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script>
 /* cards keep their colours on hover: only the tilt moves. Every hover rule for a card (people, events, apply, resources) has its colour, background,
