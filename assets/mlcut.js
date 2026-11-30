@@ -20,7 +20,7 @@
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
-    const arc = (cx, cy, a0) => { let mode = window.mlCorner || 'two'; if (mode === 'mixed') mode = R() < .5 ? 'bevel' : 'curve';
+    const arc = (cx, cy, a0) => { let mode = window.mlCorner || 'flat'; if (mode === 'mixed') mode = R() < .5 ? 'bevel' : 'curve';
       const P2 = (a, rr) => push(cx + rr * Math.cos(a), cy + rr * Math.sin(a), -Math.cos(a), -Math.sin(a));
       if (mode === 'bevel') { P2(a0, r); return; }   /* one diagonal snip */
       if (mode === 'two' || mode === 'three') { const m = mode === 'two' ? 2 : 3; for (let i = 0; i < m; i++) P2(a0 + Math.PI / 2 * (i + (R() - .5) * .25) / m, r); return; }
