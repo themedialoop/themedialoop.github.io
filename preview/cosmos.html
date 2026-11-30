@@ -20,6 +20,7 @@ nav a.on{background:#2c5494;color:#f2eedd}
 </style></head><body>
 <div id="pg"><svg id="art" aria-hidden="true"></svg></div>
 <script src="../assets/mlhole.js"></script>
+<script src="../assets/mlhoney.js?v=53"></script>
 <script>
 /* ============================================================================================
    Ten opening screens for medialoop. Three objects only — the dot, Netsch's sliced octagon,
@@ -101,7 +102,7 @@ const inCard = (x, y, r, pad = 20) => CARD && Math.hypot(Math.max(CARD.x - pad -
 const zone = (x, y, r = 0, pad = 22) => { if (inCard(x, y, r)) return true; const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
 const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
 const LC = () => [LX + LW / 2, LY + MH * .55];   /* the optical centre of the masthead */
-const IDOT = () => [LX + LW * .497, LY + MH * .3];
+const IDOTPOS = () => [LX + LW * .497, LY + MH * .3];
 const MIX = () => { const u = R(); return u < .6 ? C.blue : u < .82 ? C.gold : pick([C.pink, C.orange, C.teal, C.purple]); };   /* mostly blue, then gold, a sprinkle of the rest */
 const bg = c => { pg.style.setProperty('--bg', c); };
 
@@ -129,31 +130,41 @@ const OPTIONS = {
 
 /* 2 · INFINITY ROOM — Kusama: the floor plan is the hidden lattice. Every cell holds one dot; dots swell from nothing at the logo to
    filling their cells at the edges, where the plan itself appears. Five cells hold a sliced octagon instead. Scale gradient, one colour. */
-2: { name: 'Infinity room', async run() { bg(C.cream); cardSpace(); await masthead();
-  /* the anchor: the plan's compact, near-hexagonal rooms, each with medialoop's i-dot cut out of it. Between them, dots (half of them
-     open circles with a counter of the logo as the hole) and now and then a sliced octagon, always in one colour. Everything grows from
-     small near the words to large at the edges, and nothing ever touches anything else. */
+2: { name: 'Infinity room', async run() { bg(C.cream); await masthead();
+  /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
+     self-similar (one ring of shapes, repeated at every power of Z), so scaling it by Z brings it back to itself: the flight loops
+     forever, and because everything scales together, shapes that never touched never will. */
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1'; pg.insertBefore(cv, art); art.style.display = 'none';
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
+  /* the shapes, each a Path2D with its centre and radius */
+  const T = { dot: [], ring: [], hex: [], plan: [], oct: [] }, tpl = (d, rule = 'nonzero', cx = 0, cy = 0, Rr = 100) => ({ p: new Path2D(d), rule, cx, cy, R: Rr });
+  for (let k = 0; k < 14; k++) { T.dot.push(tpl(blobD(0, 0, 100))); T.ring.push(tpl(blobD(0, 0, 100) + ' ' + mlHoleSVG(k % 3, 100, 0, 0), 'evenodd')); }
   const ID0 = IDOT_PTS, ic = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - ic[0], y - ic[1]))), ID = ID0.map(([x, y]) => [(x - ic[0]) / isz, (y - ic[1]) / isz]);
-  const hexy = p => { let per = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); } const A = area(p); return A / area(hull(p)) > .95 && 4 * Math.PI * A / per ** 2 > .85; };
-  const [cx] = LC(), sx = Math.max(LW * .62, CARD.w * .62), sy = (CARD.y + CARD.h - LY) * .62, ccy = (LY + CARD.y + CARD.h) / 2, rooms = [];
-  planTiles(M ? .27 : .35, -40, 25, (p, c) => { const d = Math.hypot((c[0] - cx) / sx, (c[1] - ccy) / sy), t = Math.min(1, Math.max(0, (d - .76) / (M ? 1.6 : 1.4))); rooms.push({ p, c, t, ri: inrad(p), hx: hexy(p) }); });
-  const BG = () => { const u = R(); return u < .72 ? C.blue : u < .94 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };
-  /* 1 · the hexagon rooms with the i-dot cut out: laid first, from the plan at a larger scale, so they lead */
-  const big = []; planTiles(M ? .42 : .58, 17, -31, (p, c) => { const d = Math.hypot((c[0] - cx) / sx, (c[1] - ccy) / sy), t = Math.min(1, Math.max(0, (d - .76) / (M ? 1.6 : 1.4))); if (hexy(p)) big.push({ p, c, t, ri: inrad(p), hx: 1 }); });
-  for (const q of big) { if (R() > .72 + .28 * q.t) continue; const f = .48 + .52 * q.t ** .8, P = q.p.map(([x, y]) => [q.c[0] + (x - q.c[0]) * f, q.c[1] + (y - q.c[1]) * f]);
-    const cr = Math.max(...P.map(([x, y]) => Math.hypot(x - q.c[0], y - q.c[1]))); if (!free(q.c[0], q.c[1], cr, 6)) continue; take(q.c[0], q.c[1], cr); q.used = 1;
-    const hr = q.ri * f * .62, rot = R() * TAU, hole = 'M' + ID.map(([u, v]) => (q.c[0] + (u * Math.cos(rot) - v * Math.sin(rot)) * hr).toFixed(1) + ' ' + (q.c[1] + (u * Math.sin(rot) + v * Math.cos(rot)) * hr).toFixed(1)).join('L') + 'Z';
-    el('path', { d: cutD(P, .8) + ' ' + hole, fill: BG(), 'fill-rule': 'evenodd' }); }
-  /* 2 · octagons, one colour each */
-  for (const q of rooms) { if (q.used || q.t < .12 || R() > .07) continue; const r0 = q.ri * (.62 + .3 * q.t); if (!free(q.c[0], q.c[1], r0, 6)) continue; take(q.c[0], q.c[1], r0); q.used = 1;
-    const col = BG(); drawOct(q.c[0], q.c[1], r0, R() * .8, pick(['netsch', 'netsch', 'x', 'star']), () => col, { dotColor: col }); }
-  /* 3 · a dot in every other room */
-  for (const q of rooms) { if (q.used) continue; const r = Math.min(S * (M ? .04 : .03), Math.max(2.6, q.ri * (.38 + .5 * q.t ** .9)));   /* no outsized dots */ if (!free(q.c[0], q.c[1], r, 6)) continue; take(q.c[0], q.c[1], r);
-    r > 5 && R() < .5 ? ringDot(q.c[0], q.c[1], r, BG()) : dot(q.c[0], q.c[1], r, BG()); }
-  /* 4 · more dots, small, in the gaps */
-  for (let i = 0; i < (M ? 1400 : 3200); i++) { const x = R() * W, y = R() * H, d = Math.hypot((x - cx) / sx, (y - ccy) / sy), t = Math.min(1, Math.max(0, (d - .76) / 1.4)), r = 1.6 + R() * (1.5 + 4 * t);
-    if (!free(x, y, r, 6)) continue; take(x, y, r); r > 4.5 && R() < .35 ? ringDot(x, y, r, BG()) : dot(x, y, r, BG()); }
-  twinkle(.42); } },
+  const per = p => { let s = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; };
+  for (const p0 of F.s) { const A = area(p0), hr = A / area(hull(p0)), iso = 4 * Math.PI * A / per(p0) ** 2; if (hr < .95) continue; const c = cent(p0), Rr = Math.max(...p0.map(([x, y]) => Math.hypot(x - c[0], y - c[1]))), p = p0.map(([x, y]) => [(x - c[0]) * 100 / Rr, (y - c[1]) * 100 / Rr]);
+    if (iso > .85) { const hr2 = inrad(p) * .62, rot = R() * TAU; T.hex.push(tpl(cutD(p, .6) + ' M' + ID.map(([u, v]) => ((u * Math.cos(rot) - v * Math.sin(rot)) * hr2).toFixed(1) + ' ' + ((u * Math.sin(rot) + v * Math.cos(rot)) * hr2).toFixed(1)).join('L') + 'Z', 'evenodd')); }
+    else if (iso > .62) T.plan.push(tpl(cutD(p, .6))); }
+  /* the octagons, taken straight from the page's own octagon pattern so their cuts are the same */
+  await new Promise(res => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-4000px;top:0;width:1300px;height:900px'; document.body.append(d); mlHoney(d, { mode: 'mix', seed: 41, size: () => 120, keep: () => true });
+    setTimeout(() => { d.querySelectorAll('svg g').forEach(gr => { if (gr.querySelector('g')) return; if (gr.querySelector('mask,clipPath')) return; const ps = [...gr.querySelectorAll('path')].filter(p => p.getAttribute('fill') !== '#000' && !p.closest('mask,clipPath,defs')); if (ps.length < 3) return; const b = gr.getBBox(); if (b.width < 100 || Math.abs(b.width - b.height) > b.width * .08) return;
+      T.oct.push(tpl(ps.map(p => p.getAttribute('d')).join(' '), 'nonzero', b.x + b.width / 2, b.y + b.height / 2, b.width / 2)); }); d.remove(); res(); }, 500); });
+  /* colours: mostly blue, then gold, a sprinkle of the rest; the plan's rooms keep their colours */
+  const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
+  /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
+  const Z = 2, r0 = M ? 34 : 44, [ox, oy] = LC(), items = [], GAP = 1.22;
+  const near = (x, y, b) => { for (const it of items) for (const k of [-1, 0, 1]) { const f = Z ** k, dx = x - it.x * f, dy = y - it.y * f; if (Math.hypot(dx, dy) < (b + it.b * f) * GAP) return true; } return false; };
+  const kinds = [['oct', .07, .088, 26], ['hex', .075, .1, 500], ['plan', .05, .07, 160], ['ring', .032, .055, 1600], ['dot', .02, .045, 4000], ['dot', .009, .02, 5000]];
+  for (const [kind, s0, s1, tries] of kinds) for (let n = 0; n < tries; n++) { const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
+    if (near(x, y, b)) continue; const t = pick(T[kind]); items.push({ x, y, b, t, kind, rot: R() * TAU, spin: J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
+  /* the logo's clear space; shapes fade in as they come out from behind it */
+  const zd = (x, y) => { const pad = 18, x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad; return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); };
+  const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = now => { const t = still ? 0 : now / 1000, s = (t / PERIOD) % 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s); for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
+      const dz = zd(x, y) - b * .2; if (dz < 0) continue; let a = Math.min(1, dz / 46), sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .22 * w; a *= 1 - .15 * w; }
+      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
+    g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
+  requestAnimationFrame(frame); } },
 
 3: { name: 'Night chart', async run() { bg(C.navy); await masthead(C.cream, C.gold, WORDS.map(([w, c]) => [w, c === C.purple ? '#c49ad0' : c === C.teal ? '#7cc6c0' : c]));
   planTiles(M ? .7 : .95, 0, 0, p => el('path', { d: cutD(p, .3), fill: 'none', stroke: C.cream, 'stroke-width': .8, opacity: .085 }));
