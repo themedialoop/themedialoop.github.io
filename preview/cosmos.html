@@ -315,44 +315,52 @@ const twinkle = (share = .4) => [...art.querySelectorAll('path')].forEach(p => {
    it, and on landing the page bursts out round the logo ---------- */
 const LAND = Q.has('land'); let BANG = null;
 async function landing() {
-  const mast = pg.querySelector('.mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.tag'), note = pg.querySelector('.note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* blue screen: the cream logo without its i-dot, the tag line under it, the gold dot with an arrow at the foot. The dot flies up and
+     becomes the i-dot; then the blue leaves in one of five ways (&land=1..5) and the page bursts out round the logo. */
+  const MODE = Math.min(5, Math.max(1, +Q.get('land') || 1)), mast = pg.querySelector('.mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.tag'), note = pg.querySelector('.note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const idot = [...wm.querySelectorAll('path')].find(p => p.getAttribute('fill') === C.gold) || wm.querySelectorAll('path')[1], ir = idot.getBoundingClientRect(), bb = idot.getBBox(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
-  const blue = document.createElement('div'); blue.style.cssText = `position:fixed;inset:0;z-index:5;background:${C.blue}`; pg.append(blue);
-  /* the tag line, cream on the blue, in the middle of the screen; it will glide up into its place under the logo */
-  const tr = tag.getBoundingClientRect(), dx = W / 2 - (tr.left + tr.width / 2), dy = H * .46 - (tr.top + tr.height / 2), big = Math.min((W * (M ? .86 : .5)) / tr.width, M ? 1.5 : 2.2);
-  mast.style.zIndex = 6; idot.style.opacity = 0; [...wm.querySelectorAll('path')].forEach(p => { if (p !== idot) p.style.opacity = 0; });
-  tag.style.transformOrigin = '50% 50%'; tag.style.transform = `translate(${dx}px,${dy}px) scale(${big})`; tag.style.color = C.cream;
-  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold }, keep = new MutationObserver(() => { if (!BANG) wd.style.color = onBlue[wd.style.color] || onBlue[rgb2hex(wd.style.color)] || C.gold; });
-  keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
+  const letters = [...wm.querySelectorAll('path')].filter(p => p !== idot);
+  /* the blue, drawn on its own canvas so it can leave in any shape */
+  const ov = document.createElement('canvas'); ov.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none'; pg.append(ov); const dp = Math.min(2, devicePixelRatio || 1); ov.width = W * dp; ov.height = H * dp; const o = ov.getContext('2d'); o.setTransform(dp, 0, 0, dp, 0, 0);
+  const solid = () => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.fillRect(0, 0, W, H); }; solid();
+  mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'fill .55s ease'; p.style.fill = C.cream; });
+  tag.style.transition = 'color .55s ease'; tag.style.color = C.cream;
+  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
+  let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
-  /* the cue: the gold dot (the i-dot itself, grown big) with a blue arrow, breathing at the foot of the screen */
-  const cs = M ? 84 : 108, cx = W / 2, cy = H - (M ? 92 : 110), k0 = cs / Math.max(bb.width, bb.height);
+  /* the cue */
+  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / ir.width, place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
   const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:fixed;z-index:7;left:${tx - ir.width / 2}px;top:${ty - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
-  fly.innerHTML = `<path d="${idot.getAttribute('d')}" fill="${C.gold}"/>`; pg.append(fly);
+  fly.innerHTML = `<path d="${idot.getAttribute('d')}" fill="${C.gold}"/>`; pg.append(fly); fly.style.transform = place(cx, cy, cueK, 28);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:fixed;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; pg.append(arrow);
-  const cueK = cs / ir.width, place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
-  fly.style.transform = place(cx, cy, cueK, 28);
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 28) }, { transform: place(cx, cy - 6, cueK * 1.06, 24) }, { transform: place(cx, cy, cueK, 28) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  /* the five ways the blue leaves */
+  const eo = t => 1 - (1 - t) ** 3, ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty));
+  let sp = M ? 22 : 30, DOTS = []; if (MODE === 2) for (let y = -sp, r = 0; y < H + sp; y += sp * .866, r++) for (let x = -sp + (r % 2) * sp / 2; x < W + sp; x += sp) DOTS.push([x, y, Math.hypot(x - tx, y - ty) / far]);
+  let PCS = []; if (MODE === 5) planTiles(M ? .3 : .42, tx, ty, (p, c) => PCS.push({ p, c, d: Math.hypot(c[0] - tx, c[1] - ty) / far, r: J(.9) }));
+  const exit = {
+    1: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.beginPath(); o.rect(0, 0, W, H); o.arc(tx, ty, eo(t) * far * 1.02, 0, TAU); o.fill('evenodd'); },   /* iris: a cream window opens from the i-dot */
+    2: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const [x, y, d] of DOTS) { const k = Math.min(1, Math.max(0, (t * 1.5 - d * .55) / .6)); const rr = sp * .62 * (1 - eo(k)); if (rr < .3) continue; const m = 1 + eo(k) * .25; o.beginPath(); o.arc(tx + (x - tx) * m, ty + (y - ty) * m, rr, 0, TAU); o.fill(); } },   /* the blue breaks into dots that shrink away in a wave */
+    3: t => { o.clearRect(0, 0, W, H); o.save(); o.fillStyle = C.blue; o.translate(W / 2, H / 2 + ei(t) * H * 1.25); o.rotate(ei(t) * .07); o.fillRect(-W / 2 - 80, -H / 2 - 80, W + 160, H + 160); o.restore(); },   /* the sheet drops away like paper let go */
+    4: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; const e = eio(t), g = e * (ty + 40); o.fillRect(0, -g, W, ty); o.fillRect(0, ty + e * (H - ty + 40), W, H - ty + 2); },   /* two doors slide apart along the logo's line */
+    5: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const q of PCS) { const k = Math.min(1, Math.max(0, (t * 1.4 - q.d * .4) / .7)), e = eo(k), m = 1 + e * (.6 + q.d), sc = 1 - e; if (sc < .02) continue;
+        o.save(); const cx2 = tx + (q.c[0] - tx) * m, cy2 = ty + (q.c[1] - ty) * m; o.translate(cx2, cy2); o.rotate(q.r * e); o.scale(sc, sc); o.translate(-q.c[0], -q.c[1]); o.beginPath(); q.p.forEach(([x, y], i) => i ? o.lineTo(x, y) : o.moveTo(x, y)); o.closePath(); o.fill(); o.restore(); } },   /* the blue was cut from the floor plan all along: its rooms fly apart */
+  };
+  const DUR = { 1: 900, 2: 1100, 3: 900, 4: 850, 5: 1200 }[MODE];
   let go = false; const start = async () => { if (go) return; go = true; removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
-    breathe && breathe.cancel(); arrB && arrB.cancel(); const D = still ? 1 : 1450;
-    arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
-    /* the flight: up and out to one side, then down into the i, shrinking and turning to rest */
-    const sx = cx + (M ? W * .28 : W * .16), sy = H * .2;
-    const fl = fly.animate([{ transform: place(cx, cy, cueK, 28), offset: 0 }, { transform: place(cx + (sx - cx) * .55, cy - (cy - sy) * .7, cueK * .8, 140), offset: .42 }, { transform: place(sx, sy, cueK * .45, 260), offset: .7 }, { transform: place(tx, ty, 1, 360), offset: 1 }],
-      { duration: D, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
-    /* the blue gathers into the landing spot as the dot comes down */
-    const far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty)) * 1.05;
-    blue.animate([{ clipPath: `circle(${far}px at ${tx}px ${ty}px)` }, { clipPath: `circle(${far}px at ${tx}px ${ty}px)`, offset: .3 }, { clipPath: `circle(0px at ${tx}px ${ty}px)` }], { duration: D, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
-    tag.animate([{ transform: `translate(${dx}px,${dy}px) scale(${big})`, color: C.cream }, { transform: `translate(${dx}px,${dy}px) scale(${big})`, color: C.cream, offset: .35 }, { color: C.cream, offset: .7 }, { transform: 'none', color: C.blue }], { duration: D, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
-    [...wm.querySelectorAll('path')].forEach(p => { if (p !== idot) p.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: D, fill: 'forwards' }); });
-    await fl.finished;
-    /* landed: a small squash, the real i-dot takes over, and the page bursts out */
-    idot.style.opacity = 1; fly.remove(); blue.remove(); keep.disconnect(); tag.style.transform = ''; tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
-    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.28,.78)' }, { transform: 'scale(.9,1.12)', offset: .45 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); }
-    BANG = performance.now();
-    if (note) setTimeout(() => { note.style.opacity = 1; note.style.translate = '0 0'; }, still ? 0 : 520); };
+    breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    const D = still ? 1 : 1150, sx = cx + (M ? W * .25 : W * .13), sy = (cy + ty) / 2;
+    const fl = fly.animate([{ transform: place(cx, cy, cueK, 28) }, { transform: place(sx, sy, cueK * .55, 200), offset: .55 }, { transform: place(tx, ty, 1, 360) }], { duration: D, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    await fl.finished; idot.style.opacity = 1; fly.remove();
+    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.25,.8)' }, { transform: 'scale(.92,1.1)', offset: .45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); }
+    /* the blue leaves; the logo and tag line turn blue as the cream reaches them; the page bursts out */
+    await new Promise(r => setTimeout(r, still ? 0 : 140));
+    blueNow = false; keep.disconnect(); letters.forEach(p => p.style.fill = C.blue); tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
+    BANG = performance.now(); const t0 = performance.now();
+    const step = now => { const t = still ? 1 : Math.min(1, (now - t0) / DUR); exit[MODE](t); if (t < 1) requestAnimationFrame(step); else ov.remove(); }; requestAnimationFrame(step);
+    if (note) setTimeout(() => { note.style.opacity = 1; note.style.translate = '0 0'; }, still ? 0 : 600); };
   fly.addEventListener('click', start); addEventListener('wheel', start, { passive: true }); addEventListener('keydown', start); addEventListener('touchmove', start, { passive: true });
   if (still) start(); else setTimeout(start, 6500); }
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
