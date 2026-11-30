@@ -4435,8 +4435,11 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     p.closePath(); return p; });
   let W = 0, H = 0, VH = 0, dpr = 1, D = [], vis = false, raf = 0, bw = 0, bh = 0;
   const intro = document.querySelector('#resources .res-intro'), Y = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
-  const build = () => { const pad = innerWidth < 700 ? 30 : 60, room = intro ? Y(host) - (Y(intro) + intro.offsetHeight) - (innerWidth < 700 ? 36 : 56) : pad, top = Math.max(0, Math.min(pad, room));   /* clear space under the description */
-    band.style.top = -top + 'px'; band.style.height = (host.offsetHeight + top + pad) + 'px';
+  const build = () => { const row = getComputedStyle(host).display === 'flex', nav = document.querySelector('#resources .res-nav'), pad = innerWidth < 700 ? 30 : 60, room = intro ? Y(host) - (Y(intro) + intro.offsetHeight) - (row ? 26 : innerWidth < 700 ? 36 : 56) : pad, top = Math.max(0, Math.min(row ? 150 : pad, room));   /* clear space under the description; the sliding row gets a deeper fringe of dots */
+    const below = row && nav ? nav.offsetHeight + parseFloat(getComputedStyle(nav).marginTop) + 110 : pad;   /* and on wide screens the dots run on past the arrows */
+    if (row && band.parentNode === host) { const par = host.parentNode; if (getComputedStyle(par).position === 'static') par.style.position = 'relative'; host.before(band); }   /* the sliding row is a scroller, which would clip the dots: they sit just outside it instead */
+    if (!row && band.parentNode !== host) host.prepend(band);
+    band.style.top = ((row ? host.offsetTop : 0) - top) + 'px'; band.style.height = (host.offsetHeight + top + below) + 'px';
     W = band.offsetWidth; H = band.offsetHeight; VH = Math.min(cv.clientHeight || innerHeight, H); dpr = Math.min(1.5, devicePixelRatio || 1);   /* draw at the canvas's real size, so nothing is stretched or cut */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(VH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); }
     if (W === bw && Math.abs(H - bh) < 30 && D.length) return; bw = W; bh = H; D = [];
@@ -4549,7 +4552,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
 /* resource cards on wider screens: a row of tall cards, like the phone ones, that slides side to side (arrows, swipe or drag) */
 .res-nav{display:none}
 @media (min-width:860px){
-  html body #resources .res-stack:not(#_){display:flex;gap:clamp(16px,1.6vw,26px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100vw;margin-left:calc(50% - 50vw);padding:14px max(24px,calc(50vw - 50% + 0px)) 18px;scroll-padding-inline:max(24px,calc(50vw - 50%));cursor:grab}
+  html body #resources .res-stack:not(#_){display:flex;gap:clamp(16px,1.6vw,26px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(40px,5vw,80px);padding:14px max(24px,calc(50vw - 50% + 0px)) 18px;scroll-padding-inline:max(24px,calc(50vw - 50%));cursor:grab}
   html body #resources .res-stack:not(#_)::-webkit-scrollbar{display:none}
   html body #resources .res-stack.drag:not(#_){cursor:grabbing;scroll-snap-type:none}
   html body #resources .res-stack.drag a{pointer-events:none}
