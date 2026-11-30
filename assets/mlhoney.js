@@ -112,13 +112,14 @@ window.mlPop = svg => {
           const sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), mb = [x - dO * 1.6, y - dO * 1.6, dO * 3.2, dO * 3.2].map(v => v.toFixed(1)), mr = `x="${mb[0]}" y="${mb[1]}" width="${mb[2]}" height="${mb[3]}"`;
           paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${dotP(1)}"/>${nub}</mask><path mask="url(#${cid})" d="${sqD}"/><path fill-rule="evenodd" d="${openDot(rot.map(([u, v]) => [u * w, v * w]), x, y, rD * .92 * w, R)}"/>`; np += 2;   /* the ring is cut out with a mask, so there is only one soft edge and no hairline of colour */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
-        const oSq = fixed && cell.sq && ((cell.i * 7 + cell.j * 13) % 20 + 20) % 20 < 3;   /* about one square in seven carries medialoop's o */
+        const oSq = fixed && cell.sq && ((cell.i * 7 + cell.j * 13) % 20 + 20) % 20 < 2;   /* one square in ten carries medialoop's o */
         const pcs = oSq ? [] : (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (oSq) {
           const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
           if (sp.length >= 3 && area(sp) > line * line * 12) {
             const tr = R() * Math.PI * 2, ct = Math.cos(tr), st = Math.sin(tr), u0 = blobO(R);
-            let sc0 = 1e9; for (let k = 0; k < sp.length; k++) { const A = sp[k], B = sp[(k + 1) % sp.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; const L = Math.hypot(nx, ny); nx /= L; ny /= L; let d = nx * (A[0] - x) + ny * (A[1] - y); if (d < 0) { nx = -nx; ny = -ny; d = -d; } sc0 = Math.min(sc0, (d + line * .1) / Math.max(...u0.map(([u, v]) => nx * u + ny * v))); }   /* as big as the square allows, kissing its nearest sides */
+            const scs = []; for (let k = 0; k < sp.length; k++) { const A = sp[k], B = sp[(k + 1) % sp.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; const L = Math.hypot(nx, ny); nx /= L; ny /= L; let d = nx * (A[0] - x) + ny * (A[1] - y); if (d < 0) { nx = -nx; ny = -ny; d = -d; } const rc = Math.max(...u0.map(([u, v]) => nx * u + ny * v)); scs.push([(d + line * .25) / rc, (d + line * .7) / rc]); }
+            scs.sort((a, b) => a[0] - b[0]); const sc0 = Math.min(scs[1][0], scs[0][1]);   /* big enough to kiss at least two sides, never so big the dot runs into the cut */
             const hole = u0.map(([u, v]) => [u * sc0, v * sc0]), w = 1 - line * 1.05 / sc0, inn = hole.map(([u, v]) => [u * w, v * w]), P = q => 'M' + q.map(([u, v]) => (x + u).toFixed(1) + ' ' + (y + v).toFixed(1)).join('L') + 'Z';
             const inH = (px, py) => { let c = false; for (let k = 0, q = hole.length - 1; k < hole.length; q = k++) { const [ui, vi] = hole[k], [uj, vj] = hole[q]; if ((vi > py - y) !== (vj > py - y) && px - x < (uj - ui) * (py - y - vi) / (vj - vi) + ui) c = !c; } return c; };
             let nub = '';   /* a point of the square the o leaves only a sliver of is cut away, so no flecks */
