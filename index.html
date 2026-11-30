@@ -798,10 +798,15 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=11"></script>
 <script src="assets/mlfield.js?v=20"></script>
-<script src="assets/mlcut.js?v=17" defer></script>
+<script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <style>
 .ev-h .ev-hl{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%280%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.6Q0%20.48%20.1%20.38L.38%20.1Q.48%200%20.6%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") top left/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%2890%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.56Q0%20.45%20.09%20.36L.36%20.09Q.46%200%20.58%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") top right/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28180%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.64Q.01%20.5%20.12%20.4L.4%20.12Q.5%20.01%20.64%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") bottom right/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28270%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.58Q0%20.47%20.11%20.37L.37%20.11Q.47%20.02%20.62%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") bottom left/.3em .3em no-repeat,linear-gradient(#2c5494,#2c5494) center/calc(100% - 2*.3em + 3px) 100% no-repeat,linear-gradient(#2c5494,#2c5494) center/100% calc(100% - 2*.3em + 3px) no-repeat !important;border-radius:0 !important}   /* each line of the title: a snip with eased ends at every corner */
+</style>
+<style>
+/* the home description: a blue card with cream words, cut from paper like every card */
+html body #home .st-lede:not(#_){background:#2c5494;color:#f2eedd !important;-webkit-text-fill-color:#f2eedd;max-width:none;box-sizing:border-box;padding:clamp(22px,2.6vw,40px) clamp(24px,3vw,46px);border-radius:14px;font-size:clamp(1.15rem,1rem + .6vw,1.55rem)}
+html body #home .st-lede:not(#_) *{color:#f2eedd !important;-webkit-text-fill-color:#f2eedd}
 </style>
 </head>
 <body>
@@ -3424,16 +3429,21 @@ document.querySelectorAll('.vvv').forEach(el => el.addEventListener('click', () 
       if (pv >= 1) finish(); }
     const e = ss(0, 1, pv), ce = ss(.38, .58, pv), asp = 1185 / 4278, gx = colX;
     // the logo stays where it has always been: on the page's left edge, low on the screen, the words beneath it
-    const big = mob ? W * .88 : Math.min(W * .64, 880), ww = big, fs = mob ? 14 : Math.min(21, Math.max(15, big * .023));
-    const below = fs * 6 + ledeH, wx = gx, wy = Math.max(H * .2, H * (mob ? .86 : .88) - below - big * asp);
-    h1.style.setProperty('--st-w', big + 'px'); h1.style.transform = `translate(${wx.toFixed(1)}px,${wy.toFixed(1)}px)`;
+    const big = mob ? W * .88 : Math.min(W * .64, 880), fs = mob ? 14 : Math.min(21, Math.max(15, big * .023));
+    const below = fs * 6 + ledeH, wx0 = gx, wy0 = Math.max(H * .2, H * (mob ? .86 : .88) - below - big * asp);
+    /* home: the logo and the description card sit together in the middle of the page, close to one another */
+    const hk = ss(.5, .95, pv), bigH = mob ? W * .8 : Math.min(W * .5, 700), cardW = mob ? W - 2 * Math.max(16, gx) : Math.min(Math.max(bigH * 1.02, 520), W - 2 * gx);
+    if (lede._w !== cardW) { lede._w = cardW; lede.style.width = cardW + 'px'; ledeH = lede.offsetHeight; }
+    const bigE = big + (bigH - big) * hk, gap = mob ? 14 : Math.max(16, fs * 1.1), tot = bigH * asp + gap + ledeH, topH = Math.max(H * .1, (H - tot) * .5);
+    const wx = wx0 + ((W - bigH) / 2 - wx0) * hk, wy = wy0 + (topH - wy0) * hk;
+    h1.style.setProperty('--st-w', bigE + 'px'); h1.style.transform = `translate(${wx.toFixed(1)}px,${wy.toFixed(1)}px)`;
     if (!tagK) { tag.style.fontSize = '100px'; tagK = tag.getBoundingClientRect().width / 100 || 0; }   /* tagline width per px of type, measured once */
     tag.style.fontSize = (tagK ? big * .455 / tagK : fs).toFixed(2) + 'px';   /* the tagline spans the logo from the m to the end of the d */ tag.style.filter = `opacity(${(1 - ss(.3, .6, pv)).toFixed(3)})`; tag.style.visibility = pv >= .6 ? 'hidden' : '';   /* the tagline belongs to the landing only: it fades away as the home page arrives */
-    const ty = wy + ww * asp * .86; tag.style.transform = `translate(${wx.toFixed(1)}px,${ty.toFixed(1)}px)`;   // tucked up close under the logo
-    const lo = ss(.62, .96, pv); lede.style.opacity = lo; lede.style.transform = `translate(${gx}px,${(ty + fs * (5.1 - 3.3 * ss(.3, .7, pv)) + (1 - lo) * 22).toFixed(1)}px)`;
+    const ww = bigE, ty = wy + ww * asp * .86; tag.style.transform = `translate(${wx.toFixed(1)}px,${ty.toFixed(1)}px)`;   // tucked up close under the logo
+    const lo = ss(.62, .96, pv); lede.style.opacity = lo; const lx = gx + ((W - cardW) / 2 - gx) * hk, ly0 = ty + fs * (5.1 - 3.3 * ss(.3, .7, pv)), ly = ly0 + (topH + bigH * asp + gap - ly0) * hk; lede.style.transform = `translate(${lx.toFixed(1)}px,${(ly + (1 - lo) * 22).toFixed(1)}px)`;
     const ink = mix('#f2eedd', '#2c5494', ce); pin.style.setProperty('--st-bg', mix('#2c5494', '#f2eedd', ce)); pin.style.setProperty('--st-ink', ink);
     const sr = stage.getBoundingClientRect(); root.classList.toggle('st-blue', ce < .5 && sr.bottom > 60); root.classList.toggle('st-on', on || sr.bottom > H * .45);
-    arcY = Math.min(H - H * (mob ? .07 : .09), ty + fs * (5.1 - 3.3 * ss(.3, .7, pv)) + ledeH + Math.min(56, H * .06));   // just under the description
+    arcY = Math.min(H - H * (mob ? .07 : .09), ly + ledeH + Math.min(56, H * .06));   // just under the description
     gc = { x: wx + ww / 2, y: wy + ww * asp * .62, rx: ww * (mob ? .6 : .66), ry: ww * asp * (mob ? 1.35 : 1.25) + fs };   // the clearing around the logo and tagline
     // the gold dot: a big sweeping gesture, out wide to the side, up over the page, then down onto the i, swelling mid-flight
     { const cw = 92, ch = 84, x0 = W / 2 - cw / 2, y0 = H - Math.max(28, 18) - ch, x1 = wx + ww * .47751, y1 = wy + ww * asp * .24869, w1 = ww * .03637, h1d = ww * asp * .11527;

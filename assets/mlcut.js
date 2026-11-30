@@ -1,7 +1,7 @@
 /* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
-  const SEL = '.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.al,.cf button,body:has(.cf) main.wrap';
+  const SEL = '#home .st-lede,.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.al,.cf button,body:has(.cf) main.wrap';
   /* a card with a border: the cut would trim its border away, so the border is drawn again along the cut edge */
   const NS = 'http://www.w3.org/2000/svg';
   const edge = el => { const poly = el._mlPoly; if (!poly) return; const cs = getComputedStyle(el); let bw = cs.borderTopStyle === 'none' ? 0 : parseFloat(cs.borderTopWidth) || 0, col = cs.borderTopColor, off = bw;
