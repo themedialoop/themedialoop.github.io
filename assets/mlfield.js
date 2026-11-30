@@ -83,14 +83,7 @@
       if (vis) raf = requestAnimationFrame(tick); };
     if (opt.breeze && !reduce) { svg.style.willChange = 'transform'; svg.style.overflow = 'visible'; band.style.overflow = opt.whole ? 'visible' : 'hidden'; }   /* the pattern runs on past the band, which hides the overflow, so moving it never shows a bare edge */
     if (opt.breeze && !reduce) { new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '100px 0px' }).observe(band); }
-    /* settle into place: the first time the pattern comes into view, each piece starts a touch larger and see-through and is pressed down into its spot, one after another */
-    let settled = !opt.settle || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const prime = () => { if (settled) return; svg.querySelectorAll('path').forEach(p => { p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.transition = 'none'; p.style.opacity = '0'; p.style.transform = 'scale(1.07)'; }); };
-    const settle = () => { if (settled) return; settled = true; const W = band.clientWidth || 1, H = band.clientHeight || 1;
-      svg.querySelectorAll('path').forEach((p, k) => { const b = p.getBBox(), d = Math.hypot((b.x + b.width / 2) / W - .5, (b.y + b.height / 2) / H - .5) / .7, delay = Math.round(d * 280 + rnd(k + 41) * 140);
-        p.style.transition = `opacity .45s ease ${delay}ms, transform .55s cubic-bezier(.2,.7,.2,1) ${delay}ms`; requestAnimationFrame(() => { p.style.opacity = ''; p.style.transform = ''; }); }); };
-    const fit0 = fit; fit = () => { fit0(); prime(); };
-    if (!settled) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { settle(); o.disconnect(); } }, { threshold: .2 }).observe(band);
+    const fit0 = fit; fit = () => { const before = svg.firstChild; fit0(); if (opt.settle && svg.firstChild !== before && window.mlPop) mlPop(svg); };   /* each piece pops in as you scroll to it */
     fit(); new ResizeObserver(fit).observe(band); return { fit };
   };
 })();

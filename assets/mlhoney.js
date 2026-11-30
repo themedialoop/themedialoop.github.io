@@ -3,6 +3,16 @@
    The halls blow in on a breeze from the left as the band arrives and blow out to the right as it leaves.
    mode 'reveal': halls start blue and turn yellow, orange, pink or purple as you scroll (one colour per hall, neighbours differ).
    mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
+/* pop in: as you scroll, each piece pops into place when it comes up the screen: from nothing to a little too big, then a small spring back */
+window.mlPop = svg => {
+  if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const items = [...svg.querySelectorAll('path')].map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
+  let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
+  const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const top = svg.getBoundingClientRect().top, lim = innerHeight * .92; let left = 0, n = 0;
+    for (const it of items) { if (it.done) continue; const vy = top + it.y; if (vy < lim) { it.done = true; const d = Math.min(240, n++ * 14) + Math.random() * 70;
+        it.p.animate(KF, { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } else left++; }
+    if (!left) { live = false; removeEventListener('scroll', on); } };
+  const on = () => { if (!raf) raf = requestAnimationFrame(check); }; addEventListener('scroll', on, { passive: true }); check(); };
 (() => {
   const BLUE = '#2c5494', GOLD = '#e7aa4d', ORANGE = '#e0773a', PINK = '#d8708e', PURPLE = '#9b6aa6', WARM = [GOLD, ORANGE, PINK, PURPLE];
   const NS = 'http://www.w3.org/2000/svg', PAIRS_ALL = [['#e7aa4d', '#e0773a'], ['#d8708e', '#9b6aa6']];
@@ -67,6 +77,7 @@
       }
       band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px;max-width:none;display:block;overflow:visible;will-change:transform">${html}</svg>`;
       if (fixed) band.style.overflow = 'hidden';
+      if (fixed && window.mlPop) mlPop(band.firstChild);
       svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.fl = h.ps.map(p => { p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; const r = Math.random;   /* every slice rides the breeze on its own */
           return { d: Math.min(.98, Math.max(0, h.d + (r() - .5) * .35)), dist: 200 + r() * 320, dy: (r() - .5) * 180, rot: (r() - .5) * 110 }; }); });
       const NB = fixed ? (2 * R0 * 1.08 * Math.cos(Math.PI / 8)) * 1.05 : DX * 1.1; halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < NB));

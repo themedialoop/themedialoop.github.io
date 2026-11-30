@@ -796,8 +796,8 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=5"></script>
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=7"></script>
-<script src="assets/mlfield.js?v=18"></script>
+<script src="assets/mlhoney.js?v=8"></script>
+<script src="assets/mlfield.js?v=19"></script>
 <script src="assets/mlcut.js?v=14" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <style>
@@ -4655,8 +4655,8 @@ html body .ap-stripes:not(#_){overflow:visible}
   mlField(f, { solid: true, whole: true, settle: true, rings: .6, color: '#e7aa4d', spots: [], share: 0, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); })();
 </script>
 <style>
-/* the Apply card settles into place like the paper behind it: a touch larger and see-through, then pressed down */
-html body .apply.rv:not(#_){translate:0 0 !important;scale:1.05;transition:opacity .45s ease, scale .55s cubic-bezier(.2,.7,.2,1) !important}
+/* the Apply card pops in like the paper behind it, with a little spring */
+html body .apply.rv:not(#_){translate:0 0 !important;scale:.9;transition:opacity .35s ease, scale .6s cubic-bezier(.3,1.7,.5,1) !important}
 html body .apply.rv.in:not(#_){scale:1}
 </style>
 </body>
