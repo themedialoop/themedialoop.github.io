@@ -6,6 +6,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const edge = el => { const poly = el._mlPoly; if (!poly) return; const cs = getComputedStyle(el); let bw = cs.borderTopStyle === 'none' ? 0 : parseFloat(cs.borderTopWidth) || 0, col = cs.borderTopColor, off = bw;
     if (!bw || col === 'rgba(0, 0, 0, 0)') { const m = /^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/.exec(cs.boxShadow || ''); bw = m ? parseFloat(m[2]) : 0; col = m ? m[1] : col; off = 0; }   /* (or a border drawn as an inset shadow) */
+    const byVar = el.matches('.people .card'); if (byVar) { bw = 4; off = 0; col = 'var(--ml-edge, transparent)'; }   /* the people cards' hover border: drawn only along the cut edge, switched on by CSS the instant you hover */
     let sv = el.querySelector(':scope > svg.ml-edge');
     if (!bw) { if (sv) sv.style.display = 'none'; return; }
     if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'ml-edge'); sv.setAttribute('aria-hidden', 'true'); el.append(sv); if (cs.position === 'static') el.style.position = 'relative'; }
