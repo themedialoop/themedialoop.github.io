@@ -57,7 +57,9 @@
           let per = 0; for (let k = 0; k < p.length; k++) per += Math.hypot(p[(k + 1) % p.length][0] - p[k][0], p[(k + 1) % p.length][1] - p[k][1]);
           const A = area(p), round = 4 * Math.PI * A / (per * per) > .85 && A > 500, ring = opt.rings && round && rnd(i + 313) < opt.rings;   /* the round, hexagon-ish pieces: some become medialoop's open circle */
           let d = d0; if (ring) { const cx = sp.reduce((a, q) => a + q[0], 0) / sp.length, cy = sp.reduce((a, q) => a + q[1], 0) / sp.length, k = .48 + rnd(i + 71) * .1, ox = (rnd(i + 91) - .5) * Math.sqrt(A) * .08, oy = (rnd(i + 97) - .5) * Math.sqrt(A) * .08;
-            d += 'M' + sp.map(q => (cx + (q[0] - cx) * k + ox).toFixed(1) + ' ' + (cy + (q[1] - cy) * k + oy).toFixed(1)).join('L') + 'Z'; }
+            const rr = Math.sqrt(A / Math.PI) * k * .95, q0 = rnd(i + 11) * 6.3, q1 = rnd(i + 13) * 6.3, q2 = rnd(i + 17) * 6.3, hole = [];   /* the hole is a medialoop dot: round, hand-drawn */
+            for (let t = 0; t < 36; t++) { const a = t / 36 * 6.283, kk = 1 + .07 * Math.sin(2 * a + q0) + .045 * Math.sin(3 * a + q1) + .02 * Math.sin(5 * a + q2); hole.push((cx + ox + Math.cos(a) * rr * kk).toFixed(1) + ' ' + (cy + oy + Math.sin(a) * rr * kk).toFixed(1)); }
+            d += 'M' + hole.join('L') + 'Z'; }
           const c = rnd(i) < share ? spots[Math.floor(rnd(i + 7919) * spots.length)] : col; fills += opt.cut ? `<path fill-rule="evenodd" fill="${c}" stroke="${c}" stroke-width="${(sw * .75).toFixed(1)}" stroke-linejoin="miter" stroke-miterlimit="3" d="${d}"/>` : `<path fill-rule="evenodd" fill="${c}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" d="${d}"/>`; return; }   /* cut-paper pieces: solid, mostly one colour */
         if (rnd(i) < share) { const c = spots[Math.floor(rnd(i + 7919) * spots.length)], cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length,
             dx = (rnd(i + 31) - .5) * 14, dy = (rnd(i + 57) - .5) * 14;
