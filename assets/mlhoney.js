@@ -37,7 +37,9 @@
     const mode = opt.mode || 'reveal', seed = opt.seed || 7, still = opt.still || mode === 'mix' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     let halls = [], svg = null, lw = 0, lh = 0, lastY = scrollY, budget = 0;
     const build = () => {
-      const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 2 && Math.abs(H - lh) < 2)) return; lw = W; lh = H;
+      const W0 = band.clientWidth, H0 = band.clientHeight; if (!W0 || !H0) return;
+      const fixed = mode === 'mix';   /* the still honeycomb is built once, tall and a little wide, so opening a card (the band grows) never rebuilds or flickers it; only a change of width does */
+      if (fixed ? Math.abs(W0 - lw) < 2 && lh && H0 + 160 < lh : Math.abs(W0 - lw) < 2 && Math.abs(H0 - lh) < 2) return; const PAD = fixed ? 80 : 0, W = W0 + PAD * 2, H = fixed ? Math.max(H0 + PAD * 2 + 600, 2600) : H0; lw = W0; lh = fixed ? H : H0;   /* (rebuilt only if the band ever outgrows it) */
       const R0 = Math.max(84, Math.min(165, W / 8.5)), DX = Math.sqrt(3) * R0, DY = 1.5 * R0, line = Math.max(6, R0 * .075), rr = rand(seed);
       const rows = Math.ceil((H + 2 * R0) / DY) + 1, top = -R0 * .6, eT = line * .6, eB = H - line * .6;   /* rows run past the band; a clean cut across the top and bottom ends them */
       halls = []; let html = '';
@@ -55,7 +57,8 @@
           t: .1 + Math.hypot(x - W / 2, y - H / 2) / Math.hypot(W / 2, H / 2) * 1.05 + R() * .3,   /* slow: some halls are still blue when the scroll ends */ warm: R() < .06 ? BLUE : [GOLD, ORANGE, R() < .5 ? PINK : PURPLE][k], on: null };
         halls.push(h); html += `<g>${paths}</g>`;
       }
-      band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;display:block;overflow:visible">${html}</svg>`;
+      band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px;max-width:none;display:block;overflow:visible;will-change:transform">${html}</svg>`;
+      if (fixed) band.style.overflow = 'hidden';
       svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.fl = h.ps.map(p => { p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; const r = Math.random;   /* every slice rides the breeze on its own */
           return { d: Math.min(.98, Math.max(0, h.d + (r() - .5) * .35)), dist: 200 + r() * 320, dy: (r() - .5) * 180, rot: (r() - .5) * 110 }; }); });
       halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < DX * 1.1));
@@ -73,6 +76,8 @@
     };
     const update = force => {
       if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
+      if (mode === 'mix') { const sv = band.firstElementChild; if (sv && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const p = Math.min(1.4, Math.max(-.4, (vh - r.top) / (vh + Math.min(r.height, vh))));   /* slow drift: the whole honeycomb slides gently as one while the section passes */
+          sv.style.transform = `translate(${((p - .5) * 70).toFixed(1)}px,${((.5 - p) * 60).toFixed(1)}px)`; } lastY = scrollY; return; }
       if (!force && (r.bottom < -200 || r.top > vh + 200)) { lastY = scrollY; return; }
       const enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .7))), exit = Math.min(1, Math.max(0, (vh * .55 - r.bottom) / (vh * .55)));
       for (const h of halls) h.ps.forEach((p, n) => { const q = h.fl[n];
