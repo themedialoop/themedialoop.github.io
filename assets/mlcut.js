@@ -20,7 +20,13 @@
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
     const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m, nx, ny); };
-    const arc = (cx, cy, a0) => { const m = 2; for (let i = 0; i < m; i++) { const a = a0 + Math.PI / 2 * (i + (R() - .5) * .25) / m;   /* the corner taken in two snips, not a smooth curve */ push(cx + r * Math.cos(a), cy + r * Math.sin(a), -Math.cos(a), -Math.sin(a)); } };
+    const arc = (cx, cy, a0) => { let mode = window.mlCorner || 'two'; if (mode === 'mixed') mode = R() < .5 ? 'bevel' : 'curve';
+      const P2 = (a, rr) => push(cx + rr * Math.cos(a), cy + rr * Math.sin(a), -Math.cos(a), -Math.sin(a));
+      if (mode === 'bevel') { P2(a0, r); return; }   /* one diagonal snip */
+      if (mode === 'two' || mode === 'three') { const m = mode === 'two' ? 2 : 3; for (let i = 0; i < m; i++) P2(a0 + Math.PI / 2 * (i + (R() - .5) * .25) / m, r); return; }
+      if (mode === 'curve') { const pw = .6 + R() * .9, b = .1 + R() * .12; for (let i = 0; i < 9; i++) { const t = i / 9; P2(a0 + Math.PI / 2 * t, r * (1 - b * Math.sin(Math.PI * t ** pw))); } return; }   /* one sweep of the scissors, a little lopsided */
+      if (mode === 'flat') { const s0 = [cx + r * Math.cos(a0), cy + r * Math.sin(a0)], s1 = [cx + r * Math.cos(a0 + Math.PI / 2), cy + r * Math.sin(a0 + Math.PI / 2)], f = .45 + R() * .2;   /* a snip with its ends eased: flatter than a curve, softer than a bevel */
+        for (let i = 0; i < 9; i++) { const t = i / 9, a = a0 + Math.PI / 2 * t, ax = cx + r * Math.cos(a), ay = cy + r * Math.sin(a), lx = s0[0] + (s1[0] - s0[0]) * t, ly = s0[1] + (s1[1] - s0[1]) * t; push(lx + (ax - lx) * f, ly + (ay - ly) * f, -Math.cos(a), -Math.sin(a)); } return; } };
     edge(r, 0, w - r, 0, 0, 1); if (r) arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r, -1, 0); if (r) arc(w - r, h - r, 0);
     edge(w - r, h, r, h, 0, -1); if (r) arc(r, h - r, Math.PI / 2); edge(0, h - r, 0, r, 1, 0); if (r) arc(r, r, Math.PI);
     /* scissor strokes: inward depth set at knots every 30-80px, straight between them */

@@ -901,6 +901,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
       <a class="res r-egg" href="https://drive.google.com/drive/folders/1oiKRhQYJuxW4Vn5SB--9bD0lMGeieQBE?usp=sharing" target="_blank" rel="noopener" style="--i:4"><canvas aria-hidden="true"></canvas><span class="r-top"><span class="r-mini" aria-hidden="true">Poster Presentations</span><span class="r-n">05 / 06</span></span><span class="r-name">Poster Presentations</span><span class="r-desc">A few poster presentations to serve as inspiration for others. Less is more here. Posters make for more intimate conversations about your research, so they are very up our alley. Design them to invite conversation. Some of our best connections have come during a poster session.</span><span class="r-go">Open the folder</span></a>
       <a class="res r-gold" href="https://drive.google.com/drive/folders/1Q8nxloq3sJVYmZVH6bLl9iFaxhOrnXH9?usp=sharing" target="_blank" rel="noopener" style="--i:5"><canvas aria-hidden="true"></canvas><span class="r-top"><span class="r-mini" aria-hidden="true">Research Publications</span><span class="r-n">06 / 06</span></span><span class="r-name">Research Publications</span><span class="r-desc">As our little gift, we are trying to get as many preprints posted online as possible. We reformatted them into our style, but the content is identical. We are starting with the harder-to-get articles, like book chapters. You can find them linked to our Research webpage. Email us if you cannot find an article. Never, ever pay for one of our articles.</span><span class="r-go">Open the folder</span></a>
     </div>
+    <div class="res-nav" aria-hidden="false"><button type="button" class="rv-b rv-l" aria-label="Previous resources"><i></i></button><button type="button" class="rv-b rv-r" aria-label="More resources"><i></i></button></div>
   </section>
 </div>
 
@@ -4545,14 +4546,19 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
   grid.querySelectorAll('.ab-pill').forEach(d => new MutationObserver(() => requestAnimationFrame(fit)).observe(d, { attributes: true, attributeFilter: ['open', 'class', 'style'] })); })();
 </script>
 <style>
-/* resource cards on wider screens: the name on the left, the description and its pill on the right, so the card is full side to side */
+/* resource cards on wider screens: a row of tall cards, like the phone ones, that slides side to side (arrows, swipe or drag) */
+.res-nav{display:none}
 @media (min-width:860px){
-  html body #resources .res:not(#_){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:clamp(32px,5vw,80px);align-items:start}
-  html body #resources .res:not(#_) > .r-top{grid-column:1 / -1}
-  html body #resources .res:not(#_) > .r-name{grid-column:1;grid-row:2 / span 2;align-self:start;font-size:clamp(46px,5.6vw,78px) !important;overflow-wrap:normal;min-width:0}
-  html body #resources .res:not(#_) > .r-desc{font-size:clamp(16px,1.25vw,19px) !important}
-  html body #resources .res:not(#_) > .r-desc{grid-column:2;grid-row:2;max-width:46ch !important;margin-top:.5em !important;font-size:clamp(16px,1.25vw,19px);line-height:1.5}
-  html body #resources .res:not(#_) > .r-go{grid-column:2;grid-row:3}
+  html body #resources .res-stack:not(#_){display:flex;gap:clamp(16px,1.6vw,26px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100vw;margin-left:calc(50% - 50vw);padding:14px max(24px,calc(50vw - 50% + 0px)) 18px;scroll-padding-inline:max(24px,calc(50vw - 50%));cursor:grab}
+  html body #resources .res-stack:not(#_)::-webkit-scrollbar{display:none}
+  html body #resources .res-stack.drag:not(#_){cursor:grabbing;scroll-snap-type:none}
+  html body #resources .res-stack.drag a{pointer-events:none}
+  html body #resources .res:not(#_){position:relative !important;top:auto !important;flex:0 0 clamp(330px,27vw,410px);min-height:clamp(500px,66vh,620px);margin:0 !important;scroll-snap-align:start;grid-template-columns:minmax(0,1fr)}
+  html body #resources .res:not(#_) > .r-name{font-size:clamp(34px,2.9vw,48px) !important;overflow-wrap:normal}
+  html body #resources .res:not(#_) .r-mini{visibility:hidden}
+  html body #resources .res:not(#_) > .r-desc{font-size:clamp(15px,1.1vw,17px) !important;line-height:1.5;max-width:none !important}
+  html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
+  html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none}
 }
 </style>
 <style>
@@ -4597,6 +4603,23 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 (() => { const bs = document.querySelectorAll('.rv-b'); bs.forEach((b, j) => { b.style.clipPath = ''; let n = j * 977 + 41; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, q = [R() * 6.3, R() * 6.3, R() * 6.3], pts = [];
   for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283, k = 1 + .07 * Math.sin(2 * t + q[0]) + .045 * Math.sin(3 * t + q[1]) + .02 * Math.sin(5 * t + q[2]); pts.push(`${(50 + 46 * Math.cos(t) * k).toFixed(1)}% ${(50 + 46 * Math.sin(t) * k).toFixed(1)}%`); }
   b.style.borderRadius = '0'; b.style.clipPath = `polygon(${pts.join(',')})`; }); })();
+</script>
+<script>
+/* resource row (wide screens): arrows step one card; drag with the mouse; touch and trackpads swipe natively */
+(() => { const row = document.querySelector('#resources .res-stack'), nav = document.querySelector('#resources .res-nav'); if (!row || !nav) return;
+  const step = () => { const c = row.querySelector('.res'); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 20) : 400; };
+  const l = nav.querySelector('.rv-l'), r = nav.querySelector('.rv-r');
+  const intro = document.querySelector('#resources .res-intro'), pad = () => { if (getComputedStyle(row).display !== 'flex') { row.style.paddingInline = ''; row.style.scrollPaddingInline = ''; return; } const x = Math.max(24, Math.round(intro.getBoundingClientRect().left)) + 'px'; row.style.paddingInline = x; row.style.scrollPaddingInline = x; };   /* the first card lines up with the words above it */
+  pad(); addEventListener('resize', pad);
+  l.addEventListener('click', () => row.scrollBy({ left: -step(), behavior: 'smooth' })); r.addEventListener('click', () => row.scrollBy({ left: step(), behavior: 'smooth' }));
+  const ends = () => { l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4; };
+  row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+  let held = null, moved = 0;
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || getComputedStyle(row).display !== 'flex') return; held = { x: e.clientX, s: row.scrollLeft }; moved = 0; });
+  addEventListener('pointermove', e => { if (!held) return; const dx = e.clientX - held.x; if (Math.abs(dx) > 4 && !row.classList.contains('drag')) row.classList.add('drag'); moved = Math.abs(dx); row.scrollLeft = held.s - dx; });
+  addEventListener('pointerup', () => { if (!held) return; held = null; if (row.classList.contains('drag')) { const sl = row.scrollLeft; row.classList.remove('drag'); row.scrollLeft = sl; } });
+  row.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+  row.addEventListener('dragstart', e => e.preventDefault()); })();
 </script>
 </body>
 </html>
