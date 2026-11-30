@@ -2,7 +2,7 @@
 (() => {
   const BOT = '.pubs li, .r-list li', TOP = '.pubs, .r-year', SEL = BOT + ', ' + TOP, NS = 'http://www.w3.org/2000/svg';
   const css = document.createElement('style');
-  css.textContent = '.pubs li,.r-list li{border-bottom:0 !important;position:relative}.pubs,.r-year{border-top:0 !important;position:relative}.ml-rule{padding:0 !important;margin:0 !important;position:absolute;left:0;bottom:-4px;width:100%;height:8px;pointer-events:none;overflow:visible;display:block}.ml-rule.top{bottom:auto;top:-4px;grid-area:1/1/2/-1;margin:0;justify-self:stretch}';
+  css.textContent = '.pubs li,.r-list li{border-bottom:0 !important;position:relative}.pubs,.r-year{border-top:0 !important;position:relative}.ml-rule{padding:0 !important;margin:0 !important;position:absolute;left:0;bottom:-4px;width:100%;height:8px;pointer-events:none;overflow:visible;display:block}.ml-rule.top{bottom:auto;top:-4px}';
   document.head.append(css);
   const draw = (li, k) => {
     let n = k * 7919 + 13; const R = () => (n = (n * 16807) % 2147483647) / 2147483647;
