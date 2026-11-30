@@ -1,7 +1,7 @@
 /* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
-  const SEL = '.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
+  const SEL = '.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.al,.cf button,body:has(.cf) main.wrap';
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const done = new WeakMap(); let n = 0;
   const cutOne = el => {
@@ -16,6 +16,7 @@
         if (R() < .35) { const t = .25 + R() * .5, d = .6 + R() * J * .4, nx = -(c[1] - b[1]) / lv, ny = (c[0] - b[0]) / lv;   /* inward normal (clockwise walk) */
           pts.push([b[0] + (c[0] - b[0]) * t + nx * d, b[1] + (c[1] - b[1]) * t + ny * d]); } }
       el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
+    r = Math.max(r, Math.min(10, w / 4, h / 4));   /* every corner gets a proper snip: a square corner let the two cut edges cross and leave a spike */
     const pill = false, A = Math.min(3.68, 1.38 + Math.min(w, h) / 60.9);   /* how far a cut may wander inward */
     /* walk the rounded rectangle */
     const P = [], push = (x, y, nx, ny) => P.push([x, y, nx, ny]);
