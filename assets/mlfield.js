@@ -51,7 +51,7 @@
       for (let ky = ky0; ky <= ky1; ky++) for (let kx = kx0; kx <= kx1; kx++) F.s.forEach((p, i) => { const b = F.b[i], dx = kx * F.w, dy = ky * F.h; reps.push([dx || dy ? p.map(([x, y]) => [x + dx, y + dy]) : p, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy], i]); });
       reps.forEach(([p0, b, i]) => {
         if (opt.whole) { const X0 = b[0] * s + ox, X1 = b[2] * s + ox, Y0 = b[1] * s + oy, Y1 = b[3] * s + oy, hgt = Y1 - Y0, mm = 4;   /* whole pieces only: nothing is cut; along the top and bottom a few stick out a little */
-          if (X0 < mm || X1 > W - mm) return; const out = Math.max(mm - Y0, Y1 - (H - mm)); if (out > hgt * .3) return;   /* mostly level: a piece may stick out by up to a third */
+          if (X1 < 0 || X0 > W) return;   /* the sides may run off the screen */ const out = Math.max(mm - Y0, Y1 - (H - mm)); if (out > hgt * .3) return;   /* mostly level: a piece may stick out by up to a third */
           let p = p0.map(([x, y]) => [x * s + ox, y * s + oy]); body(p, i); return; }
         if ((!opt.level && !(b[1] * s + oy > m && b[3] * s + oy < H - m)) || b[2] * s + ox < m || b[0] * s + ox > W - m || b[3] * s + oy < m || b[1] * s + oy > H - m) return;   /* top and bottom: whole shapes only, unless the band is cut level */
         let p = p0.map(([x, y]) => [x * s + ox, y * s + oy]);

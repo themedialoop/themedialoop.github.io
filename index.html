@@ -797,7 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=7"></script>
-<script src="assets/mlfield.js?v=13"></script>
+<script src="assets/mlfield.js?v=14"></script>
 <script src="assets/mlcut.js?v=14" defer></script>
 <script src="assets/mlrule.js?v=5" defer></script>
 <style>
@@ -4633,9 +4633,11 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 /* sections are a little sticky: when you stop scrolling with a section's top near the top of the screen, it settles into place and fills the screen */
 (() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const secs = [...document.querySelectorAll('#about, #people, #events, #publications, #resources, #contact')].filter(e => !e.hidden); if (!secs.length) return;
-  let t = 0, busy = false, touching = false;
+  let t = 0, busy = false, touching = false, input = 0, quiet = 0;
+  ['wheel', 'touchmove', 'keydown'].forEach(e => addEventListener(e, () => input = performance.now(), { passive: true }));   /* only settle after the reader scrolled themselves, never after the page moved on its own */
+  document.addEventListener('toggle', () => quiet = performance.now(), true); document.addEventListener('click', () => quiet = performance.now(), true);   /* opening a card scrolls the page: leave it alone */
   addEventListener('touchstart', () => touching = true, { passive: true }); addEventListener('touchend', () => { touching = false; clearTimeout(t); t = setTimeout(settle, 220); }, { passive: true });
-  function settle() { const R = document.documentElement; if (busy || touching || R.classList.contains('st-lock') || window.mlRabbitCovers) return;
+  function settle() { const R = document.documentElement, now = performance.now(); if (now - input > 1200 || now - quiet < 2000 || busy || touching || R.classList.contains('st-lock') || window.mlRabbitCovers) return;
     const near = innerHeight * .25; let best = null;
     for (const s of secs) { const top = s.getBoundingClientRect().top; if (Math.abs(top) < near && Math.abs(top) > 3 && (!best || Math.abs(top) < Math.abs(best.top))) best = { top }; }
     if (!best) return; busy = true; scrollBy({ top: best.top, behavior: 'smooth' }); setTimeout(() => busy = false, 800); }
