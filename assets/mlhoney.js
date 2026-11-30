@@ -74,12 +74,17 @@ window.mlPop = svg => {
           let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (u > .7) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
           return out.every(q => area(q) > A0 * .14) ? out : [p]; };
         if (fixed && !cell.sq && ((cell.i * 3 + cell.j * 5) % 8 + 8) % 8 === 0) {   /* one hall in eight, spread evenly, nests Netsch's figures: octagon, square, hexagon, and at the heart medialoop's o; cream gaps between */
-          const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, s1 = a * .6, s2 = s1 - line, r2 = s2 * .86, r3 = r2 - line, r4 = (r3 * Math.cos(Math.PI / 6)) * .72, r5 = r4 - line * .85;
-          const sqP = h0 => [[x - h0, y - h0], [x + h0, y - h0], [x + h0, y + h0], [x - h0, y + h0]], hxP = r => [0, 1, 2, 3, 4, 5].map(k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)]);
+          const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
+          let inner = o;
+          for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
+          const r2 = (a - line * .7) / (Math.cos(Math.PI / 3) + Math.sin(Math.PI / 3));
+          for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3, nx = Math.cos(th), ny = Math.sin(th); const [inn, out] = split(inner, nx, ny, nx * x + ny * y + r2 * Math.cos(Math.PI / 6), line); if (out) pcs.push(out); inner = inn; }
+          const r4 = r2 * Math.cos(Math.PI / 6) * .62, r5 = r4 - line * .85;
           const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
-          paths += `<path fill-rule="evenodd" d="${sc(o)} ${sc(sqP(s1))}"/><path fill-rule="evenodd" d="${sc(sqP(s2))} ${sc(hxP(r2))}"/><path fill-rule="evenodd" d="${sc(hxP(r3))} ${blob(r4)}"/><path fill-rule="evenodd" d="${blob(r5)} ${oHole}"/>`; np += 4;
+          for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 3) { paths += `<path d="${sc(p)}"/>`; np++; }
+          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${blob(r4)}"/><path fill-rule="evenodd" d="${blob(r5)} ${oHole}"/>`; np += 2;
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
