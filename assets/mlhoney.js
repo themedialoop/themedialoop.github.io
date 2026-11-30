@@ -88,7 +88,7 @@ window.mlPop = svg => {
             const c = (sx * x + sy * y + a2) * S2, q = clip(clip(clip(o, -sx, 0, -(sx * x + line / 2)), 0, -sy, -(sy * y + line / 2)), -sx * S2, -sy * S2, -(c + line / 2));
             if (q.length >= 3) pcs.push(q); inner = clip(inner, sx * S2, sy * S2, c - line / 2); }
           const dO = (a2 - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
-          const r4 = (dO - line * .5) * .94, rD = r4 * .98, tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [(u * ct - v * st) * rD, (u * st + v * ct) * rD]);   /* the old ring, unchanged */
+          const r4 = (dO - line * .5) * .94, rD = r4 * .98, tr0 = R() * Math.PI * 2, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [(u * ct - v * st) * rD, (u * st + v * ct) * rD]);   /* the old ring, unchanged */
           const reach = (nx, ny) => Math.max(...rot.map(([u, v]) => nx * u + ny * v));   /* how far the ring reaches toward each side */
           for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, reach(nx, ny) + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
