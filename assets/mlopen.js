@@ -174,7 +174,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1'; cv.className = 'mo-sky'; pg.insertBefore(cv, art); art.style.display = 'none';
   const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
   /* the shapes, each a Path2D with its centre and radius */
-  const T = { dot: [], ring: [], hex: [], plan: [], oct: [] }, tpl = (d, rule = 'nonzero', cx = 0, cy = 0, Rr = 100) => ({ p: new Path2D(d), rule, cx, cy, R: Rr });
+  const T = { dot: [], ring: [], hex: [], plan: [], oct: [], octO: [], sqO: [] }, tpl = (d, rule = 'nonzero', cx = 0, cy = 0, Rr = 100) => ({ p: new Path2D(d), rule, cx, cy, R: Rr });
   for (let k = 0; k < 14; k++) { T.dot.push(tpl(blobD(0, 0, 100))); T.ring.push(tpl(blobD(0, 0, 100) + ' ' + mlHoleSVG(k % 3, 100, 0, 0), 'evenodd')); }
   const ID0 = IDOT_PTS, ic = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - ic[0], y - ic[1]))), ID = ID0.map(([x, y]) => [(x - ic[0]) / isz, (y - ic[1]) / isz]);
   const per = p => { let s = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; };
@@ -183,8 +183,12 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     else if (iso > .62) T.plan.push(tpl(cutD(p, .6))); }
   /* the octagons, taken straight from the page's own octagon pattern so their cuts are the same */
   await new Promise(res => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-4000px;top:0;width:1300px;height:900px'; document.body.append(d); mlHoney(d, { mode: 'mix', seed: 41, size: () => 120, keep: () => true });
-    setTimeout(() => { d.querySelectorAll('svg g').forEach(gr => { if (gr.querySelector('g')) return; if (gr.querySelector('mask,clipPath')) return; const ps = [...gr.querySelectorAll('path')].filter(p => p.getAttribute('fill') !== '#000' && !p.closest('mask,clipPath,defs')); if (ps.length < 3) return; const b = gr.getBBox(); if (b.width < 100 || Math.abs(b.width - b.height) > b.width * .08) return;
-      T.oct.push(tpl(ps.map(p => p.getAttribute('d')).join(' '), 'nonzero', b.x + b.width / 2, b.y + b.height / 2, b.width / 2)); }); d.remove(); res(); }, 500); });
+    setTimeout(() => { const circ = c => { const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'), r = +c.getAttribute('r'); return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; };
+      d.querySelectorAll('svg g').forEach(gr => { if (gr.querySelector('g')) return; const masked = !!gr.querySelector('mask'); if (gr.querySelector('clipPath')) return;
+        const ps = [...gr.querySelectorAll('path')].filter(p => p.getAttribute('fill') !== '#000' && !p.closest('mask,clipPath,defs')); if (!ps.length) return; const bs = ps.map(p => p.getBBox()), x0 = Math.min(...bs.map(q => q.x)), y0 = Math.min(...bs.map(q => q.y)), x1 = Math.max(...bs.map(q => q.x + q.width)), y1 = Math.max(...bs.map(q => q.y + q.height)), b = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };   /* measured from what shows, not the mask */
+        if (Math.abs(b.width - b.height) > b.width * .1) return; const big = ps.length >= 4; if (big ? false : !masked) return;   /* whole octagons, and the small squares that hold an o */
+        const D = ps.map(p => { let dd = p.getAttribute('d'); const m = p.getAttribute('mask'); if (m) { const mk = gr.querySelector(m.slice(4, -1).replace(/^#?/, '#')); if (mk) mk.querySelectorAll('[fill="#000"]').forEach(h => { dd += ' ' + (h.tagName === 'circle' ? circ(h) : h.getAttribute('d')); }); } return dd; }).join(' ');   /* the o is cut out with its mask: here the hole joins the path */
+        (masked ? (big ? T.octO : T.sqO) : T.oct).push(tpl(D, 'evenodd', b.x + b.width / 2, b.y + b.height / 2, b.width / 2)); }); d.remove(); res(); }, 500); });
   /* colours: mostly blue, then gold, a sprinkle of the rest; the plan's rooms keep their colours */
   const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
   /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
@@ -195,7 +199,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   for (let n = 0; n < 30000; n++) { const tot = cnt.dots + cnt.hex + cnt.other + 1e-9, wts = Object.keys(tgt).map(k => [k, Math.max(.03, tgt[k] - cnt[k] / tot)]), sw = wts.reduce((a, [, w]) => a + w, 0); let u = R() * sw, grp = 'dots'; for (const [k, w] of wts) { if ((u -= w) < 0) { grp = k; break; } }   /* shares by area covered, chosen at random toward whichever is behind */
     const kind = grp === 'dots' ? (R() < .45 ? 'ring' : 'dot') : grp === 'hex' ? 'hex' : (R() < .5 ? 'oct' : 'plan'), [s0, s1] = SZ[kind];
     const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
-    if (near(x, y, b)) continue; cnt[grp] += b * b; const t = pick(T[kind]);
+    if (near(x, y, b)) continue; cnt[grp] += b * b; const t = kind === 'oct' ? (() => { const u = R(); return pick(u < .62 && T.octO.length ? T.octO : u < .85 && T.sqO.length ? T.sqO : T.oct.length ? T.oct : T.octO); })() : pick(T[kind]);
     items.push({ x, y, b, t, kind, rot: kind === 'oct' ? Math.floor(R() * 4) * Math.PI / 2 : R() * TAU, spin: kind === 'oct' ? 0 : J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
   /* the logo's clear space; shapes fade in as they come out from behind it */
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
