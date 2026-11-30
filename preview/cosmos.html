@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>medialoop — ten opening screens</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&family=Fira+Sans:ital,wght@0,300;0,400;1,300;1,400&display=swap">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif}
 #pg{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
@@ -17,10 +17,16 @@ nav{position:fixed;left:50%;bottom:12px;translate:-50% 0;z-index:9;display:flex;
 nav a{color:#2c5494;text-decoration:none;padding:4px 8px;border-radius:6px}
 nav a.on{background:#2c5494;color:#f2eedd}
 .clean nav{display:none}
+.note{position:absolute;z-index:4;color:#f2eedd;animation:float 9s ease-in-out infinite;transform-origin:50% 50%}
+.note svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.note p{position:relative;margin:0;font-family:'Fira Sans',Inter,sans-serif;font-weight:300;font-size:clamp(17px,1.5vw,23px);line-height:1.5;letter-spacing:.003em}
+.note em{font-style:italic;font-weight:400}
+@keyframes float{0%,100%{translate:0 0;rotate:-.25deg}50%{translate:0 -5px;rotate:.2deg}}
+@media (prefers-reduced-motion:reduce){.note{animation:none}}
 </style></head><body>
 <div id="pg"><svg id="art" aria-hidden="true"></svg></div>
 <script src="../assets/mlhole.js"></script>
-<script src="../assets/mlhoney.js?v=53"></script>
+<script src="../assets/mlhoney.js?v=54"></script>
 <script>
 /* ============================================================================================
    Ten opening screens for medialoop. Three objects only — the dot, Netsch's sliced octagon,
@@ -49,7 +55,7 @@ const el = (tag, at, parent = art) => { const e = document.createElementNS(NS, t
 const cutD = (p, j = 1.2) => { let d = ''; const n = p.length; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; d += (i ? 'L' : 'M') + (a[0] + J(j)).toFixed(1) + ' ' + (a[1] + J(j)).toFixed(1);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 70) { const t = .4 + R() * .2, w = J(j * 1.1); d += 'L' + (a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * w).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * w).toFixed(1); } } return d + 'Z'; };
 const shape = (p, fill, j, extra = {}) => p.length >= 3 ? el('path', { d: cutD(p, j == null ? Math.min(1.4, Math.sqrt(area(p)) * .02) : j), fill, ...extra }) : null;
-const blobD = (x, y, r, rot = R() * TAU, wob = .05) => { const q = [R() * TAU, R() * TAU, R() * TAU]; let d = ''; for (let k = 0; k < 30; k++) { const a = k / 30 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(a + rot) * r * m).toFixed(1) + ' ' + (y + Math.sin(a + rot) * r * m).toFixed(1); } return d + 'Z'; };
+const blobD = (x, y, r, rot = R() * TAU, wob = .025) => { const q = [R() * TAU, R() * TAU, R() * TAU]; let d = ''; for (let k = 0; k < 64; k++) { const a = k / 64 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(a + rot) * r * m).toFixed(1) + ' ' + (y + Math.sin(a + rot) * r * m).toFixed(1); } return d + 'Z'; };
 const dot = (x, y, r, fill, extra = {}) => el('path', { d: blobD(x, y, r), fill, ...extra });
 const ringDot = (x, y, r, fill) => el('path', { d: blobD(x, y, r) + (window.mlHoleSVG ? ' ' + mlHoleSVG(Math.floor(R() * 3), r, x, y) : ''), fill, 'fill-rule': 'evenodd' });
 const line = (pts, stroke, w = 1, op = 1, extra = {}) => el('path', { d: 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), fill: 'none', stroke, 'stroke-width': w, opacity: op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra });
@@ -88,7 +94,7 @@ const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4
 let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
 const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['gezellig', C.teal], ['nifty', C.pink]];
 async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
-  LY = y; const svg = (await (await fetch('../assets/medialoop-wordmark.svg')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
+  LY = y; const svg = (await (await fetch('../assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
   const t = document.createElement('div'); t.className = 'tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">gezellig</span> communication research collective'; m.append(t);
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
@@ -131,7 +137,16 @@ const OPTIONS = {
 
 /* 2 · INFINITY ROOM — Kusama: the floor plan is the hidden lattice. Every cell holds one dot; dots swell from nothing at the logo to
    filling their cells at the edges, where the plan itself appears. Five cells hold a sliced octagon instead. Scale gradient, one colour. */
-2: { name: 'Infinity room', async run() { bg(C.cream); await masthead();
+2: { name: 'Infinity room', async run() { bg(C.cream); cardSpace(); await masthead();
+  /* the note: a blue sheet floating under the logo, its four edges cut a little off true, corners softly rounded */
+  { const n = document.createElement('div'); n.className = 'note'; const pad = M ? 26 : 48; n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${pad}px ${pad + 4}px ${pad + 6}px;box-sizing:border-box`;
+    n.innerHTML = '<svg aria-hidden="true"><path fill="#2c5494"/></svg><p>We fancy ourselves a cozy <em>research boutique</em> of scholars specializing in the entanglements of media, communication technology, and human behavior. Our orientation says the most worthwhile research strives for <em>validity and precision</em> without sacrificing <em>warmth, personality, and va-va-voom.</em></p>';
+    pg.append(n); const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
+    const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]], rc = 10;   /* top edge rising, right side bowing out, bottom tipping */
+    let d = ''; const C8 = [0, 2, 4, 6];
+    for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
+        const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.join(' ') + 'Q' + p.join(' ') + ' ' + p2.join(' '); } else d += 'L' + p.join(' '); }
+    n.querySelector('path').setAttribute('d', d + 'Z'); }; cut(); await document.fonts.ready; cut(); }
   /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
      self-similar (one ring of shapes, repeated at every power of Z), so scaling it by Z brings it back to itself: the flight loops
      forever, and because everything scales together, shapes that never touched never will. */
@@ -162,11 +177,12 @@ const OPTIONS = {
     if (near(x, y, b)) continue; cnt[grp] += b * b; const t = pick(T[kind]);
     items.push({ x, y, b, t, kind, rot: kind === 'oct' ? Math.floor(R() * 4) * Math.PI / 2 : R() * TAU, spin: kind === 'oct' ? 0 : J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
   /* the logo's clear space; shapes fade in as they come out from behind it */
-  const zd = (x, y) => { const pad = 18, x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad; return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); };
+  const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
+  const zd = (x, y) => { const r = Math.hypot((x - ex) / ax, (y - ey) / ay), oval = (r - 1) * Math.min(ax, ay) * 1.15, pc = 22, card = Math.hypot(Math.max(CARD.x - pc - x, 0, x - CARD.x - CARD.w - pc), Math.max(CARD.y - pc - y, 0, y - CARD.y - CARD.h - pc)); return Math.min(oval, card); };
   const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frame = now => { const t = still ? 0 : now / 1000, s = (t / PERIOD) % 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s); for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
-      if (zd(x, y) < b) continue; const a = 1; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+      if (zd(x, y) < b * .9) continue; const a = 1; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame); } },
@@ -228,7 +244,7 @@ const OPTIONS = {
     if (kind === 'dot') dot(x, y0, s, c); else if (kind === 'ring') ringDot(x, y0, s, c);
     else if (kind === 'oct') drawOct(x, y0, s, R() * .6, c, c === 'netsch' ? [C.pink, C.pink, C.pink, C.pink, C.teal, C.teal, C.teal, C.teal, C.pink] : [C.teal, C.blue, C.teal, C.blue], { dotColor: C.blue });
     else if (kind === 'plan') shape(xf(PL[k * 3], x, y0, s * 1.3, R()), c);
-    else if (kind === 'saturn') { dot(x, y0, s, c); for (let i = 0; i < 34; i++) { const a = i / 34 * TAU; dot(x + Math.cos(a) * s * 2.1, y0 + Math.sin(a) * s * .5, 1.6, C.gold); } } });
+    else if (kind === 'saturn') { dot(x, y0, s, c); for (let i = 0; i < 64; i++) { const a = i / 64 * TAU; dot(x + Math.cos(a) * s * 2.1, y0 + Math.sin(a) * s * .5, 1.6, C.gold); } } });
   for (let i = 0; i < 60; i++) { const x = R() * W, y = R() * (y0 - 40), r = .9 + R() ** 3 * 3; if (!free(x, y, r, 18)) continue; take(x, y, r); dot(x, y, r, pick([C.blue, C.gold, C.pink])); } } },
 
 /* 7 · ICARUS — after Matisse's Jazz: a blue panel with Netsch's corners holds the logo reversed out in cream; its stars are bursts
@@ -294,5 +310,5 @@ const twinkle = (share = .4) => [...art.querySelectorAll('path')].forEach(p => {
 /* switcher */
 const nav = document.createElement('nav'); nav.innerHTML = Object.keys(OPTIONS).map(k => `<a href="?v=${k}" class="${+k === V ? 'on' : ''}" title="${OPTIONS[k].name}">${k}</a>`).join(''); document.body.append(nav);
 document.title = `medialoop — ${V}. ${OPTIONS[V].name}`;
-(async () => { const t = await (await fetch('../assets/mlfield.js')).text(); F = JSON.parse(t.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('../assets/mlhoney.js?v=53')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]); await OPTIONS[V].run(); document.body.dataset.ready = 1; })();
+(async () => { const t = await (await fetch('../assets/mlfield.js')).text(); F = JSON.parse(t.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('../assets/mlhoney.js?v=54')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]); await OPTIONS[V].run(); document.body.dataset.ready = 1; })();
 </script></body></html>
