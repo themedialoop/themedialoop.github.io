@@ -66,6 +66,17 @@
           fills += `<path fill="${c}" d="M${p.map(q => (cx + (q[0] - cx) * .9 + dx).toFixed(1) + ' ' + (cy + (q[1] - cy) * .9 + dy).toFixed(1)).join('L')}Z"/>`; }   /* a spot of colour, a touch off the line */
         lines += `<path d="${d}"/>`; });
       svg.innerHTML = (opt.cut ? '<defs><filter id="gouache" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9 .35" numOctaves="3" seed="4" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .62" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="paint"/><feBlend in="paint" in2="SourceGraphic" mode="multiply"/></filter></defs><g filter="url(#gouache)">' : '<g>') + fills + '</g>' + (opt.solid ? '' : `<g fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${lines}</g>`); };
-    fit(); new ResizeObserver(fit).observe(band); return { fit };
+    /* breeze: on the way in each piece drifts in from the left, a little turned, and settles; then every piece circles slowly in place */
+    let P = [], vis = false, raf = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const prep = () => { P = [...svg.querySelectorAll('path')].map((el, k) => { const b = el.getBBox(), W = band.clientWidth || 1;
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center'; el.style.willChange = 'transform,opacity';
+      return { el, d: Math.min(.95, (b.x + b.width / 2) / W * .6 + rnd(k + 501) * .35), dist: 40 + rnd(k + 503) * 60, dy: (rnd(k + 507) - .5) * 40, rot: (rnd(k + 509) - .5) * 24,
+        R: 2.5 + rnd(k + 511) * 3.5, w: 6.283 / (14 + rnd(k + 513) * 10) * (rnd(k + 517) < .5 ? -1 : 1), ph: rnd(k + 519) * 6.283 }; }); };
+    const tick = now => { raf = 0; if (!P.length) prep(); const r = band.getBoundingClientRect(), vh = innerHeight, t = now / 1000, enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .75)));
+      for (const q of P) { const e = ease((enter * 1.45 - q.d) / .45), a = 1 - e, cx = Math.cos(t * q.w + q.ph) * q.R, cy = Math.sin(t * q.w + q.ph) * q.R;
+        q.el.style.transform = `translate(${(cx - a * q.dist).toFixed(1)}px,${(cy + a * q.dy).toFixed(1)}px) rotate(${(a * q.rot).toFixed(1)}deg)`; q.el.style.opacity = e.toFixed(3); }
+      if (vis) raf = requestAnimationFrame(tick); };
+    if (opt.breeze && !reduce) { new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '100px 0px' }).observe(band); }
+    fit(); new ResizeObserver(() => { fit(); P = []; }).observe(band); return { fit };
   };
 })();
