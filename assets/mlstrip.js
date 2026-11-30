@@ -23,10 +23,9 @@ html,body{overflow-x:clip}`;
   const cut = () => [...document.querySelectorAll('.pubs li > a, .r-list li > a')].forEach((a, i) => {
     if (!a.style.getPropertyValue('--hl')) { const c = P[i % P.length]; a.style.setProperty('--hl', c); if (c === '#e7aa4d') a.classList.add('hl-gold'); }
     if (a.dataset.cut) return; a.dataset.cut = 1;
-    const r = () => Math.random(), edge = (y0, y1) => {   /* one edge, cut by hand: a few long scissor strokes, each a little off line, now and then a small snip */
-      const o = []; let u = 0; while (u < 1) { const y = y0 + (y1 - y0) * u + (r() - .5) * 5; o.push([u, Math.max(0, y)]);
-        if (r() < .22) { const w = .006 + r() * .01; o.push([Math.min(1, u + w * .5), Math.max(0, y + 3 + r() * 4)]); o.push([Math.min(1, u + w), Math.max(0, y + (r() - .5) * 2)]); u += w; }
-        u += .05 + r() * .09; } o.push([1, Math.max(0, y1 + (r() - .5) * 5)]); return o; };
+    const r = () => Math.random(), edge = (y0, y1) => {   /* one edge, cut by hand like Matisse: long scissor strokes, each a little off line, so it is never quite straight; no nicks */
+      const o = []; let u = 0, d = 0; while (u < 1) { d = d * .5 + (r() - .5) * 3.2; o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += .07 + r() * .12; }
+      o.push([1, Math.max(0, y1 + d * .5)]); return o; };
     const top = edge(2 + r() * 5, 2 + r() * 5).map(([u, y]) => `${(u * 100).toFixed(2)}% ${y.toFixed(1)}px`), bot = edge(2 + r() * 5, 2 + r() * 5).reverse().map(([u, y]) => `${(u * 100).toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
     a.style.setProperty('--tilt', ((r() < .5 ? -1 : 1) * (.45 + r() * .5)).toFixed(2) + 'deg');
     if (a.closest('.r-list')) {   /* on the research page the strip's left end shows too: cut by hand like the rest, its corners snipped off */
