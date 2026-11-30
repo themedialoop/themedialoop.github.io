@@ -4654,5 +4654,10 @@ html body .ap-stripes:not(#_){overflow:visible}
 (() => { const ev = document.getElementById('events'); if (!ev || !window.mlField) return; const f = document.createElement('div'); f.className = 'ev-field'; f.setAttribute('aria-hidden', 'true'); ev.prepend(f);
   mlField(f, { solid: true, whole: true, settle: true, rings: .6, color: '#e7aa4d', spots: [], share: 0, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); })();
 </script>
+<style>
+/* the Apply card settles into place like the paper behind it: a touch larger and see-through, then pressed down */
+html body .apply.rv:not(#_){translate:0 0 !important;scale:1.05;transition:opacity .45s ease, scale .55s cubic-bezier(.2,.7,.2,1) !important}
+html body .apply.rv.in:not(#_){scale:1}
+</style>
 </body>
 </html>
