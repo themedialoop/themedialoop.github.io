@@ -223,6 +223,13 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c);
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
+  /* grab the field and turn it round the logo, in the way it already turns, to see more of it; let go and it eases back to its own slow pace */
+  const SPIN = { a: 0, v: 0, held: false, last: 0 }; cv.style.cursor = 'grab'; cv.style.touchAction = 'pan-y';
+  const ang = e => { const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - oy, e.clientX - r.left - ox); };
+  cv.addEventListener('pointerdown', e => { if (e.button || (LAND && BANG == null)) return; SPIN.held = true; SPIN.last = ang(e); SPIN.v = 0; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { if (!SPIN.held) return; const a = ang(e); let d = a - SPIN.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; SPIN.last = a; SPIN.a += d; SPIN.v = d; });
+  const letGo = () => { SPIN.held = false; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+  const coast = () => { if (!SPIN.held) { SPIN.a += SPIN.v; SPIN.v *= .95; } requestAnimationFrame(coast); }; coast();
   const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
     const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
@@ -231,7 +238,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     /* calmer ways to move (?calm=1..4): 1 the same flight, four times slower; 2 nothing flies, the shapes only breathe; 3 still, leaning gently
        away from the pointer; 4 the whole field turns very slowly round the logo, like a galaxy */
     const t = still ? 0 : now / 1000, s = CALM === 1 ? ((t / 4 + burst) / PERIOD) % 1 : CALM >= 2 ? ((burst + 6) / PERIOD) % 1 : ((t + burst) / PERIOD) % 1;
-    const rot = CALM === 4 || CALM === 5 ? t * .012 : 0, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
+    const rot = (CALM === 4 || CALM === 5 ? t * .012 : 0) + SPIN.a, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const ux = it.x * cr - it.y * sr, uy = it.x * sr + it.y * cr, dep = Math.min(1, it.b * f / 40), x = ox + ux * f * spread - PX * dep * 18, y = oy + uy * f * spread - PY * dep * 18; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
       { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw && CALM !== 1 && CALM !== 4) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
@@ -240,6 +247,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=64')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=65')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };

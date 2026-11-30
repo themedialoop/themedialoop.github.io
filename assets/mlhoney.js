@@ -161,8 +161,12 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       else halls.forEach(h => h.g.style.fill = BLUE);
       update(true);
     };
+    if (mode === 'mix' && !opt.keep && opt.grab !== false) { band.style.pointerEvents = 'auto'; band.style.cursor = 'grab'; band.style.touchAction = 'pan-y'; const G = band._g = { held: false, x: 0 };
+      band.addEventListener('pointerdown', e => { if (e.button) return; G.held = true; G.x = e.clientX; band._v = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
+      band.addEventListener('pointermove', e => { if (!G.held) return; const d = e.clientX - G.x; G.x = e.clientX; band._dx = (band._dx || 0) + d; band._v = d * .6; });
+      const up = () => { G.held = false; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up); }   /* grab the river and pull it sideways to see more of it */
     const drift = { p: .5, on: false, raf: 0, tick: now => { drift.raf = 0; const sv = band.firstElementChild; if (!sv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const t = now / 1000, x = flowW ? -((t * 16) % flowW) : 0;   /* a river: the whole field flows slowly sideways, on and on, rising and falling a little like water */
+        const t = now / 1000; if (!band._g || !band._g.held) { band._dx = (band._dx || 0) + (band._v || 0); band._v = (band._v || 0) * .94; } const x = flowW ? -((((t * 16 - (band._dx || 0)) % flowW) + flowW) % flowW) : 0;   /* (grab it and pull it along: it carries on from where you leave it) */   /* a river: the whole field flows slowly sideways, on and on, rising and falling a little like water */
         sv.style.transform = `translate(${x.toFixed(1)}px,${(Math.sin(t * .21) * 9 + Math.sin(t * .53 + 1) * 4).toFixed(1)}px)`;
         if (drift.on) drift.raf = requestAnimationFrame(drift.tick); } };
     const update = force => {
