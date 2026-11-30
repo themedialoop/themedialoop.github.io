@@ -180,12 +180,16 @@ const OPTIONS = {
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
   const zd = (x, y) => { const r = Math.hypot((x - ex) / ax, (y - ey) / ay), oval = (r - 1) * Math.min(ax, ay) * 1.15, pc = 22, card = Math.hypot(Math.max(CARD.x - pc - x, 0, x - CARD.x - CARD.w - pc), Math.max(CARD.y - pc - y, 0, y - CARD.y - CARD.h - pc)); return Math.min(oval, card); };
   const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frame = now => { const t = still ? 0 : now / 1000, s = (t / PERIOD) % 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s); for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
-      if (zd(x, y) < b * .9) continue; const a = 1; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+  const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
+    const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
+    const t = still ? 0 : now / 1000, s = ((t + burst) / PERIOD) % 1;
+    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
+      if (zd(x, y) < b * .9) continue; const a = fade; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
-  requestAnimationFrame(frame); } },
+  requestAnimationFrame(frame);
+  if (LAND) landing(); } },
 
 3: { name: 'Night chart', async run() { bg(C.navy); await masthead(C.cream, C.gold, WORDS.map(([w, c]) => [w, c === C.purple ? '#c49ad0' : c === C.teal ? '#7cc6c0' : c]));
   planTiles(M ? .7 : .95, 0, 0, p => el('path', { d: cutD(p, .3), fill: 'none', stroke: C.cream, 'stroke-width': .8, opacity: .085 }));
@@ -307,6 +311,51 @@ const OPTIONS = {
 
 /* twinkle: a share of the small things breathe in and out, each to its own beat */
 const twinkle = (share = .4) => [...art.querySelectorAll('path')].forEach(p => { if (R() > share) return; const b = p.getBBox(); if (b.width > S * .09) return; p.classList.add('tw'); p.style.setProperty('--d', (2.4 + R() * 3.2).toFixed(2) + 's'); p.style.setProperty('--l', (-R() * 6).toFixed(2) + 's'); });
+/* ---------- the blue landing: tag line, a gold dot with an arrow; the dot flies up into the i of medialoop, the blue gathers into
+   it, and on landing the page bursts out round the logo ---------- */
+const LAND = Q.has('land'); let BANG = null;
+async function landing() {
+  const mast = pg.querySelector('.mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.tag'), note = pg.querySelector('.note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const idot = [...wm.querySelectorAll('path')].find(p => p.getAttribute('fill') === C.gold) || wm.querySelectorAll('path')[1], ir = idot.getBoundingClientRect(), bb = idot.getBBox(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
+  const blue = document.createElement('div'); blue.style.cssText = `position:fixed;inset:0;z-index:5;background:${C.blue}`; pg.append(blue);
+  /* the tag line, cream on the blue, in the middle of the screen; it will glide up into its place under the logo */
+  const tr = tag.getBoundingClientRect(), dx = W / 2 - (tr.left + tr.width / 2), dy = H * .46 - (tr.top + tr.height / 2), big = Math.min((W * (M ? .86 : .5)) / tr.width, M ? 1.5 : 2.2);
+  mast.style.zIndex = 6; idot.style.opacity = 0; [...wm.querySelectorAll('path')].forEach(p => { if (p !== idot) p.style.opacity = 0; });
+  tag.style.transformOrigin = '50% 50%'; tag.style.transform = `translate(${dx}px,${dy}px) scale(${big})`; tag.style.color = C.cream;
+  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold }, keep = new MutationObserver(() => { if (!BANG) wd.style.color = onBlue[wd.style.color] || onBlue[rgb2hex(wd.style.color)] || C.gold; });
+  keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
+  if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
+  /* the cue: the gold dot (the i-dot itself, grown big) with a blue arrow, breathing at the foot of the screen */
+  const cs = M ? 84 : 108, cx = W / 2, cy = H - (M ? 92 : 110), k0 = cs / Math.max(bb.width, bb.height);
+  const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:fixed;z-index:7;left:${tx - ir.width / 2}px;top:${ty - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
+  fly.innerHTML = `<path d="${idot.getAttribute('d')}" fill="${C.gold}"/>`; pg.append(fly);
+  const arrow = document.createElement('div'); arrow.style.cssText = `position:fixed;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
+  arrow.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; pg.append(arrow);
+  const cueK = cs / ir.width, place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
+  fly.style.transform = place(cx, cy, cueK, 28);
+  const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 28) }, { transform: place(cx, cy - 6, cueK * 1.06, 24) }, { transform: place(cx, cy, cueK, 28) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  let go = false; const start = async () => { if (go) return; go = true; removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
+    breathe && breathe.cancel(); arrB && arrB.cancel(); const D = still ? 1 : 1450;
+    arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+    /* the flight: up and out to one side, then down into the i, shrinking and turning to rest */
+    const sx = cx + (M ? W * .28 : W * .16), sy = H * .2;
+    const fl = fly.animate([{ transform: place(cx, cy, cueK, 28), offset: 0 }, { transform: place(cx + (sx - cx) * .55, cy - (cy - sy) * .7, cueK * .8, 140), offset: .42 }, { transform: place(sx, sy, cueK * .45, 260), offset: .7 }, { transform: place(tx, ty, 1, 360), offset: 1 }],
+      { duration: D, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    /* the blue gathers into the landing spot as the dot comes down */
+    const far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty)) * 1.05;
+    blue.animate([{ clipPath: `circle(${far}px at ${tx}px ${ty}px)` }, { clipPath: `circle(${far}px at ${tx}px ${ty}px)`, offset: .3 }, { clipPath: `circle(0px at ${tx}px ${ty}px)` }], { duration: D, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+    tag.animate([{ transform: `translate(${dx}px,${dy}px) scale(${big})`, color: C.cream }, { transform: `translate(${dx}px,${dy}px) scale(${big})`, color: C.cream, offset: .35 }, { color: C.cream, offset: .7 }, { transform: 'none', color: C.blue }], { duration: D, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    [...wm.querySelectorAll('path')].forEach(p => { if (p !== idot) p.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: D, fill: 'forwards' }); });
+    await fl.finished;
+    /* landed: a small squash, the real i-dot takes over, and the page bursts out */
+    idot.style.opacity = 1; fly.remove(); blue.remove(); keep.disconnect(); tag.style.transform = ''; tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
+    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.28,.78)' }, { transform: 'scale(.9,1.12)', offset: .45 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); }
+    BANG = performance.now();
+    if (note) setTimeout(() => { note.style.opacity = 1; note.style.translate = '0 0'; }, still ? 0 : 520); };
+  fly.addEventListener('click', start); addEventListener('wheel', start, { passive: true }); addEventListener('keydown', start); addEventListener('touchmove', start, { passive: true });
+  if (still) start(); else setTimeout(start, 6500); }
+const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 /* switcher */
 const nav = document.createElement('nav'); nav.innerHTML = Object.keys(OPTIONS).map(k => `<a href="?v=${k}" class="${+k === V ? 'on' : ''}" title="${OPTIONS[k].name}">${k}</a>`).join(''); document.body.append(nav);
 document.title = `medialoop — ${V}. ${OPTIONS[V].name}`;
