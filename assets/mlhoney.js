@@ -83,13 +83,14 @@ window.mlPop = svg => {
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
           for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
-          const r4 = (a - line * .5) * S2 - line * 1.05, r5 = r4 - line * .85;   /* the o fills the square, touching its sides */
-          const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
-          const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
-          const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
-          for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
-          const tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), dotP = r => 'M' + IDOT.map(([u, v]) => (x + (u * ct - v * st) * r).toFixed(1) + ' ' + (y + (u * st + v * ct) * r).toFixed(1)).join('L') + 'Z';
-          const rD = r4 / Math.max(...IDOT.map(([u, v]) => Math.hypot(u, v))) * 1.04; paths += `<path fill-rule="evenodd" d="${sc(inner)} ${dotP(rD)}"/><path d="${dotP(rD - line * 1.15)}"/>`; np += 2;   /* a slim cream ring in the shape of medialoop's i-dot, its middle coloured */   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
+          const h = (a - line * .5) * .5;   /* an upright square set inside the diamond, its corners on the diamond's sides */
+          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + h, line); if (out) pcs.push(out); inner = inn; }
+          const tr0 = -.75 + (R() - .5) * .3, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [u * ct - v * st, u * st + v * ct]);
+          const ex = Math.max(...rot.map(q => Math.abs(q[0]))), ey = Math.max(...rot.map(q => Math.abs(q[1]))), sq = h - line * .95;   /* medialoop's o, turned, touching all four sides of the square */
+          const oP = k => 'M' + rot.map(([u, v]) => (x + u / ex * k).toFixed(1) + ' ' + (y + v / ey * k).toFixed(1)).join('L') + 'Z';
+          const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch freely, like Matisse */
+          for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) { paths += `<path d="${sc(p)}"/>`; np++; }
+          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${oP(sq + line * .35)}"/><path d="${oP(sq - line * .55)}"/>`; np += 2;   /* a slim cream ring in the shape of medialoop's i-dot, its middle coloured */   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
