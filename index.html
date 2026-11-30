@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=5"></script>
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=26"></script>
+<script src="assets/mlhoney.js?v=28"></script>
 <script src="assets/mlfield.js?v=23"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4364,18 +4364,18 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 </script>
 <style>
 /* Our Favorite Things: four rows of pills sliding slowly, each row the other way, at the river's slant */
-.fav-pills{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;gap:clamp(10px,1.2vw,16px);width:112vw;margin:clamp(18px,3vw,40px) 0 0 calc(50% - 56vw);rotate:-3.5deg;padding:clamp(16px,2vw,28px) 0}
-.fav-row{overflow:hidden;padding:18px 0;margin:-18px 0}   /* room for a pill to tip on hover without being clipped */
-.fav-half{display:flex;align-items:center;gap:clamp(8px,.9vw,12px);padding-right:clamp(8px,.9vw,12px)}   /* each copy carries its own trailing gap, so the loop joins seamlessly */
+.fav-pills{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;gap:clamp(14px,1.68vw,22px);width:112vw;margin:clamp(18px,3vw,40px) 0 0 calc(50% - 56vw);rotate:-3.5deg;padding:clamp(16px,2vw,28px) 0}
+.fav-row{overflow:hidden;padding:25px 0;margin:-25px 0}   /* room for a pill to tip on hover without being clipped */
+.fav-half{display:flex;align-items:center;gap:clamp(11px,1.26vw,17px);padding-right:clamp(11px,1.26vw,17px)}   /* each copy carries its own trailing gap, so the loop joins seamlessly */
 .fav-tr{display:flex;width:max-content;will-change:transform}
 @keyframes favMove{to{transform:translateX(-50%)}}
-.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(15px,1.35vw,19px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
 .fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
-.fav-dot{flex:none;width:clamp(26px,2.4vw,36px);aspect-ratio:1;display:block;overflow:visible}
-.fav-logo{flex:none;height:clamp(30px,2.6vw,40px);width:auto;margin:0 .5em;display:block}
+.fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
+.fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
 .fav-pills.drag{cursor:grabbing}.fav-pills img{-webkit-user-drag:none;pointer-events:none}
 </style>
 <script>
@@ -4393,7 +4393,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
   const mlFavDot = (c, ring) => { const q = [0, 1, 2].map(() => Math.random() * 6.3); let d = '';
     for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, k = 1 + .045 * Math.sin(2 * a + q[0]) + .03 * Math.sin(3 * a + q[1]) + .015 * Math.sin(5 * a + q[2]); d += (i ? 'L' : 'M') + (Math.cos(a) * k).toFixed(3) + ' ' + (Math.sin(a) * k).toFixed(3); }
     d += 'Z'; if (ring && window.mlHoleSVG) d += ' ' + mlHoleSVG(Math.floor(Math.random() * 3), 1);
-    const sz = ring ? 26 + Math.random() * 8 : 12 + Math.random() * 20;   /* sizes vary like every other dot field: mostly small solid dots, the open ones a little larger */
+    const sz = (ring ? 26 + Math.random() * 8 : 12 + Math.random() * 20) * 1.4;   /* sizes vary like every other dot field: mostly small solid dots, the open ones a little larger */
     return `<svg class="fav-dot" style="width:${sz.toFixed(0)}px" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" transform="rotate(${Math.floor(Math.random() * 360)})" d="${d}"/></svg>`; };
   const wrap = document.createElement('div'); wrap.className = 'fav-pills'; wrap.setAttribute('aria-hidden', 'true');   /* (the words are listed for screen readers just above) */
   let n = 0, dn = 0; const WTS = [300, 400, 500, 600, 700, 800], sty = w => { const it = Math.random() < (w.fun ? .7 : .22), wt = WTS[Math.floor(Math.random() * 6)]; return `font-weight:${wt};font-style:${it ? 'italic' : 'normal'};font-size:${(.92 + Math.random() * .22).toFixed(2)}em;letter-spacing:${wt > 700 ? '-.01em' : wt < 400 ? '.005em' : '0'}`; };   /* every weight of Inter, some italic, a touch of size variety */
