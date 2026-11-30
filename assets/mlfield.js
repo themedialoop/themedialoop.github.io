@@ -53,6 +53,7 @@
       const TWs = F.w * s, THs = F.h * s, kx0 = Math.floor(-ox / TWs) - 1, kx1 = Math.ceil((W - ox) / TWs), ky0 = Math.floor(-oy / THs) - 1, ky1 = Math.ceil((H - oy) / THs), reps = [];   /* the field repeats seamlessly, so it can cover any height */
       for (let ky = ky0; ky <= ky1; ky++) for (let kx = kx0; kx <= kx1; kx++) F.s.forEach((p, i) => { const b = F.b[i], dx = kx * F.w, dy = ky * F.h; reps.push([dx || dy ? p.map(([x, y]) => [x + dx, y + dy]) : p, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy], i]); });
       reps.forEach(([p0, b, i]) => {
+        if (opt.keep && !opt.keep((b[0] + b[2]) / 2 * s + ox, (b[1] + b[3]) / 2 * s + oy, W, H)) return;   /* only a cluster of pieces */
         if (opt.whole) { const X0 = b[0] * s + ox, X1 = b[2] * s + ox, Y0 = b[1] * s + oy, Y1 = b[3] * s + oy, hgt = Y1 - Y0, mm = 4;   /* whole pieces only: nothing is cut; along the top and bottom a few stick out a little */
           if (X1 < 0 || X0 > W) return;   /* the sides may run off the screen */ const out = Math.max(mm - Y0, Y1 - (H - mm)); if (out > hgt * .5) return;   /* mostly level: a piece may stick out by up to half, so no big gaps open along the edge */
           let p = p0.map(([x, y]) => [x * s + ox, y * s + oy]); body(p, i); return; }

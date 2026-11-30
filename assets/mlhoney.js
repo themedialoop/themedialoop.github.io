@@ -51,8 +51,8 @@ window.mlPop = svg => {
     const build = () => {
       const W0 = band.clientWidth, H0 = band.clientHeight; if (!W0 || !H0) return;
       const fixed = mode === 'mix';   /* the still honeycomb is built once, tall and a little wide, so opening a card (the band grows) never rebuilds or flickers it; only a change of width does */
-      if (fixed ? Math.abs(W0 - lw) < 2 && lh && H0 + 160 < lh : Math.abs(W0 - lw) < 2 && Math.abs(H0 - lh) < 2) return; const PAD = fixed ? 80 : 0, W = W0 + PAD * 2, H = fixed ? Math.max(H0 + PAD * 2 + 600, 2600) : H0; lw = W0; lh = fixed ? H : H0;   /* (rebuilt only if the band ever outgrows it) */
-      const R0 = Math.max(84, Math.min(165, W / 8.5)), DX = Math.sqrt(3) * R0, DY = 1.5 * R0, line = Math.max(6, R0 * .075), rr = rand(seed);
+      if (fixed ? Math.abs(W0 - lw) < 2 && lh && H0 + 160 < lh : Math.abs(W0 - lw) < 2 && Math.abs(H0 - lh) < 2) return; const PAD = fixed ? 80 : 0, W = W0 + PAD * 2, H = fixed ? (opt.keep ? H0 + PAD * 2 : Math.max(H0 + PAD * 2 + 600, 2600)) : H0; lw = W0; lh = fixed ? H : H0;   /* (rebuilt only if the band ever outgrows it) */
+      const R0 = opt.size ? opt.size(W0) : Math.max(84, Math.min(165, W / 8.5)), DX = Math.sqrt(3) * R0, DY = 1.5 * R0, line = Math.max(6, R0 * .075), rr = rand(seed);
       const rows = Math.ceil((H + 2 * R0) / DY) + 1, top = -R0 * .6, eT = line * .6, eB = H - line * .6;   /* rows run past the band; a clean cut across the top and bottom ends them */
       halls = []; let html = '';
       const cells = [];
@@ -73,11 +73,13 @@ window.mlPop = svg => {
           const n1 = f ? [S2, S2] : [S2, -S2], n2 = f ? [S2, -S2] : [S2, S2], c0 = (nx, ny) => nx * x + ny * y;
           let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (u > .7) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
           return out.every(q => area(q) > A0 * .14) ? out : [p]; };
-        if (fixed && !cell.sq && R() < .1) {   /* one hall in ten nests Netsch's figures: an octagon holding a square holding a hexagon holding medialoop's i-dot, cream gaps between */
-          const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, s1 = a * .7, s2 = s1 - line, r2 = s2 * .86, r3 = r2 - line, r4 = r3 * .55, r5 = r4 - line * .8;
-          const sqP = h0 => [[x - h0, y - h0], [x + h0, y - h0], [x + h0, y + h0], [x - h0, y + h0]], hxP = r => [0, 1, 2, 3, 4, 5].map(k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)]), tr = R() * 6.28, dt = IDOT.map(([u, v]) => [u * Math.cos(tr) - v * Math.sin(tr), u * Math.sin(tr) + v * Math.cos(tr)]), dP = r => dt.map(([u, v]) => [x + u * r, y + v * r]);
-          const sc = p => scissor(p, R, .03, line * .15);
-          paths += `<path fill-rule="evenodd" d="${sc(o)} ${sc(sqP(s1))}"/><path fill-rule="evenodd" d="${sc(sqP(s2))} ${sc(hxP(r2))}"/><path fill-rule="evenodd" d="${sc(hxP(r3))} M${dP(r4).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/><path d="M${dP(r5).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; np += 4;
+        if (fixed && !cell.sq && ((cell.i * 3 + cell.j * 5) % 8 + 8) % 8 === 0) {   /* one hall in eight, spread evenly, nests Netsch's figures: octagon, square, hexagon, and at the heart medialoop's o; cream gaps between */
+          const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, s1 = a * .6, s2 = s1 - line, r2 = s2 * .86, r3 = r2 - line, r4 = (r3 * Math.cos(Math.PI / 6)) * .72, r5 = r4 - line * .85;
+          const sqP = h0 => [[x - h0, y - h0], [x + h0, y - h0], [x + h0, y + h0], [x - h0, y + h0]], hxP = r => [0, 1, 2, 3, 4, 5].map(k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)]);
+          const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
+          const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
+          const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
+          paths += `<path fill-rule="evenodd" d="${sc(o)} ${sc(sqP(s1))}"/><path fill-rule="evenodd" d="${sc(sqP(s2))} ${sc(hxP(r2))}"/><path fill-rule="evenodd" d="${sc(hxP(r3))} ${blob(r4)}"/><path fill-rule="evenodd" d="${blob(r5)} ${oHole}"/>`; np += 4;
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
@@ -99,7 +101,8 @@ window.mlPop = svg => {
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
       if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
         halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || 3))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); 
-        const sv = band.firstChild, inner = sv.innerHTML; sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; if (window.mlPop) mlPop(sv); }
+        if (opt.keep) halls.forEach(h => { if (!opt.keep(h.x - PAD, h.y - PAD, W0, H0)) h.g.remove(); });   /* only a cluster of halls, the rest left out (whole halls, nothing cut) */
+        const sv = band.firstChild, inner = sv.innerHTML; if (!opt.keep) sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; else { flowW = 0; band.style.overflow = 'visible'; } if (window.mlPop) mlPop(sv); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
       else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
