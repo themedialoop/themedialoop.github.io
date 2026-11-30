@@ -151,7 +151,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
         if (opt.keep) halls.forEach(h => { if (!opt.keep(h.x - PAD, h.y - PAD, W0, H0, h.sq)) h.g.remove(); });   /* only a cluster of halls, the rest left out (whole halls, nothing cut) */
         const sv = band.firstChild, inner = sv.innerHTML; if (!opt.keep) sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; else { flowW = 0; band.style.overflow = 'visible'; }
         if (opt.ragged && !opt.keep) { band.style.overflow = 'visible'; band.style.clipPath = 'inset(-400px 0)'; const ys = halls.map(h => h.y - PAD), sqs = halls.map(h => h.sq), cps = [...sv.children].map(c => [...c.children]);
-          band._edge = () => { const Hb = band.clientHeight, m = R0 * 1.12; ys.forEach((y, i) => { const mm = sqs[i] ? m * .09 : m, v = y > mm && y < Hb - mm ? '' : 'none';   /* the little squares may sit out past the octagons' line */ cps.forEach(c => { if (c[i]) c[i].style.display = v; }); }); }; band._edge(); }   /* whole halls only along the top and bottom: a few stick out past the edge, none are cut */
+          band._edge = () => { const Hb = band.clientHeight, m = R0 * .12; ys.forEach((y, i) => { const mm = sqs[i] ? -R0 * .9 : m,   /* the pattern fills the band; whole halls stand out past its edges */ v = y > mm && y < Hb - mm ? '' : 'none';   /* the little squares may sit out past the octagons' line */ cps.forEach(c => { if (c[i]) c[i].style.display = v; }); }); }; band._edge(); }   /* whole halls only along the top and bottom: a few stick out past the edge, none are cut */
         if (window.mlPop) mlPop(sv); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
@@ -184,7 +184,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       lastY = scrollY;
     };
     let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
-    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; new ResizeObserver(() => { band._edge && band._edge(); clearTimeout(rt); rt = setTimeout(build, 140); }).observe(band); build();
+    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; let et = 0; new ResizeObserver(() => { clearTimeout(et); et = setTimeout(() => band._edge && band._edge(), 560); clearTimeout(rt);   /* (the edge is redone once the band has finished growing or shrinking: no flicker on the way) */ rt = setTimeout(build, 140); }).observe(band); build();
     return { build, update };
   };
 })();
