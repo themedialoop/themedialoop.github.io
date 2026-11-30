@@ -66,13 +66,15 @@ const inrad = p => Math.sqrt(area(p)) * .42;
 /* ---------- the masthead ---------- */
 const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4278;
 let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
-const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['gezellig', C.teal], ['nifty', C.pink]];
+const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['nifty', C.teal]];   /* (gezellig left out: too long, it pushed the line about) */
 async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mo-mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
-  const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">gezellig</span> communication research collective'; m.append(t);
+  const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">homey</span> communication research collective'; m.append(t); const w0 = t.querySelector('.w');
+  const fitW = () => { w0.style.width = 'auto'; let mxw = 0; for (const [wd] of words) { w0.textContent = wd; mxw = Math.max(mxw, w0.getBoundingClientRect().width); } w0.style.width = Math.ceil(mxw + 1) + 'px'; w0.style.textAlign = 'center'; };   /* the word sits in a box as wide as the widest word, so the line never shifts */
+  fitW();
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
-  TAGF = lo; t.style.fontSize = lo + 'px'; t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
+  TAGF = lo; t.style.fontSize = lo + 'px'; fitW(); document.fonts && document.fonts.ready.then(fitW); t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
   const w = t.querySelector('.w'); let k = 0; const set = () => { w.textContent = words[k][0]; w.style.color = words[k][1]; }; set();
   setInterval(() => { w.style.opacity = 0; w.style.translate = '0 -.3em'; setTimeout(() => { k = (k + 1) % words.length; set(); w.style.transition = 'none'; w.style.translate = '0 .3em'; requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = ''; w.style.opacity = 1; w.style.translate = '0 0'; })); }, 300); }, 2400);
 }
@@ -134,8 +136,8 @@ async function landing() {
     breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     /* a little crouch, then up and over the top of the logo in one swoop, stretching with its speed and turning into the i-dot as it
        goes, and down into place */
-    if (!still) await fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: `${place(cx, cy + 8, cueK, 0)} scale(1.16,.82)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished;
-    const D = still ? 1 : 1250, mx = W / 2, top = LY - (M ? 70 : 110), dir = tx < mx ? 1 : -1;
+    if (!still) await fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: `${place(cx, cy + 8, cueK, 0)} scale(1.16,.82)` }], { duration: 120, easing: 'ease-in', fill: 'forwards' }).finished;
+    const D = still ? 1 : 950, mx = W / 2, top = LY - (M ? 70 : 110), dir = tx < mx ? 1 : -1;
     const P0 = [cx, cy], P1 = [cx + dir * (M ? W * .5 : LW * .75), cy - H * .35], P2 = [tx + dir * (M ? W * .45 : LW * .55), top - (M ? 40 : 90)], P3 = [tx, ty];
     const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
     const fl = { finished: new Promise(res => { const t0 = performance.now(); let px = cx, py = cy; const tick = now => { const u = Math.min(1, (now - t0) / D), t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
