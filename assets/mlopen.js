@@ -198,7 +198,8 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         const ps = [...gr.querySelectorAll('path')].filter(p => p.getAttribute('fill') !== '#000' && !p.closest('mask,clipPath,defs')); if (!ps.length) return; const bs = ps.map(p => p.getBBox()), x0 = Math.min(...bs.map(q => q.x)), y0 = Math.min(...bs.map(q => q.y)), x1 = Math.max(...bs.map(q => q.x + q.width)), y1 = Math.max(...bs.map(q => q.y + q.height)), b = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };   /* measured from what shows, not the mask */
         if (Math.abs(b.width - b.height) > b.width * .1) return; const big = ps.length >= 4; if (big ? false : !masked) return;   /* whole octagons, and the small squares that hold an o */
         const D = ps.map(p => { let dd = p.getAttribute('d'); const m = p.getAttribute('mask'); if (m) { const mk = gr.querySelector(m.slice(4, -1).replace(/^#?/, '#')); if (mk) { const h = mk.querySelector('path[fill="#000"]'); if (h) dd += ' ' + h.getAttribute('d'); }   /* only the round hole: the little corner snips overlapped it and, cut the even-odd way, filled bits of it back in */ } return dd; }).join(' ');   /* the o is cut out with its mask: here the hole joins the path */
-        (masked ? (big ? T.octO : T.sqO) : T.oct).push(tpl(D, 'evenodd', b.x + b.width / 2, b.y + b.height / 2, b.width / 2)); }); d.remove(); res(); }, 500); });
+        const tp = tpl(D, 'evenodd', b.x + b.width / 2, b.y + b.height / 2, b.width / 2); if (masked) { const cl = gr.cloneNode(true); cl.removeAttribute('style'); cl.querySelectorAll('[style]').forEach(e => e.removeAttribute('style')); tp.svg = cl.innerHTML; tp.bb = b; }
+        (masked ? (big ? T.octO : T.sqO) : T.oct).push(tp); });   /* the octagons with the o keep their exact markup, mask and all, so they are drawn just as on the page below */ d.remove(); res(); }, 500); });
   /* colours: mostly blue, then gold, a sprinkle of the rest; the plan's rooms keep their colours */
   const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
   /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
@@ -216,6 +217,10 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
   const zd = (x, y) => { const r = Math.hypot((x - ex) / ax, (y - ey) / ay), oval = (r - 1) * Math.min(ax, ay) * 1.15, pc = 22, card = Math.hypot(Math.max(CARD.x - pc - x, 0, x - CARD.x - CARD.w - pc), Math.max(CARD.y - pc - y, 0, y - CARD.y - CARD.h - pc)); bx0 = Math.min(CARD.x, LX) - pc, bx1 = Math.max(CARD.x + CARD.w, LX + LW) - pc * 0 + pc, by0 = ey, by1 = CARD.y + pc, bridge = Math.hypot(Math.max(bx0 - x, 0, x - bx1), Math.max(by0 - y, 0, y - by1));   /* and nothing in the space between the logo and the card */ return Math.min(oval, card, bridge); };
   const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const art_img = (q, col) => { q.ims = q.ims || {}; let e = q.ims[col]; if (e) return e; e = q.ims[col] = { ok: false, c: document.createElement('canvas') }; const S0 = 256; e.c.width = e.c.height = S0;
+    const b = q.bb, im = new Image(); im.onload = () => { e.c.getContext('2d').drawImage(im, 0, 0, S0, S0); e.ok = true; };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}" width="${S0}" height="${S0}"><g fill="${col}">${q.svg}</g></svg>`); return e; };   /* each one drawn once per colour from its own SVG, then reused */
+  for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c);
   const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
     const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
@@ -225,11 +230,11 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f * spread, y = oy + it.y * f * spread; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
       { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
-      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
+      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
   if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=57')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=60')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };

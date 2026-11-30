@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=2"></script>
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=57"></script>
+<script src="assets/mlhoney.js?v=60"></script>
 <script src="assets/mlfield.js?v=30"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4557,7 +4557,7 @@ html body .apply{position:relative;z-index:1}
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const VH = Math.max(innerHeight, document.documentElement.clientHeight), pad = Math.max(innerWidth < 700 ? 40 : 70, a.offsetHeight / 5 + 12, (VH - a.offsetHeight) / 2), vw = document.documentElement.clientWidth, hl = X(host);   /* a whole screen of stripes, the card in the middle */
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
-  let hc = null; const tile = () => { if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 50 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H) => y > sz(W) * 1.12 && y < H - sz(W) * 1.12, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
+  let hc = null; const tile = () => { if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 50 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H, sq) => { const m = sz(W) * (sq ? .1 : 1.12); return y > m && y < H - m; }, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
   const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
@@ -4586,7 +4586,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
     /* the stripes fill a whole screen, like a page of their own, with the cards in the middle; opening a card uses up the room before the page grows */
     const pad = Math.max(innerWidth < 700 ? 40 : 70, (VH - gh) / 2), room = innerWidth < 700 ? 70 : 130; grid.style.setProperty('margin-top', pad + room + 'px', 'important'); grid.style.setProperty('margin-bottom', pad + 'px', 'important');   /* clear cream before the stripes */
     band.style.left = -gl + 'px'; band.style.width = vw + 'px'; band.style.top = -pad + 'px'; band.style.height = (gh + pad * 2) + 'px'; draw(vw, gh + pad * 2); };
-  let hc = null; const draw = () => { if (!hc && window.mlHoney) hc = mlHoney(band, { mode: 'mix', seed: 19, size: W => Math.max(87, Math.min(144, W / 10)) }); };   /* the honeycomb in yellow, pink and orange, intermixed, still */
+  let hc = null; const draw = () => { if (!hc && window.mlHoney) hc = mlHoney(band, { mode: 'mix', seed: 19, ragged: true, size: W => Math.max(87, Math.min(144, W / 10)) }); };   /* the honeycomb in yellow, pink and orange, intermixed, still */
   fit(); addEventListener('resize', fit); addEventListener('load', fit); new ResizeObserver(fit).observe(grid);
   grid.querySelectorAll('.ab-pill').forEach(d => new MutationObserver(() => requestAnimationFrame(fit)).observe(d, { attributes: true, attributeFilter: ['open', 'class', 'style'] })); })();
 </script>
@@ -4703,7 +4703,7 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=1"></script>
-<script src="assets/mlopen.js?v=15"></script>
+<script src="assets/mlopen.js?v=16"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;

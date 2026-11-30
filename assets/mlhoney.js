@@ -125,7 +125,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
             let nub = '';   /* a point of the square the o leaves only a sliver of is cut away, so no flecks */
             for (let k = 0; k < sp.length; k++) { const [vx, vy] = sp[k], P0 = sp[(k + sp.length - 1) % sp.length], P1 = sp[(k + 1) % sp.length], a0 = Math.atan2(P0[1] - vy, P0[0] - vx), a1 = Math.atan2(P1[1] - vy, P1[0] - vx); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
               let t = 0; for (let r = 1; r < 10; r++) { const an = a0 + da * r / 10, dx = Math.cos(an), dy = Math.sin(an); let tt = 0; while (tt < line * 3 && !inH(vx + dx * tt, vy + dy * tt)) tt += .5; t = Math.max(t, tt); }   /* how deep the corner reaches before the o */
-              if (t < line * 2.3) nub += `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="${(t + line * .4).toFixed(1)}" fill="#000"/>`; }
+              if (t < line * 1.1) nub += `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="${(t + line * .4).toFixed(1)}" fill="#000"/>`; }
             const cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), m = sc0 * 1.8, mr = `x="${(x - m).toFixed(1)}" y="${(y - m).toFixed(1)}" width="${(m * 2).toFixed(1)}" height="${(m * 2).toFixed(1)}"`;
             paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${P(hole)}"/>${nub}</mask><path mask="url(#${cid})" d="${scissor(sp, R, .045, line * .23)}"/>` + (w > .25 ? `<path fill-rule="evenodd" d="${openDot(inn, x, y, sc0 * w, R)}"/>` : ''); np += 2; } }
         else if (!pcs.length) continue;
@@ -135,7 +135,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
         const q = i - (j - (j & 1)) / 2, k = ((q - j) % 3 + 3) % 3;
         const h = { x, y, k, d: Math.min(1, Math.max(0, x / W)) * .7 + R() * .3, dist: 220 + R() * 260, dy: (R() - .5) * 140, rot: (R() - .5) * 80,
           t: .1 + Math.hypot(x - W / 2, y - H / 2) / Math.hypot(W / 2, H / 2) * 1.05 + R() * .3,   /* slow: some halls are still blue when the scroll ends */ warm: R() < .06 ? BLUE : [GOLD, ORANGE, R() < .5 ? PINK : PURPLE][k], on: null };
-        halls.push(h); html += `<g>${paths}</g>`;
+        h.sq = cell.sq; halls.push(h); html += `<g>${paths}</g>`;
       }
       band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px;max-width:none;display:block;overflow:visible;will-change:transform">${html}</svg>`;
       if (fixed) band.style.overflow = 'hidden';
@@ -148,8 +148,11 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       if (mode === 'mix') { const MIX = opt.weights ? Object.keys(opt.weights) : [GOLD, PINK, ORANGE, PURPLE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
         halls.forEach(h => { const WT = opt.weights || { [GOLD]: .54, [ORANGE]: .3, [PINK]: .12, [PURPLE]: .04 }, pick = () => { let u = mr(); return MIX.find(c => (u -= WT[c]) < 0) || MIX[0]; }, same = c => h.nb.filter(n => n.c === c).length;   /* mostly yellow, then orange, then pink, a little purple; a colour already on two neighbours is drawn again */
           h.c = pick(); for (let t = 0; t < 3 && same(h.c) >= 2; t++) h.c = pick(); h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); 
-        if (opt.keep) halls.forEach(h => { if (!opt.keep(h.x - PAD, h.y - PAD, W0, H0)) h.g.remove(); });   /* only a cluster of halls, the rest left out (whole halls, nothing cut) */
-        const sv = band.firstChild, inner = sv.innerHTML; if (!opt.keep) sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; else { flowW = 0; band.style.overflow = 'visible'; } if (window.mlPop) mlPop(sv); }
+        if (opt.keep) halls.forEach(h => { if (!opt.keep(h.x - PAD, h.y - PAD, W0, H0, h.sq)) h.g.remove(); });   /* only a cluster of halls, the rest left out (whole halls, nothing cut) */
+        const sv = band.firstChild, inner = sv.innerHTML; if (!opt.keep) sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; else { flowW = 0; band.style.overflow = 'visible'; }
+        if (opt.ragged && !opt.keep) { band.style.overflow = 'visible'; band.style.clipPath = 'inset(-400px 0)'; const ys = halls.map(h => h.y - PAD), sqs = halls.map(h => h.sq), cps = [...sv.children].map(c => [...c.children]);
+          band._edge = () => { const Hb = band.clientHeight, m = R0 * 1.12; ys.forEach((y, i) => { const mm = sqs[i] ? m * .09 : m, v = y > mm && y < Hb - mm ? '' : 'none';   /* the little squares may sit out past the octagons' line */ cps.forEach(c => { if (c[i]) c[i].style.display = v; }); }); }; band._edge(); }   /* whole halls only along the top and bottom: a few stick out past the edge, none are cut */
+        if (window.mlPop) mlPop(sv); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
       else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
@@ -181,7 +184,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       lastY = scrollY;
     };
     let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
-    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 140); }).observe(band); build();
+    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; new ResizeObserver(() => { band._edge && band._edge(); clearTimeout(rt); rt = setTimeout(build, 140); }).observe(band); build();
     return { build, update };
   };
 })();
