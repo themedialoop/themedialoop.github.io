@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=2"></script>
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=55"></script>
+<script src="assets/mlhoney.js?v=56"></script>
 <script src="assets/mlfield.js?v=29"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4557,7 +4557,7 @@ html body .apply{position:relative;z-index:1}
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const VH = Math.max(innerHeight, document.documentElement.clientHeight), pad = Math.max(innerWidth < 700 ? 40 : 70, a.offsetHeight / 5 + 12, (VH - a.offsetHeight) / 2), vw = document.documentElement.clientWidth, hl = X(host);   /* a whole screen of stripes, the card in the middle */
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
-  let hc = null; const tile = () => { if (!hc && window.mlField) hc = mlField(band, { solid: true, flow: true, settle: true, rings: .6, color: '#2c5494', spots: ['#d8708e', '#e0773a', '#9b6aa6', '#e7aa4d'], share: .6, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); };   /* the BSB field as cut paper: mostly blue pieces, a few pink, orange and purple */
+  let hc = null; const tile = () => { if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 64 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H) => y > sz(W) * 1.12 && y < H - sz(W) * 1.12, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
   const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
