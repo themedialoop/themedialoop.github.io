@@ -13,16 +13,38 @@
       for (let t = 0; t < n; t++) { const w = t ? (rnd(seed * 131 + k * 17 + t) - .5) * 1.8 : 0; q.push([a[0] + (b[0] - a[0]) * t / n + nx * w, a[1] + (b[1] - a[1]) * t / n + ny * w]); } }
     for (let it = 0; it < 2; it++) { const r = []; for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length]; r.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q = r; }
     return q; };
+  const dp = (p, tol) => { if (p.length < 4) return p; let md = 0, mi = 0; const a = p[0], b = p.at(-1), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / L; if (d > md) { md = d; mi = i; } }
+    return md > tol ? dp(p.slice(0, mi + 1), tol).slice(0, -1).concat(dp(p.slice(mi), tol)) : [a, b]; };
+  const handcut = (p, seed, sc) => {   /* cut with scissors: straight strokes between slightly-off corners, now and then a second snip along an edge; laid down a touch small, turned and shifted */
+    let k0 = 0; p.forEach((q, i) => { if (q[0] < p[k0][0]) k0 = i; }); const ring = p.slice(k0).concat(p.slice(0, k0 + 1));
+    let v = dp(ring, 7 * sc).slice(0, -1); if (v.length < 3) v = p;
+    let n = seed * 7 + 3; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a;
+    const cx = v.reduce((a, q) => a + q[0], 0) / v.length, cy = v.reduce((a, q) => a + q[1], 0) / v.length, k = 1 - (.005 + R() * .03), rot = J(.04), dx = J(3), dy = J(3), c = Math.cos(rot), s = Math.sin(rot);
+    v = v.map(([x, y]) => { x = cx + (x - cx) * k + J(2.4); y = cy + (y - cy) * k + J(2.4); const X = x - cx, Y = y - cy; return [cx + X * c - Y * s + dx, cy + X * s + Y * c + dy]; });
+    const out = []; for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; out.push(a);
+      if (L > 50 && R() < .45) { const t = .3 + R() * .4, w = J(2); out.push([a[0] + (b[0] - a[0]) * t + nx * w, a[1] + (b[1] - a[1]) * t + ny * w]); } }
+    return out; };
+  const drawn = (p, seed, sc) => {   /* drawn by hand: corners found, the brush wanders slowly along each edge, the piece set down a touch turned */
+    let k0 = 0; p.forEach((q, i) => { if (q[0] < p[k0][0]) k0 = i; }); let v = dp(p.slice(k0).concat(p.slice(0, k0 + 1)), 5 * sc).slice(0, -1); if (v.length < 3) v = p;
+    let n = seed * 13 + 7; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a;
+    const cx = v.reduce((a, q) => a + q[0], 0) / v.length, cy = v.reduce((a, q) => a + q[1], 0) / v.length, rot = J(.035), c = Math.cos(rot), sn = Math.sin(rot), dx = J(2), dy = J(2);
+    v = v.map(([x, y]) => { x += J(2.5); y += J(2.5); const X = x - cx, Y = y - cy; return [cx + X * c - Y * sn + dx, cy + X * sn + Y * c + dy]; });
+    const A = 1.6 + R() * 1.8, f1 = .025 + R() * .02, f2 = .07 + R() * .05, p1 = R() * 6.3, p2 = R() * 6.3; let q = [], s = 0;
+    for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = Math.max(1, Math.round(L / 9)), nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+      for (let t = 0; t < m; t++) { const u = s + L * t / m, w = A * (.65 * Math.sin(u * f1 + p1) + .35 * Math.sin(u * f2 + p2)) * Math.sin(Math.PI * t / m) ** .5; q.push([a[0] + (b[0] - a[0]) * t / m + nx * w, a[1] + (b[1] - a[1]) * t / m + ny * w]); } s += L; }
+    for (let it = 0; it < 3; it++) { const r = []; for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length]; r.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q = r; }
+    return q.filter((_, i) => i % 2 === 0); };
   const area = p => { let a = 0; for (let k = 0; k < p.length; k++) { const q = p[k], o = p[(k + p.length - 1) % p.length]; a += q[0] * o[1] - o[0] * q[1]; } return Math.abs(a) / 2; };
   const rnd = i => { let t = (i * 2654435761 + 1013904223) >>> 0; t ^= t >>> 15; t = Math.imul(t, 2246822519) >>> 0; t ^= t >>> 13; return (t >>> 0) / 4294967296; };
   window.mlField = (band, opt = {}) => {
     const col = opt.color || '#e7aa4d', spots = opt.spots || ['#d8708e', '#9b6aa6', '#e0773a'], share = opt.share || .24;
     if (opt.bg) band.style.background = opt.bg;
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level ? 'hidden' : 'visible');
     band.innerHTML = ''; band.appendChild(svg);
     let lw = 0, lh = 0;
     const fit = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 1 && Math.abs(H - lh) < 1)) return; lw = W; lh = H;
-      const s = opt.scale ? opt.scale(W) : W < 700 ? .34 : W < 1100 ? .42 : .5, ox = (W - F.w * s) / 2, oy = (H - F.h * s) / 2, m = F.lw * s * .6, sw = (F.lw * s).toFixed(1);
+      const s = opt.scale ? opt.scale(W) : W < 700 ? .34 : W < 1100 ? .42 : .5, ox = (W - F.w * s) / 2, oy = (H - F.h * s) / 2, m = opt.level ? -F.lw * s * 3 : F.lw * s * .6, sw = (F.lw * s).toFixed(1);
       let fills = '', lines = '';
       F.s.forEach((p0, i) => { const b = F.b[i];
         if ((!opt.level && !(b[1] * s + oy > m && b[3] * s + oy < H - m)) || b[2] * s + ox < m || b[0] * s + ox > W - m || b[3] * s + oy < m || b[1] * s + oy > H - m) return;   /* top and bottom: whole shapes only, unless the band is cut level */
@@ -31,12 +53,12 @@
         if (opt.level) p = clipY(clipY(p, m, 1), H - m, -1);   /* a level top and bottom, every piece finished along it */   /* the sides: the screen edge becomes the shape's own edge, so it is finished, not cut */
         if (p.length < 3 || area(p) < 120) return;
         const d = 'M' + p.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z';
-        if (opt.solid) { const sp = soften(p, i), d = 'M' + sp.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z', c = rnd(i) < share ? spots[Math.floor(rnd(i + 7919) * spots.length)] : col; fills += `<path fill="${c}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" d="${d}"/>`; return; }   /* cut-paper pieces: solid, mostly one colour */
+        if (opt.solid) { const sp = opt.drawn ? drawn(p, i, s) : opt.cut ? handcut(p, i, s) : soften(p, i), d = 'M' + sp.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z', c = rnd(i) < share ? spots[Math.floor(rnd(i + 7919) * spots.length)] : col; fills += opt.cut ? `<path fill="${c}" stroke="${c}" stroke-width="${(sw * .75).toFixed(1)}" stroke-linejoin="miter" stroke-miterlimit="3" d="${d}"/>` : `<path fill="${c}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" d="${d}"/>`; return; }   /* cut-paper pieces: solid, mostly one colour */
         if (rnd(i) < share) { const c = spots[Math.floor(rnd(i + 7919) * spots.length)], cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length,
             dx = (rnd(i + 31) - .5) * 14, dy = (rnd(i + 57) - .5) * 14;
           fills += `<path fill="${c}" d="M${p.map(q => (cx + (q[0] - cx) * .9 + dx).toFixed(1) + ' ' + (cy + (q[1] - cy) * .9 + dy).toFixed(1)).join('L')}Z"/>`; }   /* a spot of colour, a touch off the line */
         lines += `<path d="${d}"/>`; });
-      svg.innerHTML = fills + (opt.solid ? '' : `<g fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${lines}</g>`); };
+      svg.innerHTML = (opt.cut ? '<defs><filter id="gouache" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9 .35" numOctaves="3" seed="4" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .62" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="paint"/><feBlend in="paint" in2="SourceGraphic" mode="multiply"/></filter></defs><g filter="url(#gouache)">' : '<g>') + fills + '</g>' + (opt.solid ? '' : `<g fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${lines}</g>`); };
     fit(); new ResizeObserver(fit).observe(band); return { fit };
   };
 })();
