@@ -797,7 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=18"></script>
-<script src="assets/mlfield.js?v=22"></script>
+<script src="assets/mlfield.js?v=23"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <style>
@@ -4541,7 +4541,7 @@ html body .apply{position:relative;z-index:1}
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const VH = Math.max(innerHeight, document.documentElement.clientHeight), pad = Math.max(innerWidth < 700 ? 40 : 70, a.offsetHeight / 5 + 12, (VH - a.offsetHeight) / 2), vw = document.documentElement.clientWidth, hl = X(host);   /* a whole screen of stripes, the card in the middle */
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
-  let hc = null; const tile = () => { if (!hc && window.mlField) hc = mlField(band, { solid: true, whole: true, breeze: true, settle: true, rings: .6, color: '#2c5494', spots: ['#d8708e', '#e0773a', '#9b6aa6', '#e7aa4d'], share: .6, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); };   /* the BSB field as cut paper: mostly blue pieces, a few pink, orange and purple */
+  let hc = null; const tile = () => { if (!hc && window.mlField) hc = mlField(band, { solid: true, flow: true, settle: true, rings: .6, color: '#2c5494', spots: ['#d8708e', '#e0773a', '#9b6aa6', '#e7aa4d'], share: .6, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); };   /* the BSB field as cut paper: mostly blue pieces, a few pink, orange and purple */
   const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
@@ -4585,6 +4585,8 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
   html body #resources .res:not(#_){position:relative !important;top:auto !important;flex:0 0 clamp(330px,27vw,410px);min-height:clamp(500px,66vh,620px);margin:0 !important;scroll-snap-align:start;grid-template-columns:minmax(0,1fr)}
   html body #resources .res:not(#_) > .r-name{font-size:clamp(34px,2.9vw,48px) !important;overflow-wrap:normal}
   html body #resources .res:not(#_) .r-mini{visibility:hidden}
+  html body #resources .res:not(#_){grid-template-rows:auto auto auto 1fr}   /* the buttons all line up at the cards' feet */
+  html body #resources .res:not(#_) > :last-child{align-self:end}
   html body #resources .res:not(#_) > .r-desc{font-size:clamp(15px,1.1vw,17px) !important;line-height:1.5;max-width:none !important}
   html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
   html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none}
