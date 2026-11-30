@@ -4476,12 +4476,13 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
       D.push(d); (grid.get(K(gx, gy)) || grid.set(K(gx, gy), []).get(K(gx, gy))).push(d); }
     D.sort((a, b) => a.y - b.y); };
   const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000, off = cv.getBoundingClientRect().top - band.getBoundingClientRect().top, sh = getComputedStyle(host).display === 'flex' && !reduce ? host.scrollLeft * 2 : 0;   /* the dots move twice as fast as the cards when the row slides */
+    const vv = sh - (draw.ls ?? sh); draw.ls = sh; draw.v = (draw.v || 0) * .9 + vv * .1; const gust = Math.min(1, Math.abs(draw.v) / 25);   /* how hard the breeze is pushing */
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     if (cv.clientHeight && Math.abs(cv.clientHeight - VH) > 2 && cv.clientHeight <= H) { VH = cv.clientHeight; cv.height = Math.round(VH * dpr); }
     let lo = 0, hi = D.length; while (lo < hi) { const m = (lo + hi) >> 1; if (D[m].y < off - 20) lo = m + 1; else hi = m; }   /* only the dots on screen */
     for (let i = lo; i < D.length; i++) { const d = D[i], y = d.y - off; if (y > VH + 20) break;
-      if (d.ph == null) d.ph = Math.random() * 6.283; const r = d.r * (reduce ? 1 : .9 + .1 * Math.sin(t * 1.1 + d.ph)), x = sh ? ((d.x - sh) % W + W) % W : d.x;   /* breathing, like every dot field; and drifting with the cards as they slide */
-      g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * y); g.rotate(d.rot + t * d.sp); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
+      if (d.ph == null) d.ph = Math.random() * 6.283; const r = d.r * (reduce ? 1 : (.9 + .1 * Math.sin(t * 1.1 + d.ph)) * (1 + gust * (.1 + .06 * Math.sin(d.ph * 3)))), x = sh ? ((d.x - sh) % W + W) % W : d.x;   /* breathing, like every dot field; and drifting with the cards as they slide */
+      g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * (y + gust * Math.sin(x / 90 + t * 2 + d.ph) * 6)); g.rotate(d.rot + t * d.sp + gust * .25 * Math.sign(draw.v || 0));   /* a gust lifts them in a soft wave and swells them a touch */ g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); addEventListener('resize', go);
