@@ -8,7 +8,7 @@ const IDOT = [[0.938,0.008],[0.885,0.101],[0.823,0.182],[0.761,0.252],[0.693,0.3
 /* pop in: as you scroll, each piece pops into place when it comes up the screen: from nothing to a little too big, then a small spring back */
 window.mlPop = svg => {
   if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const items = [...svg.querySelectorAll('path')].filter(p => !p.closest('clipPath')).map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
+  const items = [...svg.querySelectorAll('path')].filter(p => !p.closest('clipPath,mask')).map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
   let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
   const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const rr = svg.parentNode.getBoundingClientRect(), top = svg.getBoundingClientRect().top, lim = innerHeight * .92; if (rr.top > innerHeight * .8 || rr.bottom < 0) return; let left = 0, n = 0;   /* once the reader is into the section, the whole pattern pops in together */
     const vis = items.map(it => top + it.y).filter(v => v > 0 && v < innerHeight), mid = vis.length ? vis.reduce((a, b) => a + b, 0) / vis.length : innerHeight / 2;
@@ -83,15 +83,27 @@ window.mlPop = svg => {
         if (fixed && !cell.sq && ((cell.i * 3 + cell.j * 5) % 8 + 8) % 8 === 0) {   /* one hall in eight, spread evenly, nests Netsch's figures: octagon, square, hexagon, and at the heart medialoop's o; cream gaps between */
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
-          for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
-          const dO = (a - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
+          const a2 = a * .84;   /* the square on its point stops short of the octagon's sides, so the octagon keeps its full outline */
+          for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {   /* each corner of the octagon is one piece, split from its neighbours by a short straight cut: no sharp tips to snip */
+            const c = (sx * x + sy * y + a2) * S2, q = clip(clip(clip(o, -sx, 0, -(sx * x + line / 2)), 0, -sy, -(sy * y + line / 2)), -sx * S2, -sy * S2, -(c + line / 2));
+            if (q.length >= 3) pcs.push(q); inner = clip(inner, sx * S2, sy * S2, c - line / 2); }
+          const dO = (a2 - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
           const r4 = (dO - line * .5) * .94, rD = r4 * .98, tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [(u * ct - v * st) * rD, (u * st + v * ct) * rD]);   /* the old ring, unchanged */
           const reach = (nx, ny) => Math.max(...rot.map(([u, v]) => nx * u + ny * v));   /* how far the ring reaches toward each side */
-          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, reach(nx, ny) + line * .35), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring */
+          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, reach(nx, ny) + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
-          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), w = 1 - line * 1.15 / rD;
-          paths += `<clipPath id="${cid}"><path d="${sqD}"/></clipPath><path clip-path="url(#${cid})" fill-rule="evenodd" d="${sqD} ${dotP(1)}"/><path d="${dotP(w)}"/>`; np += 2;   /* clipped to the square, so no colour is left between ring and cut */
+          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.15 / rD, N = rot.length;
+          const ix = f => rot.reduce((b, p, k) => f(p) > f(rot[b]) ? k : b, 0), cR = ix(p => p[0]), cD = ix(p => p[1]), cL = ix(p => -p[0]), cU = ix(p => -p[1]);   /* where the ring kisses each side */
+          const arc = (a, b, step) => { const o = []; for (let k = a; ; k = (k + step + N) % N) { o.push(rot[k]); if (k === b) break; } return o; };
+          const keep = (p, c, s0) => { let q = p; for (let k = 0; k < c.length; k++) { const A = c[k], B = c[(k + 1) % c.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; if (nx * (A[0] - x) + ny * (A[1] - y) < 0) { nx = -nx; ny = -ny; } q = clip(q, nx, ny, nx * A[0] + ny * A[1]); if (q.length < 3) return q; } return q; };
+          let nub = '';
+          for (const [a0, b0, sx, sy] of [[cR, cD, 1, 1], [cD, cL, -1, 1], [cL, cU, -1, -1], [cU, cR, 1, -1]]) {   /* a square corner that the ring leaves only a sliver of is cut away whole, so no flecks of colour */
+            const f1 = arc(a0, b0, 1), f2 = arc(a0, b0, -1), mid = q => { const m = q[q.length >> 1]; return m[0] * sx + m[1] * sy; }, A = mid(f1) > mid(f2) ? f1 : f2;
+            const poly = A.map(([u, v]) => [x + u, y + v]).concat([[x + sx * dO * 3, y + sy * dO * 3]]), cp = keep(poly, inner);
+            if (cp.length < 3 || area(cp) < line * line * 1.5) nub += `<path fill="#000" d="M${poly.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+          const sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), mb = [x - dO * 1.6, y - dO * 1.6, dO * 3.2, dO * 3.2].map(v => v.toFixed(1)), mr = `x="${mb[0]}" y="${mb[1]}" width="${mb[2]}" height="${mb[3]}"`;
+          paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${dotP(1)}"/>${nub}</mask><path mask="url(#${cid})" d="${sqD}"/><path d="${dotP(w)}"/>`; np += 2;   /* the ring is cut out with a mask, so there is only one soft edge and no hairline of colour */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
