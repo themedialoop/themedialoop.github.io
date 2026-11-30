@@ -134,21 +134,23 @@ async function landing() {
   const DUR = { 1: 900, 2: 1100, 3: 900, 4: 850, 5: 1200 }[MODE];
   let go = false; const start = async () => { if (go) return; go = true; hooks.start && hooks.start(); removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
     breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-    /* a little crouch, then up and over the top of the logo in one swoop, stretching with its speed and turning into the i-dot as it
-       goes, and down into place */
-    if (!still) await fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: `${place(cx, cy + 8, cueK, 0)} scale(1.16,.82)` }], { duration: 120, easing: 'ease-in', fill: 'forwards' }).finished;
-    const D = still ? 1 : 950, mx = W / 2, top = LY - (M ? 70 : 110), dir = tx < mx ? 1 : -1;
-    const P0 = [cx, cy], P1 = [cx + dir * (M ? W * .5 : LW * .75), cy - H * .35], P2 = [tx + dir * (M ? W * .45 : LW * .55), top - (M ? 40 : 90)], P3 = [tx, ty];
+    /* the dot floats off like a soap bubble: it lifts, drifts up the side with a lazy sway, turns one little loop-the-loop above the
+       logo, and sails down into the i, turning into the i-dot as it goes. No crouch, no strain: light, curious, unhurried */
+    const D = still ? 1 : 1500, mx = W / 2, top = LY - (M ? 60 : 96), dir = tx < mx ? 1 : -1;
+    const P0 = [cx, cy], P1 = [cx + dir * (M ? W * .34 : LW * .62), cy - H * .28], P2 = [tx + dir * (M ? W * .34 : LW * .46), top - (M ? 30 : 60)], P3 = [tx, ty];
     const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
-    const fl = { finished: new Promise(res => { const t0 = performance.now(); let px = cx, py = cy; const tick = now => { const u = Math.min(1, (now - t0) / D), t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-      const x = bz(t, 0), y = bz(t, 1), vx = x - px, vy = y - py, sp = Math.min(1, Math.hypot(vx, vy) / 28); px = x; py = y;
-      const k = cueK + (1 - cueK) * (t < .2 ? 0 : Math.min(1, (t - .2) / .75)) ** 1.4, morph = Math.min(1, Math.max(0, (t - .3) / .55)), ang = Math.atan2(vy, vx) * 180 / Math.PI;
+    const LR = M ? 26 : 38, L0 = .56, L1 = .8;   /* the loop: where in the flight, and how big */
+    const fl = { finished: new Promise(res => { const t0 = performance.now(); const tick = now => { const u = Math.min(1, (now - t0) / D), t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      let x = bz(t, 0), y = bz(t, 1); const env = Math.sin(Math.min(1, t / .9) * Math.PI);   /* a gentle side-to-side sway, fading as it nears the i */
+      const tx2 = bz(Math.min(1, t + .01), 0) - x, ty2 = bz(Math.min(1, t + .01), 1) - y, ln = Math.hypot(tx2, ty2) || 1, nx = -ty2 / ln, ny = tx2 / ln, sw = Math.sin(t * Math.PI * 3) * (M ? 12 : 18) * env * (1 - t);
+      x += nx * sw; y += ny * sw;
+      if (t > L0 && t < L1) { const q = (t - L0) / (L1 - L0), th = q * q * (3 - 2 * q) * TAU; x += dir * Math.sin(th) * LR; y += (Math.cos(th) - 1) * LR * .9; }
+      const k = cueK + (1 - cueK) * Math.min(1, t / .95) ** 1.2, morph = Math.min(1, Math.max(0, (t - .45) / .45)), wob = 1 + .06 * Math.sin(t * Math.PI * 7) * (1 - morph);   /* it wobbles softly, like a bubble, until it becomes the i-dot */
       flyP.setAttribute('d', shapeAt(morph * morph * (3 - 2 * morph)));
-      const st = 1 + .32 * sp * (1 - morph * .6);   /* stretched along its path at speed */
-      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${ang}deg) scale(${st},${1 / st}) rotate(${-ang}deg) rotate(${(1 - t) * -200}deg) scale(${k})`;
+      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${(Math.sin(t * Math.PI * 2) * 24 * (1 - t)).toFixed(2)}deg) scale(${(k * wob).toFixed(4)},${(k / wob).toFixed(4)})`;
       if (u < 1) requestAnimationFrame(tick); else { fly.style.transform = 'none'; res(); } }; fly.getAnimations().forEach(a => a.cancel()); requestAnimationFrame(tick); }) };
     await fl.finished; idot.style.opacity = 1; fly.remove();
-    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.25,.8)' }, { transform: 'scale(.92,1.1)', offset: .45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); }
+    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.12,.9)' }, { transform: 'scale(.96,1.05)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); }
     /* the blue leaves; the logo and tag line turn blue as the cream reaches them; the page bursts out */
     await new Promise(r => setTimeout(r, still ? 0 : 140));
     blueNow = false; keep.disconnect(); letters.forEach(p => p.style.fill = C.blue); tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
@@ -213,12 +215,12 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const t = still ? 0 : now / 1000, s = ((t + burst) / PERIOD) % 1;
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f * spread, y = oy + it.y * f * spread; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
-      if (zd(x, y) < b * .9) continue; const a = fade * (1 - sp * .5); let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+      { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
   if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=28')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=54')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=29')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=55')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };
