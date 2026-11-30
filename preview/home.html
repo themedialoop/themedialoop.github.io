@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Figtree:wght@500..900&display=swap">
+<style>
+html,body{margin:0;background:#f2eedd;color:#2c5494;font-family:Inter,sans-serif;overflow:hidden}
+#pg{position:relative;width:100vw;height:100vh;overflow:hidden}
+.lay{position:absolute;pointer-events:none}
+canvas.dots{position:absolute;inset:0;width:100%;height:100%}
+.logo{position:absolute;left:50%;translate:-50% 0;width:min(52vw,640px);z-index:3}
+.tag{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;z-index:3;font-weight:500;font-size:clamp(19px,1.9vw,28px);letter-spacing:.01em}
+.tag b{color:#e0773a;font-weight:800}
+.card{position:absolute;z-index:3;color:#f2eedd;font-size:clamp(17px,1.32vw,21px);line-height:1.5;letter-spacing:-.005em}
+.card .bg{position:absolute;inset:0;background:#2c5494}
+.card .in{position:relative;padding:40px 46px}
+.card .fl{float:left;height:10px}.card .fr{float:right;height:10px}
+.card p{margin:0}
+</style></head><body><div id="pg"></div>
+<script src="../assets/mlhole.js"></script><script src="../assets/mlidot.js"></script><script src="../assets/bsbfield.js"></script><script src="../assets/mlhoney.js"></script><script src="../assets/mlfield.js"></script>
+<script>
+const V = +(new URLSearchParams(location.search).get('v') || 1), pg = document.getElementById('pg'), W = innerWidth, H = innerHeight;
+const TXT = 'We fancy ourselves a cozy research boutique of scholars specializing in the entanglements of media, communication technology, and human behavior. Our orientation says the most worthwhile research strives for validity and precision without sacrificing warmth, personality, and va-va-voom.';
+const COLS = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#2c5494'];
+const lay = (css) => { const d = document.createElement('div'); d.className = 'lay'; d.style.cssText = css; pg.append(d); return d; };
+/* dots: the BSB dot field, kept only where mask says */
+let DOTS = null; function dots(mask, scale = 1, seed = 3) { DOTS = [mask, scale, seed]; }
+function drawDots(mask0, scale = 1, seed = 3) { const keepOut = [...pg.querySelectorAll('.logo,.tag,.card'), ...[...pg.querySelectorAll('.lay path')].filter(p => !p.closest('mask,clipPath'))].map(e => e.getBoundingClientRect()).filter(r => r.width && r.width < W * .9), mask = (x, y) => mask0(x, y) && !keepOut.some(r => x * W > r.left - 26 && x * W < r.right + 26 && y * H > r.top - 26 && y * H < r.bottom + 26); const cv = document.createElement('canvas'); cv.className = 'dots'; pg.append(cv); const dpr = 2; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
+  const F = mlBSBDots({ W, H, u: Math.max(240, W * .26) * scale, seed, periodic: false, keep: .8 }); let i = 0;
+  const SH = [...Array(12)].map(() => { const q = [Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3], p = new Path2D(); for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.283, kk = 1 + .045 * Math.sin(2 * a + q[0]) + .03 * Math.sin(3 * a + q[1]) + .015 * Math.sin(5 * a + q[2]); k ? p.lineTo(Math.cos(a) * kk, Math.sin(a) * kk) : p.moveTo(Math.cos(a) * kk, Math.sin(a) * kk); } p.closePath(); return p; });
+  for (const d of F.dots) { if (!mask(d.x / W, d.y / H)) continue; g.setTransform(dpr * d.r, 0, 0, dpr * d.r, dpr * d.x, dpr * d.y); g.rotate(Math.random() * 6.3); g.fillStyle = COLS[i++ % 6]; const p = SH[i % 12]; if ((d.ring || Math.random() < .22) && d.r > 7) mlHole(g, p); else g.fill(p); } }
+function oct(css, keep, size) { const d = lay(css); mlHoney(d, { mode: 'mix', seed: 19 + V, keep, size: () => size }); return d; }
+function plan(css, keep, scale = .5, spots) { const d = lay(css); mlField(d, { solid: true, whole: true, rings: .5, color: '#2c5494', spots: spots || ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'], share: .45, keep, scale: () => scale }); return d; }
+function head(y, w) { const im = new Image(); im.src = '../assets/medialoop-wordmark.svg'; im.className = 'logo'; im.style.top = y + 'px'; if (w) im.style.width = w; pg.append(im);
+  im.onload = () => { const t = document.createElement('div'); t.className = 'tag'; t.innerHTML = 'a <b class="cw">cozy</b> communication research collective'; cycle(t.querySelector('.cw')); t.style.top = (im.getBoundingClientRect().bottom + 6) + 'px'; pg.append(t); }; }
+/* the card: left and right edges given as x-fractions along its height; the words follow both edges */
+function card(x, y, w, L, R, jag = 1.6) { const c = document.createElement('div'); c.className = 'card'; c.style.cssText = `left:${x}px;top:${y}px;width:${w}px`;
+  c.innerHTML = '<div class="bg"></div><div class="in"><div class="fl"></div><div class="fr"></div><p>' + TXT + '</p></div>'; pg.append(c);
+  const fl = c.querySelector('.fl'), fr = c.querySelector('.fr'), bg = c.querySelector('.bg'), N = 24, pad = 30;
+  for (let it = 0; it < 4; it++) { const h = c.offsetHeight, ys = [...Array(N + 1)].map((_, k) => k / N);
+    const lw = Math.max(...ys.map(L)) * w + 4, rw = Math.max(...ys.map(R)) * w + 4;
+    fl.style.width = lw + 'px'; fl.style.height = h + 'px'; fl.style.marginTop = '-40px'; fl.style.marginLeft = '-46px';
+    fl.style.shapeOutside = `polygon(0 0,${ys.map(t => `${(L(t) * w + pad).toFixed(1)}px ${(t * h).toFixed(1)}px`).join(',')},0 ${h}px)`;
+    fr.style.width = rw + 'px'; fr.style.height = h + 'px'; fr.style.marginTop = '-40px'; fr.style.marginRight = '-46px';
+    fr.style.shapeOutside = `polygon(${rw}px 0,${ys.map(t => `${(rw - R(t) * w - pad).toFixed(1)}px ${(t * h).toFixed(1)}px`).join(',')},${rw}px ${h}px)`; }
+  const h = c.offsetHeight, pts = []; let s = 5 + Math.floor(x); const rr = () => (s = s * 16807 % 2147483647) / 2147483647, J = a => (rr() - .5) * 2 * a;   /* cut by hand: every edge a few scissor strokes, a touch off line */
+  const M = 12, side = (f, k) => { const t = k / M; return [f(t), t * h]; };
+  const tl = [L(0) * w, 0], tr = [w - R(0) * w, 0], br = [w - R(1) * w, h], bl = [L(1) * w, h], seg = (a, b, n) => [...Array(n)].map((_, k) => [a[0] + (b[0] - a[0]) * k / n + J(1.6), a[1] + (b[1] - a[1]) * k / n + J(1.6)]);
+  pts.push(...seg(tl, tr, 5)); for (let k = 0; k <= M; k++) { const t = k / M; pts.push([w - R(t) * w + J(jag), t * h]); } pts.push(...seg(br, bl, 5).slice(1)); for (let k = M; k >= 0; k--) { const t = k / M; pts.push([L(t) * w + J(jag), t * h]); }
+  bg.style.clipPath = 'polygon(' + pts.map(([a, b]) => `${a.toFixed(1)}px ${b.toFixed(1)}px`).join(',') + ')'; return c; }
+/* the word after "a" changes every couple of seconds, each in its own brand colour */
+function cycle(el) { const W = [['cozy', '#e0773a'], ['dandy', '#d8708e'], ['homey', '#e7aa4d'], ['zippy', '#9b6aa6'], ['tangy', '#e0773a'], ['gezellig', '#2a8c8c'], ['nifty', '#d8708e']]; let k = 0; el.style.color = W[0][1];
+  el.style.display = 'inline-block'; el.style.transition = 'opacity .25s, translate .25s';
+  setInterval(() => { el.style.opacity = 0; el.style.translate = '0 -.25em'; setTimeout(() => { k = (k + 1) % W.length; el.textContent = W[k][0]; el.style.color = W[k][1]; el.style.translate = '0 .25em'; requestAnimationFrame(() => { el.style.opacity = 1; el.style.translate = '0 0'; }); }, 260); }, 2200); }
+const lin = (a, b) => t => a + (b - a) * t, pw = f => f;   /* edge helpers */
+if (V === 1) {   /* corners: octagons tumble in from the lower left, the floor plan from the upper right, dots sweep between; a trapezoid card */
+  dots((x, y) => (x - .5) ** 2 / .3 + (y - .5) ** 2 / .14 > .9 && x > .15 && y < .9);
+  oct('left:0;bottom:0;width:42vw;height:44vh', (x, y, w, h) => (x / w) ** 2 + ((h - y) / h) ** 2 < .9, 70);
+  plan('right:0;top:0;width:40vw;height:40vh', (x, y, w, h) => ((w - x) / w) ** 2 + (y / h) ** 2 < .85, .42);
+  head(H * .17); const cw = Math.min(640, W * .48); card((W - cw) / 2, H * .5, cw, lin(.09, 0), lin(0, .07));
+} else if (V === 2) {   /* bands: the floor plan runs along the top, octagons along the bottom, dots in the middle; an octagon-cut card, Netsch's corners */
+  plan('left:0;top:0;width:100vw;height:17vh', null, .34);
+  oct('left:0;bottom:0;width:100vw;height:20vh', (x, y, w, h) => y > h * .25, 62);
+  dots((x, y) => y > .18 && y < .78 && (x < .2 || x > .8));
+  head(H * .22); const cw = Math.min(640, W * .5), c = .16; card((W - cw) / 2, H * .47, cw, t => t < c ? (c - t) * .55 : t > 1 - c ? (t - 1 + c) * .55 : 0, t => t < c ? (c - t) * .55 : t > 1 - c ? (t - 1 + c) * .55 : 0);
+} else if (V === 3) {   /* split: octagons gather on the left, dots and floor plan on the right; an L-shaped room for the card, the words stepping round its notch */
+  oct('left:0;top:0;width:30vw;height:100vh', (x, y, w, h) => x < w * (.55 + .35 * Math.sin(y / h * 3.1)), 70);
+  plan('right:0;bottom:0;width:34vw;height:46vh', (x, y, w, h) => ((w - x) / w) ** 2 + ((h - y) / h) ** 2 < .8, .4);
+  dots((x, y) => x > .66 && y < .55);
+  head(H * .14, 'min(46vw,580px)'); const cw = Math.min(660, W * .46); card(W * .5 - cw * .42, H * .44, cw, t => t < .42 ? .34 : 0, lin(0, .05));
+} else if (V === 4) {   /* frame: a ring of dots round the title, like the picture; the floor plan below, a cluster of octagons behind the card; a leaning parallelogram card */
+  dots((x, y) => { const d = Math.hypot((x - .5) / .5, (y - .3) / .36); return d > .7 && d < 1.25; }, .8);
+  plan('left:0;bottom:0;width:100vw;height:24vh', (x, y, w, h) => y > h * .1, .4);
+  oct('right:0;top:0;width:24vw;height:46vh', (x, y, w, h) => ((w - x) / w) ** 2 + (y / h) ** 2 < .8, 56);
+  head(H * .14); const cw = Math.min(620, W * .46); card(W * .5 - cw * .55, H * .44, cw, lin(.1, 0), lin(0, .1));
+} else {   /* orbit: dots swirl in a big loop through the page, octagons in the lower right, floor plan in the lower left; a card with a big Netsch cut across one corner */
+  dots((x, y) => { const a = Math.atan2(y - .48, (x - .5) * 1.6), d = Math.hypot((x - .5) * 1.6, y - .48); return Math.abs(d - (.42 + .06 * Math.sin(a * 3))) < .09; }, .7);
+  oct('right:0;bottom:0;width:34vw;height:36vh', (x, y, w, h) => ((w - x) / w) ** 2 + ((h - y) / h) ** 2 < .9, 64);
+  plan('left:0;bottom:0;width:30vw;height:34vh', (x, y, w, h) => (x / w) ** 2 + ((h - y) / h) ** 2 < .85, .38);
+  head(H * .16); const cw = Math.min(640, W * .5); card((W - cw) / 2, H * .47, cw, t => t < .3 ? (.3 - t) * .5 : 0, t => t > .62 ? (t - .62) * .55 : 0);
+}
+setTimeout(() => DOTS && drawDots(...DOTS), 700);   /* the dots go round the words, never under them */
+</script></body></html>
