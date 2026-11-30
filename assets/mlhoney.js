@@ -85,16 +85,13 @@ window.mlPop = svg => {
           let inner = o;
           for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
           const dO = (a - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
-          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + dO, line); if (out) pcs.push(out); inner = inn; }
-          const r4 = (dO - line * .5) * .94, r5 = r4 - line * .85;   /* and the o fills the octagon, touching it */
-          const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
+          const r4 = (dO - line * .5) * .94, rD = r4 * .98, tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [(u * ct - v * st) * rD, (u * st + v * ct) * rD]);   /* the old ring, unchanged */
+          const reach = (nx, ny) => Math.max(...rot.map(([u, v]) => nx * u + ny * v));   /* how far the ring reaches toward each side */
+          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, reach(nx, ny) + line * .35), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
-          const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
-          const tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), dotP = r => 'M' + IDOT.map(([u, v]) => (x + (u * ct - v * st) * r).toFixed(1) + ' ' + (y + (u * st + v * ct) * r).toFixed(1)).join('L') + 'Z';
-          const rot = IDOT.map(([u, v]) => [u * ct - v * st, u * st + v * ct]), ext = Math.max(...rot.flat().map(Math.abs)), hp = dO - line * .5;   /* the i-dot grown until its cut runs into the square's sides */
-          const ring = g => 'M' + rot.map(([u, v]) => (x + u / ext * g).toFixed(1) + ' ' + (y + v / ext * g).toFixed(1)).join('L') + 'Z', sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6);
-          paths += `<clipPath id="${cid}"><path d="${sqD}"/></clipPath><path clip-path="url(#${cid})" fill-rule="evenodd" d="${sqD} ${ring(hp + line * .15)}"/><path d="${ring(hp + line * .15 - line * 1.1)}"/>`; np += 2;
+          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), w = 1 - line * 1.15 / rD;
+          paths += `<clipPath id="${cid}"><path d="${sqD}"/></clipPath><path clip-path="url(#${cid})" fill-rule="evenodd" d="${sqD} ${dotP(1)}"/><path d="${dotP(w)}"/>`; np += 2;   /* clipped to the square, so no colour is left between ring and cut */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
