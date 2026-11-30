@@ -87,6 +87,8 @@
       if (vis) raf = requestAnimationFrame(tick); };
     if (opt.breeze && !reduce) { svg.style.willChange = 'transform'; svg.style.overflow = 'visible'; band.style.overflow = opt.whole ? 'visible' : 'hidden'; }   /* the pattern runs on past the band, which hides the overflow, so moving it never shows a bare edge */
     if (opt.breeze && !reduce) { new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '100px 0px' }).observe(band); }
+    if (opt.drift && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let rq = 0; const dr = () => { rq = 0; const r = band.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2) * opt.drift; svg.style.transform = `translate3d(0,${c.toFixed(2)}px,0)`; };
+      addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(dr); }, { passive: true }); dr(); }   /* the paper drifts with the scroll, a touch slower than the page: barely there */
     const fit0 = fit; fit = () => { const before = svg.firstChild; fit0(); if (opt.settle && svg.firstChild !== before && window.mlPop) mlPop(svg, opt.popSlow || 0); };   /* each piece pops in as you scroll to it */
     fit(); new ResizeObserver(fit).observe(band); return { fit };
   };

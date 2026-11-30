@@ -797,7 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=56"></script>
-<script src="assets/mlfield.js?v=29"></script>
+<script src="assets/mlfield.js?v=30"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=7" defer></script>
@@ -4691,7 +4691,7 @@ html body .ap-stripes:not(#_){overflow:visible}
 </style>
 <script>
 (() => { const ev = document.getElementById('events'); if (!ev || !window.mlField) return; const f = document.createElement('div'); f.className = 'ev-field'; f.setAttribute('aria-hidden', 'true'); ev.prepend(f);
-  mlField(f, { solid: true, whole: true, settle: true, popSlow: 200, rings: .6, color: '#e7aa4d', spots: [], share: 0, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); })();
+  mlField(f, { solid: true, whole: true, drift: .045, rings: .6, color: '#e7aa4d', spots: [], share: 0, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); })();
 </script>
 <style>
 /* the Apply card pops in like the paper behind it, with a little spring */
