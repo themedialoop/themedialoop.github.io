@@ -1708,6 +1708,12 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
-<script src="../assets/mlcut.js?v=10" defer></script>
+<script src="../assets/mlcut.js?v=11" defer></script>
+<script>
+/* rv-b organic dot: the side-to-side arrows are hand-drawn brand dots, not cut paper */
+(() => { const bs = document.querySelectorAll('.rv-b'); bs.forEach((b, j) => { b.style.clipPath = ''; let n = j * 977 + 41; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, q = [R() * 6.3, R() * 6.3, R() * 6.3], pts = [];
+  for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283, k = 1 + .07 * Math.sin(2 * t + q[0]) + .045 * Math.sin(3 * t + q[1]) + .02 * Math.sin(5 * t + q[2]); pts.push(`${(50 + 46 * Math.cos(t) * k).toFixed(1)}% ${(50 + 46 * Math.sin(t) * k).toFixed(1)}%`); }
+  b.style.borderRadius = '0'; b.style.clipPath = `polygon(${pts.join(',')})`; }); })();
+</script>
 </body>
 </html>

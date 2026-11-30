@@ -1,7 +1,7 @@
 /* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
-  const SEL = '.ab-pill,.card,a.more,.fav-p,.rv-b,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
+  const SEL = '.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.pubs li,.al,.cf button,body:has(.cf) main.wrap';
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const done = new WeakMap(); let n = 0;
   const cutOne = el => {

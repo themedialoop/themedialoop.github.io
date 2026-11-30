@@ -798,7 +798,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=5"></script>
 <script src="assets/mlfield.js?v=5"></script>
-<script src="assets/mlcut.js?v=10" defer></script>
+<script src="assets/mlcut.js?v=11" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -4591,6 +4591,12 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   new ResizeObserver(() => { bw = 0; if (!raf) raf = requestAnimationFrame(draw); }).observe(box);
   new IntersectionObserver(e => { const was = vis; vis = e[0].isIntersecting; if (vis && !was) inAt = performance.now(); if (vis && !raf) raf = requestAnimationFrame(draw); }, { threshold: .3 }).observe(a); })();
+</script>
+<script>
+/* rv-b organic dot: the side-to-side arrows are hand-drawn brand dots, not cut paper */
+(() => { const bs = document.querySelectorAll('.rv-b'); bs.forEach((b, j) => { b.style.clipPath = ''; let n = j * 977 + 41; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, q = [R() * 6.3, R() * 6.3, R() * 6.3], pts = [];
+  for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283, k = 1 + .07 * Math.sin(2 * t + q[0]) + .045 * Math.sin(3 * t + q[1]) + .02 * Math.sin(5 * t + q[2]); pts.push(`${(50 + 46 * Math.cos(t) * k).toFixed(1)}% ${(50 + 46 * Math.sin(t) * k).toFixed(1)}%`); }
+  b.style.borderRadius = '0'; b.style.clipPath = `polygon(${pts.join(',')})`; }); })();
 </script>
 </body>
 </html>
