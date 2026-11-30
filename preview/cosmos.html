@@ -57,6 +57,7 @@ const handLine = (a, b, n = 6, j = .8) => [...Array(n + 1)].map((_, k) => [a[0] 
 
 /* ---------- the sliced octagon, Netsch's way and three others; pieces centred on 0,0 ---------- */
 function octSlices(R0, style = 'netsch', g = Math.max(2.4, R0 * .055)) {
+  if (style !== 'whole') style = 'netsch';   /* only Netsch's own cut: the wedge, cross and band slicings don't belong */
   const o = octPoly(R0), a = R0 * Math.cos(Math.PI / 8), S2 = Math.SQRT1_2, out = [];
   if (style === 'netsch') { let inner = o; for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, cor] = split(inner, sx * S2, sy * S2, a * S2, g); out.push({ p: cor, role: 'corner' }); inner = inn; }
     const h = a * .5; for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, tri] = split(inner, nx, ny, h, g); out.push({ p: tri, role: 'tri' }); inner = inn; }
@@ -155,7 +156,7 @@ const OPTIONS = {
   const near = (x, y, b) => { for (const it of items) for (const k of [-1, 0, 1]) { const f = Z ** k, dx = x - it.x * f, dy = y - it.y * f; if (Math.hypot(dx, dy) < (b + it.b * f) * GAP) return true; } return false; };
   const kinds = [['oct', .07, .088, 26], ['hex', .075, .1, 500], ['plan', .05, .07, 160], ['ring', .032, .055, 1600], ['dot', .02, .045, 4000], ['dot', .009, .02, 5000]];
   for (const [kind, s0, s1, tries] of kinds) for (let n = 0; n < tries; n++) { const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
-    if (near(x, y, b)) continue; const t = pick(T[kind]); items.push({ x, y, b, t, kind, rot: R() * TAU, spin: J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
+    if (near(x, y, b)) continue; const t = pick(T[kind]); items.push({ x, y, b, t, kind, rot: kind === 'oct' ? Math.floor(R() * 4) * Math.PI / 2 : R() * TAU, spin: kind === 'oct' ? 0 : J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
   /* the logo's clear space; shapes fade in as they come out from behind it */
   const zd = (x, y) => { const pad = 18, x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad; return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); };
   const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
