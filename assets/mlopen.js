@@ -1,0 +1,215 @@
+/* medialoop's opening screen. Three objects — the dot, Netsch's sliced octagon and the BSB floor plan — fly out from the logo forever,
+   with the description floating on a blue sheet beneath it. mlOpen(el, { land, hooks }) builds it inside el; with land, it first plays
+   the blue landing: the round gold dot swoops up over the logo into the i, the blue breaks into dots, and the page bursts out. */
+window.mlOpen = async (pg, opts = {}) => { const LAND = !!opts.land, hooks = opts.hooks || {};
+/* ============================================================================================
+   Ten opening screens for medialoop. Three objects only — the dot, Netsch's sliced octagon,
+   and the BSB floor plan — combined ten ways. ?v=1..10, add &clean to hide the switcher.
+   ============================================================================================ */
+const V = 2;
+
+const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg'; art.setAttribute('aria-hidden', 'true'); art.setAttribute('class', 'mo-art'); pg.append(art);
+const W = pg.clientWidth, H = pg.clientHeight, S = Math.min(W, H), M = W < 700;
+art.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#1b3664' };
+let sd = 1000 + V * 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a, pick = a => a[Math.floor(R() * a.length)];
+const TAU = Math.PI * 2;
+
+/* ---------- geometry ---------- */
+const clip = (p, nx, ny, c) => { const o = []; for (let i = 0; i < p.length; i++) { const A = p[i], B = p[(i + 1) % p.length], a = nx * A[0] + ny * A[1] - c, b = nx * B[0] + ny * B[1] - c; if (a <= 0) o.push(A); if ((a < 0) !== (b < 0) && a !== b) { const t = a / (a - b); o.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } } return o; };
+const split = (p, nx, ny, c, g) => [clip(p, nx, ny, c - g / 2), clip(p, -nx, -ny, -(c + g / 2))];
+const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); };
+const cent = p => { let x = 0, y = 0, s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], k = a[0] * b[1] - b[0] * a[1]; s += k; x += (a[0] + b[0]) * k; y += (a[1] + b[1]) * k; } return s ? [x / (3 * s), y / (3 * s)] : p[0]; };
+const xf = (p, x, y, s = 1, r = 0) => { const c = Math.cos(r), n = Math.sin(r); return p.map(([u, v]) => [x + (u * c - v * n) * s, y + (u * n + v * c) * s]); };
+const octPoly = (R0) => [...Array(8)].map((_, k) => [Math.cos(Math.PI / 8 + k * Math.PI / 4) * R0, Math.sin(Math.PI / 8 + k * Math.PI / 4) * R0]);
+
+/* ---------- drawing ---------- */
+const el = (tag, at, parent = art) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.append(e); return e; };
+/* a path cut by hand: corners a touch off, long edges bowing very slightly */
+const cutD = (p, j = 1.2) => { let d = ''; const n = p.length; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; d += (i ? 'L' : 'M') + (a[0] + J(j)).toFixed(1) + ' ' + (a[1] + J(j)).toFixed(1);
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 70) { const t = .4 + R() * .2, w = J(j * 1.1); d += 'L' + (a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * w).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * w).toFixed(1); } } return d + 'Z'; };
+const shape = (p, fill, j, extra = {}) => p.length >= 3 ? el('path', { d: cutD(p, j == null ? Math.min(1.4, Math.sqrt(area(p)) * .02) : j), fill, ...extra }) : null;
+const blobD = (x, y, r, rot = R() * TAU, wob = .025) => { const q = [R() * TAU, R() * TAU, R() * TAU]; let d = ''; for (let k = 0; k < 64; k++) { const a = k / 64 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(a + rot) * r * m).toFixed(1) + ' ' + (y + Math.sin(a + rot) * r * m).toFixed(1); } return d + 'Z'; };
+const dot = (x, y, r, fill, extra = {}) => el('path', { d: blobD(x, y, r), fill, ...extra });
+const ringDot = (x, y, r, fill) => el('path', { d: blobD(x, y, r) + (window.mlHoleSVG ? ' ' + mlHoleSVG(Math.floor(R() * 3), r, x, y) : ''), fill, 'fill-rule': 'evenodd' });
+const line = (pts, stroke, w = 1, op = 1, extra = {}) => el('path', { d: 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), fill: 'none', stroke, 'stroke-width': w, opacity: op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra });
+const handLine = (a, b, n = 6, j = .8) => [...Array(n + 1)].map((_, k) => [a[0] + (b[0] - a[0]) * k / n + (k % n ? J(j) : 0), a[1] + (b[1] - a[1]) * k / n + (k % n ? J(j) : 0)]);
+
+/* ---------- the sliced octagon, Netsch's way and three others; pieces centred on 0,0 ---------- */
+function octSlices(R0, style = 'netsch', g = Math.max(2.4, R0 * .055)) {
+  if (style !== 'whole') style = 'netsch';   /* only Netsch's own cut: the wedge, cross and band slicings don't belong */
+  const o = octPoly(R0), a = R0 * Math.cos(Math.PI / 8), S2 = Math.SQRT1_2, out = [];
+  if (style === 'netsch') { let inner = o; for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, cor] = split(inner, sx * S2, sy * S2, a * S2, g); out.push({ p: cor, role: 'corner' }); inner = inn; }
+    const h = a * .5; for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, tri] = split(inner, nx, ny, h, g); out.push({ p: tri, role: 'tri' }); inner = inn; }
+    out.push({ p: inner, role: 'square', dot: h - g * 1.3 }); return out; }
+  if (style === 'star') { let ps = [o]; for (const t of [0, .25, .5, .75]) { const nx = Math.cos(t * Math.PI), ny = Math.sin(t * Math.PI); ps = ps.flatMap(p => split(p, nx, ny, 0, g)); } return ps.filter(p => p.length > 2).map(p => ({ p, role: 'wedge' })); }
+  if (style === 'x') { let ps = [o]; for (const t of [.25, .75]) { const nx = Math.cos(t * Math.PI), ny = Math.sin(t * Math.PI); ps = ps.flatMap(p => split(p, nx, ny, 0, g)); } return ps.filter(p => p.length > 2).map(p => ({ p, role: 'quarter' })); }
+  if (style === 'bands') { let ps = [o]; const th = Math.PI / 4; for (const c of [-.5, 0, .5]) ps = ps.flatMap(p => split(p, Math.cos(th), Math.sin(th), c * a, g)); return ps.filter(p => p.length > 2).map(p => ({ p, role: 'band' })); }
+  return [{ p: o, role: 'whole' }];
+}
+function drawOct(x, y, R0, rot, style, colors, opt = {}) {
+  const ps = octSlices(R0, style, opt.g); ps.forEach((s, i) => { const col = typeof colors === 'function' ? colors(s, i) : colors[i % colors.length]; if (!col) return;
+    const P = xf(s.p, x, y, 1, rot); if (s.dot && opt.dot !== false) { const pth = shape(P, col); const dc = opt.dotColor || col; if (pth) { const hole = blobD(x, y, s.dot); pth.setAttribute('d', pth.getAttribute('d') + ' ' + hole); pth.setAttribute('fill-rule', 'evenodd'); } dot(x, y, s.dot - (opt.g || Math.max(2.4, R0 * .055)) * 1.1, dc); }
+    else shape(P, col); }); return ps; }
+
+/* ---------- the BSB floor plan (the same plan the site uses) ---------- */
+let F = null, IDOT_PTS = null;
+function planTiles(s, ox, oy, each) {   /* lay the plan, scaled by s, from ox,oy, over the whole screen; each(poly, centroid, i) */
+  const TW = F.w * s, TH = F.h * s; let i = 0;
+  for (let ty = Math.floor((-oy) / TH) - 1; ty * TH + oy < H + TH; ty++) for (let tx = Math.floor((-ox) / TW) - 1; tx * TW + ox < W + TW; tx++)
+    for (const p0 of F.s) { const p = p0.map(([x, y]) => [x * s + tx * TW + ox, y * s + ty * TH + oy]), c = cent(p); if (c[0] < -80 || c[0] > W + 80 || c[1] < -80 || c[1] > H + 80) { i++; continue; } each(p, c, i++); } }
+let PL = [];   /* a small library of whole plan pieces, centred and sized 1 */
+const hull = P => { const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo.at(-2), lo.at(-1), q) <= 0) lo.pop(); lo.push(q); } for (const q of p.reverse()) { while (up.length > 1 && cr(up.at(-2), up.at(-1), q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+const planLib = () => { const ps = F.s.map(p => ({ p, a: area(p) })).filter(({ p, a }) => p.length <= 12 && a / area(hull(p)) > .86).sort((a, b) => b.a - a.a).slice(0, 60); PL = ps.map(({ p, a }) => { const c = cent(p), k = 1 / Math.sqrt(a); return p.map(([x, y]) => [(x - c[0]) * k, (y - c[1]) * k]); }); };
+const inrad = p => Math.sqrt(area(p)) * .42;
+
+/* ---------- the masthead ---------- */
+const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4278;
+let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
+const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['gezellig', C.teal], ['nifty', C.pink]];
+async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
+  LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
+  const m = document.createElement('div'); m.className = 'mo-mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
+  const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">gezellig</span> communication research collective'; m.append(t);
+  const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
+  TAGF = lo; t.style.fontSize = lo + 'px'; t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
+  const w = t.querySelector('.w'); let k = 0; const set = () => { w.textContent = words[k][0]; w.style.color = words[k][1]; }; set();
+  setInterval(() => { w.style.opacity = 0; w.style.translate = '0 -.3em'; setTimeout(() => { k = (k + 1) % words.length; set(); w.style.transition = 'none'; w.style.translate = '0 .3em'; requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = ''; w.style.opacity = 1; w.style.translate = '0 0'; })); }, 300); }, 2400);
+}
+/* the logo's quiet zone: a rounded box round the wordmark and tag line */
+let CARD = null;   /* room kept for the description card that will sit under the logo */
+const cardSpace = () => { const cw = M ? W - 36 : Math.min(640, W * .46), ch = M ? 280 : 200, gap = M ? 28 : 34; LY = H / 2 - (MH * 1.08 + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + gap, w: cw, h: ch }; };
+const inCard = (x, y, r, pad = 20) => CARD && Math.hypot(Math.max(CARD.x - pad - x, 0, x - CARD.x - CARD.w - pad), Math.max(CARD.y - pad - y, 0, y - CARD.y - CARD.h - pad)) < r + 8;
+const zone = (x, y, r = 0, pad = 22) => { if (inCard(x, y, r)) return true; const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
+const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
+const LC = () => [LX + LW / 2, LY + MH * .55];   /* the optical centre of the masthead */
+const IDOTPOS = () => [LX + LW * .497, LY + MH * .3];
+const MIX = () => { const u = R(); return u < .6 ? C.blue : u < .82 ? C.gold : pick([C.pink, C.orange, C.teal, C.purple]); };   /* mostly blue, then gold, a sprinkle of the rest */
+const bg = c => { pg.style.setProperty('--bg', c); };
+
+const twinkle = (share = .4) => [...art.querySelectorAll('path')].forEach(p => { if (R() > share) return; const b = p.getBBox(); if (b.width > S * .09) return; p.classList.add('tw'); p.style.setProperty('--d', (2.4 + R() * 3.2).toFixed(2) + 's'); p.style.setProperty('--l', (-R() * 6).toFixed(2) + 's'); });
+/* ---------- the blue landing: tag line, a gold dot with an arrow; the dot flies up into the i of medialoop, the blue gathers into
+   it, and on landing the page bursts out round the logo ---------- */
+let BANG = null;
+async function landing() {
+  /* blue screen: the cream logo without its i-dot, the tag line under it, the gold dot with an arrow at the foot. The dot flies up and
+     becomes the i-dot; then the blue leaves in one of five ways (&land=1..5) and the page bursts out round the logo. */
+  const MODE = 2, mast = pg.querySelector('.mo-mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.mo-tag'), note = pg.querySelector('.mo-note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const idot = [...wm.querySelectorAll('path')].find(p => p.getAttribute('fill') === C.gold) || wm.querySelectorAll('path')[1], pr0 = pg.getBoundingClientRect(), ir0 = idot.getBoundingClientRect(), ir = { left: ir0.left - pr0.left, top: ir0.top - pr0.top, width: ir0.width, height: ir0.height }, bb = idot.getBBox(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
+  const letters = [...wm.querySelectorAll('path')].filter(p => p !== idot);
+  /* the blue, drawn on its own canvas so it can leave in any shape */
+  const ov = document.createElement('canvas'); ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none'; pg.append(ov); const dp = Math.min(2, devicePixelRatio || 1); ov.width = W * dp; ov.height = H * dp; const o = ov.getContext('2d'); o.setTransform(dp, 0, 0, dp, 0, 0);
+  const solid = () => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.fillRect(0, 0, W, H); }; solid();
+  mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'fill .55s ease'; p.style.fill = C.cream; });
+  tag.style.transition = 'color .55s ease'; tag.style.color = C.cream;
+  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
+  let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
+  if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
+  /* the cue */
+  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
+  const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:absolute;z-index:7;left:${tx - ir.width / 2}px;top:${ty - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
+  const IP = (idot.getAttribute('d').match(/-?\d+\.?\d*/g) || []).map(Number), IQ = []; for (let k = 0; k + 1 < IP.length; k += 2) IQ.push([IP[k], IP[k + 1]]);
+  const icx = IQ.reduce((a, p) => a + p[0], 0) / IQ.length, icy = IQ.reduce((a, p) => a + p[1], 0) / IQ.length, iA = Math.abs(IQ.reduce((a, p, k) => { const q = IQ[(k + 1) % IQ.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), iR = Math.sqrt(iA / Math.PI), ph = R() * TAU;
+  const CQ = IQ.map(([x, y]) => { const a = Math.atan2(y - icy, x - icx), m = 1 + .02 * Math.sin(3 * a + ph) + .012 * Math.sin(5 * a + ph * 2); return [icx + Math.cos(a) * iR * m, icy + Math.sin(a) * iR * m]; });   /* a round dot with the same outline points as the i-dot */
+  const shapeAt = m => 'M' + IQ.map(([x, y], k) => (CQ[k][0] + (x - CQ[k][0]) * m).toFixed(2) + ' ' + (CQ[k][1] + (y - CQ[k][1]) * m).toFixed(2)).join('L') + 'Z';
+  fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
+  const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
+  arrow.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; pg.append(arrow);
+  const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  /* the five ways the blue leaves */
+  const eo = t => 1 - (1 - t) ** 3, ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty));
+  let sp = M ? 22 : 30, DOTS = []; if (MODE === 2) for (let y = -sp, r = 0; y < H + sp; y += sp * .866, r++) for (let x = -sp + (r % 2) * sp / 2; x < W + sp; x += sp) DOTS.push([x, y, Math.hypot(x - tx, y - ty) / far]);
+  let PCS = []; if (MODE === 5) planTiles(M ? .3 : .42, tx, ty, (p, c) => PCS.push({ p, c, d: Math.hypot(c[0] - tx, c[1] - ty) / far, r: J(.9) }));
+  const exit = {
+    1: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.beginPath(); o.rect(0, 0, W, H); o.arc(tx, ty, eo(t) * far * 1.02, 0, TAU); o.fill('evenodd'); },   /* iris: a cream window opens from the i-dot */
+    2: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const [x, y, d] of DOTS) { const k = Math.min(1, Math.max(0, (t * 1.5 - d * .55) / .6)); const rr = sp * .62 * (1 - eo(k)); if (rr < .3) continue; const m = 1 + eo(k) * .25; o.beginPath(); o.arc(tx + (x - tx) * m, ty + (y - ty) * m, rr, 0, TAU); o.fill(); } },   /* the blue breaks into dots that shrink away in a wave */
+    3: t => { o.clearRect(0, 0, W, H); o.save(); o.fillStyle = C.blue; o.translate(W / 2, H / 2 + ei(t) * H * 1.25); o.rotate(ei(t) * .07); o.fillRect(-W / 2 - 80, -H / 2 - 80, W + 160, H + 160); o.restore(); },   /* the sheet drops away like paper let go */
+    4: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; const e = eio(t), g = e * (ty + 40); o.fillRect(0, -g, W, ty); o.fillRect(0, ty + e * (H - ty + 40), W, H - ty + 2); },   /* two doors slide apart along the logo's line */
+    5: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const q of PCS) { const k = Math.min(1, Math.max(0, (t * 1.4 - q.d * .4) / .7)), e = eo(k), m = 1 + e * (.6 + q.d), sc = 1 - e; if (sc < .02) continue;
+        o.save(); const cx2 = tx + (q.c[0] - tx) * m, cy2 = ty + (q.c[1] - ty) * m; o.translate(cx2, cy2); o.rotate(q.r * e); o.scale(sc, sc); o.translate(-q.c[0], -q.c[1]); o.beginPath(); q.p.forEach(([x, y], i) => i ? o.lineTo(x, y) : o.moveTo(x, y)); o.closePath(); o.fill(); o.restore(); } },   /* the blue was cut from the floor plan all along: its rooms fly apart */
+  };
+  const DUR = { 1: 900, 2: 1100, 3: 900, 4: 850, 5: 1200 }[MODE];
+  let go = false; const start = async () => { if (go) return; go = true; hooks.start && hooks.start(); removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
+    breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    /* a little crouch, then up and over the top of the logo in one swoop, stretching with its speed and turning into the i-dot as it
+       goes, and down into place */
+    if (!still) await fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: `${place(cx, cy + 8, cueK, 0)} scale(1.16,.82)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished;
+    const D = still ? 1 : 1250, mx = W / 2, top = LY - (M ? 70 : 110), dir = tx < mx ? 1 : -1;
+    const P0 = [cx, cy], P1 = [cx + dir * (M ? W * .5 : LW * .75), cy - H * .35], P2 = [tx + dir * (M ? W * .45 : LW * .55), top - (M ? 40 : 90)], P3 = [tx, ty];
+    const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
+    const fl = { finished: new Promise(res => { const t0 = performance.now(); let px = cx, py = cy; const tick = now => { const u = Math.min(1, (now - t0) / D), t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      const x = bz(t, 0), y = bz(t, 1), vx = x - px, vy = y - py, sp = Math.min(1, Math.hypot(vx, vy) / 28); px = x; py = y;
+      const k = cueK + (1 - cueK) * (t < .2 ? 0 : Math.min(1, (t - .2) / .75)) ** 1.4, morph = Math.min(1, Math.max(0, (t - .3) / .55)), ang = Math.atan2(vy, vx) * 180 / Math.PI;
+      flyP.setAttribute('d', shapeAt(morph * morph * (3 - 2 * morph)));
+      const st = 1 + .32 * sp * (1 - morph * .6);   /* stretched along its path at speed */
+      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${ang}deg) scale(${st},${1 / st}) rotate(${-ang}deg) rotate(${(1 - t) * -200}deg) scale(${k})`;
+      if (u < 1) requestAnimationFrame(tick); else { fly.style.transform = 'none'; res(); } }; fly.getAnimations().forEach(a => a.cancel()); requestAnimationFrame(tick); }) };
+    await fl.finished; idot.style.opacity = 1; fly.remove();
+    if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.25,.8)' }, { transform: 'scale(.92,1.1)', offset: .45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); }
+    /* the blue leaves; the logo and tag line turn blue as the cream reaches them; the page bursts out */
+    await new Promise(r => setTimeout(r, still ? 0 : 140));
+    blueNow = false; keep.disconnect(); letters.forEach(p => p.style.fill = C.blue); tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
+    BANG = performance.now(); const t0 = performance.now();
+    const step = now => { const t = still ? 1 : Math.min(1, (now - t0) / DUR); exit[MODE](t); if (t < 1) requestAnimationFrame(step); else { ov.remove(); hooks.done && hooks.done(); } }; requestAnimationFrame(step);
+    if (note) setTimeout(() => { note.style.opacity = 1; note.style.translate = '0 0'; }, still ? 0 : 600); };
+  fly.addEventListener('click', start); addEventListener('wheel', start, { passive: true }); addEventListener('keydown', start); addEventListener('touchmove', start, { passive: true });
+  if (still) start(); else setTimeout(start, 6500); hooks.ready && hooks.ready(start); }
+const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
+const run = async () => { bg(C.cream); cardSpace(); await masthead();
+  /* the note: a blue sheet floating under the logo, its four edges cut a little off true, corners softly rounded */
+  { const n = document.createElement('div'); n.className = 'mo-note'; const pad = M ? 26 : 48; n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${pad}px ${pad + 4}px ${pad + 6}px;box-sizing:border-box`;
+    n.innerHTML = '<svg aria-hidden="true"><path fill="#2c5494"/></svg><p>We fancy ourselves a cozy <em>research boutique</em> of scholars specializing in the entanglements of media, communication technology, and human behavior. Our orientation says the most worthwhile research strives for <em>validity and precision</em> without sacrificing <em>warmth, personality, and va-va-voom.</em></p>';
+    pg.append(n); const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
+    const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]], rc = 10;   /* top edge rising, right side bowing out, bottom tipping */
+    let d = ''; const C8 = [0, 2, 4, 6];
+    for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
+        const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.join(' ') + 'Q' + p.join(' ') + ' ' + p2.join(' '); } else d += 'L' + p.join(' '); }
+    n.querySelector('path').setAttribute('d', d + 'Z'); }; cut(); await document.fonts.ready; cut(); }
+  /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
+     self-similar (one ring of shapes, repeated at every power of Z), so scaling it by Z brings it back to itself: the flight loops
+     forever, and because everything scales together, shapes that never touched never will. */
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1'; cv.className = 'mo-sky'; pg.insertBefore(cv, art); art.style.display = 'none';
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
+  /* the shapes, each a Path2D with its centre and radius */
+  const T = { dot: [], ring: [], hex: [], plan: [], oct: [] }, tpl = (d, rule = 'nonzero', cx = 0, cy = 0, Rr = 100) => ({ p: new Path2D(d), rule, cx, cy, R: Rr });
+  for (let k = 0; k < 14; k++) { T.dot.push(tpl(blobD(0, 0, 100))); T.ring.push(tpl(blobD(0, 0, 100) + ' ' + mlHoleSVG(k % 3, 100, 0, 0), 'evenodd')); }
+  const ID0 = IDOT_PTS, ic = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - ic[0], y - ic[1]))), ID = ID0.map(([x, y]) => [(x - ic[0]) / isz, (y - ic[1]) / isz]);
+  const per = p => { let s = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; };
+  for (const p0 of F.s) { const A = area(p0), hr = A / area(hull(p0)), iso = 4 * Math.PI * A / per(p0) ** 2; if (hr < .95) continue; const c = cent(p0), Rr = Math.max(...p0.map(([x, y]) => Math.hypot(x - c[0], y - c[1]))), p = p0.map(([x, y]) => [(x - c[0]) * 100 / Rr, (y - c[1]) * 100 / Rr]);
+    if (iso > .85) { const hr2 = inrad(p) * .62, rot = R() * TAU; T.hex.push(tpl(cutD(p, .6) + ' M' + ID.map(([u, v]) => ((u * Math.cos(rot) - v * Math.sin(rot)) * hr2).toFixed(1) + ' ' + ((u * Math.sin(rot) + v * Math.cos(rot)) * hr2).toFixed(1)).join('L') + 'Z', 'evenodd')); }
+    else if (iso > .62) T.plan.push(tpl(cutD(p, .6))); }
+  /* the octagons, taken straight from the page's own octagon pattern so their cuts are the same */
+  await new Promise(res => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-4000px;top:0;width:1300px;height:900px'; document.body.append(d); mlHoney(d, { mode: 'mix', seed: 41, size: () => 120, keep: () => true });
+    setTimeout(() => { d.querySelectorAll('svg g').forEach(gr => { if (gr.querySelector('g')) return; if (gr.querySelector('mask,clipPath')) return; const ps = [...gr.querySelectorAll('path')].filter(p => p.getAttribute('fill') !== '#000' && !p.closest('mask,clipPath,defs')); if (ps.length < 3) return; const b = gr.getBBox(); if (b.width < 100 || Math.abs(b.width - b.height) > b.width * .08) return;
+      T.oct.push(tpl(ps.map(p => p.getAttribute('d')).join(' '), 'nonzero', b.x + b.width / 2, b.y + b.height / 2, b.width / 2)); }); d.remove(); res(); }, 500); });
+  /* colours: mostly blue, then gold, a sprinkle of the rest; the plan's rooms keep their colours */
+  const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
+  /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
+  const Z = 2, r0 = M ? 34 : 44, [ox, oy] = LC(), items = [], GAP = 1.47;   /* a little more air: about 15% fewer things in flight */
+  const near = (x, y, b) => { for (const it of items) for (const k of [-1, 0, 1]) { const f = Z ** k, dx = x - it.x * f, dy = y - it.y * f; if (Math.hypot(dx, dy) < (b + it.b * f) * GAP) return true; } return false; };
+  /* by count: half dots (solid and open), a quarter hexagon rooms with the i-dot, a quarter the rest (octagons, coloured rooms) */
+  const SZ = { hex: [.06, .085], oct: [.058, .078], plan: [.045, .062], ring: [.026, .05], dot: [.01, .04] }, cnt = { dots: 0, hex: 0, other: 0 }, tgt = { dots: .34, hex: .33, other: .33 };   /* aimed past 50/25/25, since the big shapes find room less often */
+  for (let n = 0; n < 30000; n++) { const tot = cnt.dots + cnt.hex + cnt.other + 1e-9, wts = Object.keys(tgt).map(k => [k, Math.max(.03, tgt[k] - cnt[k] / tot)]), sw = wts.reduce((a, [, w]) => a + w, 0); let u = R() * sw, grp = 'dots'; for (const [k, w] of wts) { if ((u -= w) < 0) { grp = k; break; } }   /* shares by area covered, chosen at random toward whichever is behind */
+    const kind = grp === 'dots' ? (R() < .45 ? 'ring' : 'dot') : grp === 'hex' ? 'hex' : (R() < .5 ? 'oct' : 'plan'), [s0, s1] = SZ[kind];
+    const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
+    if (near(x, y, b)) continue; cnt[grp] += b * b; const t = pick(T[kind]);
+    items.push({ x, y, b, t, kind, rot: kind === 'oct' ? Math.floor(R() * 4) * Math.PI / 2 : R() * TAU, spin: kind === 'oct' ? 0 : J(.12), col: kind === 'plan' ? PLAN() : BG(), tw: R() < .42 ? [1.6 + R() * 2.6, R() * TAU] : null }); }
+  /* the logo's clear space; shapes fade in as they come out from behind it */
+  const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
+  const zd = (x, y) => { const r = Math.hypot((x - ex) / ax, (y - ey) / ay), oval = (r - 1) * Math.min(ax, ay) * 1.15, pc = 22, card = Math.hypot(Math.max(CARD.x - pc - x, 0, x - CARD.x - CARD.w - pc), Math.max(CARD.y - pc - y, 0, y - CARD.y - CARD.h - pc)); return Math.min(oval, card); };
+  const Rmax = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 200, kHi = Math.ceil(Math.log(Rmax / r0) / Math.log(Z)) + 1, PERIOD = 16, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
+    const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
+    const t = still ? 0 : now / 1000, s = ((t + burst) / PERIOD) % 1;
+    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
+      if (zd(x, y) < b * .9) continue; const a = fade; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
+    g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+  if (LAND) landing(); };
+const twinkleNoop = 0;
+const t0txt = await (await fetch('assets/mlfield.js?v=28')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=54')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+await run(); return { replay: () => {} };
+};

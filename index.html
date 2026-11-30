@@ -817,6 +817,22 @@ html body a.apply:not(#_) > .ap-uic{display:none}
 <style>
 html body .about-grid .ab-pill.ab-pill > p:not(#_),html body .about-grid .ab-pill.ab-pill > p:not(#_) *{line-height:1.1 !important}   /* the "Our" pills: tighter lines */
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;1,300;1,400&display=swap">
+<style>
+/* the opening screen (assets/mlopen.js) */
+#home .mo{position:absolute;inset:0;overflow:hidden;background:#f2eedd}
+.mo-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mo-mast{position:absolute;z-index:3}
+.mo-mast svg{display:block;width:100%;height:auto}
+.mo-tag{position:absolute;left:0;white-space:nowrap;font-family:Inter,system-ui,sans-serif;font-weight:250;line-height:1;letter-spacing:.01em}
+.mo-tag .w{display:inline-block;font-weight:450;transition:opacity .3s,translate .3s}
+.mo-note{position:absolute;z-index:4;color:#f2eedd;animation:moFloat 9s ease-in-out infinite;transform-origin:50% 50%}
+.mo-note svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mo-note p{position:relative;margin:0;font-family:'Fira Sans',Inter,sans-serif;font-weight:300;font-size:clamp(17px,1.5vw,23px);line-height:1.5;letter-spacing:.003em;color:#f2eedd}
+.mo-note em{font-style:italic;font-weight:400}
+@keyframes moFloat{0%,100%{translate:0 0;rotate:-.25deg}50%{translate:0 -5px;rotate:.2deg}}
+@media (prefers-reduced-motion:reduce){.mo-note{animation:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -836,13 +852,8 @@ html body .about-grid .ab-pill.ab-pill > p:not(#_),html body .about-grid .ab-pil
 
 <!-- the landing: blue with cream and gold dots; as you scroll it turns to cream with blue dots and becomes the top of the home page -->
 <section class="stage" id="home" aria-label="medialoop">
-  <div class="st-pin">
-    <canvas class="st-dots" aria-hidden="true"></canvas>
-    <h1 class="st-h1"><span class="st-sr">medialoop</span><span class="st-wm" aria-hidden="true"></span><svg class="st-idot" viewBox="0 0 155.6 136.6" preserveAspectRatio="none" aria-hidden="true"><path/></svg></h1>
-    <p class="st-tag">a cozy research collective</p>
-    <p class="st-lede">We fancy ourselves a cozy research boutique of scholars specializing in the entanglements of media, communication technology, and human behavior. Our orientation says the most worthwhile research strives for validity and precision without sacrificing warmth, personality, and <span class="vvv" tabindex="0"><span>v</span><span>a</span><span>-</span><span>v</span><span>a</span><span>-</span><span>v</span><span>o</span><span>o</span><span>m</span></span>.</p>
-    <button class="st-cue" type="button" aria-label="Enter the site"><svg class="st-cue-dot" viewBox="0 0 155.6 136.6" preserveAspectRatio="none" aria-hidden="true"><path/></svg><svg class="st-cue-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 17.8 C7 13.6 9.4 9.5 12.1 5.4 C14.6 9.6 17.1 13.6 19.6 17.6 C17 18 14.5 17.4 12 17.5 C9.5 17.6 7 18.2 4.6 17.8 Z" stroke-linejoin="round"/></svg></button>
-  </div>
+  <h1 class="st-sr">medialoop</h1>
+  <div class="mo" id="mo"></div>
 </section>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -3357,6 +3368,7 @@ document.querySelectorAll('.vvv').forEach(el => el.addEventListener('click', () 
    - arriving from another page of the site, at a #section, partway down, or a second time in a visit: no landing, the home
      page is simply there. The rabbit hole at the end of the page plays it again in place. */
 (() => {
+  if (document.getElementById('mo')) return;   /* (retired: the new opening in assets/mlopen.js runs the landing now) */
   const stage = document.querySelector('.stage'); if (!stage) return;
   let tagK = 0;
   const pin = stage.querySelector('.st-pin'), C = stage.querySelector('.st-dots'), ctx = C.getContext('2d'), h1 = stage.querySelector('.st-h1'),
@@ -4691,5 +4703,22 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=1"></script>
+<script src="assets/mlopen.js?v=1"></script>
+<script>
+/* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
+(() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
+  let seen = false; try { seen = !!sessionStorage.getItem('ml-opener-seen'); } catch (e) {}
+  const hooks = { ready: () => { root.classList.add('st-lock', 'st-blue', 'st-on'); scrollTo(0, 0); },
+    start: () => { setTimeout(() => root.classList.remove('st-blue'), 1500); },
+    done: () => { root.classList.remove('st-lock', 'st-blue'); try { sessionStorage.setItem('ml-opener-seen', '1'); } catch (e) {} } };
+  const build = land => { el.innerHTML = ''; return mlOpen(el, { land, hooks: land ? hooks : {} }); };
+  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10;
+  if (land && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+  build(land);
+  new IntersectionObserver(es => root.classList.toggle('st-on', es[0].intersectionRatio > .45 || root.classList.contains('st-lock')), { threshold: [0, .45, 1] }).observe(el);
+  let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) > 60 && !root.classList.contains('st-lock')) { lw = innerWidth; clearTimeout(build.t); build.t = setTimeout(() => build(false), 250); } });
+  window.mlPlayOpener = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = ''; build(true); return true; };   /* the rabbit hole brings the landing back */
+})();
+</script>
 </body>
 </html>
