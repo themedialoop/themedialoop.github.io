@@ -1018,7 +1018,8 @@ window.mlFavPills = (box, all, logo) => {
   const mlFavDot = (c, ring) => { const q = [0, 1, 2].map(() => Math.random() * 6.3); let d = '';
     for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, k = 1 + .045 * Math.sin(2 * a + q[0]) + .03 * Math.sin(3 * a + q[1]) + .015 * Math.sin(5 * a + q[2]); d += (i ? 'L' : 'M') + (Math.cos(a) * k).toFixed(3) + ' ' + (Math.sin(a) * k).toFixed(3); }
     d += 'Z'; if (ring && window.mlHoleSVG) d += ' ' + mlHoleSVG(Math.floor(Math.random() * 3), 1);
-    return `<svg class="fav-dot" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" transform="rotate(${Math.floor(Math.random() * 360)})" d="${d}"/></svg>`; };
+    const sz = ring ? 26 + Math.random() * 8 : 12 + Math.random() * 20;   /* sizes vary like every other dot field: mostly small solid dots, the open ones a little larger */
+    return `<svg class="fav-dot" style="width:${sz.toFixed(0)}px" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" transform="rotate(${Math.floor(Math.random() * 360)})" d="${d}"/></svg>`; };
   const wrap = document.createElement('div'); wrap.className = 'fav-pills'; wrap.setAttribute('aria-hidden', 'true');
   const DC = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c']; let n = 0, dn = 0;
   const WTS = [300, 400, 500, 600, 700, 800], sty = w => { const it = Math.random() < (w.fun ? .7 : .22), wt = WTS[Math.floor(Math.random() * 6)]; return `font-weight:${wt};font-style:${it ? 'italic' : 'normal'};font-size:${(.92 + Math.random() * .22).toFixed(2)}em;letter-spacing:${wt > 700 ? '-.01em' : wt < 400 ? '.005em' : '0'}`; };   /* every weight of Inter, some italic, a touch of size variety */
