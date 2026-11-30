@@ -208,9 +208,12 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
     const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
+    const pr = pg.getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight) { requestAnimationFrame(frame); return; }   /* off screen: rest */
+    const sp = still ? 0 : Math.min(1, Math.max(0, -pr.top / (H * .8))), spread = 1 + 2.4 * sp * sp;   /* scrolling past: everything scatters away from the logo */
     const t = still ? 0 : now / 1000, s = ((t + burst) / PERIOD) % 1;
-    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f, y = oy + it.y * f, b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b || y > H + b) continue;
-      if (zd(x, y) < b * .9) continue; const a = fade; let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f * spread, y = oy + it.y * f * spread; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
+      const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
+      if (zd(x, y) < b * .9) continue; const a = fade * (1 - sp * .5); let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
