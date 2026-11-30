@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=5"></script>
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=9"></script>
+<script src="assets/mlhoney.js?v=10"></script>
 <script src="assets/mlfield.js?v=20"></script>
 <script src="assets/mlcut.js?v=14" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4412,14 +4412,16 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 .mono-tr{display:flex;align-items:center;width:max-content;animation:monoGo 80s linear infinite}
 @keyframes monoGo{to{transform:translateX(-50%)}}
 .mono-wm{flex:none;height:clamp(40px,4.4vw,60px);width:auto;margin:0 clamp(20px,2.4vw,34px);display:block}
-.mono-dot{flex:none;width:clamp(11px,1.12vw,15px);aspect-ratio:1;border-radius:52% 48% 55% 45% / 47% 54% 46% 53%;box-sizing:border-box}
-.mono-dot.ring{background:none !important;border:clamp(3px,.3vw,4px) solid currentColor}
+.mono-dot{flex:none;aspect-ratio:1;display:block;overflow:visible}
 @media (prefers-reduced-motion:reduce){.mono-tr{animation:none}}
 </style>
 <script>
 (() => { const tr = document.querySelector('.mono-band .mono-tr'); if (!tr) return;
   const C = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
-  const unit = [...Array(20)].map((_, i) => { const c = C[i % 5]; return `<img class="mono-wm" src="assets/medialoop-wordmark.svg" alt=""><span class="mono-dot${[1, 4, 8, 11, 14, 18].includes(i) ? ' ring' : ''}" style="background:${c};color:${c}"></span>`; }).join('');   /* 6 of every 20 dots (30%) are open circles */
+  const unit = [...Array(20)].map((_, i) => { const c = C[i % 5]; const ring = [1, 4, 8, 11, 14, 18].includes(i), q = [0, 1, 2].map(() => Math.random() * 6.3); let d = '';
+    for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, kk = 1 + .045 * Math.sin(2 * a + q[0]) + .03 * Math.sin(3 * a + q[1]) + .015 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (Math.cos(a) * kk).toFixed(3) + ' ' + (Math.sin(a) * kk).toFixed(3); }
+    d += 'Z'; if (ring && window.mlHoleSVG) d += ' ' + mlHoleSVG(i % 3, 1);   /* the site's own dot, and its open circles carry a counter of the wordmark */
+    return `<img class="mono-wm" src="assets/medialoop-wordmark.svg" alt=""><svg class="mono-dot" style="width:${ring ? 24 : 12 + (i * 7 % 9)}px" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" transform="rotate(${(i * 67) % 360})" d="${d}"/></svg>`; }).join('');   /* 6 of every 20 dots (30%) are open circles */
   tr.innerHTML = unit + unit; })();
 </script>
 <style>
