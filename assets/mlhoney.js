@@ -43,11 +43,19 @@
       const R0 = Math.max(84, Math.min(165, W / 8.5)), DX = Math.sqrt(3) * R0, DY = 1.5 * R0, line = Math.max(6, R0 * .075), rr = rand(seed);
       const rows = Math.ceil((H + 2 * R0) / DY) + 1, top = -R0 * .6, eT = line * .6, eB = H - line * .6;   /* rows run past the band; a clean cut across the top and bottom ends them */
       halls = []; let html = '';
-      for (let j = 0; j < rows; j++) for (let i = -1; i * DX < W + DX; i++) {
-        const x = i * DX + (j % 2 ? DX / 2 : 0), y = top + j * DY;
-        const R = rand(seed * 977 + j * 131 + i * 17 + 5000), hex = [0, 1, 2, 3, 4, 5].map(s => [x + R0 * Math.cos(Math.PI / 6 + s * Math.PI / 3), y + R0 * Math.sin(Math.PI / 6 + s * Math.PI / 3)]);
+      const cells = [];
+      if (fixed) {   /* octagons and squares, as in Netsch's BSB field: octagon halls with small square rooms where four meet */
+        const Ro = R0 * 1.08, A = 2 * Ro * Math.cos(Math.PI / 8), sq = Ro * Math.sin(Math.PI / 8) * Math.SQRT2;
+        for (let j = -1; j * A < H + A; j++) for (let i = -1; i * A < W + A; i++) {
+          const x = i * A, y = j * A; cells.push({ i, j, x, y, sq: false, poly: [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Ro * Math.cos(Math.PI / 8 + k * Math.PI / 4), y + Ro * Math.sin(Math.PI / 8 + k * Math.PI / 4)]) });
+          cells.push({ i, j: j + 1000, x: x + A / 2, y: y + A / 2, sq: true, poly: [0, 1, 2, 3].map(k => [x + A / 2 + sq * Math.cos(k * Math.PI / 2), y + A / 2 + sq * Math.sin(k * Math.PI / 2)]) }); }
+        halls.DX = A * .95;
+      } else for (let j = 0; j < rows; j++) for (let i = -1; i * DX < W + DX; i++) { const x = i * DX + (j % 2 ? DX / 2 : 0), y = top + j * DY;
+        cells.push({ i, j, x, y, sq: false, poly: [0, 1, 2, 3, 4, 5].map(s => [x + R0 * Math.cos(Math.PI / 6 + s * Math.PI / 3), y + R0 * Math.sin(Math.PI / 6 + s * Math.PI / 3)]) }); }
+      for (const cell of cells) { const { i, j, x, y } = cell;
+        const R = rand(seed * 977 + j * 131 + i * 17 + 5000), hex = cell.poly;
         let paths = '', np = 0;
-        const pcs = rooms(inset(hex, line / 2), R, line).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
+        const pcs = (cell.sq ? [inset(hex, line / 2)] : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
         pcs.sort((a, b) => { const c = q => Math.atan2(q.reduce((s, t) => s + t[1], 0) / q.length - y, q.reduce((s, t) => s + t[0], 0) / q.length - x); return c(a) - c(b); });   /* round the hall, so neighbouring slices sit next to each other */
         for (const p of pcs) { np++; const cx = p.reduce((a, t) => a + t[0], 0) / p.length, cy = p.reduce((a, t) => a + t[1], 0) / p.length, an = (R() * 3.2 - 1.6) * Math.PI / 180, s = .978 + R() * .022;
@@ -61,7 +69,7 @@
       if (fixed) band.style.overflow = 'hidden';
       svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.fl = h.ps.map(p => { p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; const r = Math.random;   /* every slice rides the breeze on its own */
           return { d: Math.min(.98, Math.max(0, h.d + (r() - .5) * .35)), dist: 200 + r() * 320, dy: (r() - .5) * 180, rot: (r() - .5) * 110 }; }); });
-      halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < DX * 1.1));
+      const NB = fixed ? (2 * R0 * 1.08 * Math.cos(Math.PI / 8)) * 1.05 : DX * 1.1; halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < NB));
       const mixed = !!opt.slices;
       const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
@@ -74,10 +82,13 @@
       else halls.forEach(h => h.g.style.fill = BLUE);
       update(true);
     };
+    const drift = { p: .5, on: false, raf: 0, tick: now => { drift.raf = 0; const sv = band.firstElementChild; if (!sv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const t = now / 1000, w = 6.283 / 48;   /* slow drift, always: one small lap every 48 s, plus a gentle slide as the section scrolls past */
+        sv.style.transform = `translate(${((drift.p - .5) * 70 + Math.cos(t * w) * 22).toFixed(1)}px,${((.5 - drift.p) * 60 + Math.sin(t * w) * 16).toFixed(1)}px)`;
+        if (drift.on) drift.raf = requestAnimationFrame(drift.tick); } };
     const update = force => {
       if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
-      if (mode === 'mix') { const sv = band.firstElementChild; if (sv && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const p = Math.min(1.4, Math.max(-.4, (vh - r.top) / (vh + Math.min(r.height, vh))));   /* slow drift: the whole honeycomb slides gently as one while the section passes */
-          sv.style.transform = `translate(${((p - .5) * 70).toFixed(1)}px,${((.5 - p) * 60).toFixed(1)}px)`; } lastY = scrollY; return; }
+      if (mode === 'mix') { drift.p = Math.min(1.4, Math.max(-.4, (vh - r.top) / (vh + Math.min(r.height, vh)))); drift.on = r.bottom > -100 && r.top < vh + 100; if (drift.on && !drift.raf) drift.raf = requestAnimationFrame(drift.tick); lastY = scrollY; return; }
       if (!force && (r.bottom < -200 || r.top > vh + 200)) { lastY = scrollY; return; }
       const enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .7))), exit = Math.min(1, Math.max(0, (vh * .55 - r.bottom) / (vh * .55)));
       for (const h of halls) h.ps.forEach((p, n) => { const q = h.fl[n];
