@@ -796,8 +796,8 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=5"></script>
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=11"></script>
-<script src="assets/mlfield.js?v=20"></script>
+<script src="assets/mlhoney.js?v=12"></script>
+<script src="assets/mlfield.js?v=21"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <style>
@@ -807,6 +807,11 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 /* the home description: a blue card with cream words, cut from paper like every card */
 html body #home .st-lede:not(#_){background:#2c5494;color:#f2eedd !important;-webkit-text-fill-color:#f2eedd;max-width:none;box-sizing:border-box;padding:clamp(22px,2.6vw,40px) clamp(24px,3vw,46px);border-radius:14px;font-size:clamp(1.15rem,1rem + .6vw,1.55rem)}
 html body #home .st-lede:not(#_) *{color:#f2eedd !important;-webkit-text-fill-color:#f2eedd}
+</style>
+<style>
+/* the Apply card hugs its words and sits on the left */
+html body a.apply:not(#_){width:fit-content;max-width:min(100%, calc(50ch + 2 * clamp(26px,3.4vw,52px) + 70px));margin-right:auto}
+html body a.apply:not(#_) > .ap-uic{display:none}
 </style>
 </head>
 <body>
@@ -4342,7 +4347,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; D = [];
     /* the field follows Netsch's BSB plan (big hexagon dots, finer lines, a softer field round them), at a big, whimsical scale */
     const u = Math.max(260, W * .5), F = window.mlBSBDots ? mlBSBDots({ W: W + u, H, u, seed: 5, periodic: true, keep: .42 }) : { dots: [], W: W + u }; FW = F.W; FM = (FW - W) / 2;
-    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: q.c, ring: q.ring && q.r > 10, p: (window.mlIsIDot && mlIsIDot()) ? mlIDot : SH[Math.floor(Math.random() * 14)], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })); };
+    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: q.c, ring: q.r > 8 && (q.ring || Math.random() < .25),   /* about a quarter open circles, like every dot field */ p: (window.mlIsIDot && mlIsIDot()) ? mlIDot : SH[Math.floor(Math.random() * 14)], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })); };
   const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     const M = FM, span = FW;   /* a very soft breeze: the dots float slowly to the right, bobbing a touch, and wrap round */
     for (const d of D) { const r = d.r * (reduce ? 1 : .94 + .06 * Math.sin(t * .7 + d.x / W * 4 + d.ph * .4));

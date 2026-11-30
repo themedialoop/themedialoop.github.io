@@ -3,6 +3,7 @@
    The halls blow in on a breeze from the left as the band arrives and blow out to the right as it leaves.
    mode 'reveal': halls start blue and turn yellow, orange, pink or purple as you scroll (one colour per hall, neighbours differ).
    mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
+const IDOT = [[0.938,0.008],[0.885,0.101],[0.823,0.182],[0.761,0.252],[0.693,0.314],[0.629,0.368],[0.563,0.411],[0.499,0.452],[0.437,0.487],[0.377,0.518],[0.318,0.548],[0.26,0.579],[0.201,0.608],[0.138,0.631],[0.073,0.653],[0.006,0.674],[-0.066,0.691],[-0.143,0.71],[-0.228,0.725],[-0.316,0.732],[-0.414,0.733],[-0.518,0.728],[-0.627,0.711],[-0.734,0.674],[-0.831,0.615],[-0.91,0.537],[-0.966,0.441],[-0.996,0.333],[-0.999,0.222],[-0.975,0.11],[-0.927,0.008],[-0.869,-0.084],[-0.806,-0.165],[-0.736,-0.233],[-0.668,-0.292],[-0.603,-0.344],[-0.54,-0.389],[-0.478,-0.428],[-0.418,-0.462],[-0.361,-0.497],[-0.304,-0.528],[-0.246,-0.559],[-0.187,-0.586],[-0.127,-0.615],[-0.062,-0.639],[0.006,-0.662],[0.079,-0.683],[0.156,-0.703],[0.242,-0.721],[0.335,-0.731],[0.433,-0.733],[0.537,-0.725],[0.643,-0.7],[0.743,-0.656],[0.835,-0.594],[0.911,-0.515],[0.966,-0.42],[0.996,-0.314],[0.999,-0.203],[0.977,-0.095]];   /* the dot over the i in the medialoop wordmark */
 /* pop in: as you scroll, each piece pops into place when it comes up the screen: from nothing to a little too big, then a small spring back */
 window.mlPop = svg => {
   if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -10,7 +11,7 @@ window.mlPop = svg => {
   let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
   const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const rr = svg.parentNode.getBoundingClientRect(), top = svg.getBoundingClientRect().top, lim = innerHeight * .92; if (rr.top > innerHeight * .8 || rr.bottom < 0) return; let left = 0, n = 0;   /* once the reader is into the section, the whole pattern pops in together */
     const vis = items.map(it => top + it.y).filter(v => v > 0 && v < innerHeight), mid = vis.length ? vis.reduce((a, b) => a + b, 0) / vis.length : innerHeight / 2;
-    for (const it of items) { if (it.done) continue; const vy = top + it.y; { it.done = true; const d = Math.min(380, Math.abs(vy - mid) * .45) + Math.random() * 90;
+    for (const it of items) { if (it.done) continue; const vy = top + it.y; { it.done = true; const d = Math.min(560, Math.abs(vy - mid) * .65) + Math.random() * 110;   /* the whole field arrives over a touch under a second */
         it.p.animate(KF, { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } }
     live = false; removeEventListener('scroll', on); };
   const on = () => { if (!raf) raf = requestAnimationFrame(check); }; addEventListener('scroll', on, { passive: true }); check(); };
@@ -72,6 +73,12 @@ window.mlPop = svg => {
           const n1 = f ? [S2, S2] : [S2, -S2], n2 = f ? [S2, -S2] : [S2, S2], c0 = (nx, ny) => nx * x + ny * y;
           let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (u > .7) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
           return out.every(q => area(q) > A0 * .14) ? out : [p]; };
+        if (fixed && !cell.sq && R() < .1) {   /* one hall in ten nests Netsch's figures: an octagon holding a square holding a hexagon holding medialoop's i-dot, cream gaps between */
+          const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, s1 = a * .7, s2 = s1 - line, r2 = s2 * .86, r3 = r2 - line, r4 = r3 * .55, r5 = r4 - line * .8;
+          const sqP = h0 => [[x - h0, y - h0], [x + h0, y - h0], [x + h0, y + h0], [x - h0, y + h0]], hxP = r => [0, 1, 2, 3, 4, 5].map(k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)]), tr = R() * 6.28, dt = IDOT.map(([u, v]) => [u * Math.cos(tr) - v * Math.sin(tr), u * Math.sin(tr) + v * Math.cos(tr)]), dP = r => dt.map(([u, v]) => [x + u * r, y + v * r]);
+          const sc = p => scissor(p, R, .03, line * .15);
+          paths += `<path fill-rule="evenodd" d="${sc(o)} ${sc(sqP(s1))}"/><path fill-rule="evenodd" d="${sc(sqP(s2))} ${sc(hxP(r2))}"/><path fill-rule="evenodd" d="${sc(hxP(r3))} M${dP(r4).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/><path d="M${dP(r5).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; np += 4;
+          const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
         pcs.sort((a, b) => { const c = q => Math.atan2(q.reduce((s, t) => s + t[1], 0) / q.length - y, q.reduce((s, t) => s + t[0], 0) / q.length - x); return c(a) - c(b); });   /* round the hall, so neighbouring slices sit next to each other */
