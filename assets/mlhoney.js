@@ -37,7 +37,13 @@ window.mlPop = svg => {
       else if (Math.max(...by) - Math.min(...by) > 2.4 * e) q[ok] = split(p, 0, 1, ok[1] === '0' ? y0 + e : y1 - e, g); }
     return Object.values(q).flat().filter(p => p.length >= 3 && area(p) > g * g * 3);
   };
-  const scissor = (pts, R, wob, jit) => {   /* a hand-cut edge: corners a touch off, each side slightly bowed */
+  const blunt = (pts, d) => { const n = pts.length, out = [];   /* a sharp tip is snipped off, so no thin flecks or spikes are left where cuts meet */
+    for (let i = 0; i < n; i++) { const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], ux = a[0] - p[0], uy = a[1] - p[1], vx = b[0] - p[0], vy = b[1] - p[1], lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+      if (lu < 1e-6 || lv < 1e-6) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv))));
+      if (ang < 1.15) { const k = Math.min(d / Math.sin(ang / 2) * .6, lu * .4, lv * .4); out.push([p[0] + ux / lu * k, p[1] + uy / lu * k], [p[0] + vx / lv * k, p[1] + vy / lv * k]); } else out.push(p); }
+    return out.length >= 3 ? out : pts; };
+  const scissor = (pts0, R, wob, jit) => {   /* a hand-cut edge: corners a touch off, each side slightly bowed */
+    const pts = blunt(pts0.filter((q, i) => { const o = pts0[(i + 1) % pts0.length]; return Math.hypot(q[0] - o[0], q[1] - o[1]) > .5; }), jit * 4.5);
     const p = pts.map(([x, y]) => [x + (R() * 2 - 1) * jit, y + (R() * 2 - 1) * jit]); let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
     for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, o = (R() * 2.4 - 1) * wob * L;
       d += `Q${((a[0] + b[0]) / 2 + nx * o).toFixed(1)} ${((a[1] + b[1]) / 2 + ny * o).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
@@ -77,15 +83,13 @@ window.mlPop = svg => {
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
           for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
-          const dO = (a - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
-          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + dO, line); if (out) pcs.push(out); inner = inn; }
-          const r4 = (dO - line * .5) * .94, r5 = r4 - line * .85;   /* and the o fills the octagon, touching it */
+          const r4 = (a - line * .5) * S2 - line * 1.05, r5 = r4 - line * .85;   /* the o fills the square, touching its sides */
           const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
           const tr0 = (R() - .5) * .5, ct = Math.cos(tr0), st = Math.sin(tr0), dotP = r => 'M' + IDOT.map(([u, v]) => (x + (u * ct - v * st) * r).toFixed(1) + ' ' + (y + (u * st + v * ct) * r).toFixed(1)).join('L') + 'Z';
-          const rD = r4 * .98; paths += `<path fill-rule="evenodd" d="${sc(inner)} ${dotP(rD)}"/><path d="${dotP(rD - line * 1.15)}"/>`; np += 2;   /* a slim cream ring in the shape of medialoop's i-dot, its middle coloured */   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
+          const rD = r4 / Math.max(...IDOT.map(([u, v]) => Math.hypot(u, v))) * 1.04; paths += `<path fill-rule="evenodd" d="${sc(inner)} ${dotP(rD)}"/><path d="${dotP(rD - line * 1.15)}"/>`; np += 2;   /* a slim cream ring in the shape of medialoop's i-dot, its middle coloured */   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;

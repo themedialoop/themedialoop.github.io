@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=5"></script>
 <script src="assets/mlidot.js?v=1"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=20"></script>
+<script src="assets/mlhoney.js?v=22"></script>
 <script src="assets/mlfield.js?v=23"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -812,6 +812,9 @@ html body #home .st-lede:not(#_) *{color:#f2eedd !important;-webkit-text-fill-co
 /* the Apply card hugs its words and sits on the left */
 html body a.apply:not(#_){width:fit-content;max-width:min(100%, calc(50ch + 2 * clamp(26px,3.4vw,52px) + 70px));margin-right:auto}
 html body a.apply:not(#_) > .ap-uic{display:none}
+</style>
+<style>
+html body .about-grid .ab-pill.ab-pill > p:not(#_),html body .about-grid .ab-pill.ab-pill > p:not(#_) *{line-height:1.1 !important}   /* the "Our" pills: tighter lines */
 </style>
 </head>
 <body>
@@ -4457,12 +4460,12 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     p.closePath(); return p; });
   let W = 0, H = 0, VH = 0, dpr = 1, D = [], vis = false, raf = 0, bw = 0, bh = 0;
   const intro = document.querySelector('#resources .res-intro'), Y = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
-  const build = () => { const row = getComputedStyle(host).display === 'flex', nav = document.querySelector('#resources .res-nav'), pad = innerWidth < 700 ? 30 : 60, room = intro ? Y(host) - (Y(intro) + intro.offsetHeight) - (row ? 26 : innerWidth < 700 ? 36 : 56) : pad, top = Math.max(0, Math.min(row ? 150 : pad, room));   /* clear space under the description; the sliding row gets a deeper fringe of dots */
-    const below = row ? top : pad;   /* the cards float in the middle of the dots; the arrows sit below, clear of them */
+  const build = () => { const row = getComputedStyle(host).display === 'flex', nav = document.querySelector('#resources .res-nav'), pad = innerWidth < 700 ? 30 : 60, room = intro ? Y(host) - (Y(intro) + intro.offsetHeight) - (row ? 26 : innerWidth < 700 ? 36 : 56) : pad, top = Math.max(0, Math.min(row ? 42 : pad, room));   /* clear space under the description; the sliding row gets a deeper fringe of dots */
+    const below = row ? top + 4 : pad;   /* the cards float in the middle of the dots; the arrows sit below, clear of them */
     if (row && band.parentNode === host) { const par = host.parentNode; if (getComputedStyle(par).position === 'static') par.style.position = 'relative'; host.before(band); }   /* the sliding row is a scroller, which would clip the dots: they sit just outside it instead */
     if (!row && band.parentNode !== host) host.prepend(band);
     band.style.top = ((row ? host.offsetTop : 0) - top) + 'px'; band.style.height = (host.offsetHeight + top + below) + 'px';
-    if (nav) { nav.style.marginTop = ''; if (row) { const m0 = parseFloat(getComputedStyle(nav).marginTop) || 0, gap = (Y(band) + band.offsetHeight) - Y(nav) + 34; if (gap > 0) nav.style.marginTop = (m0 + gap) + 'px'; } }   /* the arrows sit just below the dots, clear of them */
+    if (nav) { nav.style.marginTop = ''; if (row) { const m0 = parseFloat(getComputedStyle(nav).marginTop) || 0, gap = (Y(band) + band.offsetHeight) - Y(nav) + (innerHeight < 700 ? 2 : 14); if (gap > 0) nav.style.marginTop = (m0 + gap) + 'px'; } }   /* the arrows sit just below the dots, clear of them */
     W = band.offsetWidth; H = band.offsetHeight; VH = Math.min(cv.clientHeight || innerHeight, H); dpr = Math.min(1.5, devicePixelRatio || 1);   /* draw at the canvas's real size, so nothing is stretched or cut */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(VH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); }
     if (W === bw && Math.abs(H - bh) < 30 && D.length) return; bw = W; bh = H; D = [];
@@ -4578,16 +4581,16 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
 /* resource cards on wider screens: a row of tall cards, like the phone ones, that slides side to side (arrows, swipe or drag) */
 .res-nav{display:none}
 @media (min-width:860px){
-  html body #resources .res-stack:not(#_){display:flex;gap:clamp(16px,1.6vw,26px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100vw;margin-left:calc(50% - 50vw);margin-top:clamp(150px,13vw,200px);padding:14px max(24px,calc(50vw - 50% + 0px)) 18px;scroll-padding-inline:max(24px,calc(50vw - 50%));cursor:grab}
+  html body #resources .res-stack:not(#_){display:flex;gap:clamp(16px,1.6vw,26px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;width:100vw;margin-left:calc(50% - 50vw);margin-top:48px;padding:14px max(24px,calc(50vw - 50% + 0px)) 18px;scroll-padding-inline:max(24px,calc(50vw - 50%));cursor:grab}
   html body #resources .res-stack:not(#_)::-webkit-scrollbar{display:none}
   html body #resources .res-stack.drag:not(#_){cursor:grabbing;scroll-snap-type:none}
   html body #resources .res-stack.drag a{pointer-events:none}
-  html body #resources .res:not(#_){position:relative !important;top:auto !important;flex:0 0 clamp(330px,27vw,410px);min-height:clamp(500px,66vh,620px);margin:0 !important;scroll-snap-align:start;grid-template-columns:minmax(0,1fr)}
-  html body #resources .res:not(#_) > .r-name{font-size:clamp(34px,2.9vw,48px) !important;overflow-wrap:normal}
+  html body #resources .res:not(#_){position:relative !important;top:auto !important;flex:0 0 clamp(360px,max(30vw,calc(560px - 30vh)),480px);min-height:clamp(300px,calc(100svh - 420px),560px);height:auto;padding-block:clamp(22px,3.6vh,40px) !important;margin:0 !important;scroll-snap-align:start;grid-template-columns:minmax(0,1fr)}
+  html body #resources .res:not(#_) > .r-name{font-size:clamp(24px,min(2.6vw,4.4vh),46px) !important;overflow-wrap:normal}
   html body #resources .res:not(#_) .r-mini{visibility:hidden}
   html body #resources .res:not(#_){grid-template-rows:auto auto auto 1fr}   /* the buttons all line up at the cards' feet */
   html body #resources .res:not(#_) > :last-child{align-self:end}
-  html body #resources .res:not(#_) > .r-desc{font-size:clamp(15px,1.1vw,17px) !important;line-height:1.5;max-width:none !important}
+  html body #resources .res:not(#_) > .r-desc{font-size:clamp(12.5px,min(1.1vw,1.95vh),17px) !important;line-height:1.5;max-width:none !important}
   html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
   html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none}
 }
