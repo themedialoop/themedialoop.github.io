@@ -44,7 +44,7 @@
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level && !opt.whole ? 'hidden' : 'visible');
     band.innerHTML = ''; band.appendChild(svg);
     let lw = 0, lh = 0;
-    const fit = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 1 && Math.abs(H - lh) < 1)) return; lw = W; lh = H;
+    let fit = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 1 && Math.abs(H - lh) < 1)) return; lw = W; lh = H;
       const s = opt.scale ? opt.scale(W) : W < 700 ? .34 : W < 1100 ? .42 : .5, ox = (W - F.w * s) / 2, oy = (H - F.h * s) / 2, m = opt.level ? (opt.breeze ? -110 : -F.lw * s * 3) : F.lw * s * .6, sw = (F.lw * s).toFixed(1);
       let fills = '', lines = '';
       const TWs = F.w * s, THs = F.h * s, kx0 = Math.floor(-ox / TWs) - 1, kx1 = Math.ceil((W - ox) / TWs), ky0 = Math.floor(-oy / THs) - 1, ky1 = Math.ceil((H - oy) / THs), reps = [];   /* the field repeats seamlessly, so it can cover any height */
@@ -80,6 +80,14 @@
       if (vis) raf = requestAnimationFrame(tick); };
     if (opt.breeze && !reduce) { svg.style.willChange = 'transform'; svg.style.overflow = 'visible'; band.style.overflow = opt.whole ? 'visible' : 'hidden'; }   /* the pattern runs on past the band, which hides the overflow, so moving it never shows a bare edge */
     if (opt.breeze && !reduce) { new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick); }, { rootMargin: '100px 0px' }).observe(band); }
+    /* settle into place: the first time the pattern comes into view, each piece starts a touch larger and see-through and is pressed down into its spot, one after another */
+    let settled = !opt.settle || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prime = () => { if (settled) return; svg.querySelectorAll('path').forEach(p => { p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.transition = 'none'; p.style.opacity = '0'; p.style.transform = 'scale(1.07)'; }); };
+    const settle = () => { if (settled) return; settled = true; const W = band.clientWidth || 1, H = band.clientHeight || 1;
+      svg.querySelectorAll('path').forEach((p, k) => { const b = p.getBBox(), d = Math.hypot((b.x + b.width / 2) / W - .5, (b.y + b.height / 2) / H - .5) / .7, delay = Math.round(d * 700 + rnd(k + 41) * 350);
+        p.style.transition = `opacity .9s ease ${delay}ms, transform 1.1s cubic-bezier(.2,.7,.2,1) ${delay}ms`; requestAnimationFrame(() => { p.style.opacity = ''; p.style.transform = ''; }); }); };
+    const fit0 = fit; fit = () => { fit0(); prime(); };
+    if (!settled) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { settle(); o.disconnect(); } }, { threshold: .2 }).observe(band);
     fit(); new ResizeObserver(fit).observe(band); return { fit };
   };
 })();
