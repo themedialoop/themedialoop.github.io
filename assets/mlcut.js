@@ -2,6 +2,17 @@
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
   const SEL = '.ab-pill,.card,a.more,.fav-p,.ev,.res,a.mail,.apply,.ph-in,.mm-c,.al,.cf button,body:has(.cf) main.wrap';
+  /* a card with a border: the cut would trim its border away, so the border is drawn again along the cut edge */
+  const NS = 'http://www.w3.org/2000/svg';
+  const edge = el => { const poly = el._mlPoly; if (!poly) return; const cs = getComputedStyle(el); let bw = cs.borderTopStyle === 'none' ? 0 : parseFloat(cs.borderTopWidth) || 0, col = cs.borderTopColor, off = bw;
+    if (!bw || col === 'rgba(0, 0, 0, 0)') { const m = /^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/.exec(cs.boxShadow || ''); bw = m ? parseFloat(m[2]) : 0; col = m ? m[1] : col; off = 0; }   /* (or a border drawn as an inset shadow) */
+    let sv = el.querySelector(':scope > svg.ml-edge');
+    if (!bw) { if (sv) sv.style.display = 'none'; return; }
+    if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'ml-edge'); sv.setAttribute('aria-hidden', 'true'); el.append(sv); if (cs.position === 'static') el.style.position = 'relative'; }
+    const w = el.offsetWidth, h = el.offsetHeight; sv.style.cssText = `position:absolute;left:${-off}px;top:${-off}px;width:${w}px;height:${h}px;pointer-events:none;overflow:visible;z-index:5;display:block`;
+    sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<path fill="none" stroke="${col}" stroke-width="${bw * 2}" stroke-linejoin="round" d="M${poly.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')}Z"/>`; };
+  const resync = e => { const el = e.target.closest && e.target.closest(SEL); if (el && el._mlPoly) { edge(el); setTimeout(() => edge(el), 60); setTimeout(() => edge(el), 400); } };
+  ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(t => document.addEventListener(t, resync, true));
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const done = new WeakMap(); let n = 0;
   const cutOne = el => {
@@ -34,7 +45,9 @@
     const N = P.length, depth = new Array(N); let k0 = 0, d0 = R() * A; const first = d0;
     while (k0 < N) { const step = Math.max(3, Math.round(((pill ? 18 : 30) + R() * (pill ? 40 : 50)) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A;
       for (let k = k0; k < k1; k++) depth[k] = d0 + (d1 - d0) * (k - k0) / (k1 - k0); k0 = k1; d0 = d1; }
-    el.style.clipPath = 'polygon(' + P.map(([x, y, nx, ny], k) => `${(x + nx * depth[k]).toFixed(1)}px ${(y + ny * depth[k]).toFixed(1)}px`).join(',') + ')';
+    const poly = P.map(([x, y, nx, ny], k) => [x + nx * depth[k], y + ny * depth[k]]);
+    el.style.clipPath = 'polygon(' + poly.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')';
+    el._mlPoly = poly; edge(el);
   };
   const ro = new ResizeObserver(es => es.forEach(e => cutOne(e.target)));
   const watched = new WeakSet();
