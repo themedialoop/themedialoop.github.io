@@ -71,7 +71,7 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mo-mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
   const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">homey</span> communication research collective'; m.append(t); const w0 = t.querySelector('.w');
-  const fitW = () => { w0.style.width = 'auto'; let mxw = 0; for (const [wd] of words) { w0.textContent = wd; mxw = Math.max(mxw, w0.getBoundingClientRect().width); } w0.style.width = Math.ceil(mxw + 1) + 'px'; w0.style.textAlign = 'center'; };   /* the word sits in a box as wide as the widest word, so the line never shifts */
+  const fitW = () => { if (!LAND || w0.dataset.done) { w0.style.width = 'auto'; return; } const ms = w0.cloneNode(false); ms.style.cssText = 'position:absolute;visibility:hidden;width:auto;margin:0'; t.append(ms); let mxw = 0; for (const [wd] of words) { ms.textContent = wd; mxw = Math.max(mxw, ms.getBoundingClientRect().width); } ms.remove(); w0.style.width = Math.ceil(mxw + 1) + 'px'; w0.style.textAlign = 'center'; };   /* measured on a hidden copy, so the word itself is never touched */   /* the word sits in a box as wide as the widest word, so the line never shifts */
   fitW();
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
   TAGF = lo; t.style.fontSize = lo + 'px'; fitW(); document.fonts && document.fonts.ready.then(fitW); t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
@@ -116,7 +116,7 @@ async function landing() {
     wi = (wi + 1) % WORDS.length; label.textContent = WORDS[wi][0]; wd.style.color = ink[WORDS[wi][1]] || WORDS[wi][1];
     wd.animate([{ transform: `rotate(${(t1 + tilt) / 2}deg) rotateX(-90deg)` }, { transform: `rotate(${tilt}deg) rotateX(0deg)` }], { duration: 360, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); }, 2100);   /* the paper flips over, top to bottom, and settles at a new little tilt */
   const stopTurning = () => { clearInterval(turn); wd.getAnimations().forEach(a => a.cancel()); paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => paper.remove());
-    label.textContent = 'cozy'; wd.style.transform = ''; wd.style.width = 'auto'; wd.style.margin = '0'; wd.style.fontWeight = 'inherit'; };
+    wd.dataset.done = 1; label.textContent = 'cozy'; wd.style.transform = ''; wd.style.width = 'auto'; wd.style.textAlign = 'left'; wd.style.margin = '0'; wd.style.fontWeight = 'inherit'; };
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
   /* the cue */
   const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k / cueK})`;   /* (the dot is drawn at its big size and scaled down, so it stays crisp) */
