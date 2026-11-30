@@ -82,7 +82,7 @@ window.mlPop = svg => {
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 3) { paths += `<path d="${sc(p)}"/>`; np++; }
-          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${blob(r4)}"/><path fill-rule="evenodd" d="${blob(r5)} ${oHole}"/>`; np += 2;
+          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${blob(r4)}"/><path d="${window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r4 * 1.02, x, y) : blob(r4 * .55)}"/>`; np += 2;   /* the cream between them draws medialoop's o; its middle stays coloured */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
