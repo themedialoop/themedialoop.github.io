@@ -11,7 +11,7 @@
     if (s.dataset.w == w) return; s.dataset.w = w; s.setAttribute('viewBox', `0 -4 ${w} 8`); s.setAttribute('preserveAspectRatio', 'none');
     const m = Math.max(8, Math.round(w / 14)), p1 = R() * 6.3, p2 = R() * 6.3, f1 = 1 + R() * 1.5, f2 = 3 + R() * 3, sag = (R() - .5) * 2.6, top = [], bot = [];
     for (let i = 0; i <= m; i++) { const t = i / m, x = t * w, y = sag * Math.sin(Math.PI * t) + .9 * Math.sin(t * 6.283 * f1 + p1) + .4 * Math.sin(t * 6.283 * f2 + p2);
-      const th = (1.15 + .45 * Math.sin(t * 6.283 * (f1 + .7) + p2)) * Math.min(1, t / .02 + .35, (1 - t) / .03 + .25);   /* pressure: lighter at the ends */
+      const th = (1.15 + .12 * Math.sin(t * 6.283 * (f1 + .7) + p2)) * Math.min(1, t / .015 + .7, (1 - t) / .02 + .65);   /* an even pen: only a touch of pressure change */   /* pressure: lighter at the ends */
       top.push([x, y - th / 2]); bot.push([x, y + th / 2]); }
     const pts = top.concat(bot.reverse());
     s.innerHTML = `<path fill="#2c5494" fill-opacity=".55" d="M${pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(2)).join('L')}Z"/>`; };
