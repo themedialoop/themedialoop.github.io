@@ -44,12 +44,12 @@
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level && !opt.whole ? 'hidden' : 'visible');
     band.innerHTML = ''; band.appendChild(svg);
     let lw = 0, lh = 0;
-    let fit = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 1 && Math.abs(H - lh) < 1)) return; lw = W; lh = H;
+    let keepOy = null; let fit = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || (Math.abs(W - lw) < 1 && Math.abs(H - lh) < (opt.whole && lw ? 140 : 1))) return; if (Math.abs(W - lw) >= 1) keepOy = null; lw = W; lh = H;   /* once drawn, small height changes (a phone's toolbar, a late font) leave the pattern alone */
       const s = opt.scale ? opt.scale(W) : W < 700 ? .34 : W < 1100 ? .42 : .5, ox = (W - F.w * s) / 2, m = opt.level ? (opt.breeze ? -110 : -F.lw * s * 3) : F.lw * s * .6, sw = (F.lw * s).toFixed(1);
       let oy = (H - F.h * s) / 2, fills = '', lines = '';
       if (opt.whole) { const THs0 = F.h * s, cost = o => { let c = 0; for (const b of F.b) { const h = (b[3] - b[1]) * s, w = (b[2] - b[0]) * s; if (h <= 0) continue;
             for (const e of [4, H - 4]) { const u = ((e - o - b[1] * s) % THs0 + THs0) % THs0; if (u < h) c += Math.min(u, h - u) * w; } } return c; };
-        let best = oy, bc = Infinity; for (let k = 0; k < 64; k++) { const o = oy + THs0 * k / 64, c = cost(o); if (c < bc) { bc = c; best = o; } } oy = best; }   /* slide the field up or down until the top and bottom edges fall between pieces, not through them */
+        let best = oy, bc = Infinity; for (let k = 0; k < 64; k++) { const o = oy + THs0 * k / 64, c = cost(o); if (c < bc) { bc = c; best = o; } } oy = keepOy ?? best; keepOy = oy; }   /* slide the field up or down until the top and bottom edges fall between pieces, not through them */
       const TWs = F.w * s, THs = F.h * s, kx0 = Math.floor(-ox / TWs) - 1, kx1 = Math.ceil((W - ox) / TWs), ky0 = Math.floor(-oy / THs) - 1, ky1 = Math.ceil((H - oy) / THs), reps = [];   /* the field repeats seamlessly, so it can cover any height */
       for (let ky = ky0; ky <= ky1; ky++) for (let kx = kx0; kx <= kx1; kx++) F.s.forEach((p, i) => { const b = F.b[i], dx = kx * F.w, dy = ky * F.h; reps.push([dx || dy ? p.map(([x, y]) => [x + dx, y + dy]) : p, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy], i]); });
       reps.forEach(([p0, b, i]) => {
