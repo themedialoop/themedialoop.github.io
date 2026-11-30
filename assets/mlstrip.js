@@ -29,6 +29,13 @@ html,body{overflow-x:clip}`;
         u += .05 + r() * .09; } o.push([1, Math.max(0, y1 + (r() - .5) * 5)]); return o; };
     const top = edge(2 + r() * 5, 2 + r() * 5).map(([u, y]) => `${(u * 100).toFixed(2)}% ${y.toFixed(1)}px`), bot = edge(2 + r() * 5, 2 + r() * 5).reverse().map(([u, y]) => `${(u * 100).toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
     a.style.setProperty('--tilt', ((r() < .5 ? -1 : 1) * (.45 + r() * .5)).toFixed(2) + 'deg');
+    if (a.closest('.r-list')) {   /* on the research page the strip's left end shows too: cut by hand like the rest, its corners snipped off */
+      for (const E of [top, bot]) for (let k = E.length - 1; k >= 0; k--) { const u = parseFloat(E[k]); if (u > 0 && u < 1.2) E.splice(k, 1); }   /* no snip right at the corner */
+      const yT = parseFloat(top[0].split(' ')[1]), yB = parseFloat(bot.at(-1).split('- ')[1]), c1 = 4 + r() * 6, c2 = 4 + r() * 6, l1 = r() * 4, l2 = r() * 4, side = [];
+      top[0] = `${(l1 + c1).toFixed(1)}px ${yT.toFixed(1)}px`; top.unshift(`${l1.toFixed(1)}px ${(yT + c1).toFixed(1)}px`);
+      bot[bot.length - 1] = `${(l2 + c2).toFixed(1)}px calc(100% - ${yB.toFixed(1)}px)`; bot.push(`${l2.toFixed(1)}px calc(100% - ${(yB + c2).toFixed(1)}px)`);
+      for (let k = 2; k >= 1; k--) side.push(`${(l1 + (l2 - l1) * k / 3 + (r() - .5) * 3).toFixed(1)}px ${(k / 3 * 100).toFixed(1)}%`);
+      bot.push(...side); }
     a.style.setProperty('--cut', `polygon(${top.concat(bot).join(',')})`); });
   cut(); addEventListener('load', cut); new MutationObserver(cut).observe(document.body, { childList: true, subtree: true });
 })();
