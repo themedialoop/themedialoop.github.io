@@ -4502,8 +4502,9 @@ html body .apply > canvas,html body .apply .kdots{display:none !important}
 .ap-stripes i{position:absolute;inset:-12% 0;animation:apStripe 9s ease-in-out infinite alternate}
 .ap-stripes i svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* seven equal hand-drawn stripes, bobbing gently up and down */
 @keyframes apStripe{from{translate:0 -4%}to{translate:0 4%}}
-html body .apply.apply:not(#_){background:#e7aa4d !important;color:#2c5494 !important}
-html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#e7aa4d !important}   /* a yellow card, its button blue */
+html body .apply.apply:not(#_){background:#f2eedd !important;color:#2c5494 !important}
+html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#f2eedd !important}   /* a cream card, its button blue */
+html body .apply .ap-plan{display:none !important}   /* no dots on the card */
 .ap-stripes-gap{display:block;height:clamp(60px,8vw,120px)}   /* the card itself in cream */
 html body .apply:not(#_) :is(.ap-kind,.ap-h,.ap-t){color:#2c5494 !important}
 @media (prefers-reduced-motion:reduce){.ap-stripes i{animation:none}}
