@@ -796,7 +796,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=2"></script>
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=63"></script>
+<script src="assets/mlhoney.js?v=64"></script>
 <script src="assets/mlfield.js?v=30"></script>
 <script src="assets/mlcut.js?v=18" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4569,7 +4569,7 @@ html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4){background:#2c54
 html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) :is(h3,p){color:#f2eedd !important}
 html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3,html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3 *{color:#f2eedd !important}   /* cream titles */
 html body .ab-pill.ab-pill .pm{background:#e7aa4d !important}
-.ab-stripes{position:absolute;z-index:0;pointer-events:none;overflow:hidden;transition:height .5s cubic-bezier(.25,.8,.3,1)}
+.ab-stripes{position:absolute;z-index:0;pointer-events:none;overflow:hidden}   /* grows with the cards at once, so they never run past the pattern */
 .ab-stripes svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* four wide hand-drawn stripes across the whole screen: gold, orange, pink, purple */
 html body .about-grid .ab-pill h3,html body .about-grid .ab-pill[open] h3{white-space:nowrap !important;font-size:clamp(26px,min(7.2vw,5.4vw + 6px),68px) !important}
 html body .about-grid .ab-pill h3 br{display:none}   /* each title on one line */
