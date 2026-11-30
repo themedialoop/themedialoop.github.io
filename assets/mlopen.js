@@ -76,7 +76,7 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
   TAGF = lo; t.style.fontSize = lo + 'px'; fitW(); document.fonts && document.fonts.ready.then(fitW); t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
   const w = t.querySelector('.w'); let k = 0; const set = () => { w.textContent = words[k][0]; w.style.color = words[k][1]; }; set();
-  setInterval(() => { w.style.opacity = 0; w.style.translate = '0 -.3em'; setTimeout(() => { k = (k + 1) % words.length; set(); w.style.transition = 'none'; w.style.translate = '0 .3em'; requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = ''; w.style.opacity = 1; w.style.translate = '0 0'; })); }, 300); }, 2400);
+  if (!LAND) { w.textContent = 'cozy'; w.style.color = C.orange; w.style.width = 'auto'; }   /* on the page it simply says cozy; the words turn only on the blue landing */
 }
 /* the logo's quiet zone: a rounded box round the wordmark and tag line */
 let CARD = null;   /* room kept for the description card that will sit under the logo */
@@ -105,18 +105,29 @@ async function landing() {
   mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'fill .55s ease'; p.style.fill = C.cream; });
   tag.style.transition = 'color .55s ease'; tag.style.color = C.cream;
   const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
-  let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
+  let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); /* on the blue, the word sits on a little cream paper cut-out that turns over to show the next word */
+  const ink = { [C.gold]: C.blue }, paper = document.createElementNS(NS, 'svg'); paper.setAttribute('viewBox', '0 0 100 40'); paper.setAttribute('preserveAspectRatio', 'none');
+  paper.style.cssText = 'position:absolute;left:-.42em;right:-.42em;top:-.24em;bottom:-.3em;width:calc(100% + .84em);height:calc(100% + .54em);z-index:-1;overflow:visible';
+  paper.innerHTML = `<path fill="${C.cream}" d="M${[[3, 6], [30, 1.5], [62, 3.5], [97, 1], [99.5, 20], [96, 38], [64, 39.5], [33, 36.5], [1.5, 39], [0, 21]].map(p => p.join(' ')).join('L')}Z"/>`;
+  wd.style.position = 'relative'; wd.style.isolation = 'isolate'; wd.prepend(paper); const label = document.createElement('span'); label.textContent = wd.childNodes[1] ? wd.childNodes[1].textContent : 'cozy'; [...wd.childNodes].forEach(n => { if (n !== paper) n.remove(); }); wd.append(label);
+  wd.style.color = WORDS[0][1]; wd.style.transformStyle = 'preserve-3d'; let wi = 0, tilt = -3; wd.style.transform = `rotate(${tilt}deg)`;
+  const turn = setInterval(async () => { const t1 = tilt; tilt = -tilt; if (still) return;
+    await wd.animate([{ transform: `rotate(${t1}deg) rotateX(0deg)` }, { transform: `rotate(${(t1 + tilt) / 2}deg) rotateX(90deg)` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
+    wi = (wi + 1) % WORDS.length; label.textContent = WORDS[wi][0]; wd.style.color = ink[WORDS[wi][1]] || WORDS[wi][1];
+    wd.animate([{ transform: `rotate(${(t1 + tilt) / 2}deg) rotateX(-90deg)` }, { transform: `rotate(${tilt}deg) rotateX(0deg)` }], { duration: 360, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); }, 2100);   /* the paper flips over, top to bottom, and settles at a new little tilt */
+  const stopTurning = () => { clearInterval(turn); wd.getAnimations().forEach(a => a.cancel()); paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => paper.remove());
+    label.textContent = 'cozy'; wd.style.transform = ''; wd.style.width = 'auto'; };
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
   /* the cue */
-  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
-  const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:absolute;z-index:7;left:${tx - ir.width / 2}px;top:${ty - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
+  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k / cueK})`;   /* (the dot is drawn at its big size and scaled down, so it stays crisp) */
+  const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:absolute;z-index:7;left:${tx - ir.width * cueK / 2}px;top:${ty - ir.height * cueK / 2}px;width:${ir.width * cueK}px;height:${ir.height * cueK}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
   const IP = (idot.getAttribute('d').match(/-?\d+\.?\d*/g) || []).map(Number), IQ = []; for (let k = 0; k + 1 < IP.length; k += 2) IQ.push([IP[k], IP[k + 1]]);
   const icx = IQ.reduce((a, p) => a + p[0], 0) / IQ.length, icy = IQ.reduce((a, p) => a + p[1], 0) / IQ.length, iA = Math.abs(IQ.reduce((a, p, k) => { const q = IQ[(k + 1) % IQ.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), iR = Math.sqrt(iA / Math.PI), ph = R() * TAU;
   const CQ = IQ.map(([x, y]) => { const a = Math.atan2(y - icy, x - icx), m = 1 + .02 * Math.sin(3 * a + ph) + .012 * Math.sin(5 * a + ph * 2); return [icx + Math.cos(a) * iR * m, icy + Math.sin(a) * iR * m]; });   /* a round dot with the same outline points as the i-dot */
   const shapeAt = m => 'M' + IQ.map(([x, y], k) => (CQ[k][0] + (x - CQ[k][0]) * m).toFixed(2) + ' ' + (CQ[k][1] + (y - CQ[k][1]) * m).toFixed(2)).join('L') + 'Z';
   fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
-  arrow.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; pg.append(arrow);
+  arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;rotate:-45deg"></i>`;   /* the site's own arrow, pointing up */ pg.append(arrow);
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
@@ -147,13 +158,13 @@ async function landing() {
       if (t > L0 && t < L1) { const q = (t - L0) / (L1 - L0), th = q * q * (3 - 2 * q) * TAU; x += dir * Math.sin(th) * LR; y += (Math.cos(th) - 1) * LR * .9; }
       const k = cueK + (1 - cueK) * Math.min(1, t / .95) ** 1.2, morph = Math.min(1, Math.max(0, (t - .45) / .45)), wob = 1 + .06 * Math.sin(t * Math.PI * 7) * (1 - morph);   /* it wobbles softly, like a bubble, until it becomes the i-dot */
       flyP.setAttribute('d', shapeAt(morph * morph * (3 - 2 * morph)));
-      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${(Math.sin(t * Math.PI * 2) * 24 * (1 - t)).toFixed(2)}deg) scale(${(k * wob).toFixed(4)},${(k / wob).toFixed(4)})`;
-      if (u < 1) requestAnimationFrame(tick); else { fly.style.transform = 'none'; res(); } }; fly.getAnimations().forEach(a => a.cancel()); requestAnimationFrame(tick); }) };
+      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${(Math.sin(t * Math.PI * 2) * 24 * (1 - t)).toFixed(2)}deg) scale(${(k * wob / cueK).toFixed(4)},${(k / wob / cueK).toFixed(4)})`;
+      if (u < 1) requestAnimationFrame(tick); else { fly.style.transform = `scale(${1 / cueK})`; res(); } }; fly.getAnimations().forEach(a => a.cancel()); requestAnimationFrame(tick); }) };
     await fl.finished; idot.style.opacity = 1; fly.remove();
     if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.12,.9)' }, { transform: 'scale(.96,1.05)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); }
     /* the blue leaves; the logo and tag line turn blue as the cream reaches them; the page bursts out */
     await new Promise(r => setTimeout(r, still ? 0 : 140));
-    blueNow = false; keep.disconnect(); letters.forEach(p => p.style.fill = C.blue); tag.style.color = C.blue; wd.style.color = WORDS.find(w => w[0] === wd.textContent)?.[1] || C.orange;
+    blueNow = false; keep.disconnect(); letters.forEach(p => p.style.fill = C.blue); tag.style.color = C.blue; stopTurning(); wd.style.color = C.orange;
     BANG = performance.now(); const t0 = performance.now();
     const step = now => { const t = still ? 1 : Math.min(1, (now - t0) / DUR); exit[MODE](t); if (t < 1) requestAnimationFrame(step); else { ov.remove(); hooks.done && hooks.done(); } }; requestAnimationFrame(step);
     if (note) setTimeout(() => { note.style.opacity = 1; note.style.translate = '0 0'; }, still ? 0 : 600); };
