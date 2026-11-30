@@ -317,7 +317,7 @@ const LAND = Q.has('land'); let BANG = null;
 async function landing() {
   /* blue screen: the cream logo without its i-dot, the tag line under it, the gold dot with an arrow at the foot. The dot flies up and
      becomes the i-dot; then the blue leaves in one of five ways (&land=1..5) and the page bursts out round the logo. */
-  const MODE = Math.min(5, Math.max(1, +Q.get('land') || 1)), mast = pg.querySelector('.mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.tag'), note = pg.querySelector('.note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MODE = Math.min(5, Math.max(1, +Q.get('land') || 2)), mast = pg.querySelector('.mast'), wm = mast.querySelector('svg'), tag = mast.querySelector('.tag'), note = pg.querySelector('.note'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const idot = [...wm.querySelectorAll('path')].find(p => p.getAttribute('fill') === C.gold) || wm.querySelectorAll('path')[1], ir = idot.getBoundingClientRect(), bb = idot.getBBox(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
   const letters = [...wm.querySelectorAll('path')].filter(p => p !== idot);
   /* the blue, drawn on its own canvas so it can leave in any shape */
@@ -329,12 +329,16 @@ async function landing() {
   let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); keep.observe(wd, { attributes: true, attributeFilter: ['style'] }); wd.style.color = C.gold;
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
   /* the cue */
-  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / ir.width, place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
+  const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k})`;
   const fly = document.createElementNS(NS, 'svg'); fly.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); fly.style.cssText = `position:fixed;z-index:7;left:${tx - ir.width / 2}px;top:${ty - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;overflow:visible;cursor:pointer;transform-origin:50% 50%`;
-  fly.innerHTML = `<path d="${idot.getAttribute('d')}" fill="${C.gold}"/>`; pg.append(fly); fly.style.transform = place(cx, cy, cueK, 28);
+  const IP = (idot.getAttribute('d').match(/-?\d+\.?\d*/g) || []).map(Number), IQ = []; for (let k = 0; k + 1 < IP.length; k += 2) IQ.push([IP[k], IP[k + 1]]);
+  const icx = IQ.reduce((a, p) => a + p[0], 0) / IQ.length, icy = IQ.reduce((a, p) => a + p[1], 0) / IQ.length, iA = Math.abs(IQ.reduce((a, p, k) => { const q = IQ[(k + 1) % IQ.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), iR = Math.sqrt(iA / Math.PI), ph = R() * TAU;
+  const CQ = IQ.map(([x, y]) => { const a = Math.atan2(y - icy, x - icx), m = 1 + .02 * Math.sin(3 * a + ph) + .012 * Math.sin(5 * a + ph * 2); return [icx + Math.cos(a) * iR * m, icy + Math.sin(a) * iR * m]; });   /* a round dot with the same outline points as the i-dot */
+  const shapeAt = m => 'M' + IQ.map(([x, y], k) => (CQ[k][0] + (x - CQ[k][0]) * m).toFixed(2) + ' ' + (CQ[k][1] + (y - CQ[k][1]) * m).toFixed(2)).join('L') + 'Z';
+  fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:fixed;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; pg.append(arrow);
-  const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 28) }, { transform: place(cx, cy - 6, cueK * 1.06, 24) }, { transform: place(cx, cy, cueK, 28) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
+  const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
   const eo = t => 1 - (1 - t) ** 3, ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty));
@@ -351,8 +355,19 @@ async function landing() {
   const DUR = { 1: 900, 2: 1100, 3: 900, 4: 850, 5: 1200 }[MODE];
   let go = false; const start = async () => { if (go) return; go = true; removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
     breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-    const D = still ? 1 : 1150, sx = cx + (M ? W * .25 : W * .13), sy = (cy + ty) / 2;
-    const fl = fly.animate([{ transform: place(cx, cy, cueK, 28) }, { transform: place(sx, sy, cueK * .55, 200), offset: .55 }, { transform: place(tx, ty, 1, 360) }], { duration: D, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    /* a little crouch, then up and over the top of the logo in one swoop, stretching with its speed and turning into the i-dot as it
+       goes, and down into place */
+    if (!still) await fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: `${place(cx, cy + 8, cueK, 0)} scale(1.16,.82)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished;
+    const D = still ? 1 : 1250, mx = W / 2, top = LY - (M ? 70 : 110), dir = tx < mx ? 1 : -1;
+    const P0 = [cx, cy], P1 = [cx + dir * (M ? W * .5 : LW * .75), cy - H * .35], P2 = [tx + dir * (M ? W * .45 : LW * .55), top - (M ? 40 : 90)], P3 = [tx, ty];
+    const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
+    const fl = { finished: new Promise(res => { const t0 = performance.now(); let px = cx, py = cy; const tick = now => { const u = Math.min(1, (now - t0) / D), t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      const x = bz(t, 0), y = bz(t, 1), vx = x - px, vy = y - py, sp = Math.min(1, Math.hypot(vx, vy) / 28); px = x; py = y;
+      const k = cueK + (1 - cueK) * (t < .2 ? 0 : Math.min(1, (t - .2) / .75)) ** 1.4, morph = Math.min(1, Math.max(0, (t - .3) / .55)), ang = Math.atan2(vy, vx) * 180 / Math.PI;
+      flyP.setAttribute('d', shapeAt(morph * morph * (3 - 2 * morph)));
+      const st = 1 + .32 * sp * (1 - morph * .6);   /* stretched along its path at speed */
+      fly.style.transform = `translate(${x - tx}px,${y - ty}px) rotate(${ang}deg) scale(${st},${1 / st}) rotate(${-ang}deg) rotate(${(1 - t) * -200}deg) scale(${k})`;
+      if (u < 1) requestAnimationFrame(tick); else { fly.style.transform = 'none'; res(); } }; fly.getAnimations().forEach(a => a.cancel()); requestAnimationFrame(tick); }) };
     await fl.finished; idot.style.opacity = 1; fly.remove();
     if (!still) { idot.style.transformBox = 'fill-box'; idot.style.transformOrigin = '50% 50%'; idot.animate([{ transform: 'scale(1.25,.8)' }, { transform: 'scale(.92,1.1)', offset: .45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); }
     /* the blue leaves; the logo and tag line turn blue as the cream reaches them; the page bursts out */
