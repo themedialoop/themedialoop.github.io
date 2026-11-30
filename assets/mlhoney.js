@@ -5,9 +5,9 @@
    mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
 let NEST = 0;
 const blobO = R => { const q = [R() * 6.3, R() * 6.3, R() * 6.3], o = []; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, m = 1 + .045 * Math.sin(2 * a + q[0]) + .03 * Math.sin(3 * a + q[1]) + .015 * Math.sin(5 * a + q[2]); o.push([Math.cos(a) * m, Math.sin(a) * m]); } return o; };   /* the site's organic dot, unit size */
-const openDot = (pts, x, y, r, R) => {   /* medialoop's open circle, as on every dot field: the dot, with one of the wordmark's counters as its hole */
+const openDot = (pts, x, y, r, R) => {   /* the site's dot, filled in (the wordmark-counter hole is switched off) */
   let d = 'M' + pts.map(([u, v]) => (x + u).toFixed(1) + ' ' + (y + v).toFixed(1)).join('L') + 'Z';
-  if (window.mlHoleSVG) { const h = mlHoleSVG(Math.floor(R() * 3), r, 0, 0), n = h.match(/-?\d+\.?\d*/g).map(Number), an = R() * Math.PI * 2, c = Math.cos(an), s = Math.sin(an); let j = 0;
+  if (false && window.mlHoleSVG) { const h = mlHoleSVG(Math.floor(R() * 3), r, 0, 0), n = h.match(/-?\d+\.?\d*/g).map(Number), an = R() * Math.PI * 2, c = Math.cos(an), s = Math.sin(an); let j = 0;
     d += ' ' + h.replace(/-?\d+\.?\d*/g, () => { const k = j++, p = k & ~1, u = n[p], v = n[p + 1]; return (k & 1 ? y + u * s + v * c : x + u * c - v * s).toFixed(1); }); }
   return d; };
 const wobO = (pts, R, amp) => { const p1 = R() * 6.3, p2 = R() * 6.3, p3 = R() * 6.3; return pts.map(([u, v]) => { const t = Math.atan2(v, u), k = 1 + amp * (.55 * Math.sin(2 * t + p1) + .3 * Math.sin(3 * t + p2) + .15 * Math.sin(5 * t + p3)); return [u * k, v * k]; }); };   /* the o cut by hand: its edge bows a little, like the other cuts */
@@ -145,8 +145,8 @@ window.mlPop = svg => {
       const mixed = !!opt.slices;
       const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
-      if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
-        halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || 3))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); 
+      if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE, PURPLE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
+        halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || MIX.length))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); 
         if (opt.keep) halls.forEach(h => { if (!opt.keep(h.x - PAD, h.y - PAD, W0, H0)) h.g.remove(); });   /* only a cluster of halls, the rest left out (whole halls, nothing cut) */
         const sv = band.firstChild, inner = sv.innerHTML; if (!opt.keep) sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; else { flowW = 0; band.style.overflow = 'visible'; } if (window.mlPop) mlPop(sv); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
