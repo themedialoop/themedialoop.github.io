@@ -1,0 +1,251 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>medialoop — ten opening screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#pg{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mast{position:absolute;z-index:3}
+.mast svg{display:block;width:100%;height:auto}
+.tag{position:absolute;left:0;white-space:nowrap;font-weight:250;line-height:1;letter-spacing:.01em}
+.tag .w{display:inline-block;font-weight:450;transition:opacity .3s,translate .3s}
+.lab{position:absolute;z-index:2;font-size:10px;letter-spacing:.32em;font-weight:300;text-transform:uppercase}
+nav{position:fixed;left:50%;bottom:12px;translate:-50% 0;z-index:9;display:flex;gap:4px;font:500 11px Inter;background:rgba(242,238,221,.85);padding:5px;border-radius:9px;backdrop-filter:blur(4px)}
+nav a{color:#2c5494;text-decoration:none;padding:4px 8px;border-radius:6px}
+nav a.on{background:#2c5494;color:#f2eedd}
+.clean nav{display:none}
+</style></head><body>
+<div id="pg"><svg id="art" aria-hidden="true"></svg></div>
+<script src="../assets/mlhole.js"></script>
+<script>
+/* ============================================================================================
+   Ten opening screens for medialoop. Three objects only — the dot, Netsch's sliced octagon,
+   and the BSB floor plan — combined ten ways. ?v=1..10, add &clean to hide the switcher.
+   ============================================================================================ */
+const Q = new URLSearchParams(location.search), V = Math.min(10, Math.max(1, +(Q.get('v') || 1)));
+if (Q.has('clean')) document.body.classList.add('clean');
+const pg = document.getElementById('pg'), art = document.getElementById('art'), NS = 'http://www.w3.org/2000/svg';
+const W = innerWidth, H = innerHeight, S = Math.min(W, H), M = W < 700;
+art.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#1b3664' };
+let sd = 1000 + V * 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a, pick = a => a[Math.floor(R() * a.length)];
+const TAU = Math.PI * 2;
+
+/* ---------- geometry ---------- */
+const clip = (p, nx, ny, c) => { const o = []; for (let i = 0; i < p.length; i++) { const A = p[i], B = p[(i + 1) % p.length], a = nx * A[0] + ny * A[1] - c, b = nx * B[0] + ny * B[1] - c; if (a <= 0) o.push(A); if ((a < 0) !== (b < 0) && a !== b) { const t = a / (a - b); o.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } } return o; };
+const split = (p, nx, ny, c, g) => [clip(p, nx, ny, c - g / 2), clip(p, -nx, -ny, -(c + g / 2))];
+const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); };
+const cent = p => { let x = 0, y = 0, s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], k = a[0] * b[1] - b[0] * a[1]; s += k; x += (a[0] + b[0]) * k; y += (a[1] + b[1]) * k; } return s ? [x / (3 * s), y / (3 * s)] : p[0]; };
+const xf = (p, x, y, s = 1, r = 0) => { const c = Math.cos(r), n = Math.sin(r); return p.map(([u, v]) => [x + (u * c - v * n) * s, y + (u * n + v * c) * s]); };
+const octPoly = (R0) => [...Array(8)].map((_, k) => [Math.cos(Math.PI / 8 + k * Math.PI / 4) * R0, Math.sin(Math.PI / 8 + k * Math.PI / 4) * R0]);
+
+/* ---------- drawing ---------- */
+const el = (tag, at, parent = art) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.append(e); return e; };
+/* a path cut by hand: corners a touch off, long edges bowing very slightly */
+const cutD = (p, j = 1.2) => { let d = ''; const n = p.length; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; d += (i ? 'L' : 'M') + (a[0] + J(j)).toFixed(1) + ' ' + (a[1] + J(j)).toFixed(1);
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 70) { const t = .4 + R() * .2, w = J(j * 1.1); d += 'L' + (a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * w).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * w).toFixed(1); } } return d + 'Z'; };
+const shape = (p, fill, j, extra = {}) => p.length >= 3 ? el('path', { d: cutD(p, j == null ? Math.min(1.4, Math.sqrt(area(p)) * .02) : j), fill, ...extra }) : null;
+const blobD = (x, y, r, rot = R() * TAU, wob = .05) => { const q = [R() * TAU, R() * TAU, R() * TAU]; let d = ''; for (let k = 0; k < 30; k++) { const a = k / 30 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(a + rot) * r * m).toFixed(1) + ' ' + (y + Math.sin(a + rot) * r * m).toFixed(1); } return d + 'Z'; };
+const dot = (x, y, r, fill, extra = {}) => el('path', { d: blobD(x, y, r), fill, ...extra });
+const ringDot = (x, y, r, fill) => el('path', { d: blobD(x, y, r) + (window.mlHoleSVG ? ' ' + mlHoleSVG(Math.floor(R() * 3), r, x, y) : ''), fill, 'fill-rule': 'evenodd' });
+const line = (pts, stroke, w = 1, op = 1, extra = {}) => el('path', { d: 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), fill: 'none', stroke, 'stroke-width': w, opacity: op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra });
+const handLine = (a, b, n = 6, j = .8) => [...Array(n + 1)].map((_, k) => [a[0] + (b[0] - a[0]) * k / n + (k % n ? J(j) : 0), a[1] + (b[1] - a[1]) * k / n + (k % n ? J(j) : 0)]);
+
+/* ---------- the sliced octagon, Netsch's way and three others; pieces centred on 0,0 ---------- */
+function octSlices(R0, style = 'netsch', g = Math.max(2.4, R0 * .055)) {
+  const o = octPoly(R0), a = R0 * Math.cos(Math.PI / 8), S2 = Math.SQRT1_2, out = [];
+  if (style === 'netsch') { let inner = o; for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, cor] = split(inner, sx * S2, sy * S2, a * S2, g); out.push({ p: cor, role: 'corner' }); inner = inn; }
+    const h = a * .5; for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, tri] = split(inner, nx, ny, h, g); out.push({ p: tri, role: 'tri' }); inner = inn; }
+    out.push({ p: inner, role: 'square', dot: h - g * 1.3 }); return out; }
+  if (style === 'star') { let ps = [o]; for (const t of [0, .25, .5, .75]) { const nx = Math.cos(t * Math.PI), ny = Math.sin(t * Math.PI); ps = ps.flatMap(p => split(p, nx, ny, 0, g)); } return ps.filter(p => p.length > 2).map(p => ({ p, role: 'wedge' })); }
+  if (style === 'x') { let ps = [o]; for (const t of [.25, .75]) { const nx = Math.cos(t * Math.PI), ny = Math.sin(t * Math.PI); ps = ps.flatMap(p => split(p, nx, ny, 0, g)); } return ps.filter(p => p.length > 2).map(p => ({ p, role: 'quarter' })); }
+  if (style === 'bands') { let ps = [o]; const th = Math.PI / 4; for (const c of [-.5, 0, .5]) ps = ps.flatMap(p => split(p, Math.cos(th), Math.sin(th), c * a, g)); return ps.filter(p => p.length > 2).map(p => ({ p, role: 'band' })); }
+  return [{ p: o, role: 'whole' }];
+}
+function drawOct(x, y, R0, rot, style, colors, opt = {}) {
+  const ps = octSlices(R0, style, opt.g); ps.forEach((s, i) => { const col = typeof colors === 'function' ? colors(s, i) : colors[i % colors.length]; if (!col) return;
+    const P = xf(s.p, x, y, 1, rot); if (s.dot && opt.dot !== false) { const pth = shape(P, col); const dc = opt.dotColor || col; if (pth) { const hole = blobD(x, y, s.dot); pth.setAttribute('d', pth.getAttribute('d') + ' ' + hole); pth.setAttribute('fill-rule', 'evenodd'); } dot(x, y, s.dot - (opt.g || Math.max(2.4, R0 * .055)) * 1.1, dc); }
+    else shape(P, col); }); return ps; }
+
+/* ---------- the BSB floor plan (the same plan the site uses) ---------- */
+let F = null;
+function planTiles(s, ox, oy, each) {   /* lay the plan, scaled by s, from ox,oy, over the whole screen; each(poly, centroid, i) */
+  const TW = F.w * s, TH = F.h * s; let i = 0;
+  for (let ty = Math.floor((-oy) / TH) - 1; ty * TH + oy < H + TH; ty++) for (let tx = Math.floor((-ox) / TW) - 1; tx * TW + ox < W + TW; tx++)
+    for (const p0 of F.s) { const p = p0.map(([x, y]) => [x * s + tx * TW + ox, y * s + ty * TH + oy]), c = cent(p); if (c[0] < -80 || c[0] > W + 80 || c[1] < -80 || c[1] > H + 80) { i++; continue; } each(p, c, i++); } }
+let PL = [];   /* a small library of whole plan pieces, centred and sized 1 */
+const hull = P => { const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo.at(-2), lo.at(-1), q) <= 0) lo.pop(); lo.push(q); } for (const q of p.reverse()) { while (up.length > 1 && cr(up.at(-2), up.at(-1), q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+const planLib = () => { const ps = F.s.map(p => ({ p, a: area(p) })).filter(({ p, a }) => p.length <= 12 && a / area(hull(p)) > .86).sort((a, b) => b.a - a.a).slice(0, 60); PL = ps.map(({ p, a }) => { const c = cent(p), k = 1 / Math.sqrt(a); return p.map(([x, y]) => [(x - c[0]) * k, (y - c[1]) * k]); }); };
+const inrad = p => Math.sqrt(area(p)) * .42;
+
+/* ---------- the masthead ---------- */
+const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4278;
+let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
+const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['gezellig', C.teal], ['nifty', C.pink]];
+async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
+  LY = y; const svg = (await (await fetch('../assets/medialoop-wordmark.svg')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
+  const m = document.createElement('div'); m.className = 'mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
+  const t = document.createElement('div'); t.className = 'tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">gezellig</span> communication research collective'; m.append(t);
+  const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
+  TAGF = lo; t.style.fontSize = lo + 'px'; t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
+  const w = t.querySelector('.w'); let k = 0; const set = () => { w.textContent = words[k][0]; w.style.color = words[k][1]; }; set();
+  setInterval(() => { w.style.opacity = 0; w.style.translate = '0 -.3em'; setTimeout(() => { k = (k + 1) % words.length; set(); w.style.transition = 'none'; w.style.translate = '0 .3em'; requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = ''; w.style.opacity = 1; w.style.translate = '0 0'; })); }, 300); }, 2400);
+}
+/* the logo's quiet zone: a rounded box round the wordmark and tag line */
+const zone = (x, y, r = 0, pad = 22) => { const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
+const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
+const LC = () => [LX + LW / 2, LY + MH * .55];   /* the optical centre of the masthead */
+const IDOT = () => [LX + LW * .497, LY + MH * .3];
+const bg = c => { pg.style.setProperty('--bg', c); };
+
+/* ============================================================================================ */
+const OPTIONS = {
+
+/* 1 · ORRERY — three tilted orbits, one object to each: dots trace the inner orbit like a dotted line, three sliced octagons
+   ride the middle one as planets, the floor plan breaks into an arc of cells on the outer one. Concentric hierarchy. */
+1: { name: 'Orrery', async run() { bg(C.cream); await masthead();
+  const [cx, cy] = LC(), phi = -.24, k = M ? 1.25 : .46, rings = M ? [W * .44, W * .62, W * .86] : [LW * .66, LW * .96, Math.min(W * .6, LW * 1.38)];
+  const E = (rx, t) => { const ry = rx * k, u = Math.cos(t) * rx, v = Math.sin(t) * ry; return [cx + u * Math.cos(phi) - v * Math.sin(phi), cy + u * Math.sin(phi) + v * Math.cos(phi)]; };
+  /* outer: the floor plan, only where it lies along the orbit, thinning away round the back */
+  planTiles(M ? .16 : .2, 13, 7, (p, c) => { const u = (c[0] - cx) * Math.cos(-phi) - (c[1] - cy) * Math.sin(-phi), v = (c[0] - cx) * Math.sin(-phi) + (c[1] - cy) * Math.cos(-phi), rx = rings[2], rr = Math.hypot(u / rx, v / (rx * k)), t = Math.atan2(v / (rx * k), u / rx);
+    const rad = q => { const u = (q[0] - cx) * Math.cos(-phi) - (q[1] - cy) * Math.sin(-phi), v = (q[0] - cx) * Math.sin(-phi) + (q[1] - cy) * Math.cos(-phi); return Math.hypot(u / rx, v / (rx * k)); }, band = .055 + .03 * Math.sin(t);
+    if (!p.every(q => Math.abs(rad(q) - 1) < band) || Math.sin(t + .25) < -.55 || zone(c[0], c[1], 6)) return;   /* only rooms lying wholly in the ring: a solid band, broken off round the back */ shape(p, R() < .12 ? C.pink : R() < .1 ? C.teal : C.blue); });
+  /* middle orbit: a fine line, three planets */
+  line([...Array(181)].map((_, i) => E(rings[1], i / 180 * TAU)), C.blue, .9, .35);
+  const planets = [[3.55, S * (M ? .1 : .085), 'netsch', [C.orange, C.pink, C.orange, C.gold, C.gold, C.gold, C.gold, C.gold, C.blue]], [.55, S * (M ? .062 : .05), 'x', [C.pink, C.purple, C.pink, C.purple]], [5.35, S * (M ? .04 : .032), 'star', [C.teal, C.blue]]];
+  for (const [t, r0, st, cols] of planets) { const [x, y] = E(rings[1], t); drawOct(x, y, r0, R() * .8, st, cols, { dotColor: C.blue }); take(x, y, r0 * 1.1); const [mx, my] = E(rings[1], t + .22 * 60 / r0 * .2 + .18); dot(mx + r0 * .3, my - r0 * 1.25, r0 * .16, C.blue); }
+  /* inner orbit: a dotted line of tiny dots, the same size, Kusama-steady */
+  const n = Math.round(rings[0] * 2.4 * Math.PI / 13); for (let i = 0; i < n; i++) { const [x, y] = E(rings[0], i / n * TAU); if (zone(x, y, 3)) continue; dot(x, y, 2.1, i % 9 === 0 ? C.gold : C.blue); }
+  { const [x, y] = E(rings[0], 2.2); ringDot(x, y, S * .022, C.teal); }
+  /* far stars, few */
+  for (let i = 0; i < 70; i++) { const x = R() * W, y = R() * H, r = 1.2 + R() ** 3 * 4; if (!free(x, y, r, 14)) continue; take(x, y, r); dot(x, y, r, pick([C.blue, C.gold, C.pink, C.teal])); } } },
+
+/* 2 · INFINITY ROOM — Kusama: the floor plan is the hidden lattice. Every cell holds one dot; dots swell from nothing at the logo to
+   filling their cells at the edges, where the plan itself appears. Five cells hold a sliced octagon instead. Scale gradient, one colour. */
+2: { name: 'Infinity room', async run() { bg(C.cream); await masthead();
+  const [cx, cy] = LC(), sx = LW * .62, sy = MH * 1.25; const oct = [];
+  planTiles(M ? .36 : .5, -40, 25, (p, c) => { const d = Math.hypot((c[0] - cx) / sx, (c[1] - cy) / sy), t = Math.min(1, Math.max(0, (d - 1.05) / (M ? 2.1 : 1.75))), ri = inrad(p);
+    if (t <= 0 || zone(c[0], c[1], ri * t)) return;
+    if (t > .86) { shape(p, C.pink); return; }   /* the far edge: the plan, whole */
+    if (t > .3 && t < .62 && R() < .06 && !oct.some(([a, b]) => Math.hypot(a - c[0], b - c[1]) < S * .38) && !zone(c[0], c[1], ri * 2.2)) { oct.push(c); drawOct(c[0], c[1], S * (M ? .05 : .042), R(), 'netsch', [C.gold, C.gold, C.gold, C.gold, C.orange, C.orange, C.orange, C.orange, C.gold], { dotColor: C.pink }); return; }
+    dot(c[0], c[1], Math.max(1.2, ri * (.12 + .88 * t ** 1.15)), C.pink); }); } },
+
+/* 3 · NIGHT CHART — a star atlas. Deep blue sky, the floor plan as its faint graticule, dots as stars. Three constellations are
+   drawn from our shapes: OCTANS (a sliced octagon), PLANUM (a room of the plan), ANSA (the loop). */
+3: { name: 'Night chart', async run() { bg(C.navy); await masthead(C.cream, C.gold, WORDS.map(([w, c]) => [w, c === C.purple ? '#c49ad0' : c === C.teal ? '#7cc6c0' : c]));
+  planTiles(M ? .7 : .95, 0, 0, p => el('path', { d: cutD(p, .3), fill: 'none', stroke: C.cream, 'stroke-width': .8, opacity: .085 }));
+  const star = (x, y, r, c = C.cream) => { take(x, y, r + 3); if (r > 3.6) { el('path', { d: blobD(x, y, r * 2.4), fill: c, opacity: .12 }); } dot(x, y, r, c); };
+  const cons = (pts, closed, name, lx, ly) => { const P = closed ? pts.concat([pts[0]]) : pts; for (let i = 0; i < P.length - 1; i++) line(handLine(P[i], P[i + 1], 4, .5), C.cream, .8, .5); pts.forEach((p, i) => star(p[0], p[1], i % 3 === 0 ? 4.4 : 2.8 + R() * 1.2, i % 4 === 1 ? C.gold : C.cream));
+    const l = document.createElement('div'); l.className = 'lab'; l.textContent = name; l.style.cssText = `left:${lx}px;top:${ly}px;color:${C.cream};opacity:.6`; pg.append(l); };
+  /* OCTANS: eight stars on an octagon, two chords for its slices */
+  { const r0 = S * (M ? .2 : .17), x = M ? W * .5 : W * .2, y = M ? H * .19 : H * .3, P = octPoly(r0).map(([u, v]) => [x + u + J(r0 * .05), y + v + J(r0 * .05)]);
+    cons(P, true, 'Octans', x - 22, y + r0 + 14); line(handLine(P[0], P[3], 5, .5), C.cream, .7, .3); line(handLine(P[4], P[7], 5, .5), C.cream, .7, .3); line(handLine(P[1], P[6], 5, .5), C.cream, .7, .22); }
+  /* PLANUM: one room of the floor plan */
+  { const sh = PL.find(p => p.length >= 6 && p.length <= 8) || PL[0], sc = S * (M ? .26 : .22), x = M ? W * .55 : W * .79, y = M ? H * .8 : H * .66, P = sh.map(([u, v]) => [x + u * sc, y + v * sc]);
+    cons(P, true, 'Planum', x - 25, Math.max(...P.map(p => p[1])) + 16); }
+  /* ANSA: the loop, seven stars on a circle, open at one side */
+  { const r0 = S * .075, x = M ? W * .2 : W * .63, y = M ? H * .64 : H * .17, P = [...Array(7)].map((_, i) => { const a = -.4 + i / 7 * TAU * .9; return [x + Math.cos(a) * r0 + J(3), y + Math.sin(a) * r0 + J(3)]; });
+    cons(P, false, 'Ansa', x - 14, y + r0 + 14); }
+  for (let i = 0; i < (M ? 160 : 340); i++) { const x = R() * W, y = R() * H, b = R(), r = b < .9 ? .5 + R() * 1.1 : 1.6 + R() * 1.4; if (!free(x, y, r, 3)) continue; take(x, y, r); dot(x, y, r, b > .97 ? C.gold : b > .95 ? C.pink : C.cream, { opacity: (.35 + R() * .6).toFixed(2) }); } } },
+
+/* 4 · SPIRAL — Matisse's cut-outs turning round the logo like a galaxy. Near the core the arms are whole cut pieces (octagon slices,
+   floor plan rooms); outwards they get smaller and smaller until they are dots, then dust. One arm cool, one warm. */
+4: { name: 'Spiral galaxy', async run() { bg(C.cream); await masthead();
+  const [cx, cy] = LC(), tilt = -.3, ys = M ? 1.45 : .6, r0 = M ? W * .36 : LW * .58, OP = octSlices(1, 'netsch', .06).map(s => s.p).concat(octSlices(1, 'star', .06).map(s => s.p));
+  const arms = [[0, [C.blue, C.blue, C.teal, C.blue, C.purple]], [Math.PI, [C.orange, C.pink, C.gold, C.orange, C.gold]]], items = [];
+  for (const [off, cols] of arms) for (let i = 0; i < (M ? 170 : 300); i++) { const t = i / (M ? 170 : 300), th = off + t * TAU * 1.15, r = r0 * Math.exp(t * (M ? 1.9 : 2.3));
+    const spread = r * (.025 + t * .09), a = th + J(.08), dr = J(spread), u = Math.cos(a) * (r + dr), v = Math.sin(a) * (r + dr) * ys, x = cx + u * Math.cos(tilt) - v * Math.sin(tilt), y = cy + u * Math.sin(tilt) + v * Math.cos(tilt);
+    const big = S * (M ? .085 : .07) * (1 - t) ** 1.7 + 1.6, kind = t < .3 ? (R() < .6 ? 'oct' : 'plan') : t < .5 ? (R() < .25 ? 'oct' : 'dot') : 'dot';
+    items.push({ x, y, s: kind === 'dot' ? big * (.35 + R() * .4) : big * (.6 + R() * .5), kind, col: pick(cols), rot: th + Math.PI / 2 + J(.4) }); }
+  items.sort((a, b) => b.s - a.s);
+  for (const it of items) { const r = it.kind === 'dot' ? it.s : it.s * .55; if (!free(it.x, it.y, r, 3)) continue; take(it.x, it.y, r);
+    if (it.kind === 'dot') { if (it.s > 7 && R() < .2) ringDot(it.x, it.y, it.s, it.col); else dot(it.x, it.y, it.s, it.col); }
+    else if (it.kind === 'oct') shape(xf(pick(OP), it.x, it.y, it.s, it.rot), it.col);
+    else shape(xf(pick(PL), it.x, it.y, it.s * 1.15, it.rot), it.col); }
+  for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, r = .9 + R() * 1.6; if (!free(x, y, r, 8)) continue; take(x, y, r); dot(x, y, r, pick([C.blue, C.pink, C.gold])); } } },
+
+/* 5 · SUNRISE — one big Netsch octagon rises like a sun behind the logo, over a horizon of the floor plan. Its corona is sixteen
+   rays of dots, shrinking as they go. Symmetry, a single focal mass, a horizon on the lower fifth. */
+5: { name: 'Sunrise', async run() { bg(C.cream); const hz = H * (M ? .8 : .8), [cx0] = [W / 2], R0 = M ? W * .52 : Math.min(H * .4, LW * .76), cy0 = M ? H * .47 : H * .47;
+  LY = cy0 - MH * .62; await masthead(C.blue, C.cream);
+  const sun = drawOct(cx0, cy0, R0, 0, 'netsch', (s, i) => s.role === 'corner' ? [C.orange, C.pink, C.orange, C.pink][i] : C.gold, { dot: false });
+  /* rays */
+  for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + k / 16 * TAU, col = [C.orange, C.pink, C.gold, C.blue][k % 4]; let d = R0 * 1.12, r = S * (M ? .02 : .016);
+    while (d < Math.hypot(W, H)) { const x = cx0 + Math.cos(a) * d, y = cy0 + Math.sin(a) * d; if (y > hz - 6) break; if (x > -20 && x < W + 20 && y > -20) dot(x, y, r, col); d += r * 3.4 + 4; r *= .86; if (r < 1.1) break; } }
+  /* the horizon: the plan, in front of the sun */
+  el('rect', { x: 0, y: hz, width: W, height: H - hz, fill: C.cream });
+  planTiles(M ? .3 : .42, 20, hz - 6, (p, c) => { if (c[1] < hz + 10) return; shape(p, R() < .06 ? C.pink : C.blue); }); } },
+
+/* 6 · ORBITS DRAWN OUT — the solar-system diagram: a cropped sun (a star-sliced octagon) at the left, its bodies spaced out along
+   one line in Bode's widening rhythm, each orbit a faint arc that sweeps behind the logo. Asymmetric balance, linear progression. */
+6: { name: 'Solar line', async run() { bg(C.cream); LY = M ? H * .26 : H * .3; await masthead();
+  const y0 = M ? H * .7 : H * .69, R0 = M ? W * .38 : H * .3, xs = -R0 * .3;
+  drawOct(xs, y0, R0, Math.PI / 8, 'star', [C.gold, C.orange, C.gold, C.orange, C.gold, C.orange, C.gold, C.orange]);
+  const bodies = [['dot', 5, C.blue], ['ring', 9, C.pink], ['oct', 15, 'netsch'], ['plan', 30, C.blue], ['saturn', 15, C.orange], ['oct', 26, 'bands'], ['plan', 22, C.purple], ['dot', 3.4, C.teal]];
+  const span = W - (xs + R0) - (M ? 18 : 70), bode = bodies.map((_, k) => .4 + (k + .6) ** 1.45), bmax = bode[bode.length - 1];
+  line(handLine([xs + R0 + 8, y0], [W + 4, y0], 30, .4), C.blue, 1, .55);
+  bodies.forEach(([kind, sz, c], k) => { const sc = M ? .8 : 1.7, s = sz * sc, x = xs + R0 + 18 + (bode[k] - .4) / (bmax - .4) * (span - 18), dist = x - xs;
+    el('path', { d: `M${xs + dist} ${y0} A${dist} ${dist} 0 0 0 ${xs + dist * Math.cos(-1.45)} ${y0 + dist * Math.sin(-1.45)}`, fill: 'none', stroke: C.blue, 'stroke-width': .9, opacity: .22 });
+    if (kind === 'dot') dot(x, y0, s, c); else if (kind === 'ring') ringDot(x, y0, s, c);
+    else if (kind === 'oct') drawOct(x, y0, s, R() * .6, c, c === 'netsch' ? [C.pink, C.pink, C.pink, C.pink, C.teal, C.teal, C.teal, C.teal, C.pink] : [C.teal, C.blue, C.teal, C.blue], { dotColor: C.blue });
+    else if (kind === 'plan') shape(xf(PL[k * 3], x, y0, s * 1.3, R()), c);
+    else if (kind === 'saturn') { dot(x, y0, s, c); for (let i = 0; i < 34; i++) { const a = i / 34 * TAU; dot(x + Math.cos(a) * s * 2.1, y0 + Math.sin(a) * s * .5, 1.6, C.gold); } } });
+  for (let i = 0; i < 60; i++) { const x = R() * W, y = R() * (y0 - 40), r = .9 + R() ** 3 * 3; if (!free(x, y, r, 18)) continue; take(x, y, r); dot(x, y, r, pick([C.blue, C.gold, C.pink])); } } },
+
+/* 7 · ICARUS — after Matisse's Jazz: a blue panel with Netsch's corners holds the logo reversed out in cream; its stars are bursts
+   of octagon wedges in gold; the margins are columns of the floor plan in pink. Framing, figure on field. */
+7: { name: 'Icarus', async run() { bg(C.cream);
+  const pw = M ? W * .9 : Math.min(W * .58, LW * 1.55), ph = M ? H * .62 : Math.min(H * .78, pw * .74), px = (W - pw) / 2, py = (H - ph) / 2, k = Math.min(pw, ph) * .14;
+  LY = py + ph / 2 - MH * .62;
+  /* margins */
+  planTiles(M ? .28 : .4, 0, 0, (p, c) => { const side = M ? (c[1] < py - 14 || c[1] > py + ph + 14) : (c[0] < px - 26 || c[0] > px + pw + 26); if (!side) return; if (M ? false : (c[0] > W * .16 && c[0] < W * .84)) return; shape(p, c[0] < W / 2 === !M || (M && c[1] < H / 2) ? C.pink : C.orange); });
+  shape([[px + k, py], [px + pw - k, py], [px + pw, py + k], [px + pw, py + ph - k], [px + pw - k, py + ph], [px + k, py + ph], [px, py + ph - k], [px, py + k]], C.blue, 2.2);
+  await masthead(C.cream, C.gold, WORDS.map(([w, c]) => [w, c === C.purple || c === C.teal ? C.gold : c]));
+  const W8 = octSlices(1, 'star', .09).map(s => s.p);
+  const spike = [[0, 0], [1, -.17], [1.08, .02], [.95, .19]];   /* one wedge of a sliced octagon, long and thin: Matisse's star point */
+  const burst = (x, y, r) => { const n = 5 + Math.floor(R() * 3), r0 = R() * TAU; for (let i = 0; i < n; i++) { const a = r0 + i / n * TAU + J(.22), L = r * (.7 + R() * .45); shape(xf(spike, x + Math.cos(a) * r * .12, y + Math.sin(a) * r * .12, L, a), C.gold, .7); } dot(x, y, r * .14, C.gold); take(x, y, r * 1.1); };
+  const spots = M ? [[.2, .3], [.8, .25], [.72, .72], [.25, .78], [.5, .14], [.88, .55]] : [[.12, .2], [.85, .18], [.9, .7], [.16, .76], [.5, .12], [.55, .86], [.3, .45], [.74, .44]];
+  spots.forEach(([u, v], i) => { const x = px + u * pw, y = py + v * ph, r = (M ? 34 : 56) * (.55 + R() * .6); if (free(x, y, r, 0)) burst(x, y, r); });
+  for (let i = 0; i < 40; i++) { const x = px + R() * pw, y = py + R() * ph, r = 1.5 + R() * 3.5; if (!free(x, y, r, 10) || x < px + 10 || x > px + pw - 10) continue; take(x, y, r); dot(x, y, r, C.gold); } } },
+
+/* 8 · INFINITY NET — Kusama's net, made of the floor plan: blue rooms edge to edge, a cream dot in every one. An octagonal window is
+   cut clean out of the net for the logo; four of its corner slices are left lying inside the window, in gold. All-over pattern, one interruption. */
+8: { name: 'Infinity net', async run() { bg(C.cream); await masthead();
+  const [cx, cy] = LC(), R0 = Math.max(LW * .6, MH * 1.5) / Math.cos(Math.PI / 8), g = M ? 5 : 7, a = R0 * Math.cos(Math.PI / 8), N = [...Array(8)].map((_, k) => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]);
+  planTiles(M ? .34 : .46, 31, 9, p => { let rem = p, d = ''; const cx_ = p.map(q => [q[0] - cx, q[1] - cy]);
+    let rest = cx_; for (const [nx, ny] of N) { const part = clip(rest, -nx, -ny, -(a + g)); if (part.length > 2 && area(part) > 4) d += cutD(part.map(q => [q[0] + cx, q[1] + cy]), .8) + ' '; rest = clip(rest, nx, ny, a + g); }
+    if (!d) return; el('path', { d, fill: C.blue }); const whole = !rest.length || area(rest) < 1; if (whole) { const c = cent(p), r = inrad(p) * .42; if (c[0] > -20 && c[0] < W + 20) dot(c[0], c[1], r, C.cream); } });
+  drawOct(cx, cy, R0 - g * 1.6, 0, 'netsch', (s) => s.role === 'corner' ? C.gold : null, { g: g * 1.4 }); } },
+
+/* 9 · PHASES — repetition with variation. Seven octagons in a row under the logo, each one the floor plan seen through an octagon;
+   from left to right its rooms turn into dots, until the last is only dots. The building becomes its people. */
+9: { name: 'Phases', async run() { bg(C.cream); const cols = M ? 3 : 7, rows = M ? 2 : 1, n = cols * rows, gap = M ? 14 : 22, R0 = Math.min((W * (M ? .86 : .86) - gap * (cols - 1)) / cols / 1.85, M ? 999 : 96), bh = rows * R0 * 1.85 + (rows - 1) * gap;
+  LY = H / 2 - (MH + (M ? 46 : 62) + bh) / 2 - 10; await masthead();
+  const y0 = LY + MH + TAGF + (M ? 46 : 62) + R0, w = cols * R0 * 1.85 + (cols - 1) * gap, x0 = (W - w) / 2 + R0 * .925, a = R0 * Math.cos(Math.PI / 8), y = y0;
+  const N = [...Array(8)].map((_, k) => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]), pal = [C.blue, C.pink, C.orange, C.gold, C.teal, C.purple];
+  for (let k = 0; k < n; k++) { const x = x0 + (k % cols) * (R0 * 1.85 + gap), y = y0 + Math.floor(k / cols) * (R0 * 1.85 + gap), t = k / (n - 1);
+    planTiles(M ? .17 : .27, x * .37 + 11, 3, p => { let q = p.map(v => [v[0] - x, v[1] - y]); for (const [nx, ny] of N) { q = clip(q, nx, ny, a); if (q.length < 3) return; }
+      const A = area(q); if (A < 6) return; const P = q.map(v => [v[0] + x, v[1] + y]), c = cent(P);
+      if (R() < t * 1.05) dot(c[0], c[1], Math.max(1.3, Math.sqrt(A) * .3), pal[Math.floor(R() * pal.length)]); else shape(P, C.blue, .5); }); }
+  for (let i = 0; i < 50; i++) { const x = R() * W, yy = R() * H, r = .8 + R() ** 3 * 2.4; if (yy > y0 - R0 - 20 && yy < y0 + bh - R0 + 20 || !free(x, yy, r, 22)) continue; take(x, yy, r); dot(x, yy, r, pick([C.blue, C.gold, C.pink])); } } },
+
+/* 10 · BIG BANG — everything bursts out of the gold dot of the i. Things grow as they fly towards us, so the edges hold big cut pieces
+   and the centre fine dots; the colour moves outwards from the i-dot's gold through orange, pink, purple to blue. Radial energy. */
+10: { name: 'Big bang', async run() { bg(C.cream); await masthead();
+  const [ox, oy] = IDOT(), D = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)), OP = octSlices(1, 'netsch', .06).map(s => s.p).concat(octSlices(1, 'x', .07).map(s => s.p)), GR = [C.gold, C.orange, C.pink, C.purple, C.blue], items = [];
+  const nr = M ? 30 : 44; for (let k = 0; k < nr; k++) { const a0 = k / nr * TAU + J(.05), sw = J(.12);   /* streams flying out from the dot, bending a little as they go */
+    for (let d = S * .05; d < D * 1.1; ) { const t = d / D, a = a0 + sw * t * t, x = ox + Math.cos(a) * d, y = oy + Math.sin(a) * d, s = 1.4 + t ** 2.1 * S * (M ? .12 : .1);
+      const kind = t < .42 ? 'dot' : R() < .45 ? 'dot' : R() < .5 ? 'oct' : 'plan'; items.push({ x, y, s, kind, a, col: GR[Math.min(4, Math.max(0, Math.floor(t * 4.4 + J(.35))))] });
+      d += s * 1.6 + 6 + R() * 10; } }
+  items.sort((a, b) => b.s - a.s);
+  for (const it of items) { const r = it.kind === 'dot' ? it.s * .55 : it.s * .5; if (!free(it.x, it.y, r, 3)) continue; take(it.x, it.y, r);
+    if (it.kind === 'dot') { const rr = Math.max(1.1, it.s * .55); rr > 8 && R() < .25 ? ringDot(it.x, it.y, rr, it.col) : dot(it.x, it.y, rr, it.col); }
+    else if (it.kind === 'oct') shape(xf(pick(OP), it.x, it.y, it.s * 1.1, it.a + J(.5)), it.col);
+    else shape(xf(pick(PL), it.x, it.y, it.s * 1.05, it.a + J(.5)), it.col); } } },
+};
+
+/* switcher */
+const nav = document.createElement('nav'); nav.innerHTML = Object.keys(OPTIONS).map(k => `<a href="?v=${k}" class="${+k === V ? 'on' : ''}" title="${OPTIONS[k].name}">${k}</a>`).join(''); document.body.append(nav);
+document.title = `medialoop — ${V}. ${OPTIONS[V].name}`;
+(async () => { const t = await (await fetch('../assets/mlfield.js')).text(); F = JSON.parse(t.match(/const F = (\{.*?\});/s)[1]); planLib(); await OPTIONS[V].run(); document.body.dataset.ready = 1; })();
+</script></body></html>
