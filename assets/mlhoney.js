@@ -8,10 +8,11 @@ window.mlPop = svg => {
   if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const items = [...svg.querySelectorAll('path')].map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
   let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
-  const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const top = svg.getBoundingClientRect().top, lim = innerHeight * .92; let left = 0, n = 0;
-    for (const it of items) { if (it.done) continue; const vy = top + it.y; if (vy < lim) { it.done = true; const d = Math.min(240, n++ * 14) + Math.random() * 70;
-        it.p.animate(KF, { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } else left++; }
-    if (!left) { live = false; removeEventListener('scroll', on); } };
+  const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const rr = svg.parentNode.getBoundingClientRect(), top = svg.getBoundingClientRect().top, lim = innerHeight * .92; if (rr.top > innerHeight * .8 || rr.bottom < 0) return; let left = 0, n = 0;   /* once the reader is into the section, the whole pattern pops in together */
+    const vis = items.map(it => top + it.y).filter(v => v > 0 && v < innerHeight), mid = vis.length ? vis.reduce((a, b) => a + b, 0) / vis.length : innerHeight / 2;
+    for (const it of items) { if (it.done) continue; const vy = top + it.y; { it.done = true; const d = Math.min(380, Math.abs(vy - mid) * .45) + Math.random() * 90;
+        it.p.animate(KF, { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } }
+    live = false; removeEventListener('scroll', on); };
   const on = () => { if (!raf) raf = requestAnimationFrame(check); }; addEventListener('scroll', on, { passive: true }); check(); };
 (() => {
   const BLUE = '#2c5494', GOLD = '#e7aa4d', ORANGE = '#e0773a', PINK = '#d8708e', PURPLE = '#9b6aa6', WARM = [GOLD, ORANGE, PINK, PURPLE];
@@ -45,7 +46,7 @@ window.mlPop = svg => {
 
   window.mlHoney = (band, opt = {}) => {
     const mode = opt.mode || 'reveal', seed = opt.seed || 7, still = opt.still || mode === 'mix' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let halls = [], svg = null, lw = 0, lh = 0, lastY = scrollY, budget = 0;
+    let flowW = 0, halls = [], svg = null, lw = 0, lh = 0, lastY = scrollY, budget = 0;
     const build = () => {
       const W0 = band.clientWidth, H0 = band.clientHeight; if (!W0 || !H0) return;
       const fixed = mode === 'mix';   /* the still honeycomb is built once, tall and a little wide, so opening a card (the band grows) never rebuilds or flickers it; only a change of width does */
@@ -56,7 +57,8 @@ window.mlPop = svg => {
       const cells = [];
       if (fixed) {   /* octagons and squares, as in Netsch's BSB field: octagon halls with small square rooms where four meet */
         const Ro = R0 * 1.08, A = 2 * Ro * Math.cos(Math.PI / 8), sq = Ro * Math.sin(Math.PI / 8) * Math.SQRT2;
-        for (let j = -1; j * A < H + A; j++) for (let i = -1; i * A < W + A; i++) {
+        const nC = Math.ceil((W + A) / A) + 1; flowW = nC * A;   /* one strip of whole columns; a second copy follows it, so the river can flow on forever */
+        for (let j = -1; j * A < H + A; j++) for (let i = 0; i < nC; i++) {
           const x = i * A, y = j * A; cells.push({ i, j, x, y, sq: false, poly: [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Ro * Math.cos(Math.PI / 8 + k * Math.PI / 4), y + Ro * Math.sin(Math.PI / 8 + k * Math.PI / 4)]) });
           cells.push({ i, j: j + 1000, x: x + A / 2, y: y + A / 2, sq: true, poly: [0, 1, 2, 3].map(k => [x + A / 2 + sq * Math.cos(k * Math.PI / 2), y + A / 2 + sq * Math.sin(k * Math.PI / 2)]) }); }
         halls.DX = A * .95;
@@ -77,7 +79,6 @@ window.mlPop = svg => {
       }
       band.innerHTML = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px;max-width:none;display:block;overflow:visible;will-change:transform">${html}</svg>`;
       if (fixed) band.style.overflow = 'hidden';
-      if (fixed && window.mlPop) mlPop(band.firstChild);
       svg = band.firstChild; [...svg.children].forEach((g, n) => { const h = halls[n]; h.g = g; g.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; h.ps = [...g.children]; h.fl = h.ps.map(p => { p.style.transition = 'fill 1.6s cubic-bezier(.3,.7,.2,1)'; p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; const r = Math.random;   /* every slice rides the breeze on its own */
           return { d: Math.min(.98, Math.max(0, h.d + (r() - .5) * .35)), dist: 200 + r() * 320, dy: (r() - .5) * 180, rot: (r() - .5) * 110 }; }); });
       const NB = fixed ? (2 * R0 * 1.08 * Math.cos(Math.PI / 8)) * 1.05 : DX * 1.1; halls.forEach(h => h.nb = halls.filter(o => o !== h && Math.hypot(o.x - h.x, o.y - h.y) < NB));
@@ -85,7 +86,8 @@ window.mlPop = svg => {
       const PAIRS = [[GOLD, ORANGE], [PINK, PURPLE]];   /* calmer: each hall in two neighbouring colours, alternating round its slices; touching halls take the other pair */
       const paintSlices = h => { const ban = h.nb.map(o => o.pair); h.pair = ban.filter(p => p === 0).length > ban.filter(p => p === 1).length ? 1 : ban.filter(p => p === 1).length > ban.filter(p => p === 0).length ? 0 : (Math.random() < .5 ? 0 : 1); const P = PAIRS[h.pair], f = Math.random() < .5 ? 0 : 1; h.pc = h.ps.map((_, k) => P[(k + f) % 2]); h.ps.forEach((p, k) => p.style.fill = h.pc[k]); };
       if (mode === 'mix') { const MIX = [GOLD, PINK, ORANGE], mr = rand(seed * 31 + 3);   /* each hexagon one colour: yellow, pink or orange, intermixed; touching hexagons never match; it stays put */
-        halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || 3))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); }
+        halls.forEach(h => { const ban = h.nb.map(o => o.c), o = MIX.filter(c => !ban.includes(c)); h.c = (o.length ? o : MIX)[Math.floor(mr() * (o.length || 3))]; h.g.style.fill = h.c; h.ps.forEach(el => el.style.fill = h.c); }); 
+        const sv = band.firstChild, inner = sv.innerHTML; sv.innerHTML = `<g>${inner}</g><g transform="translate(${flowW.toFixed(1)} 0)">${inner}</g>`; if (window.mlPop) mlPop(sv); }
       else if (mode === 'orange') halls.forEach(h => { h.g.style.fill = ORANGE; h.sl = h.ps.map((el, n) => { el.style.fill = ORANGE; const r = Math.random(); return { c: r < .3 ? GOLD : r < .52 ? PINK : null, t: .08 + Math.random() * .95, on: false }; });   /* about half the slices turn yellow or pink, at their own moment; some never do before the scroll ends */
         h.sl.forEach((q, n) => { const prev = h.sl[(n + h.sl.length - 1) % h.sl.length]; if (q.c && prev.c === q.c) q.c = q.c === GOLD ? PINK : GOLD; }); });
       else if (mode === 'shuffle' && mixed) { halls.forEach(paintSlices); }
@@ -94,8 +96,8 @@ window.mlPop = svg => {
       update(true);
     };
     const drift = { p: .5, on: false, raf: 0, tick: now => { drift.raf = 0; const sv = band.firstElementChild; if (!sv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const t = now / 1000, w = 6.283 / 48;   /* slow drift, always: one small lap every 48 s, plus a gentle slide as the section scrolls past */
-        sv.style.transform = `translate(${((drift.p - .5) * 70 + Math.cos(t * w) * 22).toFixed(1)}px,${((.5 - drift.p) * 60 + Math.sin(t * w) * 16).toFixed(1)}px)`;
+        const t = now / 1000, x = flowW ? -((t * 16) % flowW) : 0;   /* a river: the whole field flows slowly sideways, on and on, rising and falling a little like water */
+        sv.style.transform = `translate(${x.toFixed(1)}px,${(Math.sin(t * .21) * 9 + Math.sin(t * .53 + 1) * 4).toFixed(1)}px)`;
         if (drift.on) drift.raf = requestAnimationFrame(drift.tick); } };
     const update = force => {
       if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
