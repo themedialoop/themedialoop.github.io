@@ -67,9 +67,11 @@ window.mlPop = svg => {
       for (const cell of cells) { const { i, j, x, y } = cell;
         const R = rand(seed * 977 + j * 131 + i * 17 + 5000), hex = cell.poly;
         let paths = '', np = 0;
-        const sqCut = p => { const u = R(), off = (R() < .5 ? -1 : 1) * (.12 + R() * .1) * (Math.max(...p.map(q => q[0])) - Math.min(...p.map(q => q[0]))), v = R() < .5;   /* the small square rooms are cut too, Netsch's way: one off-centre wall, sometimes an off-centre cross */
-          if (u < .12) return [p]; const a = split(p, v ? 1 : 0, v ? 0 : 1, (v ? x : y) + off, line); if (u < .6) return a;
-          const off2 = (R() < .5 ? -1 : 1) * (.1 + R() * .12) * (Math.max(...p.map(q => q[1])) - Math.min(...p.map(q => q[1]))); return a.flatMap(q => split(q, v ? 0 : 1, v ? 1 : 0, (v ? y : x) + off2, line)); };
+        const sqCut = p => { const u = R(), S2 = Math.SQRT1_2, half = Math.max(...p.map(q => q[0])) - x, A0 = area(p);   /* the small square rooms are cut Netsch's way: walls run parallel to the square's own sides, off centre; never into slivers */
+          if (u < .15) return [p]; const d1 = (R() < .5 ? -1 : 1) * (.14 + R() * .1) * half, d2 = (R() < .5 ? -1 : 1) * (.14 + R() * .1) * half, f = R() < .5;
+          const n1 = f ? [S2, S2] : [S2, -S2], n2 = f ? [S2, -S2] : [S2, S2], c0 = (nx, ny) => nx * x + ny * y;
+          let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (u > .7) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
+          return out.every(q => area(q) > A0 * .14) ? out : [p]; };
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
         pcs.sort((a, b) => { const c = q => Math.atan2(q.reduce((s, t) => s + t[1], 0) / q.length - y, q.reduce((s, t) => s + t[0], 0) / q.length - x); return c(a) - c(b); });   /* round the hall, so neighbouring slices sit next to each other */
