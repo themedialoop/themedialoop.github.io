@@ -238,7 +238,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const sp = still ? 0 : Math.min(1, Math.max(0, -pr.top / (H * .8))), spread = 1 + 2.4 * sp * sp;   /* scrolling past: everything scatters away from the logo */
     /* calmer ways to move (?calm=1..4): 1 the same flight, four times slower; 2 nothing flies, the shapes only breathe; 3 still, leaning gently
        away from the pointer; 4 the whole field turns very slowly round the logo, like a galaxy */
-    const t = still ? 0 : now / 1000, s = CALM === 1 ? ((t / 4 + burst) / PERIOD) % 1 : CALM >= 2 ? ((burst + 6) / PERIOD) % 1 : ((t + burst) / PERIOD) % 1;
+    const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), s = CALM === 1 ? ((t / 4 + burst) / PERIOD) % 1 : CALM >= 2 ? ((burst + 6) / PERIOD) % 1 : ((t + burst) / PERIOD) % 1;
     const rot = (CALM === 4 || CALM === 5 ? t * .012 : 0) + SPIN.a, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const ux = it.x * cr - it.y * sr, uy = it.x * sr + it.y * cr, dep = Math.min(1, it.b * f / 40), x = ox + ux * f * spread - PX * dep * 18, y = oy + uy * f * spread - PY * dep * 18; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
@@ -248,6 +248,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=65')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=66')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };

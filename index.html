@@ -793,10 +793,11 @@ html body .bz-h.tilt-h{rotate:-3deg !important;transform-origin:0 100%}
 @media (min-width:601px){html body .bz-h.tilt-h{font-size:clamp(96px,11vw,190px) !important}}
 html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-weight:300;letter-spacing:0;line-height:1.2;color:#2c5494;margin-top:.45em;white-space:normal}
 @media (max-width:600px){html body .bz-h.tilt-h{font-size:17vw !important}}   /* (its rows are longer: smaller on phones so each stays on one line) */</style>
+<script src="assets/mlclock.js?v=1"></script>
 <script src="assets/mlhole.js?v=2"></script>
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=65"></script>
+<script src="assets/mlhoney.js?v=66"></script>
 <script src="assets/mlfield.js?v=30"></script>
 <script src="assets/mlcut.js?v=19" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -2593,7 +2594,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   const frame = now => {
     if (!visible) { last = 0; if (frame.on) frame.off = performance.now(); frame.on = false; return; } requestAnimationFrame(frame);
     if (Math.abs(river.offsetWidth - built) > 2) build(); if (!W) return;
-    const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; if (!still) clock += dt;
+    const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; if (!still) clock += dt * (window.mlBoost ? mlBoost() : 1);
     sy += (scrollY * .5 - sy) * Math.min(1, dt * 7);   // the slide follows the scroll, eased so it glides
     const rc = river.getBoundingClientRect(), par = Math.max(-1, Math.min(1, (rc.top + rc.height / 2 - innerHeight / 2) / innerHeight)) * (innerWidth < 700 ? 10 : 18);
     if (!frame.on) { frame.ly = scrollY; frame.kk = 0; frame.on = true; if (!frame.off || performance.now() - frame.off > 2000) frame.arr = performance.now(); }   /* coming back into view after a while: the dots swell in again */   /* coming back into view: start from rest, so the arrival doesn't read as a jolt */
@@ -4427,7 +4428,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, trs = [...wrap.querySelectorAll('.fav-tr')], SP = [22, -19, 25, -21];   /* px a second */
   let t = 0, drag = 0, dv = 0, held = null, hover = false, last = 0, vis = false, raf = 0;
   const frame = now => { raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    if (!reduce && !held && !hover) t += dt;
+    if (!reduce && !held && !hover) t += dt * (window.mlBoost ? mlBoost() : 1);
     if (!held) { drag += dv; dv *= Math.pow(.92, dt * 60); if (Math.abs(dv) < .02) dv = 0; }
     trs.forEach((tr, i) => { const half = tr.firstElementChild.offsetWidth || 1; let x = (-(t * SP[i]) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translateX(${x}px)`; });
     if (vis) raf = requestAnimationFrame(frame); };
@@ -4442,8 +4443,8 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 </script>
 <style>
 /* the monogram band (in place of river 2): blue medialoop wordmarks drifting right to left, a rainbow dot between each, about 30% of them open circles */
-.mono-band{overflow:hidden;width:112vw;margin:calc(-1 * clamp(10px,2vw,40px)) 0 calc(-1 * clamp(14px,2.6vw,50px)) calc(50% - 56vw);position:relative;z-index:1;rotate:-3deg;padding:12px 0;pointer-events:none}
-.mono-tr{display:flex;align-items:center;width:max-content;animation:monoGo 80s linear infinite}
+.mono-band{overflow:hidden;width:112vw;margin:calc(-1 * clamp(10px,2vw,40px)) 0 calc(-1 * clamp(14px,2.6vw,50px)) calc(50% - 56vw);position:relative;z-index:1;rotate:-3deg;padding:12px 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.mono-band img{-webkit-user-drag:none;pointer-events:none}
+.mono-tr{display:flex;align-items:center;width:max-content}
 @keyframes monoGo{to{transform:translateX(-50%)}}
 .mono-wm{flex:none;height:clamp(40px,4.4vw,60px);width:auto;margin:0 clamp(20px,2.4vw,34px);display:block}
 .mono-dot{flex:none;aspect-ratio:1;display:block;overflow:visible}
@@ -4456,7 +4457,14 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, kk = 1 + .01125 * Math.sin(2 * a + q[0]) + .0075 * Math.sin(3 * a + q[1]) + .00375 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (Math.cos(a) * kk).toFixed(3) + ' ' + (Math.sin(a) * kk).toFixed(3); }
     d += 'Z'; if (ring && window.mlHoleSVG) d += ' ' + mlHoleSVG(i % 3, 1);   /* the site's own dot, and its open circles carry a counter of the wordmark */
     return `<img class="mono-wm" src="assets/medialoop-wordmark.svg?v=2" alt=""><svg class="mono-dot" style="width:${ring ? 24 : 12 + (i * 7 % 9)}px" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="${c}" fill-rule="evenodd" transform="rotate(${(i * 67) % 360})" d="${d}"/></svg>`; }).join('');   /* 6 of every 20 dots (30%) are open circles */
-  tr.innerHTML = unit + unit; })();
+  tr.innerHTML = unit + unit;
+  /* it drifts left on the site's clock (faster while you scroll), and you can grab it and pull it either way */
+  const band = tr.parentNode, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let drag = 0, dv = 0, held = null;
+  band.addEventListener('pointerdown', e => { if (e.button) return; held = { x: e.clientX }; dv = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
+  band.addEventListener('pointermove', e => { if (!held) return; const d = e.clientX - held.x; held.x = e.clientX; drag += d; dv = d * .6; });
+  const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
+  const go = () => { if (!held) { drag += dv; dv *= .94; } const half = tr.offsetWidth / 2 || 1, tt = still ? 0 : (window.mlTime ? mlTime() : performance.now() / 1000);
+    let x = (-(tt * half / 80) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; requestAnimationFrame(go); }; go(); })();
 </script>
 <style>
 /* We'd Love to Help Out: a field of small colourful dots behind the resource cards. They stay in place, each turning slowly round.
@@ -4706,7 +4714,7 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=1"></script>
-<script src="assets/mlopen.js?v=20"></script>
+<script src="assets/mlopen.js?v=21"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
