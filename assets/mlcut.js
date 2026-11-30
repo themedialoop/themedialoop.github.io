@@ -25,8 +25,7 @@
       for (let i = 0; i < 4; i++) { const a = C[(i + 3) % 4], b = C[i], c = C[(i + 1) % 4], rr = Math.min(R() < .2 ? 2.5 + R() * 2.5 : 5.5 + R() * 7, h / 2.8);
         const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v), p0 = [b[0] + u[0] / lu * rr, b[1] + u[1] / lu * rr], p2 = [b[0] + v[0] / lv * rr, b[1] + v[1] / lv * rr];
         for (let k = 0; k <= 6; k++) { const t = k / 6, s = 1 - t; pts.push([s * s * p0[0] + 2 * s * t * b[0] + t * t * p2[0], s * s * p0[1] + 2 * s * t * b[1] + t * t * p2[1]]); }
-        if (R() < .35) { const t = .25 + R() * .5, d = .6 + R() * J * .4, nx = -(c[1] - b[1]) / lv, ny = (c[0] - b[0]) / lv;   /* inward normal (clockwise walk) */
-          pts.push([b[0] + (c[0] - b[0]) * t + nx * d, b[1] + (c[1] - b[1]) * t + ny * d]); } }
+        }   /* (no kinks: they read as blips) */
       el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
     r = Math.max(r, Math.min(10, w / 4, h / 4));   /* every corner gets a proper snip: a square corner let the two cut edges cross and leave a spike */
     const pill = false, A = Math.min(3.68, 1.38 + Math.min(w, h) / 60.9);   /* how far a cut may wander inward */
