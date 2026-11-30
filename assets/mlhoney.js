@@ -77,9 +77,7 @@ window.mlPop = svg => {
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
           for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
-          const r2 = (a - line * .7) / (Math.cos(Math.PI / 3) + Math.sin(Math.PI / 3));
-          for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3, nx = Math.cos(th), ny = Math.sin(th); const [inn, out] = split(inner, nx, ny, nx * x + ny * y + r2 * Math.cos(Math.PI / 6), line); if (out) pcs.push(out); inner = inn; }
-          const r4 = r2 * Math.cos(Math.PI / 6) * .62, r5 = r4 - line * .85;
+          const r4 = (a - line) * S2 * .72, r5 = r4 - line * .85;   /* fewer pieces: just the corners, the square, and the o */
           const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
