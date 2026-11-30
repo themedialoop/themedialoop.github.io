@@ -221,16 +221,21 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const b = q.bb, im = new Image(); im.onload = () => { e.c.getContext('2d').drawImage(im, 0, 0, S0, S0); e.ok = true; };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}" width="${S0}" height="${S0}"><g fill="${col}">${q.svg}</g></svg>`); return e; };   /* each one drawn once per colour from its own SVG, then reused */
   for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c);
+  const CALM = +(new URLSearchParams(location.search).get('calm') || 0), PTR = { x: 0, y: 0, tx: 0, ty: 0 };
+  if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
   const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
     const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
     const pr = pg.getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight) { requestAnimationFrame(frame); return; }   /* off screen: rest */
     const sp = still ? 0 : Math.min(1, Math.max(0, -pr.top / (H * .8))), spread = 1 + 2.4 * sp * sp;   /* scrolling past: everything scatters away from the logo */
-    const t = still ? 0 : now / 1000, s = ((t + burst) / PERIOD) % 1;
-    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const x = ox + it.x * f * spread, y = oy + it.y * f * spread; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
+    /* calmer ways to move (?calm=1..4): 1 the same flight, four times slower; 2 nothing flies, the shapes only breathe; 3 still, leaning gently
+       away from the pointer; 4 the whole field turns very slowly round the logo, like a galaxy */
+    const t = still ? 0 : now / 1000, s = CALM === 1 ? ((t / 4 + burst) / PERIOD) % 1 : CALM >= 2 ? ((burst + 6) / PERIOD) % 1 : ((t + burst) / PERIOD) % 1;
+    const rot = CALM === 4 ? t * .012 : 0, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
+    for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const ux = it.x * cr - it.y * sr, uy = it.x * sr + it.y * cr, dep = Math.min(1, it.b * f / 40), x = ox + ux * f * spread - PX * dep * 18, y = oy + uy * f * spread - PY * dep * 18; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
-      { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
-      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
+      { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw && CALM !== 1 && CALM !== 4) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
+      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t * (CALM ? 0 : 1) + rot); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
   if (LAND) landing(); };

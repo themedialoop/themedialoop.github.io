@@ -73,7 +73,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 <script>addEventListener("pagereveal",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){})}});addEventListener("pageswap",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}})</script>
 <script>try{if(sessionStorage.getItem("ml-replay")){try{history.scrollRestoration="manual"}catch(e){}scrollTo(0,0);addEventListener("pageshow",function(){scrollTo(0,0)});sessionStorage.removeItem("ml-replay");sessionStorage.removeItem("ml-opener-seen");window.mlReplay=true;try{if(location.search)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}}catch(e){}</script>
 <script>try{if(window.mlReplay)throw 0;var r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||(location.hash&&location.hash.length>1))sessionStorage.setItem("ml-opener-seen","1");if(sessionStorage.getItem("ml-opener-seen"))document.documentElement.classList.remove("intro")}catch(e){}</script>
-<script>try{if(sessionStorage.getItem("ml-opener-seen")||(location.hash&&location.hash.length>1))document.documentElement.classList.add("st-home")}catch(e){}</script>
+<script>try{if(sessionStorage.getItem("ml-opener-seen")||(location.hash&&location.hash.length>1))document.documentElement.classList.add("st-home");else document.documentElement.classList.add("st-land","st-blue","st-on")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>medialoop Research Collective · Department of Communication, University of Illinois Chicago</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -821,6 +821,8 @@ html body .about-grid .ab-pill.ab-pill > p:not(#_),html body .about-grid .ab-pil
 <style>
 /* the opening screen (assets/mlopen.js) */
 #home .mo{position:absolute;inset:0;overflow:hidden;background:#f2eedd}
+html.st-land #home .mo{background:#2c5494}
+html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-note,html.st-land .mo-mast,html.st-land .mo-sky{opacity:0 !important}   /* nothing but blue until the landing is ready */   /* a first visit opens on the blue straight away, before anything else is drawn */
 .mo-art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mo-mast{position:absolute;z-index:3}
 .mo-mast svg{display:block;width:100%;height:auto}
@@ -4703,16 +4705,16 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=1"></script>
-<script src="assets/mlopen.js?v=16"></script>
+<script src="assets/mlopen.js?v=17"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
   let seen = false; try { seen = !!sessionStorage.getItem('ml-opener-seen'); } catch (e) {}
-  const hooks = { ready: () => { root.classList.add('st-lock', 'st-blue', 'st-on'); scrollTo(0, 0); },
+  const hooks = { ready: () => { root.classList.add('st-lock', 'st-blue', 'st-on'); root.classList.remove('st-land'); scrollTo(0, 0); },
     start: () => { setTimeout(() => root.classList.remove('st-blue'), 1500); },
     done: () => { root.classList.remove('st-lock', 'st-blue'); try { sessionStorage.setItem('ml-opener-seen', '1'); } catch (e) {} } };
   const build = land => { el.innerHTML = ''; return mlOpen(el, { land, hooks: land ? hooks : {} }); };
-  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10;
+  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10; if (!land) root.classList.remove('st-land', 'st-blue');
   if (land && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
   build(land);
   new IntersectionObserver(es => root.classList.toggle('st-on', es[0].intersectionRatio > .45 || root.classList.contains('st-lock')), { threshold: [0, .45, 1] }).observe(el);
