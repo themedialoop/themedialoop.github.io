@@ -3,16 +3,17 @@
    The halls blow in on a breeze from the left as the band arrives and blow out to the right as it leaves.
    mode 'reveal': halls start blue and turn yellow, orange, pink or purple as you scroll (one colour per hall, neighbours differ).
    mode 'shuffle': halls start in yellow, orange, pink and purple, and a few change colour at random as you scroll. */
+let NEST = 0;
 const IDOT = [[0.938,0.008],[0.885,0.101],[0.823,0.182],[0.761,0.252],[0.693,0.314],[0.629,0.368],[0.563,0.411],[0.499,0.452],[0.437,0.487],[0.377,0.518],[0.318,0.548],[0.26,0.579],[0.201,0.608],[0.138,0.631],[0.073,0.653],[0.006,0.674],[-0.066,0.691],[-0.143,0.71],[-0.228,0.725],[-0.316,0.732],[-0.414,0.733],[-0.518,0.728],[-0.627,0.711],[-0.734,0.674],[-0.831,0.615],[-0.91,0.537],[-0.966,0.441],[-0.996,0.333],[-0.999,0.222],[-0.975,0.11],[-0.927,0.008],[-0.869,-0.084],[-0.806,-0.165],[-0.736,-0.233],[-0.668,-0.292],[-0.603,-0.344],[-0.54,-0.389],[-0.478,-0.428],[-0.418,-0.462],[-0.361,-0.497],[-0.304,-0.528],[-0.246,-0.559],[-0.187,-0.586],[-0.127,-0.615],[-0.062,-0.639],[0.006,-0.662],[0.079,-0.683],[0.156,-0.703],[0.242,-0.721],[0.335,-0.731],[0.433,-0.733],[0.537,-0.725],[0.643,-0.7],[0.743,-0.656],[0.835,-0.594],[0.911,-0.515],[0.966,-0.42],[0.996,-0.314],[0.999,-0.203],[0.977,-0.095]];   /* the dot over the i in the medialoop wordmark */
 /* pop in: as you scroll, each piece pops into place when it comes up the screen: from nothing to a little too big, then a small spring back */
 window.mlPop = svg => {
   if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const items = [...svg.querySelectorAll('path')].map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
+  const items = [...svg.querySelectorAll('path')].filter(p => !p.closest('clipPath')).map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
   let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
   const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const rr = svg.parentNode.getBoundingClientRect(), top = svg.getBoundingClientRect().top, lim = innerHeight * .92; if (rr.top > innerHeight * .8 || rr.bottom < 0) return; let left = 0, n = 0;   /* once the reader is into the section, the whole pattern pops in together */
     const vis = items.map(it => top + it.y).filter(v => v > 0 && v < innerHeight), mid = vis.length ? vis.reduce((a, b) => a + b, 0) / vis.length : innerHeight / 2;
-    for (const it of items) { if (it.done) continue; const vy = top + it.y; { it.done = true; const d = Math.min(560, Math.abs(vy - mid) * .65) + Math.random() * 110;   /* the whole field arrives over a touch under a second */
-        it.p.animate(KF, { duration: 560, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } }
+    for (const it of items) { if (it.done) continue; const vy = top + it.y; { it.done = true; const d = Math.min(630, Math.abs(vy - mid) * .72) + Math.random() * 110;   /* the whole field arrives over a touch under a second */
+        it.p.animate(KF, { duration: 640, delay: d, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).finished.then(() => { it.p.style.opacity = ''; }, () => {}); it.p.style.opacity = ''; } }
     live = false; removeEventListener('scroll', on); };
   const on = () => { if (!raf) raf = requestAnimationFrame(check); }; addEventListener('scroll', on, { passive: true }); check(); };
 (() => {
@@ -83,14 +84,15 @@ window.mlPop = svg => {
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
           for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const [inn, out] = split(inner, sx * S2, sy * S2, (sx * x + sy * y + a) * S2, line); if (out) pcs.push(out); inner = inn; }
-          const h = (a - line * .5) * .5;   /* an upright square set inside the diamond, its corners on the diamond's sides */
-          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + h, line); if (out) pcs.push(out); inner = inn; }
-          const tr0 = -.75 + (R() - .5) * .3, ct = Math.cos(tr0), st = Math.sin(tr0), rot = IDOT.map(([u, v]) => [u * ct - v * st, u * st + v * ct]);
-          const ex = Math.max(...rot.map(q => Math.abs(q[0]))), ey = Math.max(...rot.map(q => Math.abs(q[1]))), sq = h - line * .95;   /* medialoop's o, turned, touching all four sides of the square */
-          const oP = k => 'M' + rot.map(([u, v]) => (x + u / ex * k).toFixed(1) + ' ' + (y + v / ey * k).toFixed(1)).join('L') + 'Z';
-          const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch freely, like Matisse */
+          const dO = (a - line * .5) * S2;   /* an octagon inside the square, touching its four sides; the square's points cut off */
+          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + dO, line); if (out) pcs.push(out); inner = inn; }
+          const r4 = (dO - line * .5) * .94, r5 = r4 - line * .85;   /* and the o fills the octagon, touching it */
+          const blob = r => { const q = [R() * 6.3, R() * 6.3, R() * 6.3]; let d = ''; for (let k = 0; k <= 36; k++) { const t = k / 36 * 6.283, kk = 1 + .045 * Math.sin(2 * t + q[0]) + .03 * Math.sin(3 * t + q[1]) + .015 * Math.sin(5 * t + q[2]); d += (k ? 'L' : 'M') + (x + Math.cos(t) * r * kk).toFixed(1) + ' ' + (y + Math.sin(t) * r * kk).toFixed(1); } return d + 'Z'; };
+          const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
+          const oHole = window.mlHoleSVG ? mlHoleSVG(Math.floor(R() * 3), r5 * .95, x, y) : blob(r5 * .5);
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) { paths += `<path d="${sc(p)}"/>`; np++; }
-          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${oP(sq + line * .35)}"/><path d="${oP(sq - line * .55)}"/>`; np += 2;   /* a slim cream ring in the shape of medialoop's i-dot, its middle coloured */   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
+          const oq = [R() * 6.3, R() * 6.3], tl = -.6 + (R() - .5) * .3, oval = (rx, ry) => { let d = ''; for (let k = 0; k <= 40; k++) { const t = k / 40 * 6.283, kk = 1 + .03 * Math.sin(2 * t + oq[0]) + .02 * Math.sin(3 * t + oq[1]), ex = Math.cos(t) * rx * kk, ey = Math.sin(t) * ry * kk; d += (k ? 'L' : 'M') + (x + ex * Math.cos(tl) - ey * Math.sin(tl)).toFixed(1) + ' ' + (y + ex * Math.sin(tl) + ey * Math.cos(tl)).toFixed(1); } return d + 'Z'; };
+          paths += `<path fill-rule="evenodd" d="${sc(inner)} ${oval(r4, r4 * .86)}"/><path d="${oval(r4 - line * 1.25, r4 * .86 - line * .9)}"/>`; np += 2;   /* a slim cream o, tilted like medialoop's, the same width as the other cuts; its middle coloured */   /* the cream between them draws medialoop's o; its middle stays coloured */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const pcs = (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (!pcs.length) continue;
