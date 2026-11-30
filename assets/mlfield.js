@@ -87,8 +87,8 @@
     let settled = !opt.settle || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const prime = () => { if (settled) return; svg.querySelectorAll('path').forEach(p => { p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.transition = 'none'; p.style.opacity = '0'; p.style.transform = 'scale(1.07)'; }); };
     const settle = () => { if (settled) return; settled = true; const W = band.clientWidth || 1, H = band.clientHeight || 1;
-      svg.querySelectorAll('path').forEach((p, k) => { const b = p.getBBox(), d = Math.hypot((b.x + b.width / 2) / W - .5, (b.y + b.height / 2) / H - .5) / .7, delay = Math.round(d * 700 + rnd(k + 41) * 350);
-        p.style.transition = `opacity .9s ease ${delay}ms, transform 1.1s cubic-bezier(.2,.7,.2,1) ${delay}ms`; requestAnimationFrame(() => { p.style.opacity = ''; p.style.transform = ''; }); }); };
+      svg.querySelectorAll('path').forEach((p, k) => { const b = p.getBBox(), d = Math.hypot((b.x + b.width / 2) / W - .5, (b.y + b.height / 2) / H - .5) / .7, delay = Math.round(d * 280 + rnd(k + 41) * 140);
+        p.style.transition = `opacity .45s ease ${delay}ms, transform .55s cubic-bezier(.2,.7,.2,1) ${delay}ms`; requestAnimationFrame(() => { p.style.opacity = ''; p.style.transform = ''; }); }); };
     const fit0 = fit; fit = () => { fit0(); prime(); };
     if (!settled) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { settle(); o.disconnect(); } }, { threshold: .2 }).observe(band);
     fit(); new ResizeObserver(fit).observe(band); return { fit };
