@@ -235,11 +235,12 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     /* calmer ways to move (?calm=1..4): 1 the same flight, four times slower; 2 nothing flies, the shapes only breathe; 3 still, leaning gently
        away from the pointer; 4 the whole field turns very slowly round the logo, like a galaxy */
     const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), s = CALM === 1 ? ((t / 4 + burst) / PERIOD) % 1 : CALM >= 2 ? ((burst + 6) / PERIOD) % 1 : ((t + burst) / PERIOD) % 1;
-    const rot = (CALM === 4 || CALM === 5 ? t * .012 : 0) + SPIN.a, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
+    const swirl = still || BANG == null ? 0 : .9 * (1 - Math.exp(-xb / .55)) - .9;   /* the burst swirls the same way the field orbits, easing into the slow turn */
+    const rot = (CALM === 4 || CALM === 5 ? t * .012 : 0) + SPIN.a + swirl, cr = Math.cos(rot), sr = Math.sin(rot), PX = CALM === 3 ? PTR.x : 0, PY = CALM === 3 ? PTR.y : 0;
     for (let k = -2; k <= kHi; k++) { const f = Z ** (k + s) * gs; for (const it of items) { const ux = it.x * cr - it.y * sr, uy = it.x * sr + it.y * cr, dep = Math.min(1, it.b * f / 40), x = ox + ux * f * spread - PX * dep * 18, y = oy + uy * f * spread - PY * dep * 18; let b = it.b * f; if (b < .8 || x < -b || x > W + b || y < -b) continue;
       const room = H - 8 - y; if (room < b) { if (room < b * .06) continue; b = room; }   /* nearing the foot of the screen it shrinks away, so nothing is ever cut off at the bottom */
       { const z = zd(x, y) - 4; if (z < b) { if (z < b * .08) continue; b = z; } }   /* near the logo or the card a shape shrinks to fit, so it is always whole, never cut by the card */ const a = fade * (1 - sp * .5); let sc = 1; if (it.tw && CALM !== 1 && CALM !== 4) { const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]); sc = 1 - .2 * w; }
-      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t * (CALM === 5 || CALM === 0 ? 1 : 0) + rot); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
+      g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t * (CALM === 5 || CALM === 0 ? 1 : 0) + rot + swirl); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
   SHAPES = T; if (LAND) landing(); };
