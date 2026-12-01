@@ -68,7 +68,7 @@ const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4
 let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
 const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['nifty', C.teal]];   /* (gezellig left out: too long, it pushed the line about) */
 async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
-  LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
+  LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=3')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mo-mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
   const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">homey</span> communication research collective'; m.append(t); const w0 = t.querySelector('.w');
   const fitW = () => { if (!LAND || w0.dataset.done) { w0.style.width = 'auto'; return; } const ms = w0.cloneNode(false); ms.style.cssText = 'position:absolute;visibility:hidden;width:auto;margin:0'; t.append(ms); let mxw = 0; for (const [wd] of words) { ms.textContent = wd; mxw = Math.max(mxw, ms.getBoundingClientRect().width); } ms.remove(); w0.style.width = Math.ceil(mxw + 1) + 'px'; w0.style.textAlign = 'center'; };   /* measured on a hidden copy, so the word itself is never touched */   /* the word sits in a box as wide as the widest word, so the line never shifts */
@@ -246,6 +246,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   SHAPES = T; if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=35')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=77')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=36')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=78')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };

@@ -94,7 +94,7 @@ const LW = M ? Math.min(W * .8, 420) : Math.min(W * .4, 600), MH = LW * 1185 / 4
 let LX = (W - LW) / 2, LY = H / 2 - MH * .62, TAGF = 12;
 const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy', C.purple], ['tangy', C.orange], ['gezellig', C.teal], ['nifty', C.pink]];
 async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
-  LY = y; const svg = (await (await fetch('../assets/medialoop-wordmark.svg?v=2')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
+  LY = y; const svg = (await (await fetch('../assets/medialoop-wordmark.svg?v=3')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
   const t = document.createElement('div'); t.className = 'tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">gezellig</span> communication research collective'; m.append(t);
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
