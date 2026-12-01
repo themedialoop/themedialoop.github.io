@@ -97,14 +97,15 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
           const a2 = a * .84;   /* the square on its point stops short of the octagon's sides, so the octagon keeps its full outline */
-          for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {   /* each corner of the octagon is one piece, split from its neighbours by a short straight cut: no sharp tips to snip */
+          const NEST1 = opt.nest === 'sq', NEST2 = opt.nest === 'dia';   /* (preview options: 'sq' octagon > square > o; 'dia' octagon > square on its point > o) */
+          if (!NEST1) for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {   /* each corner of the octagon is one piece, split from its neighbours by a short straight cut: no sharp tips to snip */
             const c = (sx * x + sy * y + a2) * S2, q = clip(clip(clip(o, -sx, 0, -(sx * x + line / 2)), 0, -sy, -(sy * y + line / 2)), -sx * S2, -sy * S2, -(c + line / 2));
             if (q.length >= 3) pcs.push(q); inner = clip(inner, sx * S2, sy * S2, c - line / 2); }
-          const dO = (a2 - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
-          const r4 = (dO - line * .5) * .94, rD = r4 * .98, tr0 = R() * Math.PI * 2, ct = Math.cos(tr0), st = Math.sin(tr0), rot = iDotAt(Math.floor(R() * 4) * Math.PI / 2).map(([u, v]) => [u * rD * .92, v * rD * .92]);   /* the logo's i-dot, its long axis square to the square */
+          const dO = NEST1 ? a * .6 : NEST2 ? (a2 * S2 - line * .5) : (a2 - line * .5) * S2 * .8;   /* cut far enough in that the square's points become real pieces, not flecks */   /* an octagon inside the square, touching its four sides; the square's points cut off */
+          const r4 = (dO - line * .5) * (NEST2 ? 1.02 : NEST1 ? .97 : .94), rD = r4 * .98, tr0 = R() * Math.PI * 2, ct = Math.cos(tr0), st = Math.sin(tr0), rot = iDotAt((NEST2 ? Math.PI / 4 : 0) + Math.floor(R() * 4) * Math.PI / 2).map(([u, v]) => [u * rD * .92, v * rD * .92]);   /* the logo's i-dot, its long axis square to the square */
           const reach = (nx, ny) => Math.max(...rot.map(([u, v]) => nx * u + ny * v));   /* how far the ring reaches toward each side */
           const RCH = Math.max(...[[1, 0], [0, 1], [-1, 0], [0, -1]].map(([nx, ny]) => reach(nx, ny)));   /* the square stays square: its sides kiss the i-dot's two tips */
-          for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, RCH + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
+          if (!NEST2) for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, RCH + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
           const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.05 / (rD * .92), N = rot.length;
@@ -112,7 +113,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           const arc = (a, b, step) => { const o = []; for (let k = a; ; k = (k + step + N) % N) { o.push(rot[k]); if (k === b) break; } return o; };
           const keep = (p, c, s0) => { let q = p; for (let k = 0; k < c.length; k++) { const A = c[k], B = c[(k + 1) % c.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; if (nx * (A[0] - x) + ny * (A[1] - y) < 0) { nx = -nx; ny = -ny; } q = clip(q, nx, ny, nx * A[0] + ny * A[1]); if (q.length < 3) return q; } return q; };
           let nub = '';
-          for (const [a0, b0, sx, sy] of [[cR, cD, 1, 1], [cD, cL, -1, 1], [cL, cU, -1, -1], [cU, cR, 1, -1]]) {   /* a square corner that the ring leaves only a sliver of is cut away whole, so no flecks of colour */
+          if (!NEST2) for (const [a0, b0, sx, sy] of [[cR, cD, 1, 1], [cD, cL, -1, 1], [cL, cU, -1, -1], [cU, cR, 1, -1]]) {   /* a square corner that the ring leaves only a sliver of is cut away whole, so no flecks of colour */
             const f1 = arc(a0, b0, 1), f2 = arc(a0, b0, -1), mid = q => { const m = q[q.length >> 1]; return m[0] * sx + m[1] * sy; }, A = mid(f1) > mid(f2) ? f1 : f2;
             const poly = A.map(([u, v]) => [x + u, y + v]).concat([[x + sx * dO * 3, y + sy * dO * 3]]), cp = keep(poly, inner);
             if (cp.length < 3 || area(cp) < line * line * 1.5) nub += `<path fill="#000" d="M${poly.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }

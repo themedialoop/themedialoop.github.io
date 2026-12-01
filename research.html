@@ -1310,8 +1310,8 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .label.on .stop{transform:none}
 @media (prefers-reduced-motion:reduce){.label .lt{opacity:1;translate:none;transition:none}.label .stop{transform:none;transition:none}}
 .r-list a:not([href]){cursor:default}
-.r-yr{font-size:clamp(76px,11vw,176px)}
-.r-year[data-y="In press"] .r-yr{font-size:clamp(48px,6vw,96px);line-height:.9}
+.r-yr:not(#_){font-size:clamp(18px,1.75vw,26px);line-height:1.1;letter-spacing:.02em;font-weight:400}   /* a step or two smaller than the paper titles */
+.r-year[data-y="In press"] .r-yr:not(#_){font-size:clamp(18px,1.75vw,26px);line-height:1.1}
 /* every piece of text on the site is Inter */
 button,input,select,textarea,optgroup{font-family:inherit}
 
