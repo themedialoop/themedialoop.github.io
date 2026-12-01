@@ -840,6 +840,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 @keyframes moFloat{0%,100%{translate:0 0;rotate:-.25deg}50%{translate:0 -5px;rotate:.2deg}}
 @media (prefers-reduced-motion:reduce){.mo-note{animation:none}}
 </style>
+<link rel="stylesheet" href="assets/mlhl.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -985,7 +986,7 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
 (() => { const L = document.querySelector('.pubs'); if (!L) return;
   const fit = () => innerWidth > 900 && L.querySelectorAll('a').forEach(a => { const y = a.querySelector('.yr'), t = a.querySelector('.ttl'); if (!y || !t) return;
     const cs = getComputedStyle(a), h = t.offsetHeight + parseFloat(cs.paddingTop) * .5;   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
-    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * 1.1)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
+    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * .95)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
   fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); })();
 </script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->
@@ -993,7 +994,8 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
 
 <footer class="wrap" id="contact" data-net="0.14 0.42 0.33" data-net-m="0.12 0.4 0.36">
   <h2 class="bz-h sec-h ct-h"><span class="bz-a">Join</span> <span class="bz-b">Our Orbit</span></h2>
-  <p class="contact">There is something rather magical about finding another person who thinks like you. <span class="t4">Please take a moment to connect.</span></p>
+  <p class="contact">There is something rather magical about finding another person who thinks like you.</p>
+  <p class="contact ct-pz"><mark class="pz">Please take a moment to connect.</mark></p>
   <div class="mail-row">
   <a class="mail" href="contact.html"><span class="glink">You can send us a note here.</span></a>
   <!-- contact page link hidden while the page is being reworked: <a class="mail" href="contact.html"><span class="glink">Or drop us a note</span></a> -->
@@ -3508,11 +3510,12 @@ html body .about-grid .ab-pill.ab-b4{--sheet:#2a8c8c;--edge:#f2eedd}   /* teal, 
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_){font-weight:225 !important}   /* light body, so the bold and highlighted words stand out */
 html body .about-grid .ab-pill > p b{font-weight:750}
 #statement mark.pz{font-size:1.45em;line-height:1.22;letter-spacing:-.025em;background:linear-gradient(#d8708e,#d8708e) 0 55%/100% .92em no-repeat;color:#f2eedd;font-weight:700;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the pizzazz line: bold, cream on a pink highlight */
+#contact p.ct-pz{margin-top:.5em}
+#contact p.ct-pz mark.pz{font-size:1.45em;line-height:1.5;letter-spacing:-.025em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
+#statement mark.pz{line-height:1.5}
 html body .about-grid .ab-pill > p .ab-br{display:block;height:.8em}   /* a paragraph break inside the sheet */
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_):not(#_){font-size:clamp(20px,2.05vw,30px) !important;line-height:1.38 !important}   /* larger words */   /* keywords in bold */
 html body .about-grid .ab-pill > p mark{background:linear-gradient(#f2eedd,#f2eedd) 0 55%/100% .9em no-repeat;color:#2c5494;font-weight:650;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a few phrases picked out in cream, like a marker stroke a touch shorter than the line */
-html body .about-grid .ab-pill a.ab-inl:not(#_):not(#_){background:linear-gradient(var(--hlc,#e7aa4d),var(--hlc,#e7aa4d)) 0 52%/100% .96em no-repeat !important}   /* the highlight a touch shorter than the line, so lines of it never touch */
-html body .about-grid .ab-pill a.ab-inl:not(#_):not(#_):is(:hover,:focus-visible){--hlc:#d8708e;color:#f2eedd !important}   /* site pink with cream words, as everywhere else on the site */
 html body .ab-pill .pm{transition:width .5s cubic-bezier(.25,.8,.3,1),height .5s cubic-bezier(.25,.8,.3,1),rotate .5s cubic-bezier(.25,.8,.3,1),scale .3s}
 html body .ab-pill[open] .pm{width:clamp(38px,3.2vw,46px) !important;height:clamp(36px,3vw,44px) !important}   /* the close dot a touch smaller than the open one */
 html body .about-grid .ab-pill > summary .pm{align-self:flex-start;margin-top:calc(clamp(44px,5.4vw,80px) * .95 - clamp(51px,4.4vw,63px) / 2)}   /* and its place: level with the closed title, open or shut */
