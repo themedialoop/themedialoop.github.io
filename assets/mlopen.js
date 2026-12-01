@@ -251,6 +251,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   SHAPES = T; };
 const twinkleNoop = 0;
-const DATA = Promise.all([fetch('assets/mlfield.js?v=39').then(r => r.text()), fetch('assets/mlhoney.js?v=88').then(r => r.text())]).then(([a, b]) => { F = JSON.parse(a.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse(b.match(/const IDOT = (\[\[.*?\]\]);/s)[1]); });   /* fetched alongside the logo: the blue screen does not wait for them */
+const DATA = Promise.all([fetch('assets/mlfield.js?v=39').then(r => r.text()), fetch('assets/mlhoney.js?v=89').then(r => r.text())]).then(([a, b]) => { F = JSON.parse(a.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse(b.match(/const IDOT = (\[\[.*?\]\]);/s)[1]); });   /* fetched alongside the logo: the blue screen does not wait for them */
 await run(); return { replay: () => {} };
 };
