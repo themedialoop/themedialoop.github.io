@@ -142,7 +142,7 @@ async function landing() {
   let go = false; const start = async () => { if (go) return; go = true; hooks.start && hooks.start(); removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
     breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     /* flung up: it shoots up past the logo, swings round one quick, big loop above it, and drops neatly into the i */
-    const D = still ? 1 : 840, dir = tx < W / 2 ? 1 : -1, LR = M ? 54 : 84, ax = tx + dir * LR * .6, ay = Math.max(LR + 24, LY - LR * 1.1);   /* the loop sits above the logo, just to one side of the i */
+    const D = still ? 1 : 700, dir = tx < W / 2 ? 1 : -1, LR = M ? 54 : 84, ax = tx + dir * LR * .6, ay = Math.max(LR + 24, LY - LR * 1.1);   /* the loop sits above the logo, just to one side of the i */
     const P0 = [cx, cy], P1 = [cx + dir * (M ? 30 : 60), cy - H * .55], P2 = [ax + dir * LR, ay + LR * .2], P3 = [ax, ay + LR];   /* the fling, ending at the bottom of the loop */
     const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
     const pos = u => { if (u < .42) { const t = 1 - (1 - u / .42) ** 2; return [bz(t, 0), bz(t, 1)]; }   /* fast off the mark, easing into the loop */
