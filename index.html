@@ -797,7 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=3"></script>
 <script src="assets/mlidot.js?v=2"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=70"></script>
+<script src="assets/mlhoney.js?v=71"></script>
 <script src="assets/mlfield.js?v=35"></script>
 <script src="assets/mlcut.js?v=19" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -973,7 +973,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 .ml-orb canvas:active{cursor:grabbing}
 .orb-row{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(880px,86vw);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
 @media (max-width:700px){.orb-row{grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,84vw)}}
-.orb-row li{opacity:var(--o,0);translate:0 calc((1 - var(--o,0)) * 26px);animation:orbBob 7s ease-in-out infinite alternate}
+.orb-row{pointer-events:none}.orb-row li{pointer-events:auto;opacity:var(--o,0);translate:0 calc((1 - var(--o,0)) * 26px);animation:orbBob 7s ease-in-out infinite alternate}
 .orb-row li:nth-child(2){animation-delay:-2s;animation-duration:8s}.orb-row li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.orb-row li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
 @keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}   /* the cards float, each to its own beat */
 .ml-orb .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
@@ -994,10 +994,12 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c' };
   let seed = 23; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
   const COL = () => { const u = R(); return u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
-  let W = 0, H = 0, dpr = 1, items = [], CARD = null;
+  let W = 0, H = 0, dpr = 1, items = [], CARD = null, CT = 0, CO = -1; const LOGO = new Image(); LOGO.src = 'assets/medialoop-wordmark.svg?v=2';
   const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     seed = 23; items = []; const RM = Math.hypot(W, H) / 2 + 30, sm = W < 700 ? .62 : 1, cell = 40 * sm, G = new Map(), key = (x, y) => Math.floor(x / cell) * 4096 + Math.floor(y / cell);
     const hit = (x, y, b) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const L = G.get((gx + a) * 4096 + gy + c); if (L) for (const o of L) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (o.b + b + 7 * sm) ** 2) return true; } return false; };
+    for (let n = 0, got = 0; n < 400 && got < (W < 700 ? 4 : 7); n++) { const r = (.3 + .65 * Math.sqrt(R())) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, b = (W < 700 ? 30 : 44);   /* a few small medialoop wordmarks among the pieces */
+      if (hit(x, y, b)) continue; got++; const it = { x, y, b, kind: 'logo', col: C.blue, rot: (R() - .5) * .5, spin: 0, tw: [4 + R() * 3, R() * TAU], k: 0, dn: r / RM }; items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
       const kind = u < .3 ? 'dot' : u < .52 ? 'ring' : u < .57 ? 'idot' : u < .73 ? 'octO' : u < .8 ? 'sqO' : u < .93 ? 'hex' : 'plan';
       const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
@@ -1015,7 +1017,8 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   let vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(frame); }, { rootMargin: '80px 0px' }).observe(box);
   function frame(now) { if (!vis) return; const S = window.mlShapes; if (!SP.held) { SP.a += SP.v; SP.v *= .95; }
     const br = box.getBoundingClientRect(), p = still ? 1 : ss(0, 1, (innerHeight - br.top) / (H * .85));   /* emerges as the band scrolls up into view */
-    row.style.setProperty('--o', ss(.45, .9, p).toFixed(3));
+    if (p > .9) { if (!CT) CT = now; } else if (p < .5) CT = 0;   /* the cards come only once the band has been on screen a second */
+    const co0 = CT ? ss(0, 1, (now - CT - 1000) / 600) : 0; if (Math.abs(co0 - CO) > .002 || (co0 === 0) !== (CO === 0)) { CO = co0; row.style.setProperty('--o', still ? 1 : co0.toFixed(3)); row.style.visibility = still || co0 > 0 ? 'visible' : 'hidden'; }
     const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), orbit = t * .03 + SP.a - (1 - p) * .9, co = Math.cos(orbit), so = Math.sin(orbit), cx = W / 2, cy = H / 2;   /* the whole band turns slowly, the same way it swirls in */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     for (const it of items) { const k = ss(0, 1, (p * 1.45 - it.dn * .45) / .55); if (k <= .01) continue;   /* from the middle outwards */
@@ -1023,6 +1026,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
       const z = room(x, y); if (z < b) { if (z < b * .12) continue; b = z; }   /* near the cards a piece shrinks out of the way */
       const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]), sc = still ? 1 : 1 - .14 * w;   /* each breathes to its own beat */
       g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t + orbit); g.fillStyle = it.col;
+      if (it.kind === 'logo') { g.rotate(-orbit + .12 * Math.sin(t * .4 + it.tw[1]));   /* the wordmark stays upright, rocking a little */ if (LOGO.complete && LOGO.naturalWidth) { const m = b * sc, h = m * 1185 / 4278; g.drawImage(LOGO, -m, -h, m * 2, h * 2); } g.restore(); continue; }
       if (it.kind === 'idot' || !S || !(S.T[it.kind] || []).length) { const m = b * sc * (it.kind === 'idot' ? .9 : 1); g.scale(m, m); if (it.kind === 'idot' && window.mlIDot) g.fill(mlIDot); else { g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); } g.restore(); continue; }
       const pool = S.T[it.kind], q = pool[it.k % pool.length], m = b * sc / q.R; g.scale(m, m); g.translate(-q.cx, -q.cy);
       const im = q.svg && S.art(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); }

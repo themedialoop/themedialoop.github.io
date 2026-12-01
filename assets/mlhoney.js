@@ -84,10 +84,10 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
         const R = rand(seed * 977 + j * 131 + i * 17 + 5000), hex = cell.poly;
         let paths = '', np = 0;
         const sqCut = p => { const u = R(), S2 = Math.SQRT1_2, half = Math.max(...p.map(q => q[0])) - x, A0 = area(p);   /* the small square rooms are cut Netsch's way: walls run parallel to the square's own sides, off centre; never into slivers */
-          if (u < .15) return [p]; const d1 = (R() < .5 ? -1 : 1) * (.14 + R() * .1) * half, d2 = (R() < .5 ? -1 : 1) * (.14 + R() * .1) * half, f = R() < .5;
+          if (u < .06) return [p]; const two = u > .55, d1 = (R() < .5 ? -1 : 1) * (two ? .04 + R() * .08 : .14 + R() * .1) * half, d2 = (R() < .5 ? -1 : 1) * (two ? .04 + R() * .08 : .14 + R() * .1) * half, f = R() < .5;   /* only a few left whole; nearly half cut twice, the cuts crossing */
           const n1 = f ? [S2, S2] : [S2, -S2], n2 = f ? [S2, -S2] : [S2, S2], c0 = (nx, ny) => nx * x + ny * y;
-          let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (u > .7) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
-          return out.every(q => area(q) > A0 * .14) ? out : [p]; };
+          let out = split(p, n1[0], n1[1], c0(...n1) + d1, line); if (two) out = out.flatMap(q => split(q, n2[0], n2[1], c0(...n2) + d2, line));
+          return out.every(q => area(q) > A0 * (two ? .07 : .14)) ? out : [p]; };
         if (fixed && !cell.sq && ((cell.i * 3 + cell.j * 5) % 4 + 4) % 4 === 0) {   /* one hall in four, spread evenly, nests Netsch's figures: octagon, square, hexagon, and at the heart medialoop's o; cream gaps between */
           const o = inset(hex, line / 2), a = R0 * 1.08 * Math.cos(Math.PI / 8) - line / 2, S2 = Math.SQRT1_2, pcs = [];   /* cut like the other halls, the walls running edge to edge: a square turned on its point touches the octagon's sides, a hexagon touches the square's, the o sits in the hexagon */
           let inner = o;
@@ -114,9 +114,14 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           const sqD = sc(inner), cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), mb = [x - dO * 1.6, y - dO * 1.6, dO * 3.2, dO * 3.2].map(v => v.toFixed(1)), mr = `x="${mb[0]}" y="${mb[1]}" width="${mb[2]}" height="${mb[3]}"`;
           paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${dotP(1)}"/>${nub}</mask><path mask="url(#${cid})" d="${sqD}"/><path fill-rule="evenodd" d="${openDot(rot.map(([u, v]) => [u * w, v * w]), x, y, rD * .92 * w, R)}"/>`; np += 2;   /* the ring is cut out with a mask, so there is only one soft edge and no hairline of colour */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
-        const oSq = fixed && cell.sq && ((cell.i * 7 + cell.j * 13) % 20 + 20) % 20 < 2;   /* one square in ten carries medialoop's o */
-        const pcs = oSq ? [] : (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
-        if (oSq) {
+        const oSq = fixed && cell.sq && ((cell.i * 7 + cell.j * 13) % 40 + 40) % 40 < 3;   /* about one square in thirteen carries medialoop's o */
+        const ocSq = fixed && cell.sq && !oSq && ((cell.i * 11 + cell.j * 5) % 7 + 7) % 7 === 0;   /* about one in seven has an octagon cut out of it */
+        const pcs = oSq || ocSq ? [] : (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
+        if (ocSq) { const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
+          if (sp.length >= 3 && area(sp) > line * line * 12) { let ap = 1e9; for (let k = 0; k < sp.length; k++) { const A = sp[k], B = sp[(k + 1) % sp.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; ap = Math.min(ap, Math.abs((B[0] - A[0]) * (A[1] - y) - (A[0] - x) * (B[1] - A[1])) / L); }
+            const ro = ap * .52 / Math.cos(Math.PI / 8), oc = []; for (let k = 0; k < 8; k++) { const a = (k + .5) * Math.PI / 4; oc.push([x + Math.cos(a) * ro, y + Math.sin(a) * ro]); }   /* a Netsch octagon, its sides square to the square's */
+            paths += `<path fill-rule="evenodd" d="${scissor(sp, R, .045, line * .23)} ${scissor(oc, R, .03, line * .18)}"/>`; np++; } }
+        else if (oSq) {
           const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
           if (sp.length >= 3 && area(sp) > line * line * 12) {
             const tr = R() * Math.PI * 2, ct = Math.cos(tr), st = Math.sin(tr), u0 = iDotAt(Math.PI / 4 + Math.floor(R() * 4) * Math.PI / 2);   /* the logo's i-dot, its long axis square to the square's sides */
