@@ -799,7 +799,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=83"></script>
 <script src="assets/mlfield.js?v=37"></script>
-<script src="assets/mlcut.js?v=21" defer></script>
+<script src="assets/mlcut.js?v=22" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=7" defer></script>
 <style>
@@ -938,6 +938,18 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   </section>
 </div>
 
+<script>
+/* the open pills' words sit on a sheet cut like the opening page's note: its edges a little off true, the top rising, a side bowing out, corners softly rounded; each sheet its own */
+(() => { const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.about-grid .ab-pill > p').forEach((p, n) => { const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'pl-sheet'); sv.setAttribute('aria-hidden', 'true'); const path = document.createElementNS(NS, 'path'); sv.append(path); p.prepend(sv);
+    let s = 17 + n * 131; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, J = a => (R() * 2 - 1) * a, k = [...Array(16)].map(() => R());
+    const cut = () => { const w = p.offsetWidth, h = p.offsetHeight; if (!w || !h) return; sv.setAttribute('viewBox', `0 0 ${w} ${h}`); let i = 0; const q = () => k[i++ % 16] * 2 - 1;
+      const P = [[-6 + q() * 4, 8 + q() * 6], [w * (.5 + q() * .08), 2 + q() * 4], [w + 4 + q() * 3, -7 + q() * 4], [w + 8 + q() * 4, h * (.5 + q() * .1)], [w + 2 + q() * 3, h + 2 + q() * 3], [w * (.45 + q() * .08), h - 3 + q() * 4], [-4 + q() * 3, h + 6 + q() * 3], [2 + q() * 4, h * (.5 + q() * .1)]], rc = 12, C8 = [0, 2, 4, 6];
+      let d = ''; for (let j = 0; j < P.length; j++) { const pt = P[j]; if (C8.includes(j)) { const a = P[(j + P.length - 1) % P.length], b = P[(j + 1) % P.length], ua = Math.hypot(a[0] - pt[0], a[1] - pt[1]), ub = Math.hypot(b[0] - pt[0], b[1] - pt[1]);
+          const p1 = [pt[0] + (a[0] - pt[0]) * rc / ua, pt[1] + (a[1] - pt[1]) * rc / ua], p2 = [pt[0] + (b[0] - pt[0]) * rc / ub, pt[1] + (b[1] - pt[1]) * rc / ub]; d += (j ? 'L' : 'M') + p1.map(v => v.toFixed(1)).join(' ') + 'Q' + pt.map(v => v.toFixed(1)).join(' ') + ' ' + p2.map(v => v.toFixed(1)).join(' '); } else d += 'L' + pt.map(v => v.toFixed(1)).join(' '); }
+      path.setAttribute('d', d + 'Z'); };
+    new ResizeObserver(cut).observe(p); cut(); }); })();
+</script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->
 
 
@@ -3442,10 +3454,12 @@ html body .about-grid .ab-pill[open] h3{font-size:clamp(56px,7.4vw,120px);letter
 html body .about-grid .ab-pill[open] > p{font-size:clamp(19px,1.75vw,26px);line-height:1.42;max-width:34em;letter-spacing:-.01em}
 html body .about-grid .ab-pill[open] > p:first-of-type{margin-top:-6px}
 /* open pills: the words sit on their own hand-cut sheet of paper, in a colour that is neither cream nor yellow and reads clearly */
-html body .about-grid .ab-pill[open] > p:not(#_):not(#_){box-sizing:border-box;width:fit-content;max-width:calc(100% - 2 * clamp(40px,7vw,90px));margin:0 clamp(40px,7vw,90px) clamp(30px,5vw,70px) !important;padding:clamp(18px,2vw,28px) clamp(22px,2.6vw,36px) clamp(20px,2.2vw,30px) !important;background:var(--sheet);color:#f2eedd !important;rotate:-.6deg}
-html body .about-grid .ab-pill.ab-b2{--sheet:#74457f}   /* a deep plum (open pills are all blue) */
-html body .about-grid .ab-pill.ab-b3{--sheet:#1d6a6a}   /* a deep teal */
-html body .about-grid .ab-pill.ab-b4{--sheet:#a3405f}   /* a deep rose */
+html body .about-grid .ab-pill[open] > p:not(#_):not(#_){box-sizing:border-box;width:fit-content;max-width:calc(100% - 2 * clamp(40px,7vw,90px));margin:0 clamp(40px,7vw,90px) clamp(30px,5vw,70px) !important;padding:clamp(18px,2vw,28px) clamp(22px,2.6vw,36px) clamp(20px,2.2vw,30px) !important;background:none;color:#f2eedd !important;isolation:isolate}
+html body .about-grid .ab-pill > p > svg.pl-sheet{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+html body .about-grid .ab-pill > p > svg.pl-sheet path{fill:var(--sheet)}
+html body .about-grid .ab-pill.ab-b2{--sheet:#d8708e}   /* pink */
+html body .about-grid .ab-pill.ab-b3{--sheet:#9b6aa6}   /* purple */
+html body .about-grid .ab-pill.ab-b4{--sheet:#2a8c8c}   /* teal */
 html body .about-grid .ab-pill a.ab-inl:not(#_):not(#_){background:linear-gradient(var(--hlc,#e7aa4d),var(--hlc,#e7aa4d)) 0 52%/100% .96em no-repeat !important}   /* the highlight a touch shorter than the line, so lines of it never touch */
 html body .about-grid .ab-pill a.ab-inl:not(#_):not(#_):is(:hover,:focus-visible){--hlc:#d8708e}
 html body .ab-pill .pm{transition:width .5s cubic-bezier(.25,.8,.3,1),height .5s cubic-bezier(.25,.8,.3,1),rotate .5s cubic-bezier(.25,.8,.3,1),scale .3s}
