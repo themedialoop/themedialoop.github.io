@@ -1012,7 +1012,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2;
   const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c' };
   let seed = 23; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
-  const COL = () => { const u = R(); return u < .025 ? '#c93f35' : u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* a few splashes of red */   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
+  const COL = () => { const u = R(); return u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
   let W = 0, H = 0, dpr = 1, items = [], CARD = null, CQ = 0, CO = -1, QQ = 0; const LOGO = new Image(); LOGO.src = 'assets/medialoop-wordmark.svg?v=3';
   let BW = 0, BH = 0; const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (items.length && Math.abs(W - BW) < 2 && Math.abs(H - BH) < 200) { const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; return; }   /* a phone's bars sliding in and out only resize the canvas: the field is not laid out again, so it never jumps */ BW = W; BH = H;
@@ -1023,7 +1023,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
     for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
       const kind = u < .36 ? 'dot' : u < .58 ? 'ring' : u < .63 ? 'idot' : u < .8 ? 'octO' : u < .87 ? 'sqO' : u < .9 ? 'hex' : 'plan';   /* only the odd floor-plan room with a hole */
       const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
-      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : COL(), rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
+      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : (kind === 'dot' || kind === 'ring' || kind === 'idot') && b < 11 * sm && R() < .07 ? '#c93f35' : COL(),   /* red only on a few of the small dots */ rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
       items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
   { let on = false; const io = new IntersectionObserver(e => { if (on || !e.some(x => x.isIntersecting)) return; on = true; io.disconnect(); build(); new ResizeObserver(build).observe(box); }, { rootMargin: '150% 0px' }); io.observe(sec); }   /* laid out only as the foot of the page draws near */
@@ -4361,7 +4361,7 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=3"></script>
-<script src="assets/mlopen.js?v=39"></script>
+<script src="assets/mlopen.js?v=40"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
