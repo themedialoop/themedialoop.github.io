@@ -109,7 +109,7 @@ html.intro.intro-out .top,html.intro.intro-out .hero .lede,html.intro.intro-out 
 
 /* sections */
 section{padding-block:clamp(90px,16vh,180px)}
-.label{display:flex;align-items:center;gap:.38em;font-size:clamp(32px,3.8vw,52px);letter-spacing:-.025em;font-weight:300;line-height:1.05;margin:0 0 clamp(36px,5vw,64px)}
+.label{display:flex;align-items:center;gap:.38em;font-size:clamp(32px,3.8vw,52px);letter-spacing:-.01em;font-weight:300;line-height:1.05;margin:0 0 clamp(36px,5vw,64px)}
 .label .blob{width:.36em;height:.36em;color:var(--gold);transform:translateY(.04em) scale(0);transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
 .label .lt{position:relative;display:inline-block;padding-bottom:.08em}
 /* section headings: a marker underline in the logo's hand that draws itself in when the heading comes into view */
@@ -120,7 +120,7 @@ section{padding-block:clamp(90px,16vh,180px)}
 @media (prefers-reduced-motion:reduce){.label .ul{clip-path:none;transition:none}.label .blob{transform:translateY(.04em);transition:none}}
 
 /* about */
-.statement{margin:0;font-size:var(--step-2);line-height:1.18;letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
+.statement{margin:0;font-size:var(--step-2);line-height:1.18;letter-spacing:-.01em;max-width:22ch;text-wrap:balance}
 .statement .w{opacity:var(--o,1);transition:opacity .25s linear}
 .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(56px,9vw,120px);max-width:1100px}
 .about-grid article{border-top:1px solid var(--blue-soft);padding-top:18px}
@@ -159,12 +159,12 @@ section{padding-block:clamp(90px,16vh,180px)}
 .card:nth-child(5){--hx:10px;--hy:-9px;--hr:3.5deg}
 .photo{width:74%;aspect-ratio:1;margin-bottom:12%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.card h3{margin:0;font-weight:800;font-size:clamp(14px,1.25vw,19px);line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
+.card h3{margin:0;font-weight:800;font-size:clamp(14px,1.25vw,19px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .card .role{margin:6px 0 0;font-weight:300;font-size:clamp(12px,.95vw,14px);line-height:1.3}
 
 /* footer */
 footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
-.contact{font-size:var(--step-3);line-height:1.05;letter-spacing:-.02em;margin:0 0 24px;max-width:14ch;text-wrap:balance}
+.contact{font-size:var(--step-3);line-height:1.05;letter-spacing:-.01em;margin:0 0 24px;max-width:14ch;text-wrap:balance}
 .mail{display:inline-flex;align-items:center;gap:10px;font-size:var(--step-1);text-decoration:none;user-select:all}
 .mail .arr{color:var(--gold);transition:transform .35s}
 .mail:hover .arr{transform:translate(4px,-4px)}
@@ -200,7 +200,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center;padding-block:0 clamp(60px,10vh,120px)}
 .p-photo{width:100%;aspect-ratio:1;-webkit-mask-size:100% 100%;mask-size:100% 100%;display:block}
 .p-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.p-intro h1{margin:0;font-weight:800;font-size:var(--step-3);line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+.p-intro h1{margin:0;font-weight:800;font-size:var(--step-3);line-height:.98;letter-spacing:-.01em;text-wrap:balance}
 .p-role{margin:clamp(14px,2vw,22px) 0 0;font-size:var(--step-1);line-height:1.35;max-width:32ch}
 .p-role .t4{display:block}
 .p-links{list-style:none;margin:clamp(24px,3vw,36px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px;font-size:var(--step-0)}
@@ -218,7 +218,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
   transition:transform .45s cubic-bezier(.2,.7,.2,1),background-color .35s,color .35s}
 .p-topics li canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .p-topics .n{position:relative;font-size:clamp(11px,.85vw,13px);font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--gold);margin-bottom:.55em;transition:color .35s}
-.p-topics strong{position:relative;display:block;font-weight:700;font-size:clamp(19px,1.95vw,29px);line-height:.98;letter-spacing:-.03em;color:var(--cream);text-wrap:balance;
+.p-topics strong{position:relative;display:block;font-weight:700;font-size:clamp(19px,1.95vw,29px);line-height:.98;letter-spacing:-.01em;color:var(--cream);text-wrap:balance;
   font-feature-settings:"ss01","cv05","cv11";transition:color .35s}
 .p-topics strong b{font-weight:700;color:var(--cream);transition:color .35s}
 .p-topics li{box-shadow:none}
@@ -279,7 +279,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
   .top.open .mark{opacity:1;transform:none;position:relative;z-index:2}
   .top nav{position:fixed;top:0;bottom:0;left:0;width:min(400px,86vw);z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(4px,1.4vh,14px);
     padding:clamp(96px,14vh,140px) 40px 48px max(40px, env(safe-area-inset-left,0px));
-    background:var(--cream);font-size:clamp(28px,1.2vw + 20px,38px);letter-spacing:-.02em;font-weight:300;
+    background:var(--cream);font-size:clamp(28px,1.2vw + 20px,38px);letter-spacing:-.01em;font-weight:300;
     box-shadow:0 0 0 100vmax rgba(20,38,67,0);
     transform:translateX(-101%);visibility:hidden;transition:transform .42s cubic-bezier(.3,.7,.2,1), box-shadow .42s, visibility 0s .42s}
   .top.open nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(20,38,67,.16);transition:transform .42s cubic-bezier(.3,.7,.2,1), box-shadow .42s}
@@ -307,7 +307,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-side .p-hero{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(14px,2.2vh,24px);padding:0}
 .p-side .p-photo-shadow{width:min(64%,250px);filter:none}
 .p-side .p-photo-wrap{width:100%;max-width:none;padding:0;background:none;-webkit-mask-size:100% 100%;mask-size:100% 100%}   /* a cream rim in the photo's own shape */
-.p-side .p-intro h1{font-size:clamp(44px,4.4vw,76px);line-height:.9;letter-spacing:-.045em;color:var(--cream)}   /* big enough to fill the column, one word per line on most screens */
+.p-side .p-intro h1{font-size:clamp(44px,4.4vw,76px);line-height:.9;letter-spacing:-.01em;color:var(--cream)}   /* big enough to fill the column, one word per line on most screens */
 .p-side .p-role{font-size:clamp(17px,1.35vw,22px);margin-top:clamp(12px,1.8vh,20px)}
 .p-side .p-links{font-size:var(--step--1);margin-top:clamp(16px,2.4vh,26px);gap:10px 22px}
 .p-side .glink{background-image:linear-gradient(90deg,var(--gold),var(--gold));background-size:100% 1px}
@@ -350,7 +350,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 
 /* section headings: a small kicker with a gold dot above a big, bold, tight heading that ends in a gold full stop
    (the same weight and tracking as "Events" and "Research") */
-.label{display:block;margin:0 0 clamp(36px,5vw,64px);font-weight:700;font-size:var(--hd,clamp(52px,8vw,124px));line-height:.9;letter-spacing:-.055em;text-wrap:balance}
+.label{display:block;margin:0 0 clamp(36px,5vw,64px);font-weight:700;font-size:var(--hd,clamp(52px,8vw,124px));line-height:.9;letter-spacing:-.01em;text-wrap:balance}
 .label .blob,.label .ul{display:none}
 .label .lt{padding:0}
 .label .kick{display:block;width:fit-content;margin-bottom:clamp(12px,1.6vw,20px);padding-bottom:9px;color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2014%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M2.0%2C7.6%20L6.9%2C6.6%20L11.8%2C6.1%20L16.7%2C5.8%20L21.6%2C5.6%20L26.5%2C5.6%20L31.4%2C5.8%20L36.3%2C5.9%20L41.2%2C6.1%20L46.1%2C6.3%20L51.0%2C6.4%20L55.9%2C6.4%20L60.8%2C6.4%20L65.7%2C6.4%20L70.6%2C6.3%20L75.5%2C6.2%20L80.4%2C6.1%20L85.3%2C6.1%20L90.2%2C6.0%20L95.1%2C6.0%20L100.0%2C6.0%20L104.9%2C6.0%20L109.8%2C6.0%20L114.7%2C6.0%20L119.6%2C6.0%20L124.5%2C6.0%20L129.4%2C5.9%20L134.3%2C5.8%20L139.2%2C5.6%20L144.1%2C5.4%20L149.0%2C5.2%20L153.9%2C5.1%20L158.8%2C4.9%20L163.7%2C4.7%20L168.6%2C4.6%20L173.5%2C4.5%20L178.4%2C4.5%20L183.3%2C4.4%20L188.2%2C4.6%20L193.1%2C4.8%20L198.0%2C5.2%20L198.0%2C5.2%20L193.1%2C6.0%20L188.2%2C6.5%20L183.3%2C7.0%20L178.4%2C7.2%20L173.5%2C7.5%20L168.6%2C7.7%20L163.7%2C7.9%20L158.8%2C8.0%20L153.9%2C8.1%20L149.0%2C8.3%20L144.1%2C8.3%20L139.2%2C8.4%20L134.3%2C8.5%20L129.4%2C8.7%20L124.5%2C8.8%20L119.6%2C9.0%20L114.7%2C9.2%20L109.8%2C9.4%20L104.9%2C9.6%20L100.0%2C9.8%20L95.1%2C9.9%20L90.2%2C10.0%20L85.3%2C10.1%20L80.4%2C10.1%20L75.5%2C10.1%20L70.6%2C10.0%20L65.7%2C10.0%20L60.8%2C9.9%20L55.9%2C9.9%20L51.0%2C10.0%20L46.1%2C10.1%20L41.2%2C10.1%20L36.3%2C10.2%20L31.4%2C10.3%20L26.5%2C10.4%20L21.6%2C10.2%20L16.7%2C9.9%20L11.8%2C9.4%20L6.9%2C8.8%20L2.0%2C7.6%20Z%22%20fill%3D%22%23e7aa4d%22/%3E%3C/svg%3E") 0 100%/100% 9px no-repeat}   /* blue capitals over a short, hand-drawn gold brush stroke */
@@ -366,7 +366,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-topics{display:flex !important;flex-wrap:wrap;gap:10px 12px !important;max-width:none !important}
 .p-topics li{aspect-ratio:auto !important;min-height:0;width:auto;flex:0 1 auto;flex-direction:row;align-items:center;justify-content:flex-start;
   padding:14px 92px 14px 18px !important;border-radius:16px}
-.p-topics strong{font-size:clamp(15px,1.1vw,18px) !important;line-height:1.15;letter-spacing:-.018em;white-space:nowrap}
+.p-topics strong{font-size:clamp(15px,1.1vw,18px) !important;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
 .p-topics li:hover{transform:translateY(-4px) rotate(calc(var(--hr,1.5deg) * .6))}
 @media (max-width:560px){.p-topics strong{white-space:normal}}
 /* every piece of text on the site is Inter */
@@ -393,7 +393,7 @@ body{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem)}
 </style>
 <style>
 /* "Sam's Buzzwords": big chunky type above the river, at the river's slant, its o a blue dot; no thin rules around this section */
-.bz-h{position:relative;z-index:2;margin:0 0 clamp(4px,1vw,14px);font-weight:900;font-size:clamp(28px,8.6vw,126px);line-height:.9;letter-spacing:-.055em;color:var(--blue,#2c5494);rotate:-3.5deg;transform-origin:0 100%;white-space:nowrap}
+.bz-h{position:relative;z-index:2;margin:0 0 clamp(4px,1vw,14px);font-weight:900;font-size:clamp(28px,8.6vw,126px);line-height:.9;letter-spacing:-.01em;color:var(--blue,#2c5494);rotate:-3.5deg;transform-origin:0 100%;white-space:nowrap}
 .bz-o{display:inline-block;width:.52em;height:.5em;margin:0 .03em 0 .02em;background:var(--blue,#2c5494);border-radius:52% 48% 55% 45%/46% 54% 47% 53%;vertical-align:baseline;animation:bzO 4.2s ease-in-out infinite alternate}
 .bz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes bzO{from{transform:scale(.92)}to{transform:scale(1.06)}}
@@ -416,7 +416,7 @@ html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){backgr
 </style>
 <style>
 /* the Buzzwords title: the same bold Inter as the other section headings; the first word gold, "Buzzwords" orange */
-.bz-h{font-weight:900 !important;letter-spacing:-.05em}
+.bz-h{font-weight:900 !important;letter-spacing:-.01em}
 .bz-h .bz-a{color:#e7aa4d}.bz-h .bz-b{color:#e0773a}
 </style>
 <style>
@@ -460,13 +460,13 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 </style>
 <style>
 /* the name in the header: the same size and weight as the big section titles */
-.p-side .p-intro h1{font-weight:900 !important;font-size:clamp(40px,6.4vw,96px) !important;letter-spacing:-.05em !important;line-height:1.02 !important}
+.p-side .p-intro h1{font-weight:900 !important;font-size:clamp(40px,6.4vw,96px) !important;letter-spacing:-.01em !important;line-height:1.02 !important}
 @media (max-width:600px){.p-side .p-intro h1{font-size:13vw !important}}
 </style>
 <style>
 /* the heavy titles: a touch more room between letters, so neighbours never touch */
-html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.018em !important}
-.p-side .p-intro h1{letter-spacing:-.018em !important}
+html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
+.p-side .p-intro h1{letter-spacing:-.01em !important}
 </style>
 <style>
 .river.lf{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(360px,40vw,580px) !important}
@@ -501,7 +501,7 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.018em !important}
 .ph-d .ph-in{position:relative;width:100%}
 .ph-d .back{font:500 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#f2eedd;display:inline-flex;gap:8px}
 .ph-d .ph-grid{display:flex;align-items:center;gap:clamp(28px,4vw,72px);margin-top:clamp(24px,3.5vw,44px)}
-.ph-d h1{font:900 clamp(46px,7vw,112px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:0;max-width:9ch;color:#f2eedd}
+.ph-d h1{font:900 clamp(46px,7vw,112px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0;max-width:9ch;color:#f2eedd}
 .ph-d .role{font:400 clamp(18px,1.6vw,24px)/1.35 Inter,system-ui,sans-serif;margin:clamp(18px,2vw,28px) 0 0;color:#f2eedd}
 .ph-d .ph-photo{flex:none;width:clamp(190px,21vw,300px)}
 .ph-d .ph-photo img{width:100% !important;height:auto !important;max-width:none !important;aspect-ratio:1;object-fit:cover;display:block;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%}
@@ -909,7 +909,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .p-marq .row{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .p-marq .row.grabbing{cursor:grabbing}
 .p-marq .row{align-items:center}
-.p-marq .pill{flex:none;white-space:nowrap;margin-right:14px;padding:.72em 1.2em;border-radius:26px;font-weight:700;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.022em;line-height:1.1;box-shadow:none;transform-origin:50% 60%}
+.p-marq .pill{flex:none;white-space:nowrap;margin-right:14px;padding:.72em 1.2em;border-radius:26px;font-weight:700;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.01em;line-height:1.1;box-shadow:none;transform-origin:50% 60%}
 .p-marq .pill.it{font-style:italic}
 .p-marq .gdot{flex:none;width:clamp(11px,1vw,15px);height:clamp(11px,1vw,15px);margin:0 18px 0 4px;background:var(--gold);border-radius:52% 46% 50% 48%/50% 54% 46% 50%}
 .p-marq .gmark{flex:none;height:clamp(22px,2.3vw,32px);width:auto;margin:0 20px 0 0;pointer-events:none;-webkit-user-drag:none}
@@ -939,7 +939,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 /* now and then a word in another face: Cormorant Garamond (an elegant old-style serif, set bigger because it runs small) or Figtree (a friendly sans);
    each word gets its own weight from what that face offers (Cormorant 300-700, Figtree 300-900), sometimes in italic */
 .p-marq .pill.f-corm{font-family:'Cormorant Garamond',serif;font-weight:var(--fw) !important;letter-spacing:0;font-size:calc(clamp(17px,1.7vw,24px) * 1.28);line-height:1;padding:.5em 1em .54em}
-.p-marq .pill.f-fig{font-family:'Figtree',sans-serif;font-weight:var(--fw) !important;letter-spacing:-.015em}
+.p-marq .pill.f-fig{font-family:'Figtree',sans-serif;font-weight:var(--fw) !important;letter-spacing:-.01em}
 .p-marq .f-w300{--fw:300}.p-marq .f-w400{--fw:400}.p-marq .f-w500{--fw:500}.p-marq .f-w600{--fw:600}.p-marq .f-w700{--fw:700}.p-marq .f-w800{--fw:800}.p-marq .f-w900{--fw:900}
 .p-marq .pill.f-crete,.p-marq .pill.f-crete-it{font-family:'Crete Round',serif;font-weight:400 !important;letter-spacing:-.01em;font-size:calc(clamp(17px,1.7vw,24px) * 1.02)}   /* a soft slab serif, one weight */
 .p-marq .pill.f-crete{font-style:normal}
@@ -993,7 +993,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 @keyframes rvDip{0%{translate:0 0}30%{translate:0 4px;scale:1.03 .93}60%{translate:0 -2px;scale:.97 1.02}100%{translate:0 0;scale:1}}
 @keyframes rvTwirl{0%{rotate:0deg;scale:1}50%{rotate:-22deg;scale:1.03}75%{rotate:10deg}100%{rotate:0deg;scale:1}}
 @keyframes rvHop{0%{translate:0 0;rotate:0deg}25%{translate:0 -4px;rotate:-8deg}50%{translate:0 1px;rotate:6deg}70%{translate:0 -2px;rotate:-3deg}100%{translate:0 0;rotate:0deg}}
-.river .w{display:block;-webkit-font-smoothing:antialiased;padding:0 4%;font-size:var(--fs);font-weight:700;line-height:1.08;letter-spacing:-.02em}
+.river .w{display:block;-webkit-font-smoothing:antialiased;padding:0 4%;font-size:var(--fs);font-weight:700;line-height:1.08;letter-spacing:-.01em}
 .river .w.fun{font-weight:300;font-style:italic;letter-spacing:-.01em}
 .river .w span{display:block}
 .river-words{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1443,14 +1443,14 @@ html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html
 html body main section.mm.mm-top{padding-top:clamp(28px,3.5vw,48px) !important;padding-bottom:clamp(8px,1.5vw,20px) !important;margin-top:0 !important}
 html body main.person:has(> .mm-top){padding-top:0 !important}
 /* the name heavy like the other titles (spaced so no two letters touch); the title light */
-html body .ph-d h1{font-weight:900 !important;letter-spacing:-.012em !important;line-height:.92 !important}   /* the name in the same weight as the page's other titles */
+html body .ph-d h1{font-weight:900 !important;letter-spacing:-.01em !important;line-height:.92 !important}   /* the name in the same weight as the page's other titles */
 html body .ph-d .role{font-weight:300 !important}   /* the academic title in Inter Light */
 </style>
 <style>
 /* back to Inter Black for every title */
 html body h2.bz-h,html body h2.ev-h,html body h2.bz-h *,html body h2.ev-h *,html body .about-grid .ab-pill h3{font-family:Inter,system-ui,sans-serif !important;font-weight:900 !important;-webkit-text-stroke:0 !important}
-html body h2.bz-h,html body h2.ev-h{letter-spacing:-.015em !important}   /* the heaviest Inter needs a little air: no letters touch */
-html body .about-grid .ab-pill h3{letter-spacing:-.015em !important}
+html body h2.bz-h,html body h2.ev-h{letter-spacing:-.01em !important}   /* the heaviest Inter needs a little air: no letters touch */
+html body .about-grid .ab-pill h3{letter-spacing:-.01em !important}
 html body h2.bz-h .tilt-sub{font-weight:200 !important;letter-spacing:-.01em !important}
 
 html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
@@ -1464,7 +1464,7 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 </style>
 <script src="../assets/mlcut.js?v=22" defer></script>
 <script src="../assets/mlrule.js?v=6" defer></script>
-<script src="../assets/mlstrip.js?v=9" defer></script>
+<script src="../assets/mlstrip.js?v=10" defer></script>
 <script>
 /* rv-b organic dot: the side-to-side arrows are hand-drawn brand dots, not cut paper */
 (() => { const bs = document.querySelectorAll('.rv-b'); bs.forEach((b, j) => { b.style.clipPath = ''; let n = j * 977 + 41; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, q = [R() * 6.3, R() * 6.3, R() * 6.3], pts = [];
