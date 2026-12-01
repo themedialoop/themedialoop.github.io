@@ -50,7 +50,7 @@
     return best && best[2] > 64 * s / .46 ? { x: best[0], y: best[1], w: best[2], c, sn } : null; };
   const logoD = (L, D) => { const k = L.w / LW; return D.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (_, a, b) => { const X = (a - LW / 2) * k, Y = (b - LH / 2) * k; return (L.x + X * L.c - Y * L.sn).toFixed(1) + ',' + (L.y + X * L.sn + Y * L.c).toFixed(1); }); };
   window.mlField = (band, opt = {}) => {
-    let LD = null; if (opt.logo) logoP().then(d => { LD = d; lw = 0; fit(); }).catch(() => {});
+    let LD = null; if (opt.logo) logoP().then(d => { LD = d; lw = 0; if (fbuilt) fit(); }).catch(() => {});
     const col = opt.color || '#e7aa4d', spots = opt.spots || ['#d8708e', '#9b6aa6', '#e0773a'], share = opt.share ?? .24;
     if (opt.bg) band.style.background = opt.bg;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level && !opt.whole ? 'hidden' : 'visible');
@@ -108,6 +108,8 @@
     if (opt.drift && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let rq = 0; const dr = () => { rq = 0; const r = band.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2) * opt.drift; svg.style.transform = `translate3d(0,${c.toFixed(2)}px,0)`; };
       addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(dr); }, { passive: true }); dr(); }   /* the paper drifts with the scroll, a touch slower than the page: barely there */
     const fit0 = fit; fit = () => { const before = svg.firstChild; fit0(); if (opt.settle && svg.firstChild !== before && window.mlPop) mlPop(svg, opt.popSlow || 0); };   /* each piece pops in as you scroll to it */
-    fit(); new ResizeObserver(fit).observe(band); return { fit };
+    let fbuilt = false; const go = () => { if (fbuilt) return; fbuilt = true; fit(); new ResizeObserver(() => fit()).observe(band); };   /* drawn only as it nears the screen */
+    if (band.getBoundingClientRect().top < innerHeight * 2.2) go(); else { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '160% 0px' }); io.observe(band); }
+    return { fit: () => fit() };
   };
 })();

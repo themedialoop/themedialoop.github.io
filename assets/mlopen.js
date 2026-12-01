@@ -200,14 +200,16 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
   /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
   const Z = 2, r0 = M ? 34 : 44, [ox, oy] = LC(), items = [], GAP = 1.47;   /* a little more air: about 15% fewer things in flight */
-  const near = (x, y, b) => { for (const it of items) for (const k of [-1, 0, 1]) { const f = Z ** k, dx = x - it.x * f, dy = y - it.y * f; if (Math.hypot(dx, dy) < (b + it.b * f) * GAP) return true; } return false; };
+  const NG = new Map(), NC = 36, nk = (i, j) => i * 4096 + j;   /* a grid of every piece and its copies one ring in and out, so the spacing check stays quick */
+  const near = (x, y, b) => { const gi = Math.floor(x / NC), gj = Math.floor(y / NC); for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const L = NG.get(nk(gi + a, gj + c)); if (L) for (let i = 0; i < L.length; i += 3) { const dx = x - L[i], dy = y - L[i + 1], m = (b + L[i + 2]) * GAP; if (dx * dx + dy * dy < m * m) return true; } } return false; };
+  const addNear = it => { for (const k of [-1, 0, 1]) { const f = Z ** k, px = it.x * f, py = it.y * f, q = nk(Math.floor(px / NC), Math.floor(py / NC)); (NG.get(q) || NG.set(q, []).get(q)).push(px, py, it.b * f); } };
   /* by count: half dots (solid and open), a quarter hexagon rooms with the i-dot, a quarter the rest (octagons, coloured rooms) */
   const SZ = { hex: [.06, .085], oct: [.058, .078], plan: [.045, .062], ring: [.026, .05], dot: [.01, .04] }, cnt = { dots: 0, hex: 0, other: 0 }, tgt = { dots: .34, hex: .33, other: .33 };   /* aimed past 50/25/25, since the big shapes find room less often */
   for (let n = 0; n < 30000; n++) { const tot = cnt.dots + cnt.hex + cnt.other + 1e-9, wts = Object.keys(tgt).map(k => [k, Math.max(.03, tgt[k] - cnt[k] / tot)]), sw = wts.reduce((a, [, w]) => a + w, 0); let u = R() * sw, grp = 'dots'; for (const [k, w] of wts) { if ((u -= w) < 0) { grp = k; break; } }   /* shares by area covered, chosen at random toward whichever is behind */
     const kind = grp === 'dots' ? (R() < .45 ? 'ring' : 'dot') : grp === 'hex' ? 'hex' : (R() < .5 ? 'oct' : 'plan'), [s0, s1] = SZ[kind];
     const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
     if (near(x, y, b)) continue; cnt[grp] += b * b; const t = kind === 'oct' ? (() => { const u = R(); return pick(u < .62 && T.octO.length ? T.octO : u < .85 && T.sqO.length ? T.sqO : T.oct.length ? T.oct : T.octO); })() : pick(T[kind]);
-    items.push({ x, y, b, t, kind, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] });   /* every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
+    addNear({ x, y, b }); items.push({ x, y, b, t, kind, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] });   /* every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
   for (const it of items) { const an = Math.atan2(it.y, it.x); if (an > Math.PI * .28 && an < Math.PI * .72 && (it.kind === 'hex' || it.kind === 'plan') && R() < .45 && T.octO.length) { it.kind = 'oct'; it.t = pick(R() < .8 ? T.octO : T.sqO.length ? T.sqO : T.octO); it.rot = R() * TAU; it.col = BG(); } }   /* the shapes heading down under the card: more octagons with the circle */
   /* the logo's clear space; shapes fade in as they come out from behind it */
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
@@ -246,6 +248,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   SHAPES = T; if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=36')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=78')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=37')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=80')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };

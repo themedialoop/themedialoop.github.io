@@ -16,7 +16,8 @@ const iDotAt = an => { const c = Math.cos(an), sn = Math.sin(an), m = Math.max(.
 /* pop in: as you scroll, each piece pops into place when it comes up the screen: from nothing to a little too big, then a small spring back */
 window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field that should arrive more gently */
   if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const items = [...svg.querySelectorAll('path')].filter(p => !p.closest('clipPath,mask')).map(p => { const b = p.getBBox(); p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center'; p.style.opacity = '0'; return { p, y: b.y + b.height / 2, done: false }; });
+  const items = [...svg.querySelectorAll('path')].filter(p => !p.closest('clipPath,mask')).map(p => { const b = p.getBBox(); return { p, y: b.y + b.height / 2, done: false }; });   /* measure everything first, then style: no measuring between changes */
+  for (const it of items) { it.p.style.transformBox = 'fill-box'; it.p.style.transformOrigin = 'center'; it.p.style.opacity = '0'; }
   let raf = 0, live = true; const KF = [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .55 }, { transform: 'scale(.95)', offset: .78 }, { transform: 'scale(1)', opacity: 1 }];
   const check = () => { raf = 0; if (!live || !svg.isConnected) { live = false; return; } const rr = svg.parentNode.getBoundingClientRect(), top = svg.getBoundingClientRect().top, lim = innerHeight * .92; if (rr.top > innerHeight * .8 || rr.bottom < 0) return; let left = 0, n = 0;   /* once the reader is into the section, the whole pattern pops in together */
     const vis = items.map(it => top + it.y).filter(v => v > 0 && v < innerHeight), mid = vis.length ? vis.reduce((a, b) => a + b, 0) / vis.length : innerHeight / 2;
@@ -102,7 +103,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, RCH + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
-          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.31 / (rD * .92), N = rot.length;
+          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.05 / (rD * .92), N = rot.length;
           const ix = f => rot.reduce((b, p, k) => f(p) > f(rot[b]) ? k : b, 0), cR = ix(p => p[0]), cD = ix(p => p[1]), cL = ix(p => -p[0]), cU = ix(p => -p[1]);   /* where the ring kisses each side */
           const arc = (a, b, step) => { const o = []; for (let k = a; ; k = (k + step + N) % N) { o.push(rot[k]); if (k === b) break; } return o; };
           const keep = (p, c, s0) => { let q = p; for (let k = 0; k < c.length; k++) { const A = c[k], B = c[(k + 1) % c.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; if (nx * (A[0] - x) + ny * (A[1] - y) < 0) { nx = -nx; ny = -ny; } q = clip(q, nx, ny, nx * A[0] + ny * A[1]); if (q.length < 3) return q; } return q; };
@@ -122,14 +123,14 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
             const nf = Math.PI / 4 + Math.PI / 12 + Math.floor(R() * 4) * Math.PI / 2, reachK = Math.max(...[0, 1, 2, 3].map(q => Math.max(...[0, 1, 2, 3, 4, 5].map(k => Math.cos(nf + k * Math.PI / 3 - Math.PI / 4 - q * Math.PI / 2))))), ro = (ap + line * .3) / reachK, ox = x, oy = y, oc = []; for (let k = 0; k < 6; k++) { const a = nf + k * Math.PI / 3; oc.push([ox + Math.cos(a) * ro, oy + Math.sin(a) * ro]); }   /* a hexagon turned 15 degrees, so no side lies along the square's: it touches only with its points */
             const ri = Math.max(0, 1 - line * 1.05 / (ro * Math.cos(Math.PI / 6))), ic = oc.map(([u, v]) => [ox + (u - ox) * ri, oy + (v - oy) * ri]);   /* the pentagon stays, cut free by one cream line */
             const cid = 'mlq' + (++NEST) + Math.random().toString(36).slice(2, 6), m = ap * 2.4, mr = `x="${(x - m).toFixed(1)}" y="${(y - m).toFixed(1)}" width="${(m * 2).toFixed(1)}" height="${(m * 2).toFixed(1)}"`, P = q => 'M' + q.map(([u, v]) => u.toFixed(1) + ' ' + v.toFixed(1)).join('L') + 'Z';
-            paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${P(oc)}"/></mask><path mask="url(#${cid})" d="${scissor(sp, R, .045, line * .23)}"/>` + (ri > .3 ? `<path d="${P(ic)}"/>` : ''); np += 2; } }   /* cut with a mask, so where the line runs off the square's edge nothing is left behind */
+            paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${scissor(oc, R, .05, line * .3)}"/></mask><path mask="url(#${cid})" d="${scissor(sp, R, .045, line * .23)}"/>` + (ri > .3 ? `<path d="${scissor(ic, R, .05, line * .3)}"/>` : ''); np += 2; } }   /* cut with a mask, so where the line runs off the square's edge nothing is left behind */
         else if (oSq) {
           const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
           if (sp.length >= 3 && area(sp) > line * line * 12) {
             const tr = R() * Math.PI * 2, ct = Math.cos(tr), st = Math.sin(tr), u0 = iDotAt(Math.PI / 4 + Math.floor(R() * 4) * Math.PI / 2);   /* the logo's i-dot, its long axis square to the square's sides */
             const scs = []; for (let k = 0; k < sp.length; k++) { const A = sp[k], B = sp[(k + 1) % sp.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; const L = Math.hypot(nx, ny); nx /= L; ny /= L; let d = nx * (A[0] - x) + ny * (A[1] - y); if (d < 0) { nx = -nx; ny = -ny; d = -d; } const rc = Math.max(...u0.map(([u, v]) => nx * u + ny * v)); scs.push([(d + line * .25) / rc, (d + line * .7) / rc]); }
             scs.sort((a, b) => a[0] - b[0]); const sc0 = Math.min(scs[1][0], scs[0][1]);   /* big enough to kiss at least two sides, never so big the dot runs into the cut */
-            const hole = u0.map(([u, v]) => [u * sc0, v * sc0]), w = 1 - line * 1.31 / sc0, inn = hole.map(([u, v]) => [u * w, v * w]), P = q => 'M' + q.map(([u, v]) => (x + u).toFixed(1) + ' ' + (y + v).toFixed(1)).join('L') + 'Z';
+            const hole = u0.map(([u, v]) => [u * sc0, v * sc0]), w = 1 - line * 1.05 / sc0, inn = hole.map(([u, v]) => [u * w, v * w]), P = q => 'M' + q.map(([u, v]) => (x + u).toFixed(1) + ' ' + (y + v).toFixed(1)).join('L') + 'Z';
             const inH = (px, py) => { let c = false; for (let k = 0, q = hole.length - 1; k < hole.length; q = k++) { const [ui, vi] = hole[k], [uj, vj] = hole[q]; if ((vi > py - y) !== (vj > py - y) && px - x < (uj - ui) * (py - y - vi) / (vj - vi) + ui) c = !c; } return c; };
             let nub = '';   /* a point of the square the o leaves only a sliver of is cut away, so no flecks */
             for (let k = 0; k < sp.length; k++) { const [vx, vy] = sp[k], P0 = sp[(k + sp.length - 1) % sp.length], P1 = sp[(k + 1) % sp.length], a0 = Math.atan2(P0[1] - vy, P0[0] - vx), a1 = Math.atan2(P1[1] - vy, P1[0] - vx); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
@@ -198,7 +199,9 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       lastY = scrollY;
     };
     let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
-    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; let et = 0; new ResizeObserver(() => { band._edge && band._edge(); clearTimeout(rt);   /* (the edge is redone once the band has finished growing or shrinking: no flicker on the way) */ rt = setTimeout(build, 140); }).observe(band); build();
-    return { build, update };
+    addEventListener('scroll', onScroll, { passive: true }); let rt = 0; let et = 0; let built = false; new ResizeObserver(() => { if (!built) return; band._edge && band._edge(); clearTimeout(rt);   /* (the edge is redone once the band has finished growing or shrinking: no flicker on the way) */ rt = setTimeout(build, 140); }).observe(band);
+    const first = () => { if (built) return; built = true; build(); };   /* built only as it nears the screen, so the page opens quickly */
+    if (band.getBoundingClientRect().top < innerHeight * 2.2) first(); else { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); first(); } }, { rootMargin: '160% 0px' }); io.observe(band); }
+    return { build: () => { built = true; build(); }, update };
   };
 })();

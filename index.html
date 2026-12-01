@@ -169,7 +169,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Crete+Round:ital@0;1&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
 <style>
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
@@ -797,9 +797,9 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=4"></script>
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=78"></script>
-<script src="assets/mlfield.js?v=36"></script>
-<script src="assets/mlcut.js?v=19" defer></script>
+<script src="assets/mlhoney.js?v=80"></script>
+<script src="assets/mlfield.js?v=37"></script>
+<script src="assets/mlcut.js?v=20" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=7" defer></script>
 <style>
@@ -1007,7 +1007,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
       if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : COL(), rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
       items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
-  build(); new ResizeObserver(build).observe(box);
+  { let on = false; const io = new IntersectionObserver(e => { if (on || !e.some(x => x.isIntersecting)) return; on = true; io.disconnect(); build(); new ResizeObserver(build).observe(box); }, { rootMargin: '150% 0px' }); io.observe(sec); }   /* laid out only as the foot of the page draws near */
   const room = (x, y) => { if (!CARD || CQ <= 0) return 1e9; const dx = Math.max(CARD.x0 - x, 0, x - CARD.x1), dy = Math.max(CARD.y0 - y, 0, y - CARD.y1); return Math.hypot(dx, dy) - 14 + (1 - CQ) * 260; };   /* as the cards come up, the space round them clears */
   /* grab and turn it */
   const SP = { a: 0, v: 0, held: false, last: 0 }, ang = e => { const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - H / 2, e.clientX - r.left - W / 2); };
@@ -4809,7 +4809,7 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=1"></script>
-<script src="assets/mlopen.js?v=28"></script>
+<script src="assets/mlopen.js?v=30"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;

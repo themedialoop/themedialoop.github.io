@@ -51,7 +51,7 @@
   };
   const ro = new ResizeObserver(es => es.forEach(e => cutOne(e.target)));
   const watched = new WeakSet();
-  const scan = () => { for (const el of document.querySelectorAll(SEL)) { if (watched.has(el)) continue; watched.add(el); ro.observe(el); cutOne(el); } };
+  const scan = () => { for (const el of document.querySelectorAll(SEL)) { if (watched.has(el)) continue; watched.add(el); ro.observe(el); } };   /* the observer hands back every new piece in one batch, so the page is not measured piece by piece */
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.body, { childList: true, subtree: true });
   scan(); addEventListener('load', scan);
 })();
