@@ -995,7 +995,7 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
 <footer class="wrap" id="contact" data-net="0.14 0.42 0.33" data-net-m="0.12 0.4 0.36">
   <h2 class="bz-h sec-h ct-h"><span class="bz-a">Join</span> <span class="bz-b">Our Orbit</span></h2>
   <p class="contact">There is something rather magical about finding another person who thinks like you.</p>
-  <p class="contact ct-pz"><mark class="pz">Please take a moment to connect.</mark></p>
+  <p class="contact ct-pz"><mark class="pz">Please take</mark><br><mark class="pz">a moment to connect.</mark></p>
   <div class="mail-row">
   <a class="mail" href="contact.html"><span class="glink">You can send us a note here.</span></a>
   <!-- contact page link hidden while the page is being reworked: <a class="mail" href="contact.html"><span class="glink">Or drop us a note</span></a> -->
@@ -3511,7 +3511,7 @@ html body .about-grid .ab-pill[open] > p:not(#_):not(#_){font-weight:225 !import
 html body .about-grid .ab-pill > p b{font-weight:750}
 #statement mark.pz{font-size:1.45em;line-height:1.22;letter-spacing:-.025em;background:linear-gradient(#d8708e,#d8708e) 0 55%/100% .92em no-repeat;color:#f2eedd;font-weight:700;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the pizzazz line: bold, cream on a pink highlight */
 #contact p.ct-pz{margin-top:.5em}
-#contact p.ct-pz mark.pz{font-size:1.45em;line-height:1.5;letter-spacing:-.025em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
+#contact p.ct-pz mark.pz{white-space:nowrap;font-size:min(1.45em,8.4vw);line-height:1.5;letter-spacing:-.025em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
 #statement mark.pz{line-height:1.5}
 html body .about-grid .ab-pill > p .ab-br{display:block;height:.8em}   /* a paragraph break inside the sheet */
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_):not(#_){font-size:clamp(20px,2.05vw,30px) !important;line-height:1.38 !important}   /* larger words */   /* keywords in bold */
@@ -4401,5 +4401,6 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 </style>
 <script src="assets/mlnoflash.js?v=3"></script>
 
+<script src="assets/mlhover.js?v=1"></script>
 </body>
 </html>
