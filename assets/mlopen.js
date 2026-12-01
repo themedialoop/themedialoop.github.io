@@ -120,7 +120,7 @@ async function landing() {
   arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/tri-r.svg) center/contain no-repeat;mask:url(assets/tri-r.svg) center/contain no-repeat;rotate:-90deg"></i>`;   /* the same arrow as the resource row's buttons, pointing up */ pg.append(arrow);
   /* the logo, then the tag line, then the dot drift in on a soft breeze, one after another, quickly */
   if (!still) [[wm, 0], [tag, 170], [fly, 360], [arrow, 360]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
-    { duration: 850, delay: d + 60, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
+    { duration: 500, delay: d + 60, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
