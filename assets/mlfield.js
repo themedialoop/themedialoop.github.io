@@ -84,6 +84,7 @@
           let d = d0; if (ring) { const cx = sp.reduce((a, q) => a + q[0], 0) / sp.length, cy = sp.reduce((a, q) => a + q[1], 0) / sp.length, k = .48 + rnd(i + 71) * .1, ox = (rnd(i + 91) - .5) * Math.sqrt(A) * .08, oy = (rnd(i + 97) - .5) * Math.sqrt(A) * .08;
             const rr = Math.sqrt(A / Math.PI) * k * 1.35, tr = (rnd(i + 11) - .5) * .5, ct = Math.cos(tr), st = Math.sin(tr), hole = IDOT.map(([x, y]) => (cx + ox + (x * ct - y * st) * rr).toFixed(1) + ' ' + (cy + oy + (x * st + y * ct) * rr).toFixed(1));   /* the hole is the dot of medialoop's i, a touch turned */
             d += 'M' + hole.join('L') + 'Z'; }
+          if (opt.only === 'ring' && !ring) return;   /* (only the round rooms with medialoop's i-dot cut out of them) */
           let c = rnd(i) < share ? spots[Math.floor(rnd(i + 7919) * spots.length)] : col; if (opt.rare && rnd(i + 6007) < opt.rare.p) c = opt.rare.c;   /* now and then, very rarely, a red piece */
           if (LD && !ring && rnd(i + 5003) < opt.logo) { const L = fitLogo(sp, i, s); if (L) { fills += `<path fill-rule="evenodd" fill="${c}" d="${d0} ${logoD(L, LD)}"/>`; return; } }   /* now and then the medialoop wordmark is cut out of a piece */
           fills += opt.cut ? `<path fill-rule="evenodd" fill="${c}" stroke="${c}" stroke-width="${(sw * .75).toFixed(1)}" stroke-linejoin="miter" stroke-miterlimit="3" d="${d}"/>` : `<path fill-rule="evenodd" fill="${c}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" d="${d}"/>`; return; }   /* cut-paper pieces: solid, mostly one colour */

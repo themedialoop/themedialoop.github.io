@@ -511,18 +511,72 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
     <h1 class="r-h al-h" id="r-h">Alumni&nbsp;&amp;&nbsp;Peers</h1>
     <p class="r-sub">A few of the delightful people we have met along the way. We treasure their contributions to the moon.</p>
   </header>
+  <div class="al-river"><div class="al-band" aria-hidden="true"></div>
   <div class="al-grid">
     <figure class="al al-ph al-blue"><img src="assets/people/breigha-adeyemo.jpg" alt="Breigha Adeyemo" loading="lazy"><figcaption><b>Breigha Adeyemo</b><span>PhD alumna</span></figcaption></figure>
     <figure class="al al-ph al-gold"><img src="assets/people/manda-coupe.jpg" alt="Manda Coupe" loading="lazy"><figcaption><b>Manda Coupe</b><span>MA alumna</span></figcaption></figure>
     <figure class="al al-ph al-deep"><img src="assets/people/cait-lackey.jpg" alt="Cait Lackey" loading="lazy"><figcaption><b>Cait Lackey</b><span>PhD candidate</span></figcaption></figure>
     <figure class="al al-ph al-blue"><img src="assets/people/hossein-fathollahian.jpg" alt="Hossein Fathollahian" loading="lazy"><figcaption><b>Hossein Fathollahian</b><span>PhD student, Computer Science</span></figcaption></figure>
     <figure class="al al-ph al-lav"><img src="assets/people/yueyang-yao.jpg" alt="Yueyang Yao" loading="lazy"><figcaption><b>Yueyang Yao</b><span>PhD candidate</span></figcaption></figure>
-  </div>
-  <footer class="p-foot">
-    <svg class="foot-mark" viewBox="0 0 4278 1185" role="img" aria-label="medialoop"><use href="#wm"/></svg>
-    <span>© <span id="yr">2026</span> medialoop</span>
-  </footer>
+  </div></div>
+  <nav class="way-on" aria-label="Where to next">
+    <ul class="orb-row">
+      <li><a class="mm-c mm-blue" href="index.html"><span class="mm-t">Home</span><span class="mm-a" aria-hidden="true"></span></a></li>
+      <li><a class="mm-c mm-gold" href="index.html#people"><span class="mm-t">People</span><span class="mm-a" aria-hidden="true"></span></a></li>
+      <li><a class="mm-c mm-orange" href="contact.html"><span class="mm-t">Contact</span><span class="mm-a" aria-hidden="true"></span></a></li>
+      <li><a class="mm-c mm-blue" href="research.html"><span class="mm-t">Research</span><span class="mm-a" aria-hidden="true"></span></a></li>
+    </ul>
+  </nav>
 </main>
+<style>
+/* the alumni and peers float over a river of floor-plan rooms, each with medialoop's i-dot cut out, in every colour of the site, drifting left to right */
+.al-river{position:relative;margin-top:clamp(40px,6vw,80px);padding:clamp(56px,7vw,110px) 0}
+.al-band{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;overflow:hidden;z-index:0}
+html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
+/* the way on: the same Home, People, Contact and Research cards as at the foot of the home page */
+.way-on{margin:clamp(60px,8vw,120px) 0 clamp(50px,7vw,100px)}
+.way-on .orb-row{list-style:none;margin:0 auto;padding:0;width:min(880px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+@media (max-width:700px){.way-on .orb-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.way-on li{animation:orbBob 7s ease-in-out infinite alternate}.way-on li:nth-child(2){animation-delay:-2s;animation-duration:8s}.way-on li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.way-on li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
+@keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}
+.way-on .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.way-on .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.way-on .mm-orange{--bg:#e0773a;--fg:#f2eedd}
+.way-on li:nth-child(odd) .mm-c{--tilt:-3deg}.way-on li:nth-child(even) .mm-c{--tilt:2.5deg}
+.way-on .mm-c:hover,.way-on .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}
+.way-on .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
+.way-on .mm-t{font:700 clamp(20px,1.9vw,28px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.way-on .mm-a{position:absolute;right:clamp(12px,1.3vw,18px);bottom:clamp(10px,1.1vw,16px);width:26px;height:26px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;transition:transform .35s}
+.way-on .mm-c:hover .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.way-on li{animation:none}.way-on .mm-c{transition:none}.way-on .mm-c:hover{transform:none}}
+</style>
+<script src="assets/mlclock.js?v=1"></script>
+<script src="assets/mlidot.js?v=3"></script>
+<script>
+/* the river: a honeycomb of hexagon rooms, each cut by hand with medialoop's i-dot taken out of it, in every colour of the site.
+   It drifts left to right on the site's clock (faster while you scroll); grab it to pull it either way */
+(() => { const band = document.querySelector('.al-band'); if (!band) return; const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
+  const ID = window.mlIDotPath || '';   /* the logo's own i-dot (assets/mlidot.js) */
+  const IDP = [...ID.matchAll(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g)].map(m => [+m[1], +m[2]]);
+  let svg = null, TW = 0, built = 0, drag = 0, dv = 0, held = null;
+  const build = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || Math.abs(W - built) < 2) return; built = W;
+    const R = W < 700 ? 30 : 44, gap = W < 700 ? 6 : 8, dx = Math.sqrt(3) * (R + gap / 2), dy = 1.5 * (R + gap / 2), cols = Math.ceil(W / dx) + 2; TW = cols * dx;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, J = a => (rnd() * 2 - 1) * a;
+    let out = ''; for (let j = 0; ; j++) { const y = R + 6 + j * dy; if (y + R > H - 4) break;
+      for (let i = 0; i < cols; i++) { const x = i * dx + (j & 1 ? dx / 2 : 0); if (rnd() < .22) continue;   /* a few rooms left out, so the river breathes */
+        const c = COLS[Math.floor(rnd() * COLS.length)], pts = [...Array(6)].map((_, k) => { const a = Math.PI / 6 + k * Math.PI / 3; return [x + Math.cos(a) * R + J(R * .05), y + Math.sin(a) * R + J(R * .05)]; });
+        let d = 'M' + pts[0].map(v => v.toFixed(1)).join(' '); for (let k = 0; k < 6; k++) { const a = pts[k], b = pts[(k + 1) % 6], L = Math.hypot(b[0] - a[0], b[1] - a[1]), o = J(.04) * L; d += 'Q' + ((a[0] + b[0]) / 2 - (b[1] - a[1]) / L * o).toFixed(1) + ' ' + ((a[1] + b[1]) / 2 + (b[0] - a[0]) / L * o).toFixed(1) + ' ' + b.map(v => v.toFixed(1)).join(' '); }   /* each side cut a touch bowed */
+        const tr = rnd() * 6.283, ct = Math.cos(tr), st = Math.sin(tr), hr = R * .4;
+        d += 'ZM' + IDP.map(([u, v]) => (x + (u * ct - v * st) * hr).toFixed(1) + ' ' + (y + (u * st + v * ct) * hr).toFixed(1)).join('L') + 'Z';   /* the logo's i-dot, cut out, each turned its own way */
+        out += `<path fill="${c}" fill-rule="evenodd" d="${d}"/>`; } }
+    band.innerHTML = `<svg xmlns="${NS}" style="position:absolute;left:0;top:0;height:100%;width:${TW * 2}px;max-width:none;overflow:visible;will-change:transform" viewBox="0 0 ${TW * 2} ${H}"><g>${out}</g><g transform="translate(${TW} 0)">${out}</g></svg>`; svg = band.firstChild; };
+  build(); new ResizeObserver(build).observe(band);
+  band.style.touchAction = 'pan-y'; band.style.cursor = 'grab'; band.style.zIndex = 0;
+  band.addEventListener('pointerdown', e => { if (e.button) return; held = { x: e.clientX }; dv = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
+  band.addEventListener('pointermove', e => { if (!held) return; const d = e.clientX - held.x; held.x = e.clientX; drag += d; dv = d; });
+  const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
+  const tick = () => { if (svg && TW) { if (!held) { drag += dv; dv *= .94; } const t = still ? 0 : (window.mlTime ? mlTime() : performance.now() / 1000), x = (((t * 14 + drag) % TW) + TW) % TW - TW; svg.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; } requestAnimationFrame(tick); }; tick(); })();
+</script>
 <script src="assets/net-holes.js"></script>
 <script>
 (() => {
