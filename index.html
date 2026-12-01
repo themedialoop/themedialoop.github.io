@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=43" as="script">
+<link rel="preload" href="assets/mlopen.js?v=44" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -863,7 +863,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=43"></script>
+<script src="assets/mlopen.js?v=44"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -3511,7 +3511,7 @@ html body .about-grid .ab-pill[open] > p:not(#_):not(#_){font-weight:225 !import
 html body .about-grid .ab-pill > p b{font-weight:750}
 #statement mark.pz{font-size:1.45em;line-height:1.22;letter-spacing:-.025em;background:linear-gradient(#d8708e,#d8708e) 0 55%/100% .92em no-repeat;color:#f2eedd;font-weight:700;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the pizzazz line: bold, cream on a pink highlight */
 #contact p.ct-pz{margin-top:.5em}
-#contact p.ct-pz mark.pz{white-space:nowrap;font-size:min(1.45em,8.4vw);line-height:1.5;letter-spacing:-.025em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
+#contact p.ct-pz mark.pz{white-space:nowrap;font-size:min(1.45em,7.4vw);line-height:1.5;letter-spacing:-.025em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
 #statement mark.pz{line-height:1.5}
 html body .about-grid .ab-pill > p .ab-br{display:block;height:.8em}   /* a paragraph break inside the sheet */
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_):not(#_){font-size:clamp(20px,2.05vw,30px) !important;line-height:1.38 !important}   /* larger words */   /* keywords in bold */
