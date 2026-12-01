@@ -974,6 +974,19 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
       path.setAttribute('d', shape(k, 0, 0, w, h)); edge.setAttribute('d', shape(k2, -T, -T, w + 2 * T, h + 2 * T)); };
     new ResizeObserver(cut).observe(p); cut(); }); })();
 </script>
+<style>
+/* publications on the home page: the year stands on its side, bold, as tall as its coloured strip */
+@media (min-width:901px){   /* desktop only */
+html body .pubs a:not(#_){grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+html body .pubs .yr:not(#_){grid-column:auto;writing-mode:vertical-rl;rotate:180deg;font-weight:200;line-height:.86;letter-spacing:-.01em;font-size:var(--yr,40px);align-self:center;white-space:nowrap;opacity:.95}}
+</style>
+<script>
+(() => { const L = document.querySelector('.pubs'); if (!L) return;
+  const fit = () => innerWidth > 900 && L.querySelectorAll('a').forEach(a => { const y = a.querySelector('.yr'), t = a.querySelector('.ttl'); if (!y || !t) return;
+    const cs = getComputedStyle(a), pt = parseFloat(cs.paddingTop) * .55, pb = parseFloat(cs.paddingBottom) * .55, h = t.offsetHeight + pt + pb; y.style.marginTop = -pt + 'px'; y.style.marginBottom = -pb + 'px';   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
+    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1; y.style.setProperty('--yr', Math.max(18, 100 * h / len).toFixed(1) + 'px'); });
+  fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); })();
+</script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->
 
 
@@ -4282,7 +4295,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
   html body #resources .res:not(#_) > :last-child{align-self:end}
   html body #resources .res:not(#_) > .r-desc{font-size:clamp(12.5px,min(1.1vw,1.95vh),17px) !important;line-height:1.5;max-width:none !important}
   html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
-  html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none}
+  html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none;pointer-events:none}
 }
 </style>
 <style>
@@ -4336,8 +4349,9 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
   const intro = document.querySelector('#resources .res-intro'), pad = () => { if (getComputedStyle(row).display !== 'flex') { row.style.paddingInline = ''; row.style.scrollPaddingInline = ''; return; } const x = Math.max(24, Math.round(intro.getBoundingClientRect().left)) + 'px'; row.style.paddingInline = x; row.style.scrollPaddingInline = x; };   /* the first card lines up with the words above it */
   pad(); addEventListener('resize', pad);
   l.addEventListener('click', () => row.scrollBy({ left: -step(), behavior: 'smooth' })); r.addEventListener('click', () => row.scrollBy({ left: step(), behavior: 'smooth' }));
-  const ends = () => { l.disabled = row.scrollLeft < 4; r.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4; };
-  row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+  const ends = () => { const cs = row.querySelectorAll('.res'), rr = row.getBoundingClientRect(), st = getComputedStyle(row); if (!cs.length) return;   /* an arrow only works when there are cards that way */
+    l.disabled = cs[0].getBoundingClientRect().left >= rr.left + parseFloat(st.paddingLeft) - 12 || row.scrollLeft < 12; r.disabled = cs[cs.length - 1].getBoundingClientRect().right <= rr.right - parseFloat(st.paddingRight) + 12 || row.scrollLeft > row.scrollWidth - row.clientWidth - 12; };
+  row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends(); addEventListener('load', ends); setTimeout(ends, 800);
   let held = null, moved = 0;
   row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || getComputedStyle(row).display !== 'flex') return; held = { x: e.clientX, s: row.scrollLeft }; moved = 0; });
   addEventListener('pointermove', e => { if (!held) return; const dx = e.clientX - held.x; if (Math.abs(dx) > 4 && !row.classList.contains('drag')) row.classList.add('drag'); moved = Math.abs(dx); row.scrollLeft = held.s - dx; });
