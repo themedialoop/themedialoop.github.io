@@ -197,7 +197,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         const tp = tpl(D, 'evenodd', b.x + b.width / 2, b.y + b.height / 2, b.width / 2); if (masked) { const cl = gr.cloneNode(true); cl.removeAttribute('style'); cl.querySelectorAll('[style]').forEach(e => e.removeAttribute('style')); tp.svg = cl.innerHTML; tp.bb = b; }
         (masked ? (big ? T.octO : T.sqO) : T.oct).push(tp); });   /* the octagons with the o keep their exact markup, mask and all, so they are drawn just as on the page below */ d.remove(); res(); }, 500); });
   /* colours: mostly blue, then gold, a sprinkle of the rest; the plan's rooms keep their colours */
-  const BG = () => { const u = R(); return u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
+  const BG = () => { const u = R(); return u < .025 ? '#c93f35' : u < .68 ? C.blue : u < .9 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); }   /* (a few splashes of red) */, PLAN = () => pick([C.pink, C.orange, C.teal, C.purple, C.gold, C.blue]);
   /* one ring of the field, from radius r0 to r0·Z; every item is a circle of radius b = σ·ρ·r0 for spacing */
   const Z = 2, r0 = M ? 34 : 44, [ox, oy] = LC(), items = [], GAP = 1.47;   /* a little more air: about 15% fewer things in flight */
   const NG = new Map(), NC = 36, nk = (i, j) => i * 4096 + j;   /* a grid of every piece and its copies one ring in and out, so the spacing check stays quick */
