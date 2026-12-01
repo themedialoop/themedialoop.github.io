@@ -102,7 +102,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           for (const [nx, ny] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const [inn, out] = split(inner, nx, ny, nx * x + ny * y + Math.min(dO, RCH + line * .1), line); if (out) pcs.push(out); inner = inn; }   /* the square drawn in until its edges kiss the ring, overlapping it a little so the hand-cut wobble never leaves colour between them */
           const sc = p => scissor(p, R, .052, line * .27);   /* cut a touch more freely, like Matisse */
           for (const p of pcs) if (p.length >= 3 && area(p) > line * line * 6) {   /* any sliver too small to read as a piece is left out, so no stray flecks */ paths += `<path d="${sc(p)}"/>`; np++; }
-          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.05 / (rD * .92), N = rot.length;
+          const dotP = r => 'M' + rot.map(([u, v]) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1)).join('L') + 'Z', w = 1 - line * 1.6 / (rD * .92), N = rot.length;
           const ix = f => rot.reduce((b, p, k) => f(p) > f(rot[b]) ? k : b, 0), cR = ix(p => p[0]), cD = ix(p => p[1]), cL = ix(p => -p[0]), cU = ix(p => -p[1]);   /* where the ring kisses each side */
           const arc = (a, b, step) => { const o = []; for (let k = a; ; k = (k + step + N) % N) { o.push(rot[k]); if (k === b) break; } return o; };
           const keep = (p, c, s0) => { let q = p; for (let k = 0; k < c.length; k++) { const A = c[k], B = c[(k + 1) % c.length]; let nx = B[1] - A[1], ny = A[0] - B[0]; if (nx * (A[0] - x) + ny * (A[1] - y) < 0) { nx = -nx; ny = -ny; } q = clip(q, nx, ny, nx * A[0] + ny * A[1]); if (q.length < 3) return q; } return q; };
