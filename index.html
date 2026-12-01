@@ -803,7 +803,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlfield.js?v=39"></script>
 <script src="assets/mlcut.js?v=22" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
-<script src="assets/mlstrip.js?v=7" defer></script>
+<script src="assets/mlstrip.js?v=8" defer></script>
 <style>
 .ev-h .ev-hl{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%280%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.6Q0%20.48%20.1%20.38L.38%20.1Q.48%200%20.6%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") top left/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%2890%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.56Q0%20.45%20.09%20.36L.36%20.09Q.46%200%20.58%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") top right/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28180%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.64Q.01%20.5%20.12%20.4L.4%20.12Q.5%20.01%20.64%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") bottom right/.3em .3em no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28270%20.5%20.5%29%22%3E%3Cpath%20fill%3D%22%232c5494%22%20d%3D%22M0%201V.58Q0%20.47%20.11%20.37L.37%20.11Q.47%20.02%20.62%200H1V1Z%22/%3E%3C/g%3E%3C/svg%3E") bottom left/.3em .3em no-repeat,linear-gradient(#2c5494,#2c5494) center/calc(100% - 2*.3em + 3px) 100% no-repeat,linear-gradient(#2c5494,#2c5494) center/100% calc(100% - 2*.3em + 3px) no-repeat !important;border-radius:0 !important}   /* each line of the title: a snip with eased ends at every corner */
 </style>
@@ -984,7 +984,7 @@ html body .pubs .yr:not(#_){grid-column:auto;writing-mode:vertical-rl;rotate:180
 (() => { const L = document.querySelector('.pubs'); if (!L) return;
   const fit = () => innerWidth > 900 && L.querySelectorAll('a').forEach(a => { const y = a.querySelector('.yr'), t = a.querySelector('.ttl'); if (!y || !t) return;
     const cs = getComputedStyle(a), pt = parseFloat(cs.paddingTop) * .55, pb = parseFloat(cs.paddingBottom) * .55, h = t.offsetHeight + pt + pb; y.style.marginTop = -pt + 'px'; y.style.marginBottom = -pb + 'px';   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
-    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1; y.style.setProperty('--yr', Math.max(18, 100 * h / len).toFixed(1) + 'px'); });
+    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * 1.35)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
   fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); })();
 </script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->

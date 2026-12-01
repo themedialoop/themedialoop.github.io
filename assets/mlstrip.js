@@ -25,9 +25,9 @@ html,body{overflow-x:clip}`;
     if (!a.style.getPropertyValue('--hl')) { const c = P[i % P.length]; a.style.setProperty('--hl', c); if (c === '#e7aa4d') a.classList.add('hl-gold'); }
     if (a.dataset.cut) return; a.dataset.cut = 1;
     const r = () => Math.random(), edge = (y0, y1) => {   /* one edge, cut by hand like Matisse: long scissor strokes, each a little off line, so it is never quite straight; no nicks */
-      const o = []; let u = 0, d = 0; while (u < 1) { d = d * .55 + (r() - .5) * 5; o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += .07 + r() * .12; }
+      const o = []; let u = 0, d = 0; while (u < 1) { d = d * .55 + (r() - .5) * 5.75;   /* (15% more wobble) */ o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += .07 + r() * .12; }
       o.push([1, Math.max(0, y1 + d * .5)]); return o; };
-    const top = edge(2 + r() * 5, 2 + r() * 5).map(([u, y]) => `${(u * 100).toFixed(2)}% ${y.toFixed(1)}px`), bot = edge(2 + r() * 5, 2 + r() * 5).reverse().map(([u, y]) => `${(u * 100).toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
+    const top = edge(2 + r() * 5.75, 2 + r() * 5.75).map(([u, y]) => `${(u * 100).toFixed(2)}% ${y.toFixed(1)}px`), bot = edge(2 + r() * 5.75, 2 + r() * 5.75).reverse().map(([u, y]) => `${(u * 100).toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
     const sg = r() < .5 ? -1 : 1; a.style.setProperty('--rest', (sg * (.15 + r() * .3)).toFixed(2) + 'deg'); a.style.setProperty('--tilt', (sg * (.45 + r() * .5)).toFixed(2) + 'deg');   /* it tips further the way it already leans */
     if (a.closest('.r-list')) {   /* on the research page the strip's left end shows too: cut by hand like the rest, its corners snipped off */
       for (const E of [top, bot]) for (let k = E.length - 1; k >= 0; k--) { const u = parseFloat(E[k]); if (u > 0 && u < 1.2) E.splice(k, 1); }   /* no snip right at the corner */
