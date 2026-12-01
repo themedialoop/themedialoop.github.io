@@ -978,13 +978,14 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 /* publications on the home page: the year stands on its side, bold, as tall as its coloured strip */
 @media (min-width:901px){   /* desktop only */
 html body .pubs a:not(#_){grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
-html body .pubs .yr:not(#_){grid-column:auto;writing-mode:vertical-rl;rotate:180deg;font-weight:200;line-height:.86;letter-spacing:-.01em;font-size:var(--yr,40px);align-self:center;white-space:nowrap;opacity:.95}}
+html body .pubs .yr:not(#_){grid-column:auto;writing-mode:vertical-rl;rotate:180deg;font-weight:200;line-height:.86;letter-spacing:-.01em;font-size:var(--yr,40px);align-self:center;justify-self:center;white-space:nowrap;opacity:.95;margin-block:auto}
+html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /* the year centred in its own column, level with the middle of the strip */
 </style>
 <script>
 (() => { const L = document.querySelector('.pubs'); if (!L) return;
   const fit = () => innerWidth > 900 && L.querySelectorAll('a').forEach(a => { const y = a.querySelector('.yr'), t = a.querySelector('.ttl'); if (!y || !t) return;
-    const cs = getComputedStyle(a), pt = parseFloat(cs.paddingTop) * .55, pb = parseFloat(cs.paddingBottom) * .55, h = t.offsetHeight + pt + pb; y.style.marginTop = -pt + 'px'; y.style.marginBottom = -pb + 'px';   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
-    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * 1.35)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
+    const cs = getComputedStyle(a), h = t.offsetHeight + parseFloat(cs.paddingTop) * .5;   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
+    y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * 1.1)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
   fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); })();
 </script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->
