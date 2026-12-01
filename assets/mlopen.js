@@ -119,8 +119,8 @@ async function landing() {
   const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/tri-r.svg) center/contain no-repeat;mask:url(assets/tri-r.svg) center/contain no-repeat;rotate:-90deg"></i>`;   /* the same arrow as the resource row's buttons, pointing up */ pg.append(arrow);
   /* the logo, the tag line and the dot drift in on a soft breeze, one after another */
-  if (!still) [[wm, 0], [tag, 260], [fly, 560], [arrow, 560]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-26px 8px', rotate: '-1.5deg', filter: 'blur(3px)' }, { opacity: 1, translate: '0 0', rotate: '0deg', filter: 'blur(0)' }],
-    { duration: 1400, delay: d, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));
+  if (!still) [[wm, 0], [tag, 260], [fly, 560], [arrow, 560]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
+    { duration: 1300, delay: d + 120, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
@@ -217,7 +217,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const art_img = (q, col) => { q.ims = q.ims || {}; let e = q.ims[col]; if (e) return e; e = q.ims[col] = { ok: false, c: document.createElement('canvas') }; const S0 = 256; e.c.width = e.c.height = S0;
     const b = q.bb, im = new Image(); im.onload = () => { e.c.getContext('2d').drawImage(im, 0, 0, S0, S0); e.ok = true; };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}" width="${S0}" height="${S0}"><g fill="${col}">${q.svg}</g></svg>`); return e; };   /* each one drawn once per colour from its own SVG, then reused */
-  for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c);
+  const warm = () => { for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c); }; LAND ? setTimeout(warm, 2600) : warm();   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
   /* grab the field and turn it round the logo, in the way it already turns, to see more of it; let go and it eases back to its own slow pace */
