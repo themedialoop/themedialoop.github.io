@@ -24,8 +24,8 @@ html,body{overflow-x:clip}`;
   const cut = () => [...document.querySelectorAll('.pubs li > a, .r-list li > a')].forEach((a, i) => {
     if (!a.style.getPropertyValue('--hl')) { const c = P[i % P.length]; a.style.setProperty('--hl', c); if (c === '#e7aa4d') a.classList.add('hl-gold'); }
     if (a.dataset.cut) return; a.dataset.cut = 1;
-    const r = () => Math.random(), edge = (y0, y1) => {   /* one edge, cut by hand like Matisse: long scissor strokes, each a little off line, so it is never quite straight; no nicks */
-      const o = []; let u = 0, d = 0; while (u < 1) { d = d * .55 + (r() - .5) * 5.75;   /* (15% more wobble) */ o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += .07 + r() * .12; }
+    const r = () => Math.random(), W = a.closest('.pubs') ? 1.45 : 1, edge = (y0, y1) => {   /* (the home page's list cut a little more freely) */   /* one edge, cut by hand like Matisse: long scissor strokes, each a little off line, so it is never quite straight; no nicks */
+      const o = []; let u = 0, d = 0; while (u < 1) { d = d * .55 + (r() - .5) * 5.75 * W;   /* (15% more wobble) */ o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += (.07 + r() * .12) / W; }
       o.push([1, Math.max(0, y1 + d * .5)]); return o; };
     const top = edge(2 + r() * 5.75, 2 + r() * 5.75).map(([u, y]) => `${(u * 100).toFixed(2)}% ${y.toFixed(1)}px`), bot = edge(2 + r() * 5.75, 2 + r() * 5.75).reverse().map(([u, y]) => `${(u * 100).toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
     const sg = r() < .5 ? -1 : 1; a.style.setProperty('--rest', (sg * (.15 + r() * .3)).toFixed(2) + 'deg'); a.style.setProperty('--tilt', (sg * (.45 + r() * .5)).toFixed(2) + 'deg');   /* it tips further the way it already leans */
