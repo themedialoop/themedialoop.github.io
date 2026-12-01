@@ -115,11 +115,11 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           paths += `<mask id="${cid}" maskUnits="userSpaceOnUse" ${mr}><rect ${mr} fill="#fff"/><path fill="#000" d="${dotP(1)}"/>${nub}</mask><path mask="url(#${cid})" d="${sqD}"/><path fill-rule="evenodd" d="${openDot(rot.map(([u, v]) => [u * w, v * w]), x, y, rD * .92 * w, R)}"/>`; np += 2;   /* the ring is cut out with a mask, so there is only one soft edge and no hairline of colour */
           const q0 = i - (j - (j & 1)) / 2, k0 = ((q0 - j) % 3 + 3) % 3; halls.push({ x, y, k: k0, d: 0, dist: 0, dy: 0, rot: 0, t: 0, warm: GOLD, on: null }); html += `<g>${paths}</g>`; continue; }
         const oSq = fixed && cell.sq && ((cell.i * 7 + cell.j * 13) % 40 + 40) % 40 < 3;   /* about one square in thirteen carries medialoop's o */
-        const ocSq = fixed && cell.sq && !oSq && ((cell.i * 11 + cell.j * 5) % 7 + 7) % 7 === 0;   /* about one in seven has an octagon cut out of it */
+        const ocSq = fixed && cell.sq && !oSq && ((cell.i * 11 + cell.j * 5) % 7 + 7) % 7 === 0;   /* about one in seven has a pentagon cut out of it */
         const pcs = oSq || ocSq ? [] : (cell.sq ? sqCut(inset(hex, line / 2)) : rooms(inset(hex, line / 2), R, line)).map(p => clip(clip(p, 0, -1, -eT), 0, 1, eB)).filter(p => p.length >= 3 && area(p) > line * line * 4);
         if (ocSq) { const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
           if (sp.length >= 3 && area(sp) > line * line * 12) { let ap = 1e9; for (let k = 0; k < sp.length; k++) { const A = sp[k], B = sp[(k + 1) % sp.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; ap = Math.min(ap, Math.abs((B[0] - A[0]) * (A[1] - y) - (A[0] - x) * (B[1] - A[1])) / L); }
-            const ro = ap * .52 / Math.cos(Math.PI / 8), oc = []; for (let k = 0; k < 8; k++) { const a = (k + .5) * Math.PI / 4; oc.push([x + Math.cos(a) * ro, y + Math.sin(a) * ro]); }   /* a Netsch octagon, its sides square to the square's */
+            const ro = ap * .64, nf = Math.PI / 4 + Math.floor(R() * 4) * Math.PI / 2, sh = ro * .095, ox = x + Math.cos(nf) * sh, oy = y + Math.sin(nf) * sh, oc = []; for (let k = 0; k < 5; k++) { const a = nf + Math.PI / 5 + k * 2 * Math.PI / 5; oc.push([ox + Math.cos(a) * ro, oy + Math.sin(a) * ro]); }   /* a pentagon, one flat side square to a side of the square, centred */
             paths += `<path fill-rule="evenodd" d="${scissor(sp, R, .045, line * .23)} ${scissor(oc, R, .03, line * .18)}"/>`; np++; } }
         else if (oSq) {
           const sp = clip(clip(inset(hex, line / 2), 0, -1, -eT), 0, 1, eB);
