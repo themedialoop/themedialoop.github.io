@@ -92,7 +92,7 @@ const bg = c => { pg.style.setProperty('--bg', c); };
 const twinkle = (share = .4) => [...art.querySelectorAll('path')].forEach(p => { if (R() > share) return; const b = p.getBBox(); if (b.width > S * .09) return; p.classList.add('tw'); p.style.setProperty('--d', (2.4 + R() * 3.2).toFixed(2) + 's'); p.style.setProperty('--l', (-R() * 6).toFixed(2) + 's'); });
 /* ---------- the blue landing: tag line, a gold dot with an arrow; the dot flies up into the i of medialoop, the blue gathers into
    it, and on landing the page bursts out round the logo ---------- */
-let BANG = null;
+let BANG = null, SHAPES = null;
 async function landing() {
   /* blue screen: the cream logo without its i-dot, the tag line under it, the gold dot with an arrow at the foot. The dot flies up and
      becomes the i-dot; then the blue leaves in one of five ways (&land=1..5) and the page bursts out round the logo. */
@@ -125,11 +125,14 @@ async function landing() {
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
   const eo = t => 1 - (1 - t) ** 3, ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty));
-  let sp = M ? 22 : 30, DOTS = []; if (MODE === 2) for (let y = -sp, r = 0; y < H + sp; y += sp * .866, r++) for (let x = -sp + (r % 2) * sp / 2; x < W + sp; x += sp) DOTS.push([x, y, Math.hypot(x - tx, y - ty) / far]);
+  let sp = M ? 22 : 30, DOTS = []; if (MODE === 2) for (let y = -sp, r = 0; y < H + sp; y += sp * .866, r++) for (let x = -sp + (r % 2) * sp / 2; x < W + sp; x += sp) DOTS.push([x, y, Math.hypot(x - tx, y - ty) / far, null, R() * TAU, J(2.5)]);
   let PCS = []; if (MODE === 5) planTiles(M ? .3 : .42, tx, ty, (p, c) => PCS.push({ p, c, d: Math.hypot(c[0] - tx, c[1] - ty) / far, r: J(.9) }));
   const exit = {
     1: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.beginPath(); o.rect(0, 0, W, H); o.arc(tx, ty, eo(t) * far * 1.02, 0, TAU); o.fill('evenodd'); },   /* iris: a cream window opens from the i-dot */
-    2: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const [x, y, d] of DOTS) { const k = Math.min(1, Math.max(0, (t * 1.5 - d * .55) / .6)); const rr = sp * .62 * (1 - eo(k)); if (rr < .3) continue; const m = 1 + eo(k) * .25; o.beginPath(); o.arc(tx + (x - tx) * m, ty + (y - ty) * m, rr, 0, TAU); o.fill(); } },   /* the blue breaks into dots that shrink away in a wave */
+    2: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const D of DOTS) { const [x, y, d] = D, k = Math.min(1, Math.max(0, (t * 1.5 - d * .55) / .6)); const rr = sp * .62 * (1 - eo(k)); if (rr < .3) continue; const m = 1 + eo(k) * .25, px = tx + (x - tx) * m, py = ty + (y - ty) * m;
+        if (k <= 0 || !SHAPES) { o.beginPath(); o.arc(px, py, rr, 0, TAU); o.fill(); continue; }
+        if (!D[3]) { const u = R(), pool = u < .3 ? SHAPES.ring : u < .55 ? SHAPES.dot : u < .72 ? SHAPES.hex : u < .86 ? (SHAPES.octO.length ? SHAPES.octO : SHAPES.oct) : u < .93 ? SHAPES.sqO : SHAPES.plan; D[3] = (pool && pool.length ? pool : SHAPES.dot)[Math.floor(R() * (pool && pool.length ? pool.length : SHAPES.dot.length))]; }
+        const q = D[3], sc = rr * 1.25 / q.R; o.save(); o.translate(px, py); o.rotate(D[4] + D[5] * eo(k)); o.scale(sc, sc); o.translate(-q.cx, -q.cy); o.fill(q.p, q.rule); o.restore(); } },   /* the blue breaks up into the constellation itself: dots, open circles, hexagon rooms, octagons and squares, each turning as it shrinks away */   /* the blue breaks into dots that shrink away in a wave */
     3: t => { o.clearRect(0, 0, W, H); o.save(); o.fillStyle = C.blue; o.translate(W / 2, H / 2 + ei(t) * H * 1.25); o.rotate(ei(t) * .07); o.fillRect(-W / 2 - 80, -H / 2 - 80, W + 160, H + 160); o.restore(); },   /* the sheet drops away like paper let go */
     4: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; const e = eio(t), g = e * (ty + 40); o.fillRect(0, -g, W, ty); o.fillRect(0, ty + e * (H - ty + 40), W, H - ty + 2); },   /* two doors slide apart along the logo's line */
     5: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const q of PCS) { const k = Math.min(1, Math.max(0, (t * 1.4 - q.d * .4) / .7)), e = eo(k), m = 1 + e * (.6 + q.d), sc = 1 - e; if (sc < .02) continue;
@@ -239,7 +242,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t * (CALM === 5 || CALM === 0 ? 1 : 0) + rot); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  if (LAND) landing(); };
+  SHAPES = T; if (LAND) landing(); };
 const twinkleNoop = 0;
 const t0txt = await (await fetch('assets/mlfield.js?v=30')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=66')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
