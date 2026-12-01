@@ -584,7 +584,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 /* the very foot of the profile: the BSB floor plan, cut from paper in all the colours, drifting slowly left to right, edge to edge */
 .p-plan{position:relative;left:50%;width:100vw;translate:-50% 0;height:clamp(320px,50vh,560px);margin-top:clamp(20px,4vw,50px);margin-bottom:0;overflow:hidden}
 </style>
-<script src="../assets/mlfield.js?v=38"></script>
+<script src="../assets/mlfield.js?v=37"></script>
 <script>
 (() => { const b = document.querySelector('.p-plan'); if (!b || !window.mlField) return;
   mlField(b, { solid: true, flow: true, dir: 1, toBottom: true, color: '#2c5494', spots: ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#e7aa4d'], share: .72, rings: .6, logo: .5, rare: { c: '#c93f35', p: .02 }, scale: W => W < 700 ? .34 : .46 }); })();

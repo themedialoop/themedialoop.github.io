@@ -185,9 +185,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   const ID0 = IDOT_PTS, ic = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - ic[0], y - ic[1]))), ID = ID0.map(([x, y]) => [(x - ic[0]) / isz, (y - ic[1]) / isz]);
   const per = p => { let s = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; };
   for (const p0 of F.s) { const A = area(p0), hr = A / area(hull(p0)), iso = 4 * Math.PI * A / per(p0) ** 2; if (hr < .95) continue; const c = cent(p0), Rr = Math.max(...p0.map(([x, y]) => Math.hypot(x - c[0], y - c[1]))), p = p0.map(([x, y]) => [(x - c[0]) * 100 / Rr, (y - c[1]) * 100 / Rr]);
-    if (iso > .85) { const hr2 = inrad(p) * .62, rot = R() * TAU, hp = ID.filter((_, k) => k % 6 === 0).map(([u, v]) => { const j = 1 + (R() - .5) * .072; return [(u * Math.cos(rot) - v * Math.sin(rot)) * hr2 * j, (u * Math.sin(rot) + v * Math.cos(rot)) * hr2 * j]; });   /* the i-dot hole cut by hand: short scissor strokes, each a little off true */
-      let hd = ' M' + hp[0][0].toFixed(1) + ' ' + hp[0][1].toFixed(1); for (let k = 0; k < hp.length; k++) { const a = hp[k], b = hp[(k + 1) % hp.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = (R() - .35) * .12 * L; hd += 'Q' + ((a[0] + b[0]) / 2 - (b[1] - a[1]) / L * o).toFixed(1) + ' ' + ((a[1] + b[1]) / 2 + (b[0] - a[0]) / L * o).toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }
-      T.hex.push(tpl(cutD(p, .6) + hd + 'Z', 'evenodd')); }
+    if (iso > .85) { const hr2 = inrad(p) * .62, rot = R() * TAU; T.hex.push(tpl(cutD(p, .6) + ' M' + ID.map(([u, v]) => ((u * Math.cos(rot) - v * Math.sin(rot)) * hr2).toFixed(1) + ' ' + ((u * Math.sin(rot) + v * Math.cos(rot)) * hr2).toFixed(1)).join('L') + 'Z', 'evenodd')); }
     else if (iso > .62) T.plan.push(tpl(cutD(p, .6))); }
   /* the octagons, taken straight from the page's own octagon pattern so their cuts are the same */
   await new Promise(res => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-4000px;top:0;width:1300px;height:900px'; document.body.append(d); mlHoney(d, { mode: 'mix', seed: 41, size: () => 120, keep: () => true });
@@ -250,6 +248,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   SHAPES = T; if (LAND) landing(); };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=38')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=80')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const t0txt = await (await fetch('assets/mlfield.js?v=37')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=80')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
 await run(); return { replay: () => {} };
 };
