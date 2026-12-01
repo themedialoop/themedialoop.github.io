@@ -76,7 +76,7 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   const span = LW * .765; let lo = 6, hi = 40; for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
   TAGF = lo; t.style.fontSize = lo + 'px'; fitW(); document.fonts && document.fonts.ready.then(fitW); t.style.left = (LW * .012) + 'px'; t.style.top = (MH * .86) + 'px';
   const w = t.querySelector('.w'); let k = 0; const set = () => { w.textContent = words[k][0]; w.style.color = words[k][1]; }; set();
-  if (!LAND) { w.textContent = 'cozy'; w.style.color = ink; w.style.width = 'auto'; w.style.fontWeight = 'inherit'; }   /* on the page it simply says cozy; the words turn only on the blue landing */
+  w.textContent = 'cozy'; w.style.color = 'inherit'; w.style.width = 'auto'; w.style.fontWeight = 'inherit'; w0.dataset.done = 1;   /* a cozy communication research collective: plain, no changing word */   /* on the page it simply says cozy; the words turn only on the blue landing */
 }
 /* the logo's quiet zone: a rounded box round the wordmark and tag line */
 let CARD = null;   /* room kept for the description card that will sit under the logo */
@@ -106,17 +106,7 @@ async function landing() {
   tag.style.transition = 'color .55s ease'; tag.style.color = C.cream;
   const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
   let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); /* on the blue, the word sits on a little cream paper cut-out that turns over to show the next word */
-  const ink = { [C.gold]: C.blue }, paper = document.createElementNS(NS, 'svg'); paper.setAttribute('viewBox', '0 0 100 40'); paper.setAttribute('preserveAspectRatio', 'none');
-  paper.style.cssText = 'position:absolute;left:-.42em;right:-.42em;top:-.24em;bottom:-.3em;width:calc(100% + .84em);height:calc(100% + .54em);z-index:-1;overflow:visible';
-  paper.innerHTML = `<path fill="${C.cream}" d="M${[[3, 6], [30, 1.5], [62, 3.5], [97, 1], [99.5, 20], [96, 38], [64, 39.5], [33, 36.5], [1.5, 39], [0, 21]].map(p => p.join(' ')).join('L')}Z"/>`;
-  wd.style.position = 'relative'; wd.style.isolation = 'isolate'; wd.style.margin = '0 .5em';   /* room for the paper, so it never covers the letters beside it */ wd.prepend(paper); const label = document.createElement('span'); label.textContent = wd.childNodes[1] ? wd.childNodes[1].textContent : 'cozy'; [...wd.childNodes].forEach(n => { if (n !== paper) n.remove(); }); wd.append(label);
-  wd.style.color = WORDS[0][1]; wd.style.transformStyle = 'preserve-3d'; let wi = 0, tilt = -3; wd.style.transform = `rotate(${tilt}deg)`;
-  const turn = setInterval(async () => { const t1 = tilt; tilt = -tilt; if (still) return;
-    await wd.animate([{ transform: `rotate(${t1}deg) rotateX(0deg)` }, { transform: `rotate(${(t1 + tilt) / 2}deg) rotateX(90deg)` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
-    wi = (wi + 1) % WORDS.length; label.textContent = WORDS[wi][0]; wd.style.color = ink[WORDS[wi][1]] || WORDS[wi][1];
-    wd.animate([{ transform: `rotate(${(t1 + tilt) / 2}deg) rotateX(-90deg)` }, { transform: `rotate(${tilt}deg) rotateX(0deg)` }], { duration: 360, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); }, 2100);   /* the paper flips over, top to bottom, and settles at a new little tilt */
-  const stopTurning = () => { clearInterval(turn); wd.getAnimations().forEach(a => a.cancel()); paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => paper.remove());
-    wd.dataset.done = 1; label.textContent = 'cozy'; wd.style.transform = ''; wd.style.width = 'auto'; wd.style.textAlign = 'left'; wd.style.margin = '0'; wd.style.fontWeight = 'inherit'; };
+  const stopTurning = () => {};   /* (the word no longer changes: it simply says cozy) */
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
   /* the cue */
   const cs = M ? 84 : 104, cx = W / 2, cy = H - (M ? 92 : 108), cueK = cs / (2 * Math.sqrt(Math.abs(ir.width * ir.height) / Math.PI)), place = (x, y, k, r = 0) => `translate(${x - tx}px,${y - ty}px) rotate(${r}deg) scale(${k / cueK})`;   /* (the dot is drawn at its big size and scaled down, so it stays crisp) */
@@ -128,6 +118,9 @@ async function landing() {
   fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/tri-r.svg) center/contain no-repeat;mask:url(assets/tri-r.svg) center/contain no-repeat;rotate:-90deg"></i>`;   /* the same arrow as the resource row's buttons, pointing up */ pg.append(arrow);
+  /* the logo, the tag line and the dot drift in on a soft breeze, one after another */
+  if (!still) [[wm, 0], [tag, 260], [fly, 560], [arrow, 560]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-26px 8px', rotate: '-1.5deg', filter: 'blur(3px)' }, { opacity: 1, translate: '0 0', rotate: '0deg', filter: 'blur(0)' }],
+    { duration: 1400, delay: d, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
