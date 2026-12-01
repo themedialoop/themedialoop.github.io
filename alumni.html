@@ -550,32 +550,30 @@ html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
 @media (prefers-reduced-motion:reduce){.way-on li{animation:none}.way-on .mm-c{transition:none}.way-on .mm-c:hover{transform:none}}
 </style>
 <script src="assets/mlclock.js?v=1"></script>
-<script src="assets/mlidot.js?v=3"></script>
+<script src="assets/mlhole.js?v=4"></script>
+<script src="assets/bsbfield.js?v=4"></script>
 <script>
-/* the river: a honeycomb of hexagon rooms, each cut by hand with medialoop's i-dot taken out of it, in every colour of the site.
-   It drifts left to right on the site's clock (faster while you scroll); grab it to pull it either way */
-(() => { const band = document.querySelector('.al-band'); if (!band) return; const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLS = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
-  const ID = window.mlIDotPath || '';   /* the logo's own i-dot (assets/mlidot.js) */
-  const IDP = [...ID.matchAll(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g)].map(m => [+m[1], +m[2]]);
-  let svg = null, TW = 0, built = 0, drag = 0, dv = 0, held = null;
-  const build = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H || Math.abs(W - built) < 2) return; built = W;
-    const R = W < 700 ? 30 : 44, gap = W < 700 ? 6 : 8, dx = Math.sqrt(3) * (R + gap / 2), dy = 1.5 * (R + gap / 2), cols = Math.ceil(W / dx) + 2; TW = cols * dx;
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, J = a => (rnd() * 2 - 1) * a;
-    let out = ''; for (let j = 0; ; j++) { const y = R + 6 + j * dy; if (y + R > H - 4) break;
-      for (let i = 0; i < cols; i++) { const x = i * dx + (j & 1 ? dx / 2 : 0); if (rnd() < .22) continue;   /* a few rooms left out, so the river breathes */
-        const c = COLS[Math.floor(rnd() * COLS.length)], pts = [...Array(6)].map((_, k) => { const a = Math.PI / 6 + k * Math.PI / 3; return [x + Math.cos(a) * R + J(R * .05), y + Math.sin(a) * R + J(R * .05)]; });
-        let d = 'M' + pts[0].map(v => v.toFixed(1)).join(' '); for (let k = 0; k < 6; k++) { const a = pts[k], b = pts[(k + 1) % 6], L = Math.hypot(b[0] - a[0], b[1] - a[1]), o = J(.04) * L; d += 'Q' + ((a[0] + b[0]) / 2 - (b[1] - a[1]) / L * o).toFixed(1) + ' ' + ((a[1] + b[1]) / 2 + (b[0] - a[0]) / L * o).toFixed(1) + ' ' + b.map(v => v.toFixed(1)).join(' '); }   /* each side cut a touch bowed */
-        const tr = rnd() * 6.283, ct = Math.cos(tr), st = Math.sin(tr), hr = R * .4;
-        d += 'ZM' + IDP.map(([u, v]) => (x + (u * ct - v * st) * hr).toFixed(1) + ' ' + (y + (u * st + v * ct) * hr).toFixed(1)).join('L') + 'Z';   /* the logo's i-dot, cut out, each turned its own way */
-        out += `<path fill="${c}" fill-rule="evenodd" d="${d}"/>`; } }
-    band.innerHTML = `<svg xmlns="${NS}" style="position:absolute;left:0;top:0;height:100%;width:${TW * 2}px;max-width:none;overflow:visible;will-change:transform" viewBox="0 0 ${TW * 2} ${H}"><g>${out}</g><g transform="translate(${TW} 0)">${out}</g></svg>`; svg = band.firstChild; };
+/* the river: the BSB plan in small dots, as behind the resource cards on the home page, every colour of the site and a few open circles.
+   It drifts left to right on its own (faster while you scroll); grab it to pull it either way. Each dot turns slowly round */
+(() => { const band = document.querySelector('.al-band'); if (!band || !window.mlBSBDots) return; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; band.append(cv); const g = cv.getContext('2d');
+  const SH = [...Array(14)].map(() => { const q = [Math.random() * 6.3, Math.random() * 6.3], p = new Path2D(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, k = 1 + .0225 * Math.sin(2 * a + q[0]) + .0125 * Math.sin(3 * a + q[1]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(Math.cos(a) * k, Math.sin(a) * k); } p.closePath(); return p; });
+  let W = 0, H = 0, dpr = 1, D = [], FW = 1, drag = 0, dv = 0, held = null;
+  const build = () => { const w = band.clientWidth, h = band.clientHeight; if (!w || !h || (Math.abs(w - W) < 2 && Math.abs(h - H) < 30 && D.length)) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const u = innerWidth < 700 ? 130 : 170, F = mlBSBDots({ W: W + u, H, u, seed: 21, periodic: true, keep: .5, gap: 4, edge: 6 }); FW = F.W;
+    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: Math.random() < .12 ? '#2c5494' : q.c, p: SH[Math.floor(Math.random() * 14)], ring: q.ring && q.r > 6, rot: Math.random() * 6.3, sp: (Math.random() < .5 ? -1 : 1) * (6.283 / (24 + Math.random() * 24)) })); };
   build(); new ResizeObserver(build).observe(band);
-  band.style.touchAction = 'pan-y'; band.style.cursor = 'grab'; band.style.zIndex = 0;
+  band.style.touchAction = 'pan-y'; band.style.cursor = 'grab';
   band.addEventListener('pointerdown', e => { if (e.button) return; held = { x: e.clientX }; dv = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
   band.addEventListener('pointermove', e => { if (!held) return; const d = e.clientX - held.x; held.x = e.clientX; drag += d; dv = d; });
   const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
-  const tick = () => { if (svg && TW) { if (!held) { drag += dv; dv *= .94; } const t = still ? 0 : (window.mlTime ? mlTime() : performance.now() / 1000), x = (((t * 14 + drag) % TW) + TW) % TW - TW; svg.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; } requestAnimationFrame(tick); }; tick(); })();
+  let vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(band);
+  const draw = now => { requestAnimationFrame(draw); if (!vis || !D.length) return; if (!held) { drag += dv; dv *= .94; }
+    const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), off = ((t * 14 + drag) % FW + FW) % FW;   /* left to right */
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    for (const d of D) { let x = d.x + off; if (x > FW) x -= FW; for (const xx of [x, x - FW]) { if (xx < -d.r * 2 || xx > W + d.r * 2) continue;
+      g.setTransform(dpr * d.r, 0, 0, dpr * d.r, dpr * xx, dpr * d.y); g.rotate(d.rot + (still ? 0 : t * d.sp)); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); } } };
+  requestAnimationFrame(draw); })();
 </script>
 <script src="assets/net-holes.js"></script>
 <script>
