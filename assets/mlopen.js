@@ -118,9 +118,9 @@ async function landing() {
   fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/tri-r.svg) center/contain no-repeat;mask:url(assets/tri-r.svg) center/contain no-repeat;rotate:-90deg"></i>`;   /* the same arrow as the resource row's buttons, pointing up */ pg.append(arrow);
-  /* the logo, the tag line and the dot drift in on a soft breeze, one after another */
-  if (!still) [[wm, 0], [tag, 260], [fly, 560], [arrow, 560]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
-    { duration: 1300, delay: d + 120, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
+  /* the logo, then the tag line, then the dot drift in on a soft breeze, one after another, quickly */
+  if (!still) [[wm, 0], [tag, 170], [fly, 360], [arrow, 360]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
+    { duration: 850, delay: d + 60, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   /* the five ways the blue leaves */
