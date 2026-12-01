@@ -958,22 +958,23 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 </footer>
 
 <section class="ml-orb" id="mlOrb" aria-label="Where to next">
-  <canvas aria-hidden="true"></canvas>
+  <div class="orb-stage"><canvas aria-hidden="true"></canvas>
   <ul class="orb-row">
     <li><a class="mm-c mm-blue" href="#top" data-go="home"><span class="mm-t">Home</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-gold" href="#people" data-go="people"><span class="mm-t">People</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-orange" href="contact.html"><span class="mm-t">Contact</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-blue" href="research.html"><span class="mm-t">Research</span><span class="mm-a" aria-hidden="true"></span></a></li>
-  </ul>
+  </ul></div>
 </section>
 <style>
 /* the constellation at the foot of the page: one band of the site's pieces turning slowly in a circle, the way-on cards floating over it */
-.ml-orb{position:relative;left:50%;width:100vw;translate:-50% 0;height:clamp(560px,100vh,980px);height:clamp(560px,100lvh,980px);overflow:hidden;touch-action:pan-y}
+.ml-orb{position:relative;left:50%;width:100vw;max-width:none;translate:-50% 0;height:190vh;overflow:clip;padding:0 !important;margin:0 !important;border:0}   /* room to scroll: the field holds still while the cards rise up through it */
+.orb-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;touch-action:pan-y}
 .ml-orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .ml-orb canvas:active{cursor:grabbing}
 .orb-row{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(880px,86vw);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
 @media (max-width:700px){.orb-row{grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,84vw)}}
-.orb-row{pointer-events:none}.orb-row li{pointer-events:auto;opacity:var(--o,0);translate:0 calc((1 - var(--o,0)) * 26px);animation:orbBob 7s ease-in-out infinite alternate}
+.orb-row{pointer-events:none}.orb-row li{pointer-events:auto;opacity:min(1,calc(var(--o,0) * 3));translate:0 calc((1 - var(--o,0)) * 60px);scale:calc(.82 + var(--o,0) * .18);animation:orbBob 7s ease-in-out infinite alternate}
 .orb-row li:nth-child(2){animation-delay:-2s;animation-duration:8s}.orb-row li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.orb-row li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
 @keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}   /* the cards float, each to its own beat */
 .ml-orb .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
@@ -989,36 +990,36 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 </style>
 <script>
 (() => {
-  const box = document.getElementById('mlOrb'); if (!box) return; const cv = box.querySelector('canvas'), g = cv.getContext('2d'), row = box.querySelector('.orb-row');
+  const sec = document.getElementById('mlOrb'); if (!sec) return; const box = sec.querySelector('.orb-stage'), cv = box.querySelector('canvas'), g = cv.getContext('2d'), row = box.querySelector('.orb-row');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2;
   const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c' };
   let seed = 23; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
   const COL = () => { const u = R(); return u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
-  let W = 0, H = 0, dpr = 1, items = [], CARD = null, CT = 0, CO = -1; const LOGO = new Image(); LOGO.src = 'assets/medialoop-wordmark.svg?v=2';
+  let W = 0, H = 0, dpr = 1, items = [], CARD = null, CQ = 0, CO = -1; const LOGO = new Image(); LOGO.src = 'assets/medialoop-wordmark.svg?v=2';
   const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     seed = 23; items = []; const RM = Math.hypot(W, H) / 2 + 30, sm = W < 700 ? .62 : 1, cell = 40 * sm, G = new Map(), key = (x, y) => Math.floor(x / cell) * 4096 + Math.floor(y / cell);
     const hit = (x, y, b) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const L = G.get((gx + a) * 4096 + gy + c); if (L) for (const o of L) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (o.b + b + 7 * sm) ** 2) return true; } return false; };
     for (let n = 0, got = 0; n < 400 && got < (W < 700 ? 4 : 7); n++) { const r = (.3 + .65 * Math.sqrt(R())) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, b = (W < 700 ? 30 : 44);   /* a few small medialoop wordmarks among the pieces */
       if (hit(x, y, b)) continue; got++; const it = { x, y, b, kind: 'logo', col: C.blue, rot: (R() - .5) * .5, spin: 0, tw: [4 + R() * 3, R() * TAU], k: 0, dn: r / RM }; items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
-      const kind = u < .3 ? 'dot' : u < .52 ? 'ring' : u < .57 ? 'idot' : u < .73 ? 'octO' : u < .8 ? 'sqO' : u < .93 ? 'hex' : 'plan';
+      const kind = u < .36 ? 'dot' : u < .58 ? 'ring' : u < .63 ? 'idot' : u < .8 ? 'octO' : u < .87 ? 'sqO' : u < .9 ? 'hex' : 'plan';   /* only the odd floor-plan room with a hole */
       const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
       if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : COL(), rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
       items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
   build(); new ResizeObserver(build).observe(box);
-  const room = (x, y) => { if (!CARD) return 1e9; const dx = Math.max(CARD.x0 - x, 0, x - CARD.x1), dy = Math.max(CARD.y0 - y, 0, y - CARD.y1); return Math.hypot(dx, dy) - 14; };   /* the space round the cards stays clear */
+  const room = (x, y) => { if (!CARD || CQ <= 0) return 1e9; const dx = Math.max(CARD.x0 - x, 0, x - CARD.x1), dy = Math.max(CARD.y0 - y, 0, y - CARD.y1); return Math.hypot(dx, dy) - 14 + (1 - CQ) * 260; };   /* as the cards come up, the space round them clears */
   /* grab and turn it */
   const SP = { a: 0, v: 0, held: false, last: 0 }, ang = e => { const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - H / 2, e.clientX - r.left - W / 2); };
   cv.addEventListener('pointerdown', e => { if (e.button) return; SP.held = true; SP.last = ang(e); SP.v = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
   cv.addEventListener('pointermove', e => { if (!SP.held) return; const a = ang(e); let d = a - SP.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; SP.a += d; SP.v = d; SP.last = a; });
   const up = () => { SP.held = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(frame); }, { rootMargin: '80px 0px' }).observe(box);
+  let vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(frame); }, { rootMargin: '80px 0px' }).observe(sec);
   function frame(now) { if (!vis) return; const S = window.mlShapes; if (!SP.held) { SP.a += SP.v; SP.v *= .95; }
-    const br = box.getBoundingClientRect(), p = still ? 1 : ss(0, 1, (innerHeight - br.top) / (H * .85));   /* emerges as the band scrolls up into view */
-    if (p > .9) { if (!CT) CT = now; } else if (p < .5) CT = 0;   /* the cards come only once the band has been on screen a second */
-    const co0 = CT ? ss(0, 1, (now - CT - 1000) / 600) : 0; if (Math.abs(co0 - CO) > .002 || (co0 === 0) !== (CO === 0)) { CO = co0; row.style.setProperty('--o', still ? 1 : co0.toFixed(3)); row.style.visibility = still || co0 > 0 ? 'visible' : 'hidden'; }
+    const br = sec.getBoundingClientRect(), p = still ? 1 : ss(0, 1, (innerHeight - br.top) / (H * .85));   /* emerges as the band scrolls up into view */
+    { const sr = sec.getBoundingClientRect(), q = still ? 1 : Math.min(1, Math.max(0, -sr.top / Math.max(1, sr.height - innerHeight)));   /* scrolling on brings the cards up to the surface */
+      CQ = ss(.12, .75, q); if (Math.abs(CQ - CO) > .002 || (CQ === 0) !== (CO === 0)) { CO = CQ; row.style.setProperty('--o', CQ.toFixed(3)); row.style.visibility = CQ > 0 ? 'visible' : 'hidden'; } }
     const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), orbit = t * .03 + SP.a - (1 - p) * .9, co = Math.cos(orbit), so = Math.sin(orbit), cx = W / 2, cy = H / 2;   /* the whole band turns slowly, the same way it swirls in */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     for (const it of items) { const k = ss(0, 1, (p * 1.45 - it.dn * .45) / .55); if (k <= .01) continue;   /* from the middle outwards */
