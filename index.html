@@ -957,7 +957,87 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   </a>
 </footer>
 
-<div class="ml-loop" id="mlLoop" aria-hidden="true"></div>
+<section class="ml-orb" id="mlOrb" aria-label="Where to next">
+  <canvas aria-hidden="true"></canvas>
+  <ul class="orb-row">
+    <li><a class="mm-c mm-blue" href="#top" data-go="home"><span class="mm-t">Home</span><span class="mm-a" aria-hidden="true"></span></a></li>
+    <li><a class="mm-c mm-gold" href="#people" data-go="people"><span class="mm-t">People</span><span class="mm-a" aria-hidden="true"></span></a></li>
+    <li><a class="mm-c mm-orange" href="contact.html"><span class="mm-t">Contact</span><span class="mm-a" aria-hidden="true"></span></a></li>
+    <li><a class="mm-c mm-blue" href="research.html"><span class="mm-t">Research</span><span class="mm-a" aria-hidden="true"></span></a></li>
+  </ul>
+</section>
+<style>
+/* the constellation at the foot of the page: one band of the site's pieces turning slowly in a circle, the way-on cards floating over it */
+.ml-orb{position:relative;left:50%;width:100vw;translate:-50% 0;height:clamp(560px,100vh,980px);height:clamp(560px,100lvh,980px);overflow:hidden;touch-action:pan-y}
+.ml-orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.ml-orb canvas:active{cursor:grabbing}
+.orb-row{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(880px,86vw);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
+@media (max-width:700px){.orb-row{grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,84vw)}}
+.orb-row li{opacity:var(--o,0);translate:0 calc((1 - var(--o,0)) * 26px);animation:orbBob 7s ease-in-out infinite alternate}
+.orb-row li:nth-child(2){animation-delay:-2s;animation-duration:8s}.orb-row li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.orb-row li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
+@keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}   /* the cards float, each to its own beat */
+.ml-orb .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.ml-orb .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.ml-orb .mm-orange{--bg:#e0773a;--fg:#f2eedd}
+.orb-row li:nth-child(odd) .mm-c{--tilt:-3deg}.orb-row li:nth-child(even) .mm-c{--tilt:2.5deg}
+.ml-orb .mm-c:hover,.ml-orb .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}   /* the tilt only: no colour change */
+.ml-orb .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
+.ml-orb .mm-t{font:700 clamp(20px,1.9vw,28px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.ml-orb .mm-a{position:absolute;right:clamp(12px,1.3vw,18px);bottom:clamp(10px,1.1vw,16px);width:26px;height:26px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;transition:transform .35s}
+.ml-orb .mm-c:hover .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.orb-row li{animation:none;opacity:1;translate:none}.ml-orb .mm-c{transition:none}.ml-orb .mm-c:hover{transform:none}}
+.ml-swell{position:fixed;z-index:9999;border-radius:50%;background:#2c5494;pointer-events:none;translate:-50% -50%;scale:0;transition:scale .75s cubic-bezier(.55,0,.25,1)}
+</style>
+<script>
+(() => {
+  const box = document.getElementById('mlOrb'); if (!box) return; const cv = box.querySelector('canvas'), g = cv.getContext('2d'), row = box.querySelector('.orb-row');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2;
+  const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c' };
+  let seed = 23; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
+  const COL = () => { const u = R(); return u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
+  let W = 0, H = 0, dpr = 1, items = [], CARD = null;
+  const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    seed = 23; items = []; const RM = Math.hypot(W, H) / 2 + 30, sm = W < 700 ? .62 : 1, cell = 40 * sm, G = new Map(), key = (x, y) => Math.floor(x / cell) * 4096 + Math.floor(y / cell);
+    const hit = (x, y, b) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const L = G.get((gx + a) * 4096 + gy + c); if (L) for (const o of L) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (o.b + b + 7 * sm) ** 2) return true; } return false; };
+    for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
+      const kind = u < .3 ? 'dot' : u < .52 ? 'ring' : u < .57 ? 'idot' : u < .73 ? 'octO' : u < .8 ? 'sqO' : u < .93 ? 'hex' : 'plan';
+      const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
+      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : COL(), rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
+      items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
+    const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
+  build(); new ResizeObserver(build).observe(box);
+  const room = (x, y) => { if (!CARD) return 1e9; const dx = Math.max(CARD.x0 - x, 0, x - CARD.x1), dy = Math.max(CARD.y0 - y, 0, y - CARD.y1); return Math.hypot(dx, dy) - 14; };   /* the space round the cards stays clear */
+  /* grab and turn it */
+  const SP = { a: 0, v: 0, held: false, last: 0 }, ang = e => { const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - H / 2, e.clientX - r.left - W / 2); };
+  cv.addEventListener('pointerdown', e => { if (e.button) return; SP.held = true; SP.last = ang(e); SP.v = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { if (!SP.held) return; const a = ang(e); let d = a - SP.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; SP.a += d; SP.v = d; SP.last = a; });
+  const up = () => { SP.held = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(frame); }, { rootMargin: '80px 0px' }).observe(box);
+  function frame(now) { if (!vis) return; const S = window.mlShapes; if (!SP.held) { SP.a += SP.v; SP.v *= .95; }
+    const br = box.getBoundingClientRect(), p = still ? 1 : ss(0, 1, (innerHeight - br.top) / (H * .85));   /* emerges as the band scrolls up into view */
+    row.style.setProperty('--o', ss(.45, .9, p).toFixed(3));
+    const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), orbit = t * .03 + SP.a - (1 - p) * .9, co = Math.cos(orbit), so = Math.sin(orbit), cx = W / 2, cy = H / 2;   /* the whole band turns slowly, the same way it swirls in */
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    for (const it of items) { const k = ss(0, 1, (p * 1.45 - it.dn * .45) / .55); if (k <= .01) continue;   /* from the middle outwards */
+      const x = cx + it.x * co - it.y * so, y = cy + it.x * so + it.y * co; let b = it.b * k;       const edge = Math.min(y, H - y, x, W - x) - 4; if (edge < b) { if (edge < b * .1) continue; b = edge; }   /* nothing is cut off at any edge of the band */
+      const z = room(x, y); if (z < b) { if (z < b * .12) continue; b = z; }   /* near the cards a piece shrinks out of the way */
+      const w = .5 + .5 * Math.sin(t * TAU / it.tw[0] + it.tw[1]), sc = still ? 1 : 1 - .14 * w;   /* each breathes to its own beat */
+      g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t + orbit); g.fillStyle = it.col;
+      if (it.kind === 'idot' || !S || !(S.T[it.kind] || []).length) { const m = b * sc * (it.kind === 'idot' ? .9 : 1); g.scale(m, m); if (it.kind === 'idot' && window.mlIDot) g.fill(mlIDot); else { g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); } g.restore(); continue; }
+      const pool = S.T[it.kind], q = pool[it.k % pool.length], m = b * sc / q.R; g.scale(m, m); g.translate(-q.cx, -q.cy);
+      const im = q.svg && S.art(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); }
+    if (!still) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 400); }
+  /* Home: the blue swells until it fills the screen and you come out on the opening page; People scrolls back up */
+  box.querySelector('[data-go="people"]').addEventListener('click', e => { e.preventDefault(); document.getElementById('people').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); });
+  box.querySelector('[data-go="home"]').addEventListener('click', e => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(), s = document.createElement('div'); s.className = 'ml-swell';
+    const D = Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top)) * 2.1; s.style.width = s.style.height = D + 'px'; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px'; document.body.append(s);
+    const land = () => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo({ top: 0, behavior: 'instant' }); document.documentElement.style.scrollBehavior = '';
+      const played = window.mlPlayOpener && window.mlPlayOpener(); setTimeout(() => { s.style.transition = 'opacity .8s cubic-bezier(.4,0,.2,1)'; s.style.opacity = '0'; setTimeout(() => s.remove(), 850); }, played ? 120 : 0); };
+    if (still) { s.style.scale = '1'; land(); return; } requestAnimationFrame(() => requestAnimationFrame(() => { s.style.scale = '1'; })); setTimeout(land, 780); });
+})();
+</script>
+
+<!-- (retired: the Loop train map; its script stops early when #mlLoop is absent) -->
 <style>
 /* the Loop, in dots, at the foot of the page */
 .ml-loop{overflow:clip;height:320vh;position:relative}   /* room to scroll: the map fills the screen and holds still while it zooms out */
@@ -998,6 +1078,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   ].map(o => ({ vary: .55, edgefade: 1, ring: .15, ...o }));   /* about one dot in seven is an open circle */
 
   const grid = document.getElementById('mlLoop');
+  if (!grid) return;
   OPTIONS.forEach((o, n) => {
     const fig = document.createElement('figure'); fig.innerHTML = `<div class="stage"><div class="tilt"><canvas></canvas></div></div>`; grid.append(fig);
     const cv = fig.querySelector('canvas'), g = cv.getContext('2d'), box = fig.querySelector('.tilt'), stage = fig.querySelector('.stage'); let VW = 0, VH = 0;
