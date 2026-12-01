@@ -737,6 +737,16 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(sec); })();
 </script>
 
+<div class="p-plan" aria-hidden="true"></div>
+<style>
+/* the very foot of the profile: the BSB floor plan, cut from paper in all the colours, drifting slowly left to right, edge to edge */
+.p-plan{position:relative;left:50%;width:100vw;translate:-50% 0;height:clamp(220px,34vh,360px);margin-top:clamp(20px,4vw,50px);overflow:hidden}
+</style>
+<script src="../assets/mlfield.js?v=31"></script>
+<script>
+(() => { const b = document.querySelector('.p-plan'); if (!b || !window.mlField) return;
+  mlField(b, { solid: true, flow: true, dir: 1, color: '#2c5494', spots: ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#e7aa4d'], share: .72, scale: W => W < 700 ? .34 : .46 }); })();
+</script>
 <style>
 .drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
 .drift canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
