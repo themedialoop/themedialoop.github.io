@@ -713,29 +713,6 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
   </section>
 
 </main>
-<div class="p-tail" aria-hidden="true" hidden><canvas></canvas></div>
-<style>
-/* the foot of the profile: a field of big dots floating on a soft breeze, like the top of the page */
-.p-tail{display:none !important}   /* (the dots at the foot are gone: the floor plan closes the page) */
-.p-tail canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-</style>
-<script>
-(() => { const sec = document.querySelector('.p-tail'); if (!sec) return; const cv = sec.querySelector('canvas'), g = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SH = [...Array(14)].map(() => { const q = [Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3], p = new Path2D();
-    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, k = 1 + .0125 * Math.sin(2 * a + q[0]) + .0075 * Math.sin(3 * a + q[1]) + .00375 * Math.sin(5 * a + q[2]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(Math.cos(a) * k, Math.sin(a) * k); }
-    p.closePath(); return p; });
-  let W = 0, H = 0, dpr = 1, D = [], FW = 1, FM = 0, vis = false, raf = 0, bw = 0, bh = 0;
-  const build = () => { W = sec.clientWidth; H = sec.clientHeight; if (!W || (W === bw && Math.abs(H - bh) < 40 && D.length)) return; bw = W; bh = H;
-    dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
-    const u = Math.max(260, W * .5), F = window.mlBSBDots ? mlBSBDots({ W: W + u, H, u, seed: 17, periodic: true, keep: .42 }) : { dots: [], W: W + u }; FW = F.W; FM = (FW - W) / 2;   /* on the BSB plan, like every dot field */
-    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: q.c, ring: q.ring && q.r > 10, p: (window.mlIsIDot && mlIsIDot()) ? mlIDot : SH[Math.floor(Math.random() * 14)], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })); };
-  const draw = now => { raf = 0; build(); const t = reduce ? 0 : now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    for (const d of D) { const r = d.r * (reduce ? 1 : .94 + .06 * Math.sin(t * .7 + d.x / W * 4 + d.ph * .4)), x = (((reduce ? d.x : d.x + t * 7) % FW) + FW) % FW - FM, y = d.y + (reduce ? 0 : Math.sin(t * .35 + d.ph) * 3);
-      g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * y); g.rotate(d.rot + (reduce ? 0 : t * .02 * (d.ph > 3 ? 1 : -1))); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
-    if (vis && !reduce) raf = requestAnimationFrame(draw); };
-  if (window.mlBreezeOn) mlBreezeOn(cv, sec);
-  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(sec); })();
-</script>
 
 <div class="p-plan" aria-hidden="true"></div>
 <style>
