@@ -102,8 +102,8 @@ async function landing() {
   /* the blue, drawn on its own canvas so it can leave in any shape */
   const ov = document.createElement('canvas'); ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none'; pg.append(ov); const dp = Math.min(2, devicePixelRatio || 1); ov.width = W * dp; ov.height = H * dp; const o = ov.getContext('2d'); o.setTransform(dp, 0, 0, dp, 0, 0);
   const solid = () => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.fillRect(0, 0, W, H); }; solid();
-  mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'fill .55s ease'; p.style.fill = C.cream; });
-  tag.style.transition = 'color .55s ease'; tag.style.color = C.cream;
+  mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'none'; p.style.fill = C.cream; }); tag.style.transition = 'none'; tag.style.color = C.cream;   /* cream at once: the logo is simply there */
+  requestAnimationFrame(() => requestAnimationFrame(() => { letters.forEach(p => p.style.transition = 'fill .55s ease'); tag.style.transition = 'color .55s ease'; }));   /* (and turns blue smoothly later, when the page arrives) */
   const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
   let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); /* on the blue, the word sits on a little cream paper cut-out that turns over to show the next word */
   const stopTurning = () => {};   /* (the word no longer changes: it simply says cozy) */
@@ -118,8 +118,8 @@ async function landing() {
   fly.innerHTML = `<path d="${shapeAt(0)}" fill="${C.gold}"/>`; pg.append(fly); const flyP = fly.querySelector('path'); fly.style.transform = place(cx, cy, cueK, 0);
   const arrow = document.createElement('div'); arrow.style.cssText = `position:absolute;z-index:8;left:${cx - 17}px;top:${cy - 17}px;width:34px;height:34px;pointer-events:none`;
   arrow.innerHTML = `<i style="display:block;width:100%;height:100%;background:${C.blue};-webkit-mask:url(assets/tri-r.svg) center/contain no-repeat;mask:url(assets/tri-r.svg) center/contain no-repeat;rotate:-90deg"></i>`;   /* the same arrow as the resource row's buttons, pointing up */ pg.append(arrow);
-  /* the logo, then the tag line, then the dot drift in on a soft breeze, one after another, quickly */
-  if (!still) [[wm, 0], [tag, 170], [fly, 360], [arrow, 360]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
+  /* the logo is there from the start; the tag line, then the dot, drift in on a soft breeze */
+  if (!still) [[tag, 0], [fly, 190], [arrow, 190]].forEach(([el, d]) => el.animate([{ opacity: 0, translate: '-24px 7px' }, { opacity: 1, translate: '0 0' }],
     { duration: 500, delay: d + 200, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'backwards' }));   /* (no blur: it smudged the words and clipped the dot) */
   const breathe = still ? null : fly.animate([{ transform: place(cx, cy, cueK, 0) }, { transform: place(cx, cy - 6, cueK * 1.06, 0) }, { transform: place(cx, cy, cueK, 0) }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
   const arrB = still ? null : arrow.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
@@ -174,6 +174,8 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
         const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.join(' ') + 'Q' + p.join(' ') + ' ' + p2.join(' '); } else d += 'L' + p.join(' '); }
     n.querySelector('path').setAttribute('d', d + 'Z'); }; cut(); await document.fonts.ready; cut(); }
+  if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
+  await DATA;
   /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
      self-similar (one ring of shapes, repeated at every power of Z), so scaling it by Z brings it back to itself: the flight loops
      forever, and because everything scales together, shapes that never touched never will. */
@@ -246,8 +248,8 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       g.globalAlpha = a; g.fillStyle = it.col; g.save(); g.translate(x, y); g.rotate(it.rot + it.spin * t * (CALM === 5 || CALM === 0 ? 1 : 0) + rot + swirl); const q = it.t, m = b * sc / q.R * (it.kind === 'dot' || it.kind === 'ring' ? 1 : .98); g.scale(m, m); g.translate(-q.cx, -q.cy); const im = q.svg && art_img(q, it.col); if (im && im.ok) g.drawImage(im.c, q.bb.x - 2, q.bb.y - 2, q.bb.width + 4, q.bb.height + 4); else g.fill(q.p, q.rule); g.restore(); } }
     g.globalAlpha = 1; if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  SHAPES = T; if (LAND) landing(); };
+  SHAPES = T; };
 const twinkleNoop = 0;
-const t0txt = await (await fetch('assets/mlfield.js?v=39')).text(); F = JSON.parse(t0txt.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse((await (await fetch('assets/mlhoney.js?v=85')).text()).match(/const IDOT = (\[\[.*?\]\]);/s)[1]);
+const DATA = Promise.all([fetch('assets/mlfield.js?v=39').then(r => r.text()), fetch('assets/mlhoney.js?v=85').then(r => r.text())]).then(([a, b]) => { F = JSON.parse(a.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse(b.match(/const IDOT = (\[\[.*?\]\]);/s)[1]); });   /* fetched alongside the logo: the blue screen does not wait for them */
 await run(); return { replay: () => {} };
 };

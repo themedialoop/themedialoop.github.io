@@ -167,6 +167,8 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 }
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
+<link rel="preload" href="assets/mlopen.js?v=42" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -860,6 +862,23 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
+<script src="assets/mlopen.js?v=42"></script>
+<script>
+/* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
+(() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
+  let seen = false; try { seen = !!sessionStorage.getItem('ml-opener-seen'); } catch (e) {}
+  const hooks = { ready: () => { root.classList.add('st-lock', 'st-blue', 'st-on'); root.classList.remove('st-land'); scrollTo(0, 0); },
+    start: () => { setTimeout(() => root.classList.remove('st-blue'), 1500); },
+    done: () => { root.classList.remove('st-lock', 'st-blue'); try { sessionStorage.setItem('ml-opener-seen', '1'); } catch (e) {} } };
+  const build = land => { el.innerHTML = ''; return mlOpen(el, { land, hooks: land ? hooks : {} }); };
+  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10; if (!land) root.classList.remove('st-land', 'st-blue');
+  if (land && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+  build(land);
+  new IntersectionObserver(es => root.classList.toggle('st-on', es[0].intersectionRatio > .45 || root.classList.contains('st-lock')), { threshold: [0, .45, 1] }).observe(el);
+  let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) > 60 && !root.classList.contains('st-lock')) { lw = innerWidth; clearTimeout(build.t); build.t = setTimeout(() => build(false), 250); } });
+  window.mlPlayOpener = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = ''; build(true); return true; };   /* the rabbit hole brings the landing back */
+})();
+</script>   <!-- (right after the opening, so the blue screen starts before the rest of the page has loaded) -->
 
 <main class="wrap" id="main" tabindex="-1">
   <!-- data-net: where the net sits for this section — x, y as fractions of the window, r as a fraction of the window's longer side -->
@@ -4361,22 +4380,6 @@ html body .apply.rv.in:not(#_){scale:1}
 html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-radius:9px !important}
 </style>
 <script src="assets/mlnoflash.js?v=3"></script>
-<script src="assets/mlopen.js?v=40"></script>
-<script>
-/* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
-(() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
-  let seen = false; try { seen = !!sessionStorage.getItem('ml-opener-seen'); } catch (e) {}
-  const hooks = { ready: () => { root.classList.add('st-lock', 'st-blue', 'st-on'); root.classList.remove('st-land'); scrollTo(0, 0); },
-    start: () => { setTimeout(() => root.classList.remove('st-blue'), 1500); },
-    done: () => { root.classList.remove('st-lock', 'st-blue'); try { sessionStorage.setItem('ml-opener-seen', '1'); } catch (e) {} } };
-  const build = land => { el.innerHTML = ''; return mlOpen(el, { land, hooks: land ? hooks : {} }); };
-  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10; if (!land) root.classList.remove('st-land', 'st-blue');
-  if (land && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-  build(land);
-  new IntersectionObserver(es => root.classList.toggle('st-on', es[0].intersectionRatio > .45 || root.classList.contains('st-lock')), { threshold: [0, .45, 1] }).observe(el);
-  let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) > 60 && !root.classList.contains('st-lock')) { lw = innerWidth; clearTimeout(build.t); build.t = setTimeout(() => build(false), 250); } });
-  window.mlPlayOpener = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = ''; build(true); return true; };   /* the rabbit hole brings the landing back */
-})();
-</script>
+
 </body>
 </html>
