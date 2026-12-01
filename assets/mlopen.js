@@ -138,11 +138,11 @@ async function landing() {
     5: t => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; for (const q of PCS) { const k = Math.min(1, Math.max(0, (t * 1.4 - q.d * .4) / .7)), e = eo(k), m = 1 + e * (.6 + q.d), sc = 1 - e; if (sc < .02) continue;
         o.save(); const cx2 = tx + (q.c[0] - tx) * m, cy2 = ty + (q.c[1] - ty) * m; o.translate(cx2, cy2); o.rotate(q.r * e); o.scale(sc, sc); o.translate(-q.c[0], -q.c[1]); o.beginPath(); q.p.forEach(([x, y], i) => i ? o.lineTo(x, y) : o.moveTo(x, y)); o.closePath(); o.fill(); o.restore(); } },   /* the blue was cut from the floor plan all along: its rooms fly apart */
   };
-  const DUR = { 1: 900, 2: 1100, 3: 900, 4: 850, 5: 1200 }[MODE];
+  const DUR = { 1: 720, 2: 880, 3: 720, 4: 680, 5: 960 }[MODE];   /* a quarter quicker */
   let go = false; const start = async () => { if (go) return; go = true; hooks.start && hooks.start(); removeEventListener('wheel', start); removeEventListener('keydown', start); removeEventListener('touchmove', start);
     breathe && breathe.cancel(); arrB && arrB.cancel(); arrow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     /* flung up: it shoots up past the logo, swings round one quick, big loop above it, and drops neatly into the i */
-    const D = still ? 1 : 1050, dir = tx < W / 2 ? 1 : -1, LR = M ? 54 : 84, ax = tx + dir * LR * .6, ay = Math.max(LR + 24, LY - LR * 1.1);   /* the loop sits above the logo, just to one side of the i */
+    const D = still ? 1 : 840, dir = tx < W / 2 ? 1 : -1, LR = M ? 54 : 84, ax = tx + dir * LR * .6, ay = Math.max(LR + 24, LY - LR * 1.1);   /* the loop sits above the logo, just to one side of the i */
     const P0 = [cx, cy], P1 = [cx + dir * (M ? 30 : 60), cy - H * .55], P2 = [ax + dir * LR, ay + LR * .2], P3 = [ax, ay + LR];   /* the fling, ending at the bottom of the loop */
     const bz = (t, i) => (1 - t) ** 3 * P0[i] + 3 * (1 - t) ** 2 * t * P1[i] + 3 * (1 - t) * t * t * P2[i] + t ** 3 * P3[i];
     const pos = u => { if (u < .42) { const t = 1 - (1 - u / .42) ** 2; return [bz(t, 0), bz(t, 1)]; }   /* fast off the mark, easing into the loop */
