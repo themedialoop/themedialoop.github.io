@@ -70,7 +70,7 @@ const WORDS = [['cozy', C.orange], ['dandy', C.pink], ['homey', C.gold], ['zippy
 async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   LY = y; const svg = (await (await fetch('assets/medialoop-wordmark.svg?v=3')).text()).replace('#2c5494', ink).replace('#e7aa4d', dotc);
   const m = document.createElement('div'); m.className = 'mo-mast'; m.style.cssText = `left:${LX}px;top:${LY}px;width:${LW}px`; m.innerHTML = svg; pg.append(m);
-  const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">homey</span> communication research collective'; m.append(t); const w0 = t.querySelector('.w');
+  const t = document.createElement('div'); t.className = 'mo-tag'; t.style.color = ink; t.innerHTML = 'a <span class="w">homey</span> communication' + (innerWidth < 700 ? '<br>' : ' ') + 'research collective'; if (innerWidth < 700) t.style.lineHeight = '1.18';   /* on a phone, two lines, so the words can be twice the size */ m.append(t); const w0 = t.querySelector('.w');
   const fitW = () => { if (!LAND || w0.dataset.done) { w0.style.width = 'auto'; return; } const ms = w0.cloneNode(false); ms.style.cssText = 'position:absolute;visibility:hidden;width:auto;margin:0'; t.append(ms); let mxw = 0; for (const [wd] of words) { ms.textContent = wd; mxw = Math.max(mxw, ms.getBoundingClientRect().width); } ms.remove(); w0.style.width = Math.ceil(mxw + 1) + 'px'; w0.style.textAlign = 'center'; };   /* measured on a hidden copy, so the word itself is never touched */   /* the word sits in a box as wide as the widest word, so the line never shifts */
   fitW();
   const span = LW * (innerWidth < 700 ? .86 : .765); let lo = 6, hi = 40;   /* (on a phone it runs on to just before the p, so it stays readable) */ for (let i = 0; i < 16; i++) { const md = (lo + hi) / 2; t.style.fontSize = md + 'px'; if (t.offsetWidth > span) hi = md; else lo = md; }   /* the tag line runs from the m to the first o of loop */
@@ -80,7 +80,7 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
 }
 /* the logo's quiet zone: a rounded box round the wordmark and tag line */
 let CARD = null;   /* room kept for the description card that will sit under the logo */
-const cardSpace = () => { const cw = M ? W - 36 : Math.min(640, W * .46), ch = M ? 280 : 200, gap = M ? 28 : 34; LY = H / 2 - (MH * 1.08 + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + gap, w: cw, h: ch }; };
+const cardSpace = () => { const cw = M ? W - 36 : Math.min(640, W * .46), ch = M ? 280 : 200, gap = M ? 28 : 34, tl = (M && innerWidth < 700) ? MH * .42 : 0; LY = H / 2 - (MH * 1.08 + tl + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + tl + gap, w: cw, h: ch }; };   /* (room for the tag line's second line on a phone) */
 const inCard = (x, y, r, pad = 20) => CARD && Math.hypot(Math.max(CARD.x - pad - x, 0, x - CARD.x - CARD.w - pad), Math.max(CARD.y - pad - y, 0, y - CARD.y - CARD.h - pad)) < r + 8;
 const zone = (x, y, r = 0, pad = 22) => { if (inCard(x, y, r)) return true; const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
 const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
