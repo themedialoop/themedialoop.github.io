@@ -797,7 +797,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=4"></script>
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=84"></script>
+<script src="assets/mlhoney.js?v=85"></script>
 <script src="assets/mlfield.js?v=37"></script>
 <script src="assets/mlcut.js?v=22" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -4240,7 +4240,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
     /* the stripes fill a whole screen, like a page of their own, with the cards in the middle; opening a card uses up the room before the page grows, but at least half a row of the pattern always shows above the cards */
     const S0 = Math.max(87, Math.min(144, vw / 10)), pad = Math.max(S0 * 1.9, (VH - gh) / 2), room = innerWidth < 700 ? 70 : 130; grid.style.setProperty('margin-top', pad + room + 'px', 'important'); const pb = Math.max(pad, Math.max(87, Math.min(144, vw / 10)) * 2);   /* below the cards: always at least two octagons' worth of pattern, so an open card clearly ends inside it */ grid.style.setProperty('margin-bottom', pb + 'px', 'important');   /* clear cream before the stripes */
     band.style.left = -gl + 'px'; band.style.width = vw + 'px'; band.style.top = -pad + 'px'; band.style.height = (gh + pad + pb) + 'px'; draw(vw, gh + pad + pb); };
-  let hc = null; const draw = () => { if (!hc && window.mlHoney) hc = mlHoney(band, { mode: 'mix', seed: 19, ragged: true, size: W => Math.max(87, Math.min(144, W / 10)) }); };   /* the honeycomb in yellow, pink and orange, intermixed, still */
+  let hc = null; const draw = () => { if (!hc && window.mlHoney) hc = mlHoney(band, { mode: 'mix', seed: 19, ragged: true, grow: 2600, minH: 4600, size: W => Math.max(87, Math.min(144, W / 10)) }); };   /* the honeycomb in yellow, pink and orange, intermixed, still; built tall enough up front that opening every pill never rebuilds it */
   fit(); addEventListener('resize', fit); addEventListener('load', fit); new ResizeObserver(fit).observe(grid);
   grid.querySelectorAll('.ab-pill').forEach(d => new MutationObserver(() => requestAnimationFrame(fit)).observe(d, { attributes: true, attributeFilter: ['open', 'class', 'style'] })); })();
 </script>
