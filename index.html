@@ -987,6 +987,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 /* the constellation at the foot of the page: one band of the site's pieces turning slowly in a circle, the way-on cards floating over it */
 .ml-orb{position:relative;width:100vw;max-width:none;margin-left:calc(50% - 50vw) !important;height:340vh;overflow:clip;padding:0 !important;margin-top:0 !important;margin-bottom:0 !important;margin-right:0 !important;border:0}   /* full width without a transform: a transformed parent throws off where the cards can be hovered and clicked in some browsers */   /* room to scroll: the field holds still while the cards rise up through it */
 .orb-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;touch-action:pan-y}
+html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of the page: it lifted the orbit and showed a strip of bare cream below */
 .ml-orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .ml-orb canvas:active{cursor:grabbing}
 .orb-row{position:absolute;inset:0;margin:auto;height:max-content;width:min(880px,86vw);list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
@@ -1013,7 +1014,8 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   let seed = 23; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
   const COL = () => { const u = R(); return u < .025 ? '#c93f35' : u < .66 ? C.blue : u < .88 ? C.gold : pick([C.pink, C.teal, C.orange, C.purple]); };   /* a few splashes of red */   /* as on the opening page: mostly blue, then gold, a sprinkle of the rest */
   let W = 0, H = 0, dpr = 1, items = [], CARD = null, CQ = 0, CO = -1, QQ = 0; const LOGO = new Image(); LOGO.src = 'assets/medialoop-wordmark.svg?v=3';
-  const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  let BW = 0, BH = 0; const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if (items.length && Math.abs(W - BW) < 2 && Math.abs(H - BH) < 200) { const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; return; }   /* a phone's bars sliding in and out only resize the canvas: the field is not laid out again, so it never jumps */ BW = W; BH = H;
     seed = 23; items = []; const RM = Math.hypot(W, H) / 2 + 30, sm = W < 700 ? .62 : 1, cell = 40 * sm, G = new Map(), key = (x, y) => Math.floor(x / cell) * 4096 + Math.floor(y / cell);
     const hit = (x, y, b) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const L = G.get((gx + a) * 4096 + gy + c); if (L) for (const o of L) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (o.b + b + 7 * sm) ** 2) return true; } return false; };
     for (let n = 0, got = 0; n < 400 && got < (W < 700 ? 4 : 7); n++) { const r = (.3 + .65 * Math.sqrt(R())) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, b = (W < 700 ? 30 : 44);   /* a few small medialoop wordmarks among the pieces */
