@@ -11,7 +11,7 @@ const V = 2;
 const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg'; art.setAttribute('aria-hidden', 'true'); art.setAttribute('class', 'mo-art'); pg.append(art);
 const W = pg.clientWidth, H = pg.clientHeight, S = Math.min(W, H), M = W < 700;
 art.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#1b3664' };
+const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#2c5494' };
 let sd = 1000 + V * 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a, pick = a => a[Math.floor(R() * a.length)];
 const TAU = Math.PI * 2;
 
@@ -104,7 +104,7 @@ async function landing() {
   const solid = () => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.fillRect(0, 0, W, H); }; solid();
   mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'none'; p.style.fill = C.cream; }); tag.style.transition = 'none'; tag.style.color = C.cream;   /* cream at once: the logo is simply there */
   requestAnimationFrame(() => requestAnimationFrame(() => { letters.forEach(p => p.style.transition = 'fill .55s ease'); tag.style.transition = 'color .55s ease'; }));   /* (and turns blue smoothly later, when the page arrives) */
-  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#c9a3d4', [C.teal]: '#8fd0ca', [C.pink]: '#f0a3b8', [C.gold]: C.gold };
+  const wd = tag.querySelector('.w'), onBlue = { [C.orange]: C.gold, [C.purple]: '#9b6aa6', [C.teal]: '#2a8c8c', [C.pink]: '#d8708e', [C.gold]: C.gold };
   let blueNow = true; const keep = new MutationObserver(() => { if (blueNow) { const c = rgb2hex(wd.style.color); if (onBlue[c] && onBlue[c] !== c) wd.style.color = onBlue[c]; } }); /* on the blue, the word sits on a little cream paper cut-out that turns over to show the next word */
   const stopTurning = () => {};   /* (the word no longer changes: it simply says cozy) */
   if (note) { note.style.opacity = 0; note.style.transition = 'opacity .9s ease, translate .9s cubic-bezier(.2,.8,.2,1)'; note.style.translate = '0 26px'; }
@@ -211,7 +211,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const kind = grp === 'dots' ? (R() < .45 ? 'ring' : 'dot') : grp === 'hex' ? 'hex' : (R() < .5 ? 'oct' : 'plan'), [s0, s1] = SZ[kind];
     const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
     if (near(x, y, b)) continue; cnt[grp] += b * b; const t = kind === 'oct' ? (() => { const u = R(); return pick(u < .62 && T.octO.length ? T.octO : u < .85 && T.sqO.length ? T.sqO : T.oct.length ? T.oct : T.octO); })() : pick(T[kind]);
-    addNear({ x, y, b }); const small = (kind === 'dot' || kind === 'ring') && b / (rho * r0) < .03; items.push({ x, y, b, t, kind, red: small && R() < .07, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] }); { const it = items[items.length - 1]; if (it.red) it.col = '#c93f35'; }   /* a few splashes of red, only ever on the small dots; every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
+    addNear({ x, y, b }); const small = (kind === 'dot' || kind === 'ring') && b / (rho * r0) < .03; items.push({ x, y, b, t, kind, red: small && R() < .07, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] }); { const it = items[items.length - 1]; if (it.red) it.col = '#cf5a45'; }   /* a few splashes of red, only ever on the small dots; every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
   for (const it of items) { const an = Math.atan2(it.y, it.x); if (an > Math.PI * .28 && an < Math.PI * .72 && (it.kind === 'hex' || it.kind === 'plan') && R() < .45 && T.octO.length) { it.kind = 'oct'; it.t = pick(R() < .8 ? T.octO : T.sqO.length ? T.sqO : T.octO); it.rot = R() * TAU; it.col = BG(); } }   /* the shapes heading down under the card: more octagons with the circle */
   /* the logo's clear space; shapes fade in as they come out from behind it */
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */

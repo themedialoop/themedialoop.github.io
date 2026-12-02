@@ -139,7 +139,7 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
   --cream:#f2eedd;      /* page */
   --blue:#2c5494;       /* type, logo */
   --blue-soft:#2c549466;/* rules, muted text */
-  --ink:#1d3866;        /* hover / pressed blue */
+  --ink:#2c5494;        /* hover / pressed blue */
   --pink:#d8708e;       /* small accents only */
   --font:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --step--1:clamp(.8rem,.76rem + .2vw,.9rem);
@@ -327,7 +327,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-topics li.c-cream{background-image:none;background-color:var(--cream)}
 .p-topics li.c-cream strong{color:var(--blue)}
 .p-topics li.c-lav{background-image:#d8708e}
-.p-topics li.c-lav strong{color:#152b4f}
+.p-topics li.c-lav strong{color:#2c5494}
 .p-topics li.c-plum{background-image:#9b6aa6}
 .p-topics li:nth-child(1){--hx:-8px;--hy:-10px;--hr:-3deg}.p-topics li:nth-child(2){--hx:6px;--hy:9px;--hr:2.5deg}.p-topics li:nth-child(3){--hx:0px;--hy:-12px;--hr:1deg}.p-topics li:nth-child(4){--hx:-7px;--hy:8px;--hr:-2deg}
 @media (max-width:760px){.p-topics{grid-template-columns:repeat(2,minmax(0,1fr))}.p-topics strong{font-size:clamp(17px,5vw,22px)}}
@@ -723,7 +723,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 <script src="../assets/mlfield.js?v=39"></script>
 <script>
 (() => { const b = document.querySelector('.p-plan'); if (!b || !window.mlField) return;
-  mlField(b, { solid: true, flow: true, dir: 1, toBottom: true, color: '#2c5494', spots: ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#e7aa4d'], share: .72, rings: .6, logo: .5, rare: { c: '#c93f35', p: .02 }, scale: W => W < 700 ? .34 : .46 }); })();
+  mlField(b, { solid: true, flow: true, dir: 1, toBottom: true, color: '#2c5494', spots: ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#e7aa4d'], share: .72, rings: .6, logo: .5, rare: { c: '#cf5a45', p: .02 }, scale: W => W < 700 ? .34 : .46 }); })();
 </script>
 <style>
 .drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
@@ -903,7 +903,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
       if (d.ring) { g.fillStyle = d.gold ? '#e7aa4d' : '#f2eedd'; mlHole(g, d.p); } else { g.fillStyle = d.gold ? '#e7aa4d' : '#f2eedd'; g.fill(d.p); }
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
-    { const exh = Math.min(1, scrollY / Math.max(200, (side.clientHeight || 600) * .6)); mlMarks(g, MK, Math.min(1, exh / .08) * (1 - Math.max(0, (exh - .8) / .2)) * .7 * mlMoving(), '#5f84c4', dpr); }   /* a few blueprint marks fly away with them, one shade lighter than the blue */
+    { const exh = Math.min(1, scrollY / Math.max(200, (side.clientHeight || 600) * .6)); mlMarks(g, MK, Math.min(1, exh / .08) * (1 - Math.max(0, (exh - .8) / .2)) * .7 * mlMoving(), '#2c5494', dpr); }   /* a few blueprint marks fly away with them, one shade lighter than the blue */
   };
   /* a few dots spill out past the header's curved hem onto the cream, thinning out as they fall */
   const spill = document.createElement('canvas'); spill.className = 'side-spill'; spill.setAttribute('aria-hidden', 'true');
@@ -1058,7 +1058,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .p-marq .c-blue{background:#2c5494;color:var(--cream)}
 .p-marq .c-gold{background:#e7aa4d;color:var(--blue)}
 .p-marq .c-deep{background:#2c5494;color:var(--cream)}
-.p-marq .c-cream{background:#e9e2c9;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
+.p-marq .c-cream{background:#f2eedd;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
 .p-marq .c-lav{background:#d8708e;color:var(--cream)}
 .p-marq .c-sage{background:#9b6aa6;color:var(--cream)}
 .p-marq .c-plum{background:#9b6aa6;color:var(--cream)}
@@ -1147,7 +1147,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#cf5a45;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
 .fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
 .fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
@@ -1211,7 +1211,7 @@ window.mlFavPills = (box, all, logo) => {
   if (window.mlFavPills) { mlFavPills(box, RES.concat(FUN).map(t => ({ t, fun: FUN.includes(t) })), '../assets/medialoop-wordmark.svg?v=3'); return; }   /* pills, as on the home page */
   const river = document.createElement('div'); river.className = 'river lf'; river.setAttribute('aria-hidden', 'true'); box.append(river);
   const cv = document.createElement('canvas'); river.append(cv); window.mlBreezeOn && mlBreezeOn(cv, river); const g = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#e0503c' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#cf5a45' };
   const PAL = ['blue', 'gold', 'orange', 'pink', 'purple'];
   const MIX = [['blue', .7], ['gold', .21], ['orange', .03], ['pink', .03], ['purple', .03]];   // blue and gold lead; the rest are sprinkles
   const R = (a, b) => a + Math.random() * (b - a), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1404,7 +1404,7 @@ window.mlFavPills = (box, all, logo) => {
   .pubs a::before{left:-100vw;right:-100vw;background:#2c5494 fixed}
 }
 /* profile publications: gold band with blue text on hover */
-.pubs a::before{background:linear-gradient(100deg,#f0bb5f,#e7aa4d 50%,#dc9a3e) !important}
+.pubs a::before{background:#e7aa4d !important}
 .pubs a:hover,.pubs a:focus-visible,.pubs a:hover *,.pubs a:focus-visible *{color:var(--blue) !important}
 .pubs a:hover .arrow,.pubs a:focus-visible .arrow{color:var(--blue) !important}
 .pubs a:not([href]):hover,.pubs a:not([href]):hover *{color:inherit !important}
@@ -1660,7 +1660,7 @@ html body .ph-d{padding-top:clamp(210px,30vh,320px) !important;padding-bottom:cl
 html body .top:not(.lift) .menu-btn{color:#2c5494 !important}html body .top:not(.lift) .mark{filter:none !important}   /* the header sits on cream now: blue menu and logo */
 .ph-d .ph-big{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 html body .ph-d .ph-in{position:relative;z-index:1;box-sizing:border-box;max-width:1080px;margin:0 auto;background:#2c5494;color:#f2eedd;padding:clamp(24px,4vw,56px) clamp(22px,4.5vw,64px) clamp(30px,4.5vw,64px);
-  border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #24467d,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
+  border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
 </style>
 <script>
 (() => { const sec = document.querySelector('.ph-d'); if (!sec) return; const cv = document.createElement('canvas'); cv.className = 'ph-big'; cv.setAttribute('aria-hidden', 'true'); sec.prepend(cv); const g = cv.getContext('2d');

@@ -43,7 +43,7 @@
   --cream:#f2eedd;      /* page */
   --blue:#2c5494;       /* type, logo */
   --blue-soft:#2c549466;/* rules, muted text */
-  --ink:#1d3866;        /* hover / pressed blue */
+  --ink:#2c5494;        /* hover / pressed blue */
   --pink:#d8708e;       /* small accents only */
   --font:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --step--1:clamp(.8rem,.76rem + .2vw,.9rem);
@@ -455,7 +455,7 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 .cf-note a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
 .cf-alt{margin:0 0 clamp(40px,6vw,80px);font-size:var(--step-1);font-weight:300}
 .cf-alt a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
-.cf .req{color:#c2410c;font-weight:400}
+.cf .req{color:#cf5a45;font-weight:400}
 .ct-title .w2{color:#d8708e}
 .sea{position:relative;height:clamp(260px,38vh,440px);margin-top:clamp(10px,3vw,40px)}
 .sea canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -791,16 +791,16 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 .al b{font-weight:700;font-size:clamp(16px,1.6vw,24px);letter-spacing:-.01em;line-height:1.05}
 .al span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
 .al-blue{background:#2c5494;color:var(--cream)}
-.al-gold{background:linear-gradient(160deg,#f0bb5f,#e7aa4d 55%,#dc9a3e);color:var(--ink)}
+.al-gold{background:#e7aa4d;color:var(--ink)}
 .al-deep{background:#2c5494;color:var(--cream)}
 /* photo blots: black and white on cream; hover shows the name in the blot's colour */
-.al.al-ph{position:relative;overflow:hidden;padding:0;background:#d9d4c2 !important}
+.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
 .al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
 .al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
-.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#152b4f}
+.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
 .al.al-ph:hover figcaption,.al.al-ph:focus-within figcaption{opacity:1}
 @media (hover:none){.al.al-ph figcaption{opacity:1;background:linear-gradient(transparent 50%,#1d3866d9) !important;color:var(--cream) !important;justify-content:flex-end;padding-bottom:14%}}
-.al-lav{background:linear-gradient(160deg,#e3869f,#d8708e 55%,#c85c7b);color:#152b4f}
+.al-lav{background:#d8708e;color:#2c5494}
 </style>
 <script>
 /* subpages: swipe right (or two-finger swipe right on a trackpad) to slide back to the home page */
@@ -912,7 +912,7 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 /* the contact page: a cream page covered in colourful dots, and the note itself on a blue card floating above it */
 #octBg{position:fixed !important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
 #main.research{position:relative;z-index:2;box-sizing:border-box;width:min(920px,calc(100% - 28px));margin:clamp(96px,14vh,150px) auto clamp(60px,10vh,120px);padding:clamp(26px,5vw,64px) clamp(22px,5vw,64px) clamp(10px,2vw,24px);
-  background:#2c5494;color:#f2eedd;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #24467d,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
+  background:#2c5494;color:#f2eedd;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
 .sea{display:none}   /* (the dots now fill the whole page) */
 .ct-title,.r-h{color:#f2eedd !important}
 html body .ct-title .w2{color:#e7aa4d !important}

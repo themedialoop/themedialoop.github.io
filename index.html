@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=50" as="script">
+<link rel="preload" href="assets/mlopen.js?v=51" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -507,7 +507,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) clamp(8
 .res .r-go{background:var(--gold);color:var(--ink)}
 .r-gold .r-go,.r-lav .r-go,.r-cream .r-go,.r-orange .r-go{background:var(--blue);color:var(--cream)}
 .r-lav .r-kind::before,.r-cream .r-kind::before{background:var(--blue)}
-.res:hover .r-go,.res:focus-visible .r-go{transform:translateX(4px);filter:brightness(.92)}
+.res:hover .r-go,.res:focus-visible .r-go{transform:translateX(4px)}
 @media (max-width:560px){.res{min-height:0}.r-name{font-size:clamp(40px,12.4vw,58px);max-width:none}}
 /* like the other cards: a slight lift and tilt under the pointer, and a small press when clicked or tapped */
 .res{transition:translate .45s cubic-bezier(.3,1.6,.5,1),rotate .45s cubic-bezier(.3,1.6,.5,1),scale .2s ease}
@@ -537,7 +537,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) clamp(8
 .ap-h{margin-top:clamp(18px,3vh,32px);padding-bottom:.14em;font-weight:700;font-size:clamp(72px,12vw,200px);line-height:.82;letter-spacing:-.01em}
 .ap-t{margin-top:clamp(16px,2.4vh,26px);max-width:50ch;font-size:clamp(16px,1.25vw,19px);line-height:1.45;color:var(--ink)}
 .ap-go{margin-top:clamp(20px,3vh,30px);font-size:15px;font-weight:600;padding:.65em 1.3em;border-radius:99px;background:var(--blue);color:var(--cream);transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .3s,background .3s}
-.apply:hover .ap-go,.apply:focus-visible .ap-go{transform:translateX(4px);filter:brightness(.92)}
+.apply:hover .ap-go,.apply:focus-visible .ap-go{transform:translateX(4px)}
 /* the Apply card takes a random colour from the palette on each visit (set in the script) */
 .apply.a-blue{background:#2c5494;color:var(--cream)}
 .apply.a-deep{background:#2c5494;color:var(--cream)}
@@ -545,7 +545,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) clamp(8
 .apply.a-blue .ap-t,.apply.a-deep .ap-t,.apply.a-plum .ap-t{color:var(--cream)}
 .apply.a-blue .ap-kind::before,.apply.a-deep .ap-kind::before,.apply.a-plum .ap-kind::before{background:var(--gold)}
 .apply.a-blue .ap-go,.apply.a-deep .ap-go,.apply.a-plum .ap-go{background:var(--gold);color:var(--ink)}
-.apply.a-blue:hover .ap-go,.apply.a-deep:hover .ap-go,.apply.a-plum:hover .ap-go{background:var(--gold);color:var(--ink);filter:brightness(.92)}
+.apply.a-blue:hover .ap-go,.apply.a-deep:hover .ap-go,.apply.a-plum:hover .ap-go{background:var(--gold);color:var(--ink)}
 .apply.a-lav{background:#d8708e;color:#2c5494}
 .apply.a-lav .ap-t{color:#2c5494}
 .apply.a-sage{background:#9b6aa6}
@@ -631,12 +631,12 @@ button,input,select,textarea,optgroup{font-family:inherit}
 @media (max-width:560px){.res .r-go{position:relative;--gd:190px;justify-self:end;right:auto;bottom:auto;margin:6px -44px -76px 0;font-size:17px}
   .res .r-go .r-label{translate:-22px -24px;max-width:6.2em}}
 /* resource cards: one colour each; neighbours never share a colour */
-.res.bd1{background:#e7aa4d;color:#2c5494;--net:#e49746}.res.bd1 .r-kind::before{background:#2c5494}.res.bd1 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd2{background:#9b6aa6;color:#f2eedd;--net:#ac84b1}.res.bd2 .r-kind::before{background:#d8708e}.res.bd2 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
-.res.bd3{background:#2c5494;color:#f2eedd;--net:#46689d}.res.bd3 .r-kind::before{background:#e7aa4d}.res.bd3 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
-.res.bd4{background:#d8708e;color:#f2eedd;--net:#df8aa2}.res.bd4 .r-kind::before{background:#2c5494}.res.bd4 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd5{background:#e0773a;color:#f2eedd;--net:#e58d57}.res.bd5 .r-kind::before{background:#2c5494}.res.bd5 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd6{background:#e7aa4d;color:#2c5494;--net:#e49746}.res.bd6 .r-kind::before{background:#2c5494}.res.bd6 .r-go{--gd-bg:#2c5494;color:#f2eedd}
+.res.bd1{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd1 .r-kind::before{background:#2c5494}.res.bd1 .r-go{--gd-bg:#2c5494;color:#f2eedd}
+.res.bd2{background:#9b6aa6;color:#f2eedd;--net:#d8708e}.res.bd2 .r-kind::before{background:#d8708e}.res.bd2 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
+.res.bd3{background:#2c5494;color:#f2eedd;--net:#9b6aa6}.res.bd3 .r-kind::before{background:#e7aa4d}.res.bd3 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
+.res.bd4{background:#d8708e;color:#f2eedd;--net:#9b6aa6}.res.bd4 .r-kind::before{background:#2c5494}.res.bd4 .r-go{--gd-bg:#2c5494;color:#f2eedd}
+.res.bd5{background:#e0773a;color:#f2eedd;--net:#e7aa4d}.res.bd5 .r-kind::before{background:#2c5494}.res.bd5 .r-go{--gd-bg:#2c5494;color:#f2eedd}
+.res.bd6{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd6 .r-kind::before{background:#2c5494}.res.bd6 .r-go{--gd-bg:#2c5494;color:#f2eedd}
 
 .skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f2eedd;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
 </style>
@@ -863,7 +863,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=50"></script>
+<script src="assets/mlopen.js?v=51"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -1058,7 +1058,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
     for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
       const kind = u < .36 ? 'dot' : u < .58 ? 'ring' : u < .63 ? 'idot' : u < .8 ? 'octO' : u < .87 ? 'sqO' : u < .9 ? 'hex' : 'plan';   /* only the odd floor-plan room with a hole */
       const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
-      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : (kind === 'dot' || kind === 'ring' || kind === 'idot') && b < 11 * sm && R() < .07 ? '#c93f35' : COL(),   /* red only on a few of the small dots */ rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
+      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : (kind === 'dot' || kind === 'ring' || kind === 'idot') && b < 11 * sm && R() < .07 ? '#cf5a45' : COL(),   /* red only on a few of the small dots */ rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
       items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
   { let on = false; const io = new IntersectionObserver(e => { if (on || !e.some(x => x.isIntersecting)) return; on = true; io.disconnect(); build(); new ResizeObserver(build).observe(box); }, { rootMargin: '150% 0px' }); io.observe(sec); }   /* laid out only as the foot of the page draws near */
@@ -2245,7 +2245,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
   { const cards = [...document.querySelectorAll('.res')], rc = cards.map(c => c.querySelector('canvas'));
     const drawRes = time => { cards.forEach((card, n) => { const cv = rc[n], r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width ) return;
         const next = cards[n + 1], nr = next && next.getBoundingClientRect(), cover = nr ? Math.min(1, Math.max(0, (r.bottom - nr.top) / r.height)) : 0;
-        if (!reduce) { card.style.setProperty('--sc', (1 - .02 * cover).toFixed(4)); card.style.setProperty('--rot', '0deg'); card.style.filter = cover > .02 ? `brightness(${(1 - .05 * cover).toFixed(3)})` : ''; }
+        if (!reduce) { card.style.setProperty('--sc', (1 - .02 * cover).toFixed(4)); card.style.setProperty('--rot', '0deg'); card.style.filter = '';   /* (no darkening: only the palette's own colours) */ }
         card.classList.toggle('covered', cover > .6);   // the small name appears once the next card has taken over most of this one
       }); };
     // only while the cards are near the screen: elsewhere this would measure them every frame for nothing
@@ -2473,7 +2473,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
   const ALL = ROWS.flat(), RES = ALL.filter(w => w[0] !== '*'), FUN = ALL.filter(w => w[0] === '*').map(w => w.slice(1));
   const river = document.createElement('div'); river.className = 'river lf'; river.setAttribute('aria-hidden', 'true'); box.append(river);
   const cv = document.createElement('canvas'); river.append(cv); window.mlBreezeOn && mlBreezeOn(cv, river); const g = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#e0503c' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#cf5a45' };
   const PAL = ['blue', 'gold', 'orange', 'pink', 'purple'];
   const MIX = [['blue', .7], ['gold', .21], ['orange', .03], ['pink', .03], ['purple', .03]];   // blue and gold lead; the rest are sprinkles
   const R = (a, b) => a + Math.random() * (b - a), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -2964,7 +2964,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
 /* "You can find our email here." as a gold pill that stands out */
 #contact .mail{display:inline-flex;align-items:center;gap:.5em;margin-top:6px;padding:.75em 1.35em;border-radius:999px;text-decoration:none;font-weight:650;font-size:clamp(18px,1.6vw,24px);letter-spacing:-.01em;
   color:var(--ink);background:#e7aa4d;box-shadow:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .3s}
-#contact .mail:hover,#contact .mail:focus-visible{transform:translateY(-3px) rotate(-1.5deg);filter:brightness(.95)}
+#contact .mail:hover,#contact .mail:focus-visible{transform:translateY(-3px) rotate(-1.5deg)}
 #contact .mail .glink{background:none !important;padding:0}
 #contact .mail::after{content:"";width:.85em;height:.85em;flex:none;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat}
 #contact .mail-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
@@ -3463,7 +3463,7 @@ html body .people .card h3{font-weight:900 !important;letter-spacing:-.01em !imp
 <style>
 .ev > .ev-dot{display:none !important}
 html body .ev-cards .ev > svg.ev-lat{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;pointer-events:none;z-index:0 !important;overflow:visible;margin:0 !important}
-.ev-lat .lat{fill:none;stroke:#d3c7a2;stroke-width:1.3;stroke-linejoin:round;opacity:0;transition:opacity .4s}
+.ev-lat .lat{fill:none;stroke:#e7aa4d;stroke-width:1.3;stroke-linejoin:round;opacity:0;transition:opacity .4s}
 .ev-lat .ring{fill:var(--cream,#f2eedd);fill-rule:evenodd;stroke:none !important;transition:fill .35s}
 .ev-lat .dot{fill:var(--cream,#f2eedd);transition:fill .35s}
 .ev.h-cream:is(:hover,:focus-within) .ev-lat .lat{opacity:1}
@@ -3977,7 +3977,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 (() => { const box = document.querySelector('.orbit-band'); if (!box || !window.mlBSB) return; const cv = box.querySelector('canvas') || box.appendChild(document.createElement('canvas')); window.mlBreezeOn && mlBreezeOn(cv, box); const g = cv.getContext('2d');
   /* river 1 without its words, thinner: Netsch's BSB plan in dots (the building blue, the field gold), drifting slowly right to left
      with river 1's crossing swell. Scroll and the wind comes: it pushes the river along and tosses each dot, then dies down within a moment */
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', red: '#e0503c' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', red: '#cf5a45' };
   const FK = ['orange', 'orange', 'purple', 'purple', 'pink', 'pink', 'teal', 'red'], MASS = ['gold', 'gold', 'gold', 'orange', 'orange', 'pink', 'pink', 'purple', 'purple', 'teal', 'red'];
   const RGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = RGB(a), B = RGB(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
   /* as you scroll the band up the screen, Netsch's BSB floor plan surfaces in blue out of the mass, sweeping in from the right */
@@ -4074,7 +4074,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 .fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#cf5a45;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
 .fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
 .fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
@@ -4301,7 +4301,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
   html body #resources .res:not(#_) > :last-child{align-self:end}
   html body #resources .res:not(#_) > .r-desc{font-size:clamp(12.5px,min(1.1vw,1.95vh),17px) !important;line-height:1.5;max-width:none !important}
   html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
-  html body #resources .res-nav .rv-b[disabled]{opacity:.35;cursor:default;transform:none;pointer-events:none}
+  html body #resources .res-nav .rv-b[disabled]{opacity:1;background:#f2eedd !important;color:#2c5494 !important;box-shadow:inset 0 0 0 2px #2c5494 !important;cursor:default;transform:none;pointer-events:none}   /* unavailable: an outline in blue, no faded shade */
 }
 </style>
 <style>
