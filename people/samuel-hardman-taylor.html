@@ -234,7 +234,7 @@ section{padding-block:clamp(90px,16vh,180px)}
 .pubs a{display:grid;grid-template-columns:5.5rem minmax(0,1fr) auto;gap:clamp(12px,2.5vw,40px);align-items:baseline;padding-block:clamp(18px,2.4vw,28px);text-decoration:none;transition:padding .35s ease, color .35s}
 .pubs a:hover,.pubs a:focus-visible{padding-left:14px;color:var(--ink)}
 .pubs .yr{font-variant-numeric:tabular-nums;font-size:var(--step--1);letter-spacing:.06em}
-.pubs .ttl{font-size:var(--step-1);line-height:1.25;min-width:0}
+.pubs .ttl{font-size:clamp(1.15rem,1rem + .55vw,1.5rem);line-height:1.25;min-width:0}   /* one size down */
 .pubs .ttl-main{text-decoration:none;background-image:var(--rainbow);background-repeat:no-repeat;background-position:0 100%;background-size:0% 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-bottom:3px;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
 .pubs a:focus-visible .ttl-main{background-size:100% 2px}
 .pubs .meta{display:block;margin-top:6px;font-size:var(--step--1);opacity:.75}
