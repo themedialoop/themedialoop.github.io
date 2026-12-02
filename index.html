@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=51" as="script">
+<link rel="preload" href="assets/mlopen.js?v=52" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -799,7 +799,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlhole.js?v=4"></script>
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=90"></script>
+<script src="assets/mlhoney.js?v=91"></script>
 <script src="assets/mlfield.js?v=39"></script>
 <script src="assets/mlcut.js?v=23" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -863,7 +863,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=51"></script>
+<script src="assets/mlopen.js?v=52"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -1058,7 +1058,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
     for (let n = 0; n < 9000; n++) { const r = Math.sqrt(R()) * RM, a = R() * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r, u = R();   /* centred on the band; the whole disc turns */
       const kind = u < .36 ? 'dot' : u < .58 ? 'ring' : u < .63 ? 'idot' : u < .8 ? 'octO' : u < .87 ? 'sqO' : u < .9 ? 'hex' : 'plan';   /* only the odd floor-plan room with a hole */
       const b = (kind === 'octO' ? 22 + R() * 16 : kind === 'sqO' ? 14 + R() * 8 : kind === 'hex' || kind === 'plan' ? 15 + R() * 13 : 5 + R() ** 1.8 * 17) * sm;
-      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : (kind === 'dot' || kind === 'ring' || kind === 'idot') && b < 11 * sm && R() < .07 ? '#cf5a45' : COL(),   /* red only on a few of the small dots */ rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
+      if (hit(x, y, b)) continue; const it = { x, y, b, kind, col: kind === 'plan' ? pick(Object.values(C)) : (kind === 'dot' || kind === 'ring' || kind === 'idot') && b < 11 * sm && R() < .07 ? '#e0503c' : COL(),   /* red only on a few of the small dots */ rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (40 + R() ** 1.5 * 220), tw: [3 + R() * 4.5, R() * TAU], k: Math.floor(R() * 1e6), dn: r / RM };
       items.push(it); const q = key(x, y); (G.get(q) || G.set(q, []).get(q)).push(it); }
     const rr = row.getBoundingClientRect(), br = box.getBoundingClientRect(); CARD = { x0: rr.left - br.left, y0: rr.top - br.top, x1: rr.right - br.left, y1: rr.bottom - br.top }; };
   { let on = false; const io = new IntersectionObserver(e => { if (on || !e.some(x => x.isIntersecting)) return; on = true; io.disconnect(); build(); new ResizeObserver(build).observe(box); }, { rootMargin: '150% 0px' }); io.observe(sec); }   /* laid out only as the foot of the page draws near */
@@ -2473,7 +2473,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
   const ALL = ROWS.flat(), RES = ALL.filter(w => w[0] !== '*'), FUN = ALL.filter(w => w[0] === '*').map(w => w.slice(1));
   const river = document.createElement('div'); river.className = 'river lf'; river.setAttribute('aria-hidden', 'true'); box.append(river);
   const cv = document.createElement('canvas'); river.append(cv); window.mlBreezeOn && mlBreezeOn(cv, river); const g = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#cf5a45' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#e0503c' };
   const PAL = ['blue', 'gold', 'orange', 'pink', 'purple'];
   const MIX = [['blue', .7], ['gold', .21], ['orange', .03], ['pink', .03], ['purple', .03]];   // blue and gold lead; the rest are sprinkles
   const R = (a, b) => a + Math.random() * (b - a), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -3977,7 +3977,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 (() => { const box = document.querySelector('.orbit-band'); if (!box || !window.mlBSB) return; const cv = box.querySelector('canvas') || box.appendChild(document.createElement('canvas')); window.mlBreezeOn && mlBreezeOn(cv, box); const g = cv.getContext('2d');
   /* river 1 without its words, thinner: Netsch's BSB plan in dots (the building blue, the field gold), drifting slowly right to left
      with river 1's crossing swell. Scroll and the wind comes: it pushes the river along and tosses each dot, then dies down within a moment */
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', red: '#cf5a45' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', red: '#e0503c' };
   const FK = ['orange', 'orange', 'purple', 'purple', 'pink', 'pink', 'teal', 'red'], MASS = ['gold', 'gold', 'gold', 'orange', 'orange', 'pink', 'pink', 'purple', 'purple', 'teal', 'red'];
   const RGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = RGB(a), B = RGB(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
   /* as you scroll the band up the screen, Netsch's BSB floor plan surfaces in blue out of the mass, sweeping in from the right */
@@ -4074,7 +4074,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 .fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#cf5a45;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
 .fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
 .fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
@@ -4111,9 +4111,10 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
   nav.innerHTML = '<button type="button" class="rv-b rv-l" aria-label="Show earlier words"><i></i></button><button type="button" class="rv-b rv-r" aria-label="Show more words"><i></i></button>';
   wrap.after(nav);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, trs = [...wrap.querySelectorAll('.fav-tr')], SP = [22, -19, 25, -21];   /* px a second */
-  let t = 0, drag = 0, dv = 0, held = null, hover = false, last = 0, vis = false, raf = 0;
+  let t = 0, drag = 0, dv = 0, held = null, hover = false, last = 0, vis = false, raf = 0, hs = 1;
   const frame = now => { raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    if (!reduce && !held && !hover) t += dt * (window.mlBoost ? mlBoost() : 1);
+    hs += ((hover ? .35 : 1) - hs) * Math.min(1, dt * 4);   /* a pointer in the river slows it to about a third, easing down and back up; it never stops */
+    if (!reduce && !held) t += dt * hs * (window.mlBoost ? mlBoost() : 1);
     if (!held) { drag += dv; dv *= Math.pow(.92, dt * 60); if (Math.abs(dv) < .02) dv = 0; }
     trs.forEach((tr, i) => { const half = tr.firstElementChild.offsetWidth || 1; let x = (-(t * SP[i]) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translateX(${x}px)`; });
     if (vis) raf = requestAnimationFrame(frame); };

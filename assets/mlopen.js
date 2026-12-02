@@ -211,7 +211,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const kind = grp === 'dots' ? (R() < .45 ? 'ring' : 'dot') : grp === 'hex' ? 'hex' : (R() < .5 ? 'oct' : 'plan'), [s0, s1] = SZ[kind];
     const rho = Z ** R(), th = R() * TAU, x = Math.cos(th) * rho * r0, y = Math.sin(th) * rho * r0, b = (s0 + R() * (s1 - s0)) * rho * r0;
     if (near(x, y, b)) continue; cnt[grp] += b * b; const t = kind === 'oct' ? (() => { const u = R(); return pick(u < .62 && T.octO.length ? T.octO : u < .85 && T.sqO.length ? T.sqO : T.oct.length ? T.oct : T.octO); })() : pick(T[kind]);
-    addNear({ x, y, b }); const small = (kind === 'dot' || kind === 'ring') && b / (rho * r0) < .03; items.push({ x, y, b, t, kind, red: small && R() < .07, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] }); { const it = items[items.length - 1]; if (it.red) it.col = '#cf5a45'; }   /* a few splashes of red, only ever on the small dots; every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
+    addNear({ x, y, b }); const small = (kind === 'dot' || kind === 'ring') && b / (rho * r0) < .03; items.push({ x, y, b, t, kind, red: small && R() < .07, rot: R() * TAU, spin: (R() < .5 ? -1 : 1) * TAU / (35 + R() ** 1.5 * 260), col: kind === 'plan' ? PLAN() : BG(), tw: [2.8 + R() * 4.5, R() * TAU] }); { const it = items[items.length - 1]; if (it.red) it.col = '#e0503c'; }   /* a few splashes of red, only ever on the small dots; every piece set at its own angle, turning a full circle at its own slow pace, and breathing to its own beat */ }
   for (const it of items) { const an = Math.atan2(it.y, it.x); if (an > Math.PI * .28 && an < Math.PI * .72 && (it.kind === 'hex' || it.kind === 'plan') && R() < .45 && T.octO.length) { it.kind = 'oct'; it.t = pick(R() < .8 ? T.octO : T.sqO.length ? T.sqO : T.octO); it.rot = R() * TAU; it.col = BG(); } }   /* the shapes heading down under the card: more octagons with the circle */
   /* the logo's clear space; shapes fade in as they come out from behind it */
   const ex = LX + LW / 2, ey = LY + (MH * .86 + TAGF * 1.25) / 2, ax = LW * .62, ay = (MH * .86 + TAGF * 1.25) * .82;   /* an oval round the logo, not a box */
@@ -251,6 +251,6 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   requestAnimationFrame(frame);
   SHAPES = T; };
 const twinkleNoop = 0;
-const DATA = Promise.all([fetch('assets/mlfield.js?v=39').then(r => r.text()), fetch('assets/mlhoney.js?v=90').then(r => r.text())]).then(([a, b]) => { F = JSON.parse(a.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse(b.match(/const IDOT = (\[\[.*?\]\]);/s)[1]); });   /* fetched alongside the logo: the blue screen does not wait for them */
+const DATA = Promise.all([fetch('assets/mlfield.js?v=39').then(r => r.text()), fetch('assets/mlhoney.js?v=91').then(r => r.text())]).then(([a, b]) => { F = JSON.parse(a.match(/const F = (\{.*?\});/s)[1]); planLib(); IDOT_PTS = JSON.parse(b.match(/const IDOT = (\[\[.*?\]\]);/s)[1]); });   /* fetched alongside the logo: the blue screen does not wait for them */
 await run(); return { replay: () => {} };
 };
