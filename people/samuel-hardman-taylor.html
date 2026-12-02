@@ -1179,9 +1179,10 @@ window.mlFavPills = (box, all, logo) => {
   nav.innerHTML = '<button type="button" class="rv-b rv-l" aria-label="Show earlier words"><i></i></button><button type="button" class="rv-b rv-r" aria-label="Show more words"><i></i></button>';
   wrap.after(nav);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, trs = [...wrap.querySelectorAll('.fav-tr')], SP = [22, -19, 25, -21];
-  let t = 0, drag = 0, dv = 0, held = null, hover = false, last = 0, vis = false, raf = 0;
+  let t = 0, drag = 0, dv = 0, held = null, hover = false, last = 0, vis = false, raf = 0, hs = 1;
   const frame = now => { raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    if (!reduce && !held && !hover) t += dt;
+    hs += ((hover ? .35 : 1) - hs) * Math.min(1, dt * 4);   /* a pointer in the river slows it to about a third, easing down and back up; it never stops */
+    if (!reduce && !held) t += dt * hs * (window.mlBoost ? mlBoost() : 1);
     if (!held) { drag += dv; dv *= Math.pow(.92, dt * 60); if (Math.abs(dv) < .02) dv = 0; }
     trs.forEach((tr, i) => { const half = tr.firstElementChild.offsetWidth || 1; let x = (-(t * SP[i]) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translateX(${x}px)`; });
     if (vis) raf = requestAnimationFrame(frame); };
@@ -1697,6 +1698,7 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
+<script src="../assets/mlclock.js?v=1"></script>
 <script src="../assets/mlcut.js?v=23" defer></script>
 <script src="../assets/mlrule.js?v=6" defer></script>
 <script src="../assets/mlstrip.js?v=10" defer></script>
