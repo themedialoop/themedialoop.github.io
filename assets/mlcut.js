@@ -1,3 +1,9 @@
+/* the cut is applied as a mask, not a clip-path: a mask shapes what you see but not where the pointer counts as over the piece,
+   so a card that tips on hover can never slide its cut edge out from under the pointer and start shaking */
+const cutMask = (el, pts) => { const w = Math.max(1, el.offsetWidth), h = Math.max(1, el.offsetHeight);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><polygon fill='black' points='${pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}'/></svg>`;
+  const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; el.style.clipPath = '';
+  el.style.webkitMaskImage = url; el.style.maskImage = url; el.style.webkitMaskSize = el.style.maskSize = `${w}px ${h}px`; el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat'; el.style.webkitMaskPosition = el.style.maskPosition = '0 0'; };
 /* Cards and pills cut from paper: each keeps its shape, but its edge is cut by hand, in short straight scissor strokes
    that wander a couple of pixels inward. Done with a clip-path, refreshed whenever the piece changes size. */
 (() => {
@@ -26,7 +32,7 @@
         const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v), p0 = [b[0] + u[0] / lu * rr, b[1] + u[1] / lu * rr], p2 = [b[0] + v[0] / lv * rr, b[1] + v[1] / lv * rr];
         for (let k = 0; k <= 6; k++) { const t = k / 6, s = 1 - t; pts.push([s * s * p0[0] + 2 * s * t * b[0] + t * t * p2[0], s * s * p0[1] + 2 * s * t * b[1] + t * t * p2[1]]); }
         }   /* (no kinks: they read as blips) */
-      el.style.rotate = ''; el.style.borderRadius = '0'; el.style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')'; return; }
+      el.style.rotate = ''; el.style.borderRadius = '0'; cutMask(el, pts); return; }
     r = Math.max(r, Math.min(10, w / 4, h / 4));   /* every corner gets a proper snip: a square corner let the two cut edges cross and leave a spike */
     const pill = false, A = Math.min(3.68, 1.38 + Math.min(w, h) / 60.9);   /* how far a cut may wander inward */
     /* walk the rounded rectangle */
@@ -46,7 +52,7 @@
     while (k0 < N) { const step = Math.max(3, Math.round(((pill ? 18 : 30) + R() * (pill ? 40 : 50)) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A;
       for (let k = k0; k < k1; k++) depth[k] = d0 + (d1 - d0) * (k - k0) / (k1 - k0); k0 = k1; d0 = d1; }
     const poly = P.map(([x, y, nx, ny], k) => [x + nx * depth[k], y + ny * depth[k]]);
-    el.style.clipPath = 'polygon(' + poly.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')';
+    cutMask(el, poly);
     el._mlPoly = poly; edge(el);
   };
   const ro = new ResizeObserver(es => es.forEach(e => cutOne(e.target)));
