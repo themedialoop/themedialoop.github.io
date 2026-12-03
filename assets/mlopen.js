@@ -167,7 +167,7 @@ const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.sli
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
   /* the note: a blue sheet floating under the logo, its four edges cut a little off true, corners softly rounded */
   { const n = document.createElement('div'); n.className = 'mo-note'; const pad = M ? 26 : 48; n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${pad}px ${pad + 4}px ${pad + 6}px;box-sizing:border-box`;
-    n.innerHTML = '<svg aria-hidden="true"><path fill="#2c5494"/></svg><p>We fancy ourselves a <b>cozy research boutique</b> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior</mark>. Our orientation says the most worthwhile research strives for <mark class="mk-gold">validity and precision</mark> without sacrificing <mark>warmth, personality, and va-va-voom</mark>.</p>';
+    n.innerHTML = '<svg aria-hidden="true"><path fill="#2c5494"/></svg><p>We fancy ourselves a <b>cozy research boutique</b> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior</mark>. Our orientation says the most worthwhile research strives for <b>validity and precision</b> without sacrificing <mark>warmth, personality, and va-va-voom</mark>.</p>';
     pg.append(n); const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
     const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]], rc = 10;   /* top edge rising, right side bowing out, bottom tipping */
     let d = ''; const C8 = [0, 2, 4, 6];
