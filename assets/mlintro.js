@@ -123,14 +123,14 @@
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
     const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
     const Z = PIN ? ease(sp / (PIN * .7)) : 1, S = 2.05 - 1.05 * Z, LV = Z;   /* the camera: 2× in on the Loop at the top, the whole map at the end */
-    const P = seenStart ? 1 : PIN ? Math.min(1, Math.max(0, (sp - PIN * .7) / (PIN * .3))) : Math.min(1, sp / (WE * .42));
+    const P = 0;   /* the page stays blue: no cream page, no coloured dots. The map comes up as you scroll, and the description card rises out of the blue */
     const B = PIN ? PIN : WE * .42, wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / Math.max(60, WE - B)));
     { const tf = pin ? `translateY(${pin.toFixed(1)}px)` : ''; if (cv.style.transform !== tf) cv.style.transform = tf;
       const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = (pin ? `translateY(${pin.toFixed(1)}px) ` : '') + (mz > 1.001 ? `scale(${mz.toFixed(4)})` : '');
       if (ms && ms.style.transform !== mf) { ms.style.transform = mf; ms.style.transformOrigin = `50% 55%`; }
-      if (ms) ms.style.opacity = wind > 0 ? Math.max(0, 1 - wind / .55).toFixed(3) : ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
-    const blueNow = P <= 0; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
-    if (P >= 1 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
+      if (ms) ms.style.opacity = ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
+    const blueNow = cv.getBoundingClientRect().bottom > 90;   /* blue for as long as the blue page is under the header */ if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
+    if (sp > PIN * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
       for (let o = 0; o < L; o += gap) { const u = ((d.s - pos - o - d.ti * 97) % L + L) % L; if (u < car) v = Math.max(v, Math.sin(Math.PI * u / car) ** .5); } return v; };
@@ -150,11 +150,19 @@
       const fieldIn = ease((Z - .25) / .6);   /* the dots away from the lines come in as the view widens */
       for (const d of D) { const cl = clr(d); if (cl) continue;
         const on = d.ti != null, trn = trainAt(d), [gx, gy, ga] = gust(d); if (ga <= 0) continue;
-        let r = d.r * (on ? 1 + .3 * LV : 1 - .18 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
+        let r = d.r * (on ? 1 + .3 * LV : 1 - .3 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
         if (r < .3) continue;
         if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
-        const fa = on ? 1 : .7 + .3 * fieldIn;   /* the field is there from the start (blown in), and comes up fully as the view widens */
-        g.fillStyle = d.yg ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = ga * fa; const x = d.x + gx, y = d.y + gy;
+        const fa = 1;   /* always solid cream: no fading */   /* the field is there from the start (blown in), and comes up fully as the view widens */
+        g.fillStyle = d.yg ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = 1; const x = d.x + gx, y = d.y + gy;
+        if (d.bz == null) { const u = hsh(d.ph * 91.37); d.bz = !on && !d.ring && !d.yr && u < .025 ? 1 + Math.floor(u / .005) : 0; }   /* about one dot in forty: a shape from the Oceania and Bays prints */
+        if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2), a0 = (d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1)), poly = (n, rad, rot) => { g.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) g.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); g.closePath(); };
+          g.beginPath(); if (k === 1) poly(4, rr * 1.1, a0 * .2);                       /* Bays: a square turned 45° */
+          else if (k === 2) { poly(4, rr * 1.05, a0); poly(4, rr * 1.05, a0 + Math.PI / 4); }   /* Oceania: the Netsch star, two squares */
+          else if (k === 3) poly(6, rr, a0);                                           /* a hexagon */
+          else if (k === 4) poly(8, rr, a0 + Math.PI / 8);                             /* an octagon */
+          else poly(4, rr * .95, a0 + Math.PI / 4);                                    /* a square */
+          g.fill('nonzero'); continue; }
         if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES) ring(x, y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1;
       if (P > 0) {   /* the wordmark's box opens out into the cream card: a hand-cut sheet growing from the words to past the edges */
