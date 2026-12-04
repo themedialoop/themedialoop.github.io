@@ -7,8 +7,8 @@
   /* five rhythms of wave: P maps the way along the line (0..1) to the way through the waves, E scales each hump */
   const KINDS = [
     { w: 3, amp: 3, n: 4, P: u => u, E: () => 1 },                                                             /* even, gentle */
-    { w: 3.6, amp: 3.4, n: 4, P: (u, n) => u + .14 * Math.sin(u * n * Math.PI) / n * 2, E: () => 1 },           /* long, short, long, short */
-    { w: 2.8, amp: 3.6, n: 5, P: u => u, E: ph => .62 + .38 * Math.cos(ph / 2) },                              /* tall, small, tall, small */
+    { w: 3.4, amp: 2.6, n: 3, P: (u, n) => u + .045 * Math.sin(u * n * Math.PI) / n * 2, E: () => 1 },           /* long, short, long, short */
+    { w: 3, amp: 1.1, n: 1.4, P: (u, n) => u + .1 * Math.sin(u * n * 4.4) / n, E: (ph, u) => .6 + .4 * Math.sin(u * 9.1 + 1) },   /* close to a straight line, drawn by hand: it only wanders a little */
     { w: 3.2, amp: 3.2, n: 5, P: u => Math.pow(u, 1.55), E: () => 1 },                                          /* slow at first, quickening to the end */
     { w: 3.4, amp: 3.8, n: 3, P: u => u, E: (ph, u) => .35 + .65 * Math.sin(Math.PI * u) } ];                  /* a swell: small, big in the middle, small */
   const uri = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, f = v => v.toFixed(1);
