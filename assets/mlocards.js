@@ -60,7 +60,8 @@
     const P = fr(w, h), Q = fr(w - 2 * F, h - 2 * F).map(([x, y], k) => [x * .6 + F + (k === 2 || k === 3 || k === 4 ? (w - 2 * F) * .4 : k === 1 || k === 5 ? (w - 2 * F) * .2 : 0) - (k % 3) + 1, y * .6 + F + (k >= 4 && k <= 6 ? (h - 2 * F) * .4 : k === 3 || k === 7 ? (h - 2 * F) * .2 : 0) + (k % 2) - 1]);
     const [pf, pc] = c.querySelectorAll('.oc-frame path'), qd = soft(Q, 14); pf.setAttribute('d', soft(P, 11)); pc.setAttribute('d', qd);
     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${qd}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${F} ${F})">${RECIPE[n % 3](w - 2 * F, h - 2 * F, s)}</g></g>`; dv.classList.add('on'); };
+    const md = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12);   /* the shapes run in under the frame, and the frame is laid over them, so no hairline of cream shows where they meet */
+    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${md}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${F} ${F})">${RECIPE[n % 3](w - 2 * F, h - 2 * F, s)}</g></g><path d="${soft(P, 11)} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`; dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
   const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; }); if (!SMALL.matches) return;

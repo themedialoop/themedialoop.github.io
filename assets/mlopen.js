@@ -179,7 +179,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
       const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
       const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
-      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); if (n.mlDeco) n.mlDeco(); };
+      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
     cut(); await document.fonts.ready; cut(); }
   if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
   await DATA;
@@ -260,7 +260,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         g += dotsAt(X(iw * .34), Y(ih - 46), 100, 16, 3, 6, C.pink, 9, 5);
         g += at(shapes.idot, X(iw - 30), Y(ih + 10), 66, C.teal, -12);
       }
-      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.q}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g>`; sv.classList.add('on'); };
+      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.m}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g><path d="${n.dataset.p} ${n.dataset.q}" fill-rule="evenodd" fill="#2c5494"/>`;   /* the frame laid over the shapes: no cream hairline where they meet */ sv.classList.add('on'); };
     n.mlDeco(); }   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
