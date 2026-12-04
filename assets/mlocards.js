@@ -26,7 +26,7 @@
 
   /* each card's own shapes, placed in its margins; w, h the sheet's inner size, s a scale for small screens */
   const RECIPE = [
-    (w, h, s) => marked(S.octO[0], w + 14 * s, 26 * s, 104 * s, C.blue, 10)
+    (w, h, s) => marked(S.octO[0], w + 14 * s, 26 * s, 104 * s, C.orange, 10)
       + at(S.ring[1], w - 178 * s, 46 * s, 30 * s, C.gold, -20, true)
       + at(S.dots[4], w - 120 * s, 104 * s, 7 * s, C.red)
       + scatter(70 * s, h - 46 * s, 7, 2, 34 * s, 24 * s, 4 * s, 7.5 * s, C.pink, 3)
@@ -34,13 +34,13 @@
       + marked(S.sqO[0], w - 66 * s, h - 54 * s, 42 * s, C.purple, -8),
     (w, h, s) => room(0, w - 46 * s, 44 * s, 70 * s, C.pink, 12)
       + room(1, w - 150 * s, 14 * s, 44 * s, C.purple, -30)
-      + room(2, w - 24 * s, 150 * s, 40 * s, C.teal, 50)
+      + room(2, w - 24 * s, 150 * s, 40 * s, C.gold, 50)
       + at(S.dots[7], 34 * s, 40 * s, 9 * s, C.red)
       + at(idot, 92 * s, h + 26 * s, 104 * s, C.blue, -14)
       + scatter(w - 250 * s, h - 66 * s, 6, 3, 34 * s, 22 * s, 4 * s, 7 * s, C.blue, 9)
       + at(S.ring[2], -6 * s, h * .52, 26 * s, C.gold, 0, true),
     (w, h, s) => at(S.ring[0], w - 62 * s, 64 * s, 50 * s, C.pink, 15, true)
-      + at(idot, w - 150 * s, 30 * s, 20 * s, C.teal, -30)
+      + at(idot, w - 150 * s, 30 * s, 20 * s, C.gold, -30)
       + scatter(w - 330 * s, 14 * s, 5, 2, 30 * s, 24 * s, 3.5 * s, 6 * s, C.blue, 5)
       + marked(S.octO[1] || S.octO[0], w + 22 * s, h + 12 * s, 112 * s, C.gold, -6)
       + room(3, 40 * s, h - 34 * s, 62 * s, C.orange, 20)
