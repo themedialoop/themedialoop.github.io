@@ -97,7 +97,7 @@
     if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .45 + Math.random() * .6; }
     for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .2; k.n++; }
     talks = talks.filter(k => k.n < 5);
-    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.02, grow = (x, y) => ease((t - WIPE - Math.hypot(x - LC[0], y - LC[1]) / far * 2.3) / 1.3), all = t > WIPE + 3.8;
+    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.18, grow = (x, y) => ease((t - WIPE - Math.hypot(x - LC[0], y - LC[1]) / far * 2.3) / 1.3), all = t > WIPE + 3.8;
     g.fillStyle = all ? '#f2eedd' : '#2c5494'; g.fillRect(0, 0, W, H);
     if (all) { done = true; cv.style.opacity = 0; return; }
     g.fillStyle = '#f2eedd'; const amp = still ? 0 : .16 + .12 * vel, gather = t > 2.2 && LD;
