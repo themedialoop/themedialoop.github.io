@@ -140,8 +140,8 @@
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
     /* the first visit: the dots blow in off the lake (the top of the page) on a soft gust, each in its own time, swaying as they settle */
     if (G0 == null) G0 = now; const gt = (now - G0) / 1000;   /* the breeze starts with the first frame that is drawn */
-    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a quick breeze blows the dots in from the west, a short way, all settled within 0.4 s */
-      const u = (gt - .04 - d.md * .1 - (d.x / W) * .08) / .2; if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0]; const k = 1 - (1 - (1 - u) ** 3);
+    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a quick breeze blows the dots in from the west, a short way */
+      const u = (gt - .06 - d.md * .3 - (d.x / W) * .24) / .6;   /* all settled within 1.2 s */ if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0]; const k = 1 - (1 - (1 - u) ** 3);
       return [-k * (46 + d.md * 40), -k * (8 + d.md * 10), 1]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
