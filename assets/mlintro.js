@@ -1,6 +1,6 @@
 /* medialoop's opening. The whole first screen is a field of cream dots on cobalt (the BSB floor plan), breathing, a few of them open
-   circles with the logo's i-dot in the middle. Some of the dots run like trains on Chicago's Loop map: a squared-off loop round the
-   middle and lines coming in to it from the edges, the dots sliding along them, quicker when you scroll. The dots inside the loop
+   circles with the logo's i-dot in the middle. Some of the dots lie along Chicago's Loop map: a squared-off loop round the middle and
+   lines coming in to it from the edges; trains run along them as swells passing from dot to dot, quicker when you scroll. The dots inside the loop
    melt away and the wordmark appears there. Then the page turns cream, the dots go, and the tag line comes in.
    On a return visit in the same session, or with reduced motion, it starts settled. */
 (() => {
@@ -27,20 +27,22 @@
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
     const dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.min(stage.clientHeight, Math.max(innerHeight, 400)); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
-    const hw = Math.min(W * .45, r.width * .66), hh = Math.max(r.height * 1.05, 62), sp = W < 700 ? 11 : 14;
+    const hw = Math.min(W * .45, r.width * .66), hh = Math.max(r.height * 1.05, 62), sp = W < 700 ? 15 : 19;
     const n = cy - hh, s = cy + hh, w = cx - hw, e = cx + hw, loop = [[w, n], [e, n], [e, s], [w, s], [w, n]];
     const sw = cy + hh * .45, se = s;
     const lines = [[[cx - hw * .45, -10], [cx - hw * .45, n]], [[cx + hw * .3, -10], [cx + hw * .3, n]], [[-10, cy - hh * .35], [w, cy - hh * .35]],
       [[w - (H + 10 - sw), H + 10], [w, sw]].map(q => q), [[cx + hw * .1, H + 10], [cx + hw * .1, s]], [[e + (H + 10 - se), H + 10], [e, se]]];   /* north ×2, west, south-west at 45°, south, south-east at 45° */
     const tracks = [{ p: loop }, ...lines.map(p => ({ p }))];
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
+    let sj = 3; const rj = () => (sj = sj * 16807 % 2147483647) / 2147483647;
+    const TD = []; tracks.forEach((t, ti) => { const st = t.len / t.n; for (let i = 0; i < t.n; i++) { const q = along(t.p, i * st); TD.push({ x: q[0] + (rj() - .5) * 5, y: q[1] + (rj() - .5) * 5, s: i * st, ti, r: (W < 700 ? 2.3 : 2.9) * (.8 + rj() * .45), ph: rj() * 6.283, per: 2.8 + rj() * 3 }); } });   /* the map's dots sit still among the others, the size of the small field dots */
     const f = mlBSB({ W, H, u: W < 700 ? 64 : 96, seed: 5, gap: 6, edge: null }); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     const rmax = Math.max(...f.dots.map(d => d.r));
-    D = f.dots.filter(d => !tracks.some(t => near(d.x, d.y, t.p, sp * .9))).map(d => ({ x: d.x, y: d.y, r: d.r, r0: d.r * (.6 + rnd() * .7), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0,
+    D = f.dots.filter(d => !tracks.some(t => near(d.x, d.y, t.p, sp * .42))).map(d => ({ x: d.x, y: d.y, r: d.r, r0: d.r * (.6 + rnd() * .7), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0,
       ring: d.r > rmax * .55 && rnd() < .3, hole: Math.floor(rnd() * 3),   /* some of the bigger dots are open circles with the logo's i-dot in them */
       inner: d.x > w + sp * .6 && d.x < e - sp * .6 && d.y > n + sp * .6 && d.y < s - sp * .6 }));   /* inside the loop: they melt away for the wordmark */
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < 80).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
-    TK = { tracks, rr: W < 700 ? 2.8 : 3.4 }; return true; };
+    TK = { tracks, TD, sp }; return true; };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
@@ -51,7 +53,7 @@
     const wake = ease(t / 1.8), melt = ease((t - 3) / 1.6), settle = ease((t - 6.4) / 1.6), talkOn = t > 1.8 && t < 6.4 && !still;
     if (t > 4 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
     if (t > 6.4 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
-    vel *= .93; pos += dt * (still ? 0 : 26 + 520 * vel);   /* the trains: a steady crawl, quicker as you scroll */
+    vel *= .93; pos += dt * (still ? 0 : 70 + 900 * vel);   /* the trains: steady, quicker as you scroll */
     if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .45 + Math.random() * .6; }
     for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .2; k.n++; }
     talks = talks.filter(k => k.n < 5);
@@ -63,9 +65,11 @@
         if (r < .3) continue;
         if (d.ring && HOLES) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
-      for (const tr of TK.tracks) { const st = tr.len / tr.n;   /* the dots on the map slide along their lines */
-        for (let i = 0; i < tr.n; i++) { const p = along(tr.p, ((i * st + pos) % tr.len + tr.len) % tr.len), r = TK.rr * (.35 + .65 * wake) * (1 + .1 * Math.sin(t * 1.7 + i));
-          g.beginPath(); g.arc(p[0], p[1], r, 0, 6.283); g.fill(); } }
+      const wl = TK.sp * 1.6;   /* a train is a swell running along a line: the dots stay put and grow as it passes, the way the Loop map did at the foot of the page */
+      for (const d of TK.TD) { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0;
+        for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); }
+        const r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .9 * Math.min(1, sw));
+        g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
       g.globalAlpha = 1; }
     if (settle >= 1) { done = true; cv.style.opacity = 0; return; }
     if (vis) { running = true; requestAnimationFrame(frame); } };
