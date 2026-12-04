@@ -6,14 +6,14 @@
   const ON_LIGHT = ['#e0773a', '#d8708e', '#9b6aa6', '#e0503c', '#e7aa4d'], ON_DARK = ['#e7aa4d', '#d8708e', '#e0773a'];   /* palette only; on a dark card, the colours that show */
   /* five rhythms of wave: P maps the way along the line (0..1) to the way through the waves, E scales each hump */
   const KINDS = [
-    { w: 3, amp: 3, n: 4, P: u => u, E: () => 1 },                                                             /* even, gentle */
-    { w: 3.4, amp: 2.6, n: 3, P: (u, n) => u + .045 * Math.sin(u * n * Math.PI) / n * 2, E: () => 1 },           /* long, short, long, short */
-    { w: 3, amp: 1.1, n: 1.4, P: (u, n) => u + .1 * Math.sin(u * n * 4.4) / n, E: (ph, u) => .6 + .4 * Math.sin(u * 9.1 + 1) },   /* close to a straight line, drawn by hand: it only wanders a little */
-    { w: 3.2, amp: 3.2, n: 5, P: u => Math.pow(u, 1.55), E: () => 1 },                                          /* slow at first, quickening to the end */
-    { w: 3.4, amp: 3.8, n: 3, P: u => u, E: (ph, u) => .35 + .65 * Math.sin(Math.PI * u) } ];                  /* a swell: small, big in the middle, small */
+    { w: 3, amp: 2.1, n: 2.4, P: u => u, E: () => 1 },                                                              /* even, gentle */
+    { w: 3.4, amp: 1.9, n: 1.9, P: (u, n) => u + .045 * Math.sin(u * n * Math.PI) / n * 2, E: () => 1 },             /* long, short, long, short */
+    { w: 3, amp: .6, n: 1, P: (u, n) => u + .1 * Math.sin(u * n * 4.4) / n, E: (ph, u) => .6 + .4 * Math.sin(u * 9.1 + 1) },   /* all but straight, drawn by hand: it barely wanders */
+    { w: 3.2, amp: 2, n: 2.6, P: u => Math.pow(u, 1.35), E: () => 1 },                                               /* slow at first, quickening a little to the end */
+    { w: 3.4, amp: 2.6, n: 1.8, P: u => u, E: (ph, u) => .35 + .65 * Math.sin(Math.PI * u) } ];                  /* a swell: small, big in the middle, small */
   const uri = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, f = v => v.toFixed(1);
   /* a wavy line: one filled shape from end to end, the pen pressing harder in places and lifting to a point at each end */
-  const wavy = (k, col, w, h, fs, sd) => { const n = Math.max(2, Math.round(w / (fs * 3 / k.n))), m = h / 2, N = n * 18, top = [], bot = [], u0 = h / 14;
+  const wavy = (k, col, w, h, fs, sd) => { const n = Math.max(1, Math.round(w / (fs * 3 / k.n))), m = h / 2, N = n * 18, top = [], bot = [], u0 = h / 14;
     for (let i = 0; i <= N; i++) { const u = i / N, x = 1 + u * (w - 2), ph = k.P(u, n) * n * Math.PI * 2, a = k.amp * u0 * k.E(ph, u) * (.9 + .12 * Math.sin(u * n * 1.7 + sd)), y = m + Math.sin(ph) * a,
         end = Math.min(1, x / (h * .7), (w - x) / (h * .7)), th = k.w * u0 * (.85 + .22 * Math.abs(Math.sin(u * n * 1.3 + sd * 2))) * (.3 + .7 * end);
       top.push(f(x) + ' ' + f(y - th / 2)); bot.push(f(x) + ' ' + f(y + th / 2)); }
