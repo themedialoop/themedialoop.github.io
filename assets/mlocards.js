@@ -86,8 +86,8 @@
   const prev = wrap.querySelector('.oc-prev'), next = wrap.querySelector('.oc-next'), dots = [...wrap.querySelectorAll('.oc-dots b')];
   const cur = () => { const mid = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = 1e9; cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }); return best; };
   const go = i => { const c = cards[Math.max(0, Math.min(cards.length - 1, i))]; track.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2 }); };
-  const sync = () => { const i = cur(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); prev.disabled = i === 0; next.disabled = i === cards.length - 1; };
-  prev.addEventListener('click', () => go(cur() - 1)); next.addEventListener('click', () => go(cur() + 1));
+  const sync = () => { const i = cur(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };   /* both arrows always there; at the ends they go round to the other end */
+  const N = cards.length; prev.addEventListener('click', () => go((cur() - 1 + N) % N)); next.addEventListener('click', () => go((cur() + 1) % N));
   track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true }); sync();
   track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); } });
   /* a mouse can drag them too */
