@@ -10,3 +10,5 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(.ab-pill > p, .mo-note p, #statement, .res-intro, .p-bio, .p-role, .r-sub, .cf-alt):not(#_){line-height:1.5 !important}   /* room between lines, so slips on neighbouring lines never touch */
 html body #statement:not(#_){line-height:1.42 !important}
 html body :is(.ab-pill > p, .mo-note p) mark:nth-of-type(5n):not(#_):not(#_):not(#_){background-image:var(--hl-cream3) !important}   /* only now and then a soft point at the ends */
+
+html body .mo-note p mark:nth-of-type(n):not(#_):not(#_):not(#_):not(#_){background-image:var(--hl-pink) !important}   /* the opening card's topic: one pink slip, like the pizzazz lines */

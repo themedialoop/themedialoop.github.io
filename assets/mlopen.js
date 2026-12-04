@@ -11,7 +11,7 @@ const V = 2;
 const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg'; art.setAttribute('aria-hidden', 'true'); art.setAttribute('class', 'mo-art'); pg.append(art);
 const W = pg.clientWidth, H = pg.clientHeight, S = Math.min(W, H), M = W < 700;
 art.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#2c5494' };
+const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#2c5494', red: '#e0503c' };
 let sd = 1000 + V * 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a, pick = a => a[Math.floor(R() * a.length)];
 const TAU = Math.PI * 2;
 
@@ -79,8 +79,8 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
   w.textContent = 'cozy'; w.style.color = 'inherit'; w.style.width = 'auto'; w.style.fontWeight = 'inherit'; w0.dataset.done = 1;   /* a cozy communication research collective: plain, no changing word */   /* on the page it simply says cozy; the words turn only on the blue landing */
 }
 /* the logo's quiet zone: a rounded box round the wordmark and tag line */
-let CARD = null;   /* room kept for the description card that will sit under the logo */
-const cardSpace = () => { const cw = M ? W - 36 : Math.min(640, W * .46), ch = M ? 280 : 200, gap = M ? 28 : 34, tl = (M && innerWidth < 700) ? MH * .3 : 0; LY = H / 2 - (MH * 1.08 + tl + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + tl + gap, w: cw, h: ch }; };   /* (room for the tag line's second line on a phone) */
+let CARD = null, NOTE = null;   /* room kept for the description card that will sit under the logo */
+const cardSpace = () => { const cw = M ? W - 36 : Math.min(720, W * .54), ch = M ? 470 : 360, gap = M ? 28 : 34, tl = (M && innerWidth < 700) ? MH * .3 : 0; LY = H / 2 - (MH * 1.08 + tl + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + tl + gap, w: cw, h: ch }; };   /* (room for the tag line's second line on a phone) */
 const inCard = (x, y, r, pad = 20) => CARD && Math.hypot(Math.max(CARD.x - pad - x, 0, x - CARD.x - CARD.w - pad), Math.max(CARD.y - pad - y, 0, y - CARD.y - CARD.h - pad)) < r + 8;
 const zone = (x, y, r = 0, pad = 22) => { if (inCard(x, y, r)) return true; const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
 const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
@@ -165,15 +165,22 @@ async function landing() {
   if (still) start(); else setTimeout(start, 6500); hooks.ready && hooks.ready(start); }
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
-  /* the note: a blue sheet floating under the logo, its four edges cut a little off true, corners softly rounded */
-  { const n = document.createElement('div'); n.className = 'mo-note'; const pad = M ? 26 : 48; n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${pad}px ${pad + 4}px ${pad + 6}px;box-sizing:border-box`;
-    n.innerHTML = '<svg aria-hidden="true"><path fill="#2c5494"/></svg><p>We fancy ourselves a <b>cozy research boutique</b> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior</mark>. Our orientation says the most worthwhile research strives for <b>validity and precision</b> without sacrificing <mark>warmth, personality, and va-va-voom</mark>.</p>';
-    pg.append(n); const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
-    const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]], rc = 10;   /* top edge rising, right side bowing out, bottom tipping */
-    let d = ''; const C8 = [0, 2, 4, 6];
-    for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
-        const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.join(' ') + 'Q' + p.join(' ') + ' ' + p2.join(' '); } else d += 'L' + p.join(' '); }
-    n.querySelector('path').setAttribute('d', d + 'Z'); }; cut(); await document.fonts.ready; cut(); }
+  /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
+  { const n = document.createElement('div'); n.className = 'mo-note'; NOTE = n; const FR = M ? 12 : 18;
+    n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
+    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
+      + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
+      + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom.</span></p>';
+    pg.append(n);
+    const soft = (P, rc) => { let d = ''; const C8 = [0, 2, 4, 6];
+      for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
+          const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.map(v => v.toFixed(1)).join(' ') + 'Q' + p.map(v => v.toFixed(1)).join(' ') + ' ' + p2.map(v => v.toFixed(1)).join(' '); } else d += 'L' + p.map(v => v.toFixed(1)).join(' '); }
+      return d + 'Z'; };
+    const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
+      const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
+      const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
+      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; n.dataset.q = soft(Q, 14); if (n.mlDeco) n.mlDeco(); };
+    cut(); await document.fonts.ready; cut(); }
   if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
   await DATA;
   /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
@@ -222,7 +229,39 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const b = q.bb, im = new Image(); im.onload = () => { e.c.getContext('2d').drawImage(im, 0, 0, S0, S0); e.ok = true; };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}" width="${S0}" height="${S0}"><g fill="${col}">${q.svg}</g></svg>`); return e; };   /* each one drawn once per colour from its own SVG, then reused */
   window.mlShapes = { T, art: art_img };   /* the same pieces, lent to the Loop map at the foot of the page */
-  const warm = () => { for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c); }; LAND ? setTimeout(warm, 2600) : warm();   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
+  const warm = () => { for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c); }; LAND ? setTimeout(warm, 2600) : warm();
+  /* the note's shapes: the same dots, open dots, octagon with the o, floor-plan room and i-dot as the field around it */
+  if (NOTE) { const n = NOTE, sv = n.querySelector('.mo-deco'), ID0 = IDOT_PTS, icx = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - icx[0], y - icx[1]))), IDN = ID0.map(([x, y]) => [(x - icx[0]) / isz, (y - icx[1]) / isz]);
+    const oct = T.octO[0], room = (() => { const c = F.s.filter(p => { const A = area(p), hr = A / area(hull(p)); return hr >= .95 && p.length >= 5; }).sort((a, b) => area(b) - area(a)); return c[Math.min(3, c.length - 1)]; })();
+    const shapes = {};   /* drawn once, placed again whenever the card changes size */
+    { let sd2 = 7; const r2 = () => (sd2 = sd2 * 16807 % 2147483647) / 2147483647, keep = sd;
+      sd = 4242; shapes.ring = blobD(0, 0, 100) + ' ' + (window.mlHoleSVG ? mlHoleSVG(1, 100, 0, 0) : ''); shapes.dots = [...Array(16)].map(() => blobD(0, 0, 100));
+      if (room) { const c = cent(room), Rr = Math.max(...room.map(([x, y]) => Math.hypot(x - c[0], y - c[1]))); shapes.room = cutD(room.map(([x, y]) => [(x - c[0]) * 100 / Rr, (y - c[1]) * 100 / Rr]), .6); }
+      shapes.idot = 'M' + IDN.map(([u, v]) => (u * 100).toFixed(1) + ' ' + (v * 100).toFixed(1)).join('L') + 'Z'; sd = keep; shapes.r2 = r2; }
+    const at = (d, x, y, r, fill, rot = 0, rule) => `<path d="${d}" fill="${fill}"${rule ? ' fill-rule="evenodd"' : ''} transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${(r / 100).toFixed(4)})"/>`;
+    const octAt = (x, y, r, fill, rot) => { if (!oct) return ''; const b = oct.bb, k = r / (b.width / 2), id = 'mlnq' + Math.random().toString(36).slice(2, 7), svg = oct.svg.replace(/mlq[0-9a-z]+/g, m => id + m.slice(3));
+      return `<g fill="${fill}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${k.toFixed(4)}) translate(${-(b.x + b.width / 2)} ${-(b.y + b.height / 2)})">${svg}</g>`; };
+    n.mlDeco = () => { const w = +n.dataset.w, h = +n.dataset.h, f = M ? 12 : 18, iw = w - 2 * f, ih = h - 2 * f, X = u => f + u, Y = v => f + v; let g = '';
+      const dotsAt = (x0, y0, spanX, spanY, rmin, rmax, fill, cnt, seed) => { let s = seed; const rr = () => (s = s * 16807 % 2147483647) / 2147483647; let o = ''; for (let k = 0; k < cnt; k++) o += at(shapes.dots[k % shapes.dots.length], x0 + (k % 5) * spanX / 4 + (rr() - .5) * spanX * .12 + (Math.floor(k / 5) % 2) * spanX / 8, y0 + Math.floor(k / 5) * spanY + (rr() - .5) * spanY * .3, rmin + rr() * (rmax - rmin), fill, rr() * 360); return o; };
+      if (!M) {
+        g += at(shapes.ring, X(46), Y(48), 36, C.orange, -18, 1);
+        g += at(shapes.dots[3], X(44), Y(ih * .55), 6, C.red);
+        g += dotsAt(X(iw - 210), Y(10), 150, 28, 5.5, 9, C.blue, 10, 11);
+        g += octAt(X(iw + 6), Y(ih * .5), 96, C.pink, 8);
+        if (shapes.room) g += at(shapes.room, X(18), Y(ih - 12), 82, C.purple, 30);
+        g += dotsAt(X(150), Y(ih - 40), 130, 18, 4, 7, C.pink, 9, 5);
+        g += at(shapes.idot, X(iw - 132), Y(ih + 14), 86, C.teal, -12);
+      } else {
+        g += at(shapes.ring, X(40), Y(44), 31, C.orange, -18, 1);
+        g += at(shapes.dots[3], X(14), Y(ih * .56), 5.5, C.red);
+        g += dotsAt(X(iw * .4), Y(14), 104, 24, 3.5, 6, C.blue, 10, 11);
+        g += octAt(X(iw + 4), Y(30), 62, C.pink, 8);
+        if (shapes.room) g += at(shapes.room, X(8), Y(ih - 4), 62, C.purple, 30);
+        g += dotsAt(X(iw * .34), Y(ih - 46), 100, 16, 3, 6, C.pink, 9, 5);
+        g += at(shapes.idot, X(iw - 30), Y(ih + 10), 66, C.teal, -12);
+      }
+      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.q}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g>`; sv.classList.add('on'); };
+    n.mlDeco(); }   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
   /* grab the field and turn it round the logo, in the way it already turns, to see more of it; let go and it eases back to its own slow pace */
