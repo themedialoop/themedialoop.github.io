@@ -893,7 +893,7 @@ html.mi-on #home .mo{background:transparent !important}html.mi-on #home .mo-sky{
 html.mi-on .mo-mast{transition:opacity 2.8s ease}html.mi-on.mi-nomark .mo-mast{opacity:0 !important}
 html.mi-on .mo-mast svg path{transition:fill 1.6s ease}html.mi-blue .mo-mast svg path:not([fill="#e7aa4d"]){fill:#f2eedd !important}
 html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-on .mo-tag{transition:opacity 1.2s ease .5s}html.mi-blue .mo-tag{opacity:0 !important;transition:none}   /* the tag line waits for the cream page */
-html.mi-on .mo-tag .w{display:inline-block;rotate:-7deg;translate:0 -.06em;margin:0 .08em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}
+html.mi-on .mo-tag .w{display:inline-block;rotate:-7deg;translate:0 -.08em;margin:0 .16em 0 .12em;font-size:2.5em;line-height:.7;font-weight:900 !important;-webkit-text-stroke:.025em #e7aa4d;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}
 html.mi-blue body{background:#2c5494}
 </style>
 <script src="assets/mlintro.js?v=12"></script>
@@ -4305,7 +4305,7 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
 .about-grid .ab-pill{position:relative;z-index:1}
 </style>
 <script>
-(() => { const grid = document.querySelector('.oc-wrap'); if (!grid) return;
+(() => { const grid = null; if (!grid) return;   /* (the Our band of octagons is retired: each card now carries its own full-width band) */
   const band = document.createElement('div'); band.className = 'ab-stripes'; band.setAttribute('aria-hidden', 'true'); grid.prepend(band);
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const vw = document.documentElement.clientWidth, gl = X(grid), gh = grid.offsetHeight, VH = Math.max(innerHeight, document.documentElement.clientHeight);
     /* the stripes fill a whole screen, like a page of their own, with the cards in the middle; opening a card uses up the room before the page grows, but at least half a row of the pattern always shows above the cards */
@@ -4464,6 +4464,19 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc-nav .rv-b[disabled]{visibility:hidden}
 @media (max-width:700px){.oc-track{display:block;overflow:visible;scroll-snap-type:none;padding:10px 16px 40px;cursor:auto}.oc{position:sticky;width:auto;margin:0 0 26px}.oc:last-child{margin-bottom:0}.oc-nav{display:none !important}.oc p{font-size:18.5px;line-height:1.42}.oc h3 em{font-size:48px}.oc h3 .oc-our{font-size:21px}.oc h3{margin-bottom:.5em}.oc h3::after{margin-top:12px !important}.oc-1{--pad:46px 22px 76px 22px}.oc-2{--pad:70px 22px 80px 24px}.oc-3{--pad:50px 24px 84px 22px}}   /* phones: the cards stack as you scroll */
 .oc-dots{display:flex;gap:12px}.oc-dots b{width:15px;height:15px;border-radius:52% 48% 50% 46%/47% 53% 48% 52%;background:transparent;box-shadow:inset 0 0 0 3px #2c5494;transition:background .25s,scale .25s,box-shadow .25s}.oc-dots b.on{background:#2c5494;box-shadow:inset 0 0 0 3px #2c5494;scale:1.2}
+
+/* every screen: the cards stack as you scroll. Each card's colour runs the full width of the page as a band with hand-cut top and bottom
+   edges; the cream sheet sits in the middle of it. Each band slides up over the one before. */
+html body .oc-wrap{margin-top:clamp(20px,3vw,40px)}
+html body .oc-track{display:block !important;overflow:visible !important;scroll-snap-type:none !important;padding:0 !important;cursor:auto !important;gap:0 !important}
+html body .oc-nav{display:none !important}
+html body .oc-wrap > .ab-stripes{display:none !important}
+.oc-wrap{--sw:min(840px,90vw);--bb:clamp(34px,4.6vw,64px)}
+html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:calc(var(--bb) + var(--pt)) calc((100vw - var(--sw)) / 2 + var(--pr)) calc(var(--bb) + var(--pb)) calc((100vw - var(--sw)) / 2 + var(--pl)) !important}
+.oc-1{--pt:clamp(56px,7vw,96px);--pr:clamp(26px,7vw,90px);--pb:clamp(80px,9vw,120px);--pl:clamp(26px,6vw,84px)}
+.oc-2{--pt:clamp(76px,9vw,112px);--pr:clamp(26px,6vw,84px);--pb:clamp(84px,9vw,120px);--pl:clamp(28px,7vw,92px)}
+.oc-3{--pt:clamp(58px,7vw,96px);--pr:clamp(28px,7vw,92px);--pb:clamp(88px,10vw,128px);--pl:clamp(26px,6vw,84px)}
+@media (max-width:700px){.oc-wrap{--sw:calc(100vw - 28px);--bb:22px}.oc-1{--pt:46px;--pr:22px;--pb:76px;--pl:22px}.oc-2{--pt:70px;--pr:22px;--pb:80px;--pl:24px}.oc-3{--pt:50px;--pr:24px;--pb:84px;--pl:22px}}
 </style>
 <style>
 /* the Get to Know Us statement, set like the cards: Fraunces italic for the warm words, squiggles under the rigorous ones, a slip for the key idea; the pizzazz line on purple */
@@ -4487,7 +4500,7 @@ html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw
 .people .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
 .people .card h3 .nm-p{display:inline-block;rotate:-3deg;transform-origin:0 70%}.people .card h3 .nm-p:nth-child(2){rotate:2deg}.people .card h3 .nm-p:nth-child(3){rotate:1.5deg}.people .card h3 .nm-gd{color:#e7aa4d}   /* a last name in gold */   /* each part of a name set a little askew, like cut-out letters */
 </style>
-<script src="assets/mlocards.js?v=6"></script>
+<script src="assets/mlocards.js?v=7"></script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
 <script src="assets/mlhover.js?v=3"></script>

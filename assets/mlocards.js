@@ -56,15 +56,21 @@
     (w, h) => [[-4, 6], [w * .5, 0], [w + 4, -6], [w + 8, h * .5], [w + 2, h + 3], [w * .45, h - 2], [-5, h + 5], [1, h * .5]],
     (w, h) => [[3, -5], [w * .52, 4], [w - 3, 2], [w + 5, h * .46], [w + 6, h + 6], [w * .5, h + 1], [-2, h - 2], [-6, h * .55]],
     (w, h) => [[-6, -2], [w * .45, 3], [w + 5, 4], [w + 3, h * .52], [w - 2, h + 7], [w * .55, h - 1], [4, h + 2], [-3, h * .48]]];
-  const draw = c => { const n = cards.indexOf(c), w = c.offsetWidth, h = c.offsetHeight, s = Math.max(.52, Math.min(1, w / 760)), F = w < 500 ? 11 : 17, fr = FRAME[n % 3];
-    const P = fr(w, h), Q = fr(w - 2 * F, h - 2 * F).map(([x, y], k) => [x * .6 + F + (k === 2 || k === 3 || k === 4 ? (w - 2 * F) * .4 : k === 1 || k === 5 ? (w - 2 * F) * .2 : 0) - (k % 3) + 1, y * .6 + F + (k >= 4 && k <= 6 ? (h - 2 * F) * .4 : k === 3 || k === 7 ? (h - 2 * F) * .2 : 0) + (k % 2) - 1]);
-    const [pf, pc] = c.querySelectorAll('.oc-frame path'), qd = soft(Q, 14); pf.setAttribute('d', soft(P, 11)); pc.setAttribute('d', qd);
+  /* the band: the card's colour across the whole width, its top and bottom edges cut by hand (straight cuts, a few small steps) */
+  const band = (w, h, n) => { let q = 41 + n * 97; const r = () => (q = q * 16807 % 2147483647) / 2147483647, edge = (y0, dir) => { const pts = []; let x = -12, y = y0;
+      while (x < w + 12) { pts.push([x, y]); x += 70 + r() * 150; y = y0 + dir * (r() * 14 - 3); if (r() < .22) { pts.push([x, y]); y += dir * (r() < .5 ? -1 : 1) * (5 + r() * 7); } } pts.push([w + 12, y0 + dir * (r() * 10)]); return pts; };
+    const T = edge(4, 1), B = edge(h - 4, -1).reverse(); return 'M' + T.concat(B).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+  const draw = c => { const n = cards.indexOf(c), w = c.offsetWidth, h = c.offsetHeight, cs = getComputedStyle(c.parentElement.parentElement), sw = Math.min(w - 28, w < 700 ? w - 28 : Math.min(840, w * .9)), bb = w < 700 ? 22 : Math.min(64, Math.max(34, w * .046)), fr = FRAME[n % 3];
+    const x0 = (w - sw) / 2, y0 = bb, sh = h - 2 * bb, s = Math.max(.52, Math.min(1, sw / 760));
+    const Q = fr(sw, sh).map(([x, y]) => [x0 + x, y0 + y]), cx = x0 + sw / 2, cy = y0 + sh / 2, Qx = Q.map(([x, y]) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1; return [x + dx / L * 8, y + dy / L * 8]; });
+    const pd = band(w, h, n), qd = soft(Q, 14);
+    const [pf, pc] = c.querySelectorAll('.oc-frame path'); pf.setAttribute('d', pd); pc.setAttribute('d', qd);
     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const md = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12);   /* the shapes run in under the frame, and the frame is laid over them, so no hairline of cream shows where they meet */
-    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${md}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${F} ${F})">${RECIPE[n % 3](w - 2 * F, h - 2 * F, s)}</g></g><path d="${soft(P, 11)} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`; dv.classList.add('on'); };
+    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${soft(Qx, 16)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)})">${RECIPE[n % 3](sw, sh, s)}</g></g><path d="${pd} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`;   /* the band laid over the shapes' edges, so no cream hairline shows */
+    dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
-  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; }); if (!SMALL.matches) return;
+  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; });   /* every screen now stacks */
     const H = Math.max(...cards.map(c => c.offsetHeight)); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(86, innerHeight - H + 84) + i * 14 + 'px';   /* below the header; at most the shapes along the foot run off the screen, never the words */ }); };
   const drawAll = () => { stack(); cards.forEach(draw); };
   SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
