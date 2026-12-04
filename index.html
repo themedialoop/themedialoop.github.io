@@ -894,7 +894,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 
   <section id="about" data-net="-0.03 0.0 0.17" data-net-m="-0.1 0.17 0.18" data-net-at="0 0.35">
     <h2 class="bz-h sec-h"><span class="bz-a">Get to</span> <span class="bz-b">Know Us</span></h2>
-    <p class="statement ab-lead" id="statement">Our goal, quite unapologetically, is to create fresh scientific insights about communication technologies by bringing warmth, rigor, and playfulness to our research projects. In our philosophy, whimsy and creativity sit happily alongside statistics and meticulous measurement. We have a fondness for the artisanal qualities of doing scientific research and think they ought to be celebrated, with much jubilation.<br><mark class="pz">Good research deserves a bit of pizzazz, and we&rsquo;re happy to supply it.</mark></p>
+    <p class="statement ab-lead" id="statement">Our goal, quite unapologetically, is to create <mark class="st-k">fresh scientific insights</mark> about communication technologies by bringing <em>warmth</em>, <span class="st-wv">rigor</span>, and <em>playfulness</em> to our research projects. In our philosophy, <em>whimsy and creativity</em> sit happily alongside <span class="st-wv">statistics and meticulous measurement</span>. We have a fondness for the <em>artisanal qualities</em> of doing scientific research and think they ought to be celebrated, with much <em>jubilation</em>.<br><mark class="pz">Good research deserves a bit of <span class="pzw"><i>p</i><i>i</i><i>z</i><i>z</i><i>a</i><i>z</i><i>z</i></span>, and we&rsquo;re happy to supply it.</mark></p>
     <div class="oc-wrap" aria-roledescription="carousel" aria-label="About medialoop">
       <div class="oc-track" tabindex="0">
         <article class="oc oc-1" aria-label="Our interests"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
@@ -1421,13 +1421,10 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
   /* ---------- About statement: words fill in as you read ---------- */
   const st = document.getElementById('statement');
   // wrap every word for the read-along fade, keeping the weighted phrases intact
-  const parts = [];
-  if (st) st.childNodes.forEach(n => {
-    if (n.nodeName === 'BR') parts.push('<span class="pb"></span>');
-    else if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(t => parts.push(/\S/.test(t) ? `<span class="w">${t}</span>` : t));
-    else if (n.nodeName === 'MARK') parts.push(`<mark class="${n.className}">` + n.textContent.split(/(\s+)/).map(t => /\S/.test(t) ? `<span class="w">${t}</span>` : t).join('') + '</mark>');   /* a highlighted line keeps its highlight round the whole phrase */
-    else n.textContent.split(/(\s+)/).forEach(t => parts.push(/\S/.test(t) ? `<span class="w ${n.className}">${t}</span>` : t));
-  });
+  const wrapW = n => { if (n.nodeName === 'BR') return '<span class="pb"></span>'; if (n.nodeType === 3) return n.textContent.split(/(\s+)/).map(t => /\S/.test(t) ? `<span class="w">${t}</span>` : t).join('');
+    if (n.nodeType !== 1) return ''; if (n.classList.contains('pzw')) return n.outerHTML.replace('class="pzw"', 'class="pzw w"');   /* the word pizzazz stays whole, its letters set one by one */
+    const tg = n.nodeName.toLowerCase(); return `<${tg}${n.className ? ` class="${n.className}"` : ''}>` + [...n.childNodes].map(wrapW).join('') + `</${tg}>`; };   /* every styled phrase keeps its own element round the whole phrase */
+  const parts = st ? [...st.childNodes].map(wrapW) : [];
   if (st) st.innerHTML = parts.join('');
   const words = st ? [...st.querySelectorAll('.w')] : [];
 
@@ -4452,6 +4449,19 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc-nav .rv-b[disabled]{visibility:hidden}
 @media (max-width:700px){.oc-track{display:block;overflow:visible;scroll-snap-type:none;padding:10px 16px 40px;cursor:auto}.oc{position:sticky;width:auto;margin:0 0 26px}.oc:last-child{margin-bottom:0}.oc-nav{display:none !important}.oc p{font-size:16.5px;line-height:1.5}.oc h3 em{font-size:42px}.oc h3 .oc-our{font-size:18px}.oc-1{--pad:58px 26px 92px 26px}.oc-2{--pad:84px 26px 96px 28px}.oc-3{--pad:62px 28px 100px 26px}}   /* phones: the cards stack as you scroll */
 .oc-dots{display:flex;gap:12px}.oc-dots b{width:15px;height:15px;border-radius:52% 48% 50% 46%/47% 53% 48% 52%;background:transparent;box-shadow:inset 0 0 0 3px #2c5494;transition:background .25s,scale .25s,box-shadow .25s}.oc-dots b.on{background:#2c5494;box-shadow:inset 0 0 0 3px #2c5494;scale:1.2}
+</style>
+<style>
+/* the Get to Know Us statement, set like the cards: Fraunces italic for the warm words, squiggles under the rigorous ones, a slip for the key idea; the pizzazz line on purple */
+#statement em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:-.005em}
+#statement .st-wv{font-weight:600;padding-bottom:.12em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e0773a%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") repeat-x 0 100%/1em .28em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html body #statement mark.st-k:not(#_):not(#_):not(#_){color:#2c5494;font-weight:600;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100% !important;padding:.04em .22em .08em !important;margin:0 -.03em;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-size:1em;line-height:inherit}
+html body #statement mark.pz:not(#_):not(#_):not(#_):not(#_){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%239b6aa6%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") !important}
+html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw{display:inline-block;font-family:FrauncesU,Georgia,serif;font-weight:900;font-variation-settings:"opsz" 144,"SOFT" 60,"WONK" 1;font-size:1.5em;line-height:.8;letter-spacing:.01em;color:#f2eedd;padding:0 .04em .16em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e7aa4d%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") repeat-x 0 100%/.9em .3em}
+#statement .pzw i{display:inline-block;font-style:normal;transform-origin:50% 80%;animation:pzBob 2.6s ease-in-out infinite}
+#statement .pzw i:nth-child(odd){rotate:-7deg;translate:0 -.04em}#statement .pzw i:nth-child(even){rotate:6deg;translate:0 .05em}
+#statement .pzw i:nth-child(2){animation-delay:-.4s}#statement .pzw i:nth-child(3){animation-delay:-.8s}#statement .pzw i:nth-child(4){animation-delay:-1.2s}#statement .pzw i:nth-child(5){animation-delay:-1.6s}#statement .pzw i:nth-child(6){animation-delay:-2s}#statement .pzw i:nth-child(7){animation-delay:-2.3s}
+@keyframes pzBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.08em)}}
+@media (prefers-reduced-motion:reduce){#statement .pzw i{animation:none}}
 </style>
 <script src="assets/mlocards.js?v=4"></script>
 <script src="assets/mlnoflash.js?v=3"></script>
