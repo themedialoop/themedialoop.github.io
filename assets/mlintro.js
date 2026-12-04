@@ -10,6 +10,7 @@
   const cv = document.createElement('canvas'); cv.className = 'mi-cv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv); const g = cv.getContext('2d');
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
+  const BLUEMIX = /[?&]dots=blue/.test(location.search);   /* preview: blue the main colour of the field */
   const T0 = performance.now() - (seen || still ? 20000 : 0);
   let LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
   root.classList.add('mi-on'); if (!(seen || still)) root.classList.add('mi-blue', 'mi-nomark');
@@ -67,7 +68,7 @@
     const inner = (x, y) => { const ax = hx - G * 1.5, ay = hy - G * 1.5, rc = Math.min(ax, ay) * .55, dx = Math.max(0, Math.abs(x - cx) - (ax - rc)), dy = Math.max(0, Math.abs(y - cy) - (ay - rc)); return Math.hypot(dx, dy) < rc; };
     D = []; const F = Dd * 1.32; let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     for (let y = F * .4, row = 0; y < H + F; y += F * .87, row++) for (let x = (row % 2) * F * .5 - F * .3; x < W + F; x += F) {
-      const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .16, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
+      const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .08, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
       if (hit(px, py, rr)) continue; const d = { x: px, y: py, r: rr, r0: rr * (.6 + rnd() * .6), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0, ring, hole: Math.floor(rnd() * 3), inner: inner(px, py), md: rnd() }; D.push(d); add(d); }
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
     LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; LD = null; letters(mast, Dd); return true; };
@@ -83,6 +84,7 @@
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
+  const HS = 1.15;   /* the i-dot hole, the same size in every open circle as in the site's other open dots */
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
 
   /* the colours of the L, in medialoop's palette; the Loop itself in the colours of the lines that run round it */
@@ -111,7 +113,7 @@
         const k = (d.taken && gather) ? 0 : 1 - d.cl * ease((t - 1.1 - d.dl * .6) / .6);
         let r = Math.max(0, (d.r0 + (d.r - d.r0) * Math.min(1, wake)) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .55 * d.pulse) * wake * k);
         r = r + (RT - r) * gw; if (r < .3) continue;
-        if (d.ring && HOLES && gw < .3) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
+        if (d.ring && HOLES && gw < .3) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * HS)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
       for (const d of TK.TD) { clr(d); let r = Math.max(0, d.r * wake * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * swell(d)) * (1 - d.cl * ease((t - 1.1 - d.dl * .6) / .6)));
         const gw = t > WIPE ? grow(d.x, d.y) : 0; r = r + (RT - r) * gw; if (r < .3) continue; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
@@ -121,16 +123,16 @@
     else {   /* the main page: cream, filled with gold dots and open circles; the L map is only a faint trace in them, its trains a gentle swell */
       g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); g.fillStyle = '#e7aa4d';
       const at = d => { const ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, push = still ? 0 : vel * (12 + oL * .04) * (.6 + .4 * Math.sin(d.ph * 3)); return [d.x + ox / oL * push, d.y + oy / oL * push, oL]; };
-      for (const d of D) { clr(d); if (d.cl > .55) continue; if (!d.fc) { const u = (Math.sin(d.ph * 4271) + 1) / 2; d.fc = u < .7 ? '#e7aa4d' : u < .8 ? '#e0773a' : u < .88 ? '#d8708e' : u < .94 ? '#9b6aa6' : u < .985 ? '#2a8c8c' : '#e0503c'; } g.fillStyle = d.fc;   /* mostly gold, the other colours scattered through */
+      for (const d of D) { clr(d); if (d.cl > .55) continue; if (!d.fc) { const u = (Math.sin(d.ph * 4271) + 1) / 2; d.fc = BLUEMIX ? (u < .7 ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c') : (u < .7 ? '#e7aa4d' : u < .8 ? '#e0773a' : u < .88 ? '#d8708e' : u < .94 ? '#9b6aa6' : u < .985 ? '#2a8c8c' : '#e0503c'); } g.fillStyle = d.fc;   /* mostly gold, the other colours scattered through */
         const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - d.md * .25) / .35); if (pop <= 0) continue;
         const r = d.r * pop * (1 - d.cl) * (1 + .12 * Math.sin(t / d.per * 6.283 + d.ph) + .5 * vel); if (r < .3) continue;
-        if (d.ring && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
+        if (d.ring && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).scale(r * HS)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
-      g.fillStyle = '#2c5494';   /* the L in blue dots, open circles among them */
+      g.fillStyle = BLUEMIX ? '#2c5494' : '#2c5494';   /* the L in blue dots, open circles among them */
       for (const d of TK.TD) { clr(d); if (d.cl > .55) continue; const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - (d.ph / 6.283) * .25) / .35); if (pop <= 0) continue;
-        if (d.rg == null) { d.rg = Math.sin(d.ph * 977) > .2 ? 1 : 0; d.hl = Math.floor(d.ph * 3) % 3; }   /* some of the map's dots are open circles too */
+        if (d.rg == null) { d.rg = Math.sin(d.ph * 977) > .82 ? 1 : 0; d.hl = Math.floor(d.ph * 3) % 3; }   /* some of the map's dots are open circles too */
         const r = d.r * (d.rg ? 1.25 : 1) * pop * (1 - d.cl) * (1 + .08 * Math.sin(t / d.per * 6.283 + d.ph) + .35 * swell(d) + .5 * vel); if (r < .3) continue;
-        if (d.rg && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hl], new DOMMatrix().translate(x, y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
+        if (d.rg && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hl], new DOMMatrix().translate(x, y).scale(r * HS)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } } }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
