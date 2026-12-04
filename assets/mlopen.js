@@ -80,7 +80,7 @@ async function masthead(ink = C.blue, dotc = C.gold, words = WORDS, y = LY) {
 }
 /* the logo's quiet zone: a rounded box round the wordmark and tag line */
 let CARD = null, NOTE = null;   /* room kept for the description card that will sit under the logo */
-const cardSpace = () => { const cw = M ? W - 36 : Math.min(720, W * .54), ch = M ? 470 : 360, gap = M ? 28 : 34, tl = (M && innerWidth < 700) ? MH * .3 : 0; LY = H / 2 - (MH * 1.08 + tl + gap + ch) / 2 - (M ? 0 : 6); CARD = { x: (W - cw) / 2, y: LY + MH * 1.08 + tl + gap, w: cw, h: ch }; };   /* (room for the tag line's second line on a phone) */
+const cardSpace = () => { const cw = M ? W - 36 : Math.min(720, W * .54), ch = M ? 470 : 360, gap = M ? 28 : 34, tl = (M && innerWidth < 700) ? MH * .3 : 0; LY = H / 2 - (MH * 1.08 + tl) / 2; CARD = { x: (W - cw) / 2, y: Math.max(LY + MH * 1.08 + tl + gap, H * .94), w: cw, h: ch }; };   /* the logo and tag line in the middle of the first screen; the card waits just below it and comes up as you scroll */   /* (room for the tag line's second line on a phone) */
 const inCard = (x, y, r, pad = 20) => CARD && Math.hypot(Math.max(CARD.x - pad - x, 0, x - CARD.x - CARD.w - pad), Math.max(CARD.y - pad - y, 0, y - CARD.y - CARD.h - pad)) < r + 8;
 const zone = (x, y, r = 0, pad = 22) => { if (inCard(x, y, r)) return true; const x0 = LX - pad, x1 = LX + LW + pad, y0 = LY - pad, y1 = LY + MH * .86 + TAGF * 1.25 + pad, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); return Math.hypot(dx, dy) < r + 10; };
 const occ = [], free = (x, y, r, g = 4) => !zone(x, y, r) && !occ.some(([a, b, c]) => Math.hypot(x - a, y - b) < r + c + g), take = (x, y, r) => occ.push([x, y, r]);
@@ -166,7 +166,7 @@ async function landing() {
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
   /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
-  { const n = document.createElement('div'); n.className = 'mo-note mo-wait'; NOTE = n; const wake = () => { if (scrollY > 24) { n.classList.remove('mo-wait'); removeEventListener('scroll', wake); } }; addEventListener('scroll', wake, { passive: true }); requestAnimationFrame(wake);   /* the card waits until you scroll */ const FR = M ? 12 : 18;
+  { const n = document.createElement('div'); n.className = 'mo-note mo-wait'; NOTE = n; const wake = () => { if (n.getBoundingClientRect().top < innerHeight * .88) { n.classList.remove('mo-wait'); removeEventListener('scroll', wake); } }; addEventListener('scroll', wake, { passive: true }); requestAnimationFrame(wake);   /* the card waits until you scroll */ const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
