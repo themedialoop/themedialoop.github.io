@@ -70,7 +70,17 @@
       const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .16, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
       if (hit(px, py, rr)) continue; const d = { x: px, y: py, r: rr, r0: rr * (.6 + rnd() * .6), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0, ring, hole: Math.floor(rnd() * 3), inner: inner(px, py), md: rnd() }; D.push(d); add(d); }
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
-    LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp }; return true; };
+    LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; LD = null; letters(mast, Dd); return true; };
+  /* the wordmark, as points: its letters sampled on a fine grid, each point taken by the nearest dot of the field, which travels there */
+  let LD = null;
+  const letters = (sv, Dd) => { const r = sv.getBoundingClientRect(), sr = stage.getBoundingClientRect(), c = document.createElement('canvas'), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h) return; c.width = w; c.height = h;
+    const im = new Image(), src = new XMLSerializer().serializeToString(sv).replace(/<svg/, `<svg width="${w}" height="${h}"`);
+    im.onload = () => { const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); const px = x.getImageData(0, 0, w, h).data, st = Dd * .78, out = [];
+      for (let y = st / 2, row = 0; y < h; y += st * .87, row++) for (let xx = (row % 2) * st / 2; xx < w; xx += st) { const i = (Math.round(y) * w + Math.round(xx)) * 4; if (px[i + 3] > 150) out.push({ x: r.left - sr.left + xx, y: r.top - sr.top + y, gold: px[i] > 200 && px[i + 2] < 140 }); }
+      const pool = D.filter(d => !d.ring).map(d => d); out.forEach(q => { let bi = -1, bd = 1e9; for (let k = 0; k < pool.length; k++) { const d = pool[k]; if (d.taken) continue; const e = (d.x - q.x) ** 2 + (d.y - q.y) ** 2; if (e < bd) { bd = e; bi = k; } }
+        if (bi >= 0) { const d = pool[bi]; d.taken = 1; q.sx = d.x; q.sy = d.y; q.r0 = d.r; } else { q.sx = q.x; q.sy = q.y; q.r0 = Dd * .4; } q.dl = Math.random() * .7; });
+      LD = out; };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
@@ -78,30 +88,37 @@
   const frame = now => { running = false;
     if (!ensure()) { running = true; requestAnimationFrame(frame); return; }
     const t = (now - T0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    const wake = ease(t / 1.8), settle = ease((t - 6.2) / 2.6), talkOn = t > 1.8 && t < 6.4 && !still;
-    if (t > 3.1 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
-    if (t > 6.2 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
+    /* 0–2 s the dots wake; 2.2–4.4 s some of them travel into the letters of the wordmark while the rest clear away round it;
+       4.3 s the wordmark itself comes up over its dots; 5.4 s cream grows out of every dot, from the wordmark outward, until it fills the page */
+    const wake = ease(t / 1.8), talkOn = t > 1.8 && t < 5.4 && !still, WIPE = 5.4;
+    if (t > 4.3 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
+    if (t > WIPE + .35 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .93; pos += dt * (still ? 0 : 70 + 900 * vel);   /* the trains: steady, quicker as you scroll */
     if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .45 + Math.random() * .6; }
     for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .2; k.n++; }
     talks = talks.filter(k => k.n < 5);
-    g.fillStyle = `rgb(${mix(BLUE, CREAM, settle)})`; g.fillRect(0, 0, W, H);
-    if (settle < 1) {   /* once the page turns cream, the dots are gone */
-      g.fillStyle = '#f2eedd'; g.globalAlpha = 1 - settle; const amp = still ? 0 : .16 + .12 * vel;
-      for (const d of D) { d.pulse *= .93; if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.md * .9; }
-        const k = 1 - d.cl * ease((t - 2.6 - d.dl) / 1.5);   /* the dots over the wordmark drift away one by one, from the middle out */ if (k <= .02) continue;
-        const r = (d.r0 + (d.r - d.r0) * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .45 * d.pulse) * (.35 + .65 * wake) * k;
-        if (r < .3) continue;
-        if (d.ring && HOLES) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
-        else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
-      const wl = TK.sp * 1.6;   /* a train is a swell running along a line: the dots stay put and grow as it passes, the way the Loop map did at the foot of the page */
-      for (const d of TK.TD) { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0;
-        for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); }
-        if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.ph / 7; }
-        const r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * Math.min(1, sw)) * (1 - d.cl * ease((t - 2.6 - d.dl) / 1.5)) * (1 - .5 * settle);
-        if (r < .3) continue; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
-      g.globalAlpha = 1; }
-    if (settle >= 1) { done = true; cv.style.opacity = 0; return; }
+    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.02, grow = (x, y) => ease((t - WIPE - Math.hypot(x - LC[0], y - LC[1]) / far * 2.3) / 1.3), all = t > WIPE + 3.8;
+    g.fillStyle = all ? '#f2eedd' : '#2c5494'; g.fillRect(0, 0, W, H);
+    if (all) { done = true; cv.style.opacity = 0; return; }
+    g.fillStyle = '#f2eedd'; const amp = still ? 0 : .16 + .12 * vel, gather = t > 2.2 && LD;
+    for (const d of D) { d.pulse *= .93; if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.md * .9; }
+      const gw = t > WIPE ? grow(d.x, d.y) : 0;
+      const k = (d.taken && gather) ? 0 : 1 - d.cl * ease((t - 2.5 - d.dl) / 1.5);   /* the dots over the wordmark clear away, from the middle out */
+      let r = (d.r0 + (d.r - d.r0) * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .45 * d.pulse) * (.35 + .65 * wake) * k;
+      r = r + (RT - r) * gw; if (r < .3) continue;
+      if (d.ring && HOLES && gw < .35) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2 * (1 - gw * 2.5))); g.fill(p, 'evenodd'); }
+      else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+    const wl = TK.sp * 1.6;   /* a train is a swell running along a line: the dots stay put and grow as it passes */
+    for (const d of TK.TD) { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0;
+      for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); }
+      if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.ph / 7; }
+      let r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * Math.min(1, sw)) * (1 - d.cl * ease((t - 2.5 - d.dl) / 1.5));
+      const gw = t > WIPE ? grow(d.x, d.y) : 0; r = r + (RT - r) * gw;
+      if (r < .3) continue; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
+    if (gather) for (const q of LD) {   /* the dots that make the letters */
+      const u = ease((t - 2.2 - q.dl) / 1.6), x = q.sx + (q.x - q.sx) * u, y = q.sy + (q.y - q.sy) * u, fade = 1 - ease((t - 4.7) / .8);
+      if (fade <= 0) continue; const r = (q.r0 + (TK.Dd * .5 - q.r0) * u) * fade; if (r < .3) continue;
+      g.fillStyle = q.gold && u > .6 ? '#e7aa4d' : '#f2eedd'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();
