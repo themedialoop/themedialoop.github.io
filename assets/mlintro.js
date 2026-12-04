@@ -34,19 +34,24 @@
     const Mm = (e, n) => [cx + e * mi, cy - n * mi];
     const rring = (ax, ay) => { const rc = Math.min(ax, ay) * .55, pts = [], arc = (x0, y0, a0) => { for (let k = 0; k <= 10; k++) { const a = a0 + k / 10 * Math.PI / 2; pts.push([x0 + Math.cos(a) * rc, y0 + Math.sin(a) * rc]); } };
       arc(cx + ax - rc, cy - ay + rc, -Math.PI / 2); arc(cx + ax - rc, cy + ay - rc, 0); arc(cx - ax + rc, cy + ay - rc, Math.PI / 2); arc(cx - ax + rc, cy - ay + rc, Math.PI); pts.push(pts[0]); return pts; };
+    /* the map is turned so the lake (east) lies toward the top of the page and north to the left: the routes are laid out with north up
+       round a Loop of the turned shape, then the whole map is turned a quarter round */
+    const lines = ((hx, hy) => {
     const top = cy - hy, bot = cy + hy, wst = cx - hx, est = cx + hx;
-    const A = (x, y) => { const q = [x, y]; q.a = 1; return q; }, inBox = q => Math.abs(q[0] - cx) < hx + G * 1.6 && Math.abs(q[1] - cy) < hy + G * 1.6;
-    const R = (pts, k = 3) => chaikin(pts.filter(q => q.a || !inBox(q)), k);   /* the routes never cut through the Loop: their points near it are dropped, the lines join it where they meet it */
-    const lines = [
-      R([A(cx - hx * .55, top), A(cx - hx * .55, top - G * 2), Mm(-1.1, 2), Mm(-1.1, 4.4), Mm(-1.7, 5.4), Mm(-2.7, 6.3), Mm(-3.7, 6.8), Mm(-6, 7.6)]),              /* Brown: north, then north-west to Kimball */
-      R([A(cx - hx * .2, top), A(cx - hx * .2, top - G * 2), Mm(.5, 2.4), Mm(1, 4.5), Mm(1.15, 7), Mm(.8, 9.6), Mm(.2, 11.6), Mm(-.2, 14)]),                         /* Purple: north to Howard and Evanston */
-      R([Mm(-.3, 13), Mm(-.3, 9.6), Mm(-.1, 7.6), Mm(-.45, 5), Mm(.2, 2.6), A(est + G * 2.2, top - G), A(est + G * 2.2, bot + G), Mm(.2, -2.6), Mm(-.3, -5), Mm(-.3, -8), Mm(-.35, -12)]),   /* Red: Howard to 95th, beside the Loop */
-      R([Mm(-14.5, 9.8), Mm(-10.5, 8.9), Mm(-6.5, 8.5), Mm(-3.6, 6), Mm(-2, 3.6), A(wst - G * 2.2, top - G * 2), A(wst - G * 2.2, bot + G), Mm(-2.5, -1.1), Mm(-6, -1), Mm(-9.6, -.9), Mm(-14, -.9)]),   /* Blue: O'Hare, past the Loop, out west to Forest Park */
-      R([A(wst, top + G * .6), A(wst - G * 4, top + G * .6), Mm(-4, -.05), Mm(-8.6, -.1), Mm(-14, -.1)]),                                                          /* Green: west along Lake St to Harlem */
-      R([A(cx + hx * .35, bot), A(cx + hx * .35, bot + G * 2), Mm(.5, -2.5), Mm(.55, -5.6), Mm(.5, -6.4), Mm(1.8, -6.6), Mm(3, -6.7)]),                            /* Green: south to Garfield and Cottage Grove */
-      R([A(wst, cy + hy * .15), A(wst - G * 3, cy + hy * .15), Mm(-2.2, -.6), Mm(-2.5, -1.6), Mm(-4.5, -1.7), Mm(-6.6, -1.7), Mm(-12, -1.8)]),                   /* Pink: west, then south-west to 54th/Cermak */
-      R([A(cx - hx * .25, bot), A(cx - hx * .25, bot + G * 2), Mm(-1.4, -2.3), Mm(-3.1, -4.1), Mm(-3.6, -5), Mm(-4, -7)]),                                         /* Orange: south-west to Midway */
-      R([Mm(-.3, 9.6), Mm(-1.3, 10.3), Mm(-2.2, 11.1), Mm(-4, 12)], 2)];                                                                                         /* Yellow: Howard west to Skokie */
+      const A = (x, y) => { const q = [x, y]; q.a = 1; return q; }, inBox = q => Math.abs(q[0] - cx) < hx + G * 1.6 && Math.abs(q[1] - cy) < hy + G * 1.6;
+      const R = (pts, k = 3) => chaikin(pts.filter(q => q.a || !inBox(q)), k);   /* the routes never cut through the Loop: their points near it are dropped, the lines join it where they meet it */
+      const L = [
+        R([A(cx - hx * .55, top), A(cx - hx * .55, top - G * 2), Mm(-1.1, 2), Mm(-1.1, 4.4), Mm(-1.7, 5.4), Mm(-2.7, 6.3), Mm(-3.7, 6.8), Mm(-6, 7.6)]),              /* Brown: north, then north-west to Kimball */
+        R([A(cx - hx * .2, top), A(cx - hx * .2, top - G * 2), Mm(.5, 2.4), Mm(1, 4.5), Mm(1.15, 7), Mm(.8, 9.6), Mm(.2, 11.6), Mm(-.2, 14)]),                         /* Purple: north to Howard and Evanston */
+        R([Mm(-.3, 13), Mm(-.3, 9.6), Mm(-.1, 7.6), Mm(-.45, 5), Mm(.2, 2.6), A(est + G * 2.2, top - G), A(est + G * 2.2, bot + G), Mm(.2, -2.6), Mm(-.3, -5), Mm(-.3, -8), Mm(-.35, -12)]),   /* Red: Howard to 95th, beside the Loop */
+        R([Mm(-14.5, 9.8), Mm(-10.5, 8.9), Mm(-6.5, 8.5), Mm(-3.6, 6), Mm(-2, 3.6), A(wst - G * 2.2, top - G * 2), A(wst - G * 2.2, bot + G), Mm(-2.5, -1.1), Mm(-6, -1), Mm(-9.6, -.9), Mm(-14, -.9)]),   /* Blue: O'Hare, past the Loop, out west to Forest Park */
+        R([A(wst, top + G * .6), A(wst - G * 4, top + G * .6), Mm(-4, -.05), Mm(-8.6, -.1), Mm(-14, -.1)]),                                                          /* Green: west along Lake St to Harlem */
+        R([A(cx + hx * .35, bot), A(cx + hx * .35, bot + G * 2), Mm(.5, -2.5), Mm(.55, -5.6), Mm(.5, -6.4), Mm(1.8, -6.6), Mm(3, -6.7)]),                            /* Green: south to Garfield and Cottage Grove */
+        R([A(wst, cy + hy * .15), A(wst - G * 3, cy + hy * .15), Mm(-2.2, -.6), Mm(-2.5, -1.6), Mm(-4.5, -1.7), Mm(-6.6, -1.7), Mm(-12, -1.8)]),                   /* Pink: west, then south-west to 54th/Cermak */
+        R([A(cx - hx * .25, bot), A(cx - hx * .25, bot + G * 2), Mm(-1.4, -2.3), Mm(-3.1, -4.1), Mm(-3.6, -5), Mm(-4, -7)]),                                         /* Orange: south-west to Midway */
+        R([Mm(-.3, 9.6), Mm(-1.3, 10.3), Mm(-2.2, 11.1), Mm(-4, 12)], 2)];                                                                                         /* Yellow: Howard west to Skokie */
+    const rot = q => [cx + (q[1] - cy), cy - (q[0] - cx)];   /* east to the top, north to the left */
+      return L.map(P => P.map(rot)); })(hy, hx);   /* the Loop's sides swapped, since the map is turned */
     const tracks = [{ p: rring(hx, hy) }, { p: rring(hx - G, hy - G) }, ...lines.map(p => ({ p }))];
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
     let sj = 3; const rj = () => (sj = sj * 16807 % 2147483647) / 2147483647;
