@@ -25,27 +25,37 @@
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) o += at(S.dots[(i + j * cols + seed) % S.dots.length], x0 + i * dx + (j % 2) * dx / 2 + (rr() - .5) * dx * .25, y0 + j * dy + (rr() - .5) * dy * .25, r0 + rr() * (r1 - r0), fill, rr() * 360); return o; };
 
   /* each card's own shapes, placed in its margins; w, h the sheet's inner size, s a scale for small screens */
+  /* details lifted from the three prints (Bays, Corridors, Oceania), cut by hand: every edge in short scissor snips */
+  const cutP = (pts, seed) => { let q = seed; const R = () => (q = q * 16807 % 2147483647) / 2147483647, out = [];
+    pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 9)), bow = (R() - .5) * L * .06; let dr = 0;
+      for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 2 / L); dr = dr * .5 + (R() - .5) * Math.min(1.6, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+    return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+  const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
+  let dsd = 501; const sh = (pts, c) => `<path d="${cutP(pts, dsd += 977)}" fill="${c}"/>`;
+  const dia = (x, y, r, c, tw = 0) => sh(ngon(x, y, r, 4, tw), c);                          /* Bays: a square turned 45° */
+  const oct = (x, y, r, c) => sh(ngon(x, y, r, 8, Math.PI / 8), c);
+  const hex = (x, y, r, c, rot = .3) => sh(ngon(x, y, r, 6, rot), c);
+  const star = (x, y, r, c, tw = .1) => sh(ngon(x, y, r, 4, tw), c) + sh(ngon(x, y, r, 4, tw + Math.PI / 4), c);   /* Oceania: the Netsch star, two squares */
+  const bandP = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * wd / 2, ny = (x1 - x0) / L * wd / 2;   /* Corridors: a cut strip */
+    return sh([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c); };
   const RECIPE = [
-    (w, h, s) => marked(S.octO[0], w + 14 * s, 26 * s, 104 * s, C.orange, 10)
-      + at(S.ring[1], w - 178 * s, 46 * s, 30 * s, C.gold, -20, true)
-      + at(S.dots[4], w - 120 * s, 104 * s, 7 * s, C.red)
+    /* interests (blue band): Bays in the top corner, Oceania along the foot */
+    (w, h, s) => dia(w - 10 * s, 40 * s, 120 * s, C.orange, .05) + dia(w - 168 * s, -28 * s, 82 * s, C.gold, -.04) + dia(w - 86 * s, 168 * s, 48 * s, C.pink) + oct(w - 86 * s, 168 * s, 18 * s, C.blue)
+      + at(S.dots[4], w - 250 * s, 74 * s, 8 * s, C.red)
       + scatter(70 * s, h - 46 * s, 7, 2, 34 * s, 24 * s, 4 * s, 7.5 * s, C.pink, 3)
-      + at(idot, -18 * s, h + 6 * s, 74 * s, C.gold, 24)
-      + marked(S.sqO[0], w - 66 * s, h - 54 * s, 42 * s, C.purple, -8),
-    (w, h, s) => room(0, w - 46 * s, 44 * s, 70 * s, C.pink, 12)
-      + room(1, w - 150 * s, 14 * s, 44 * s, C.purple, -30)
-      + room(2, w - 24 * s, 150 * s, 40 * s, C.gold, 50)
+      + star(18 * s, h - 10 * s, 70 * s, C.gold) + hex(w - 150 * s, h - 46 * s, 40 * s, C.purple) + oct(w - 46 * s, h - 30 * s, 50 * s, C.orange),
+    /* style (orange band): Corridors across the top corner, a Bays pair at the foot */
+    (w, h, s) => bandP(w - 340 * s, -30 * s, w + 30 * s, 330 * s, 20 * s, C.blue) + bandP(w - 230 * s, -30 * s, w + 30 * s, 220 * s, 14 * s, C.purple)
+      + bandP(w - 380 * s, 92 * s, w + 20 * s, 88 * s, 22 * s, C.gold) + oct(w - 216 * s, 90 * s, 30 * s, C.pink) + oct(w - 104 * s, 89 * s, 24 * s, C.blue)
       + at(S.dots[7], 34 * s, 40 * s, 9 * s, C.red)
-      + at(idot, 92 * s, h + 26 * s, 104 * s, C.blue, -14)
-      + scatter(w - 250 * s, h - 66 * s, 6, 3, 34 * s, 22 * s, 4 * s, 7 * s, C.blue, 9)
-      + at(S.ring[2], -6 * s, h * .52, 26 * s, C.gold, 0, true),
-    (w, h, s) => at(S.ring[0], w - 62 * s, 64 * s, 50 * s, C.pink, 15, true)
-      + at(idot, w - 150 * s, 30 * s, 20 * s, C.gold, -30)
-      + scatter(w - 330 * s, 14 * s, 5, 2, 30 * s, 24 * s, 3.5 * s, 6 * s, C.blue, 5)
-      + marked(S.octO[1] || S.octO[0], w + 22 * s, h + 12 * s, 112 * s, C.gold, -6)
-      + room(3, 40 * s, h - 34 * s, 62 * s, C.orange, 20)
-      + scatter(140 * s, h - 40 * s, 5, 1, 30 * s, 0, 4 * s, 6.5 * s, C.purple, 13)
-      + at(S.dots[11], w - 18 * s, h * .45, 8 * s, C.red),
+      + dia(30 * s, h + 46 * s, 110 * s, C.blue, .04) + dia(170 * s, h + 18 * s, 48 * s, C.pink, -.05) + oct(170 * s, h + 18 * s, 16 * s, C.gold)
+      + scatter(w - 250 * s, h - 66 * s, 6, 3, 34 * s, 22 * s, 4 * s, 7 * s, C.blue, 9),
+    /* invitation (purple band): Oceania in the top corner, Corridors and Bays at the foot */
+    (w, h, s) => star(w - 90 * s, 86 * s, 62 * s, C.pink, .2) + hex(w - 210 * s, 40 * s, 30 * s, C.gold) + oct(w - 40 * s, 210 * s, 28 * s, C.orange)
+      + scatter(w - 420 * s, 18 * s, 5, 2, 30 * s, 24 * s, 3.5 * s, 6 * s, C.blue, 5)
+      + bandP(-30 * s, h - 190 * s, 210 * s, h + 30 * s, 18 * s, C.blue) + bandP(-30 * s, h - 64 * s, 190 * s, h - 68 * s, 20 * s, C.gold) + oct(92 * s, h - 66 * s, 28 * s, C.purple)
+      + dia(w - 10 * s, h + 4 * s, 120 * s, C.gold, -.05) + dia(w - 150 * s, h + 4 * s, 58 * s, C.orange, .04)
+      + scatter(230 * s, h - 40 * s, 5, 1, 30 * s, 0, 4 * s, 6.5 * s, C.purple, 13),
   ];
 
   /* the sheet and frame: eight points, the corners softly rounded, each card cut on its own slant */
@@ -76,7 +86,7 @@
     const Q = fr(sw, sh).map(([x, y]) => [x0 + x, y0 + y]), cx = x0 + sw / 2, cy = y0 + sh / 2, Qx = Q.map(([x, y]) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1; return [x + dx / L * 8, y + dy / L * 8]; });
     const pd = band(w, h, n), qd = cutRect(x0, y0, sw, sh, 977 + n * 131);
     const [pf, pc] = c.querySelectorAll('.oc-frame path'); pf.setAttribute('d', pd); pc.setAttribute('d', qd);
-    const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    dsd = 501 + n * 7919;     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
     dv.innerHTML = `<defs><clipPath id="${id}"><path d="${cutRect(x0, y0, sw, sh, 977 + n * 131, 8)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)})">${RECIPE[n % 3](sw, sh, s)}</g></g><path d="${pd} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`;   /* the band laid over the shapes' edges, so no cream hairline shows */
     dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
