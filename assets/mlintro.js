@@ -15,7 +15,7 @@
   root.classList.add('mi-on'); if (!(seen || still)) root.classList.add('mi-blue', 'mi-nomark');
   const kick = () => { if (!running && vis && !done) { running = true; requestAnimationFrame(frame); } };
   let lastY = scrollY, vel = 0;
-  addEventListener('scroll', () => { vel = Math.min(1, vel + Math.abs(scrollY - lastY) / 160); lastY = scrollY; kick(); }, { passive: true });
+  addEventListener('scroll', () => { vel = Math.min(1.4, vel + Math.abs(scrollY - lastY) / 90); lastY = scrollY; kick(); }, { passive: true });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
 
   const plen = p => p.reduce((s, q, k) => k ? s + Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1]) : 0, 0);
@@ -96,7 +96,7 @@
     const wake = back(t / .9), talkOn = t > .9 && t < 2.6 && !still, WIPE = 2.5, CREAM = WIPE + 1.3;
     if (t > 2 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
     if (t > WIPE + .15 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
-    vel *= .93; pos += dt * (still ? 0 : 90 + 900 * vel);   /* the trains: lively, quicker as you scroll */
+    vel *= .94; pos += dt * (still ? 0 : 90 + 1700 * vel);   /* the trains: lively, quicker as you scroll */
     if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .15 + Math.random() * .2; }
     for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .12; k.n++; }
     talks = talks.filter(k => k.n < 5);
@@ -121,8 +121,9 @@
     else {   /* the main page: cream, with the L map in colour, its trains running */
       g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H);
       for (const d of TK.TD) { if (d.c2 == null) d.c2 = Math.hypot((d.x - LC[0]) / (LC[2] * .9), (d.y - LC[1]) / (LC[3] * .95)) < 1 ? 1 : 0; if (d.c2) continue;   /* only the wordmark's own space is kept clear: the whole Loop shows round it */ const tr = TK.tracks[d.ti], pop = back((t - CREAM - (d.ti === 0 ? d.s / tr.len * .5 : .25 + d.s / Math.max(1, tr.len) * .9)) / .35);
-        if (pop <= 0) continue; const r = d.r * 1.12 * pop * (1 + .1 * Math.sin(t / d.per * 6.283 + d.ph) + .75 * swell(d)); if (r < .3) continue;
-        g.fillStyle = d.ti === 0 ? LOOPC[Math.floor(d.s / (TK.sp * 3)) % LOOPC.length] : LINE[d.ti] || '#2c5494'; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+        if (pop <= 0) continue; const ox = (d.x - LC[0]), oy = (d.y - LC[1]), oL = Math.hypot(ox, oy) || 1, push = still ? 0 : vel * (14 + oL * .05) * (.6 + .4 * Math.sin(d.ph * 3)), x = d.x + ox / oL * push, y = d.y + oy / oL * push;   /* scrolling: the trains race, the dots swell and the map breathes outward */
+        const r = d.r * 1.12 * pop * (1 + .55 * vel + .1 * Math.sin(t / d.per * 6.283 + d.ph) + .75 * swell(d)); if (r < .3) continue;
+        g.fillStyle = d.ti === 0 ? LOOPC[Math.floor(d.s / (TK.sp * 3)) % LOOPC.length] : LINE[d.ti] || '#2c5494'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();
