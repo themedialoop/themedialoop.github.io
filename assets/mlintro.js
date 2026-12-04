@@ -10,6 +10,7 @@
   const cv = document.createElement('canvas'); cv.className = 'mi-cv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv); const g = cv.getContext('2d');
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
+  const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || '';   /* preview options for how the routes show */
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
   let T0 = performance.now(); const seenStart = seen || still; const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
   let LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
@@ -117,8 +118,12 @@
     if (P < 1) {
       g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2eedd';
       for (const d of D) { const gw = gwOf(d), cl = clr(d); if (cl && gw <= 0) continue;
-        let r = cl ? 0 : d.r * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) + .85 * trainAt(d)); r = r + (RT * 1.25 - r) * gw;   /* the dots grow and join: the cream comes up out of them */
-        if (r < .3) continue; if (d.ring && HOLES && gw < .15) ring(d.x, d.y, r, d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } } }
+        const on = d.ti != null, trn = trainAt(d);
+        let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) + .85 * trn); r = r + (RT * 1.25 - r) * gw;   /* the dots grow and join: the cream comes up out of them */
+        if (r < .3) continue;
+        g.fillStyle = gw > .1 ? '#f2eedd' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = LINES === 'b' && !on && gw < .1 ? .72 : 1;
+        if ((LINES === 'c' && on && gw < .15 && HOLES) || (d.ring && HOLES && gw < .15 && !(LINES === 'c' && !on))) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+      g.globalAlpha = 1; g.fillStyle = '#f2eedd'; }
     else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
     {   /* the cream page's dots: each comes up through the cream once its patch has turned */
    /* the main page: cream, mostly blue dots with the other colours among them; the routes only felt in their running swell */
@@ -130,7 +135,7 @@
         const tr = trainAt(d), r = d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .85 * tr); if (r < .3) continue;
         if (d.oc == null) d.oc = !d.ring && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
         const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
-        g.globalAlpha = a; g.fillStyle = tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
+        const on2 = d.ti != null; g.globalAlpha = a * (LINES === 'b' && !on2 ? .75 : 1); g.fillStyle = LINES === 'a' && on2 ? '#2c5494' : LINES === 'd' ? (tr > .15 ? '#e0773a' : d.fc) : tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
         if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
         else if (d.ring && HOLES) ring(x, y, r, d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
