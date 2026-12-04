@@ -58,7 +58,7 @@
     (w, h) => [[-6, -2], [w * .45, 3], [w + 5, 4], [w + 3, h * .52], [w - 2, h + 7], [w * .55, h - 1], [4, h + 2], [-3, h * .48]]];
   /* the band: the card's colour across the whole width, its top and bottom edges cut by hand (straight cuts, a few small steps) */
   const band = (w, h, n) => { let q = 41 + n * 97; const r = () => (q = q * 16807 % 2147483647) / 2147483647, edge = (y0, dir) => { const pts = []; let x = -12, y = y0;
-      while (x < w + 12) { pts.push([x, y]); x += 70 + r() * 150; y = y0 + dir * (r() * 14 - 3); if (r() < .22) { pts.push([x, y]); y += dir * (r() < .5 ? -1 : 1) * (5 + r() * 7); } } pts.push([w + 12, y0 + dir * (r() * 10)]); return pts; };
+      while (x < w + 12) { pts.push([x, y]); x += w * (.28 + r() * .3); y = y0 + dir * r() * 7; } pts.push([w + 12, y0 + dir * r() * 6]); return pts; };   /* a few long, gently angled cuts: no steps */
     const T = edge(4, 1), B = edge(h - 4, -1).reverse(); return 'M' + T.concat(B).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
   const draw = c => { const n = cards.indexOf(c), w = c.offsetWidth, h = c.offsetHeight, cs = getComputedStyle(c.parentElement.parentElement), sw = Math.min(w - 28, w < 700 ? w - 28 : Math.min(840, w * .9)), bb = w < 700 ? 22 : Math.min(64, Math.max(34, w * .046)), fr = FRAME[n % 3];
     const x0 = (w - sw) / 2, y0 = bb, sh = h - 2 * bb, s = Math.max(.52, Math.min(1, sw / 760));
