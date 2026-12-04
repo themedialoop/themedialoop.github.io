@@ -10,7 +10,7 @@
   const cv = document.createElement('canvas'); cv.className = 'mi-cv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv); const g = cv.getContext('2d');
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
-  const BLUEMIX = /[?&]dots=blue/.test(location.search);   /* preview: blue the main colour of the field */
+  const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
   const T0 = performance.now() - (seen || still ? 20000 : 0);
   let LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
   root.classList.add('mi-on'); if (!(seen || still)) root.classList.add('mi-blue', 'mi-nomark');
@@ -129,7 +129,9 @@
         if (d.ring && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).scale(r * HS)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.fillStyle = BLUEMIX ? '#2c5494' : '#2c5494';   /* the L in blue dots, open circles among them */
-      for (const d of TK.TD) { clr(d); if (d.cl > .55) continue; const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - (d.ph / 6.283) * .25) / .35); if (pop <= 0) continue;
+      for (const d of TK.TD) { clr(d); if (d.cl > .55) continue;
+        const tr = TK.tracks[d.ti], q = along(tr.p, ((d.s + pos * .55) % tr.len + tr.len) % tr.len), mv = { x: q[0], y: q[1], ph: d.ph };   /* the dots on the lines slide along them: the trains running */
+        const [x, y, oL] = at(mv), pop = back((t - CREAM - oL / far * .7 - (d.ph / 6.283) * .25) / .35); if (pop <= 0) continue;
         if (d.rg == null) { d.rg = Math.sin(d.ph * 977) > .82 ? 1 : 0; d.hl = Math.floor(d.ph * 3) % 3; }   /* some of the map's dots are open circles too */
         const r = d.r * (d.rg ? 1.25 : 1) * pop * (1 - d.cl) * (1 + .08 * Math.sin(t / d.per * 6.283 + d.ph) + .35 * swell(d) + .5 * vel); if (r < .3) continue;
         if (d.rg && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hl], new DOMMatrix().translate(x, y).scale(r * HS)); g.fill(p, 'evenodd'); }
