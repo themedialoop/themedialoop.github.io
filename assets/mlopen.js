@@ -191,7 +191,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
           e.style.opacity = (Math.min(1, q * 1.6)).toFixed(3); }); };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
-    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="none"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
+    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
       + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom!</span></p>';
     pg.append(n);
@@ -266,29 +266,24 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       return `<g fill="${fill}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${k.toFixed(4)}) translate(${-(b.x + b.width / 2)} ${-(b.y + b.height / 2)})">${svg}</g>`; };
     n.mlDeco = () => { const w = +n.dataset.w, h = +n.dataset.h, f = M ? 12 : 18, iw = w - 2 * f, ih = h - 2 * f, X = u => f + u, Y = v => f + v; let g = '';
       const dotsAt = (x0, y0, spanX, spanY, rmin, rmax, fill, cnt, seed) => { let s = seed; const rr = () => (s = s * 16807 % 2147483647) / 2147483647; let o = ''; for (let k = 0; k < cnt; k++) o += at(shapes.dots[k % shapes.dots.length], x0 + (k % 5) * spanX / 4 + (rr() - .5) * spanX * .12 + (Math.floor(k / 5) % 2) * spanX / 8, y0 + Math.floor(k / 5) * spanY + (rr() - .5) * spanY * .3, rmin + rr() * (rmax - rmin), fill, rr() * 360); return o; };
-      if (!M) {
-        g += at(shapes.ring, X(46), Y(48), 36, C.orange, -18, 1);
-        g += at(shapes.dots[3], X(44), Y(ih * .55), 6, C.red);
-        g += dotsAt(X(iw - 210), Y(10), 150, 28, 5.5, 9, C.blue, 10, 11);
-        g += octAt(X(iw + 6), Y(ih * .5), 96, C.pink, 8);
-        if (shapes.room) g += at(shapes.room, X(18), Y(ih - 12), 82, C.purple, 30);
-        g += dotsAt(X(150), Y(ih - 40), 130, 18, 4, 7, C.pink, 9, 5);
-        g += at(shapes.idot, X(iw - 132), Y(ih + 14), 86, C.teal, -12);
-      } else {
-        g += at(shapes.ring, X(40), Y(44), 31, C.orange, -18, 1);
-        g += at(shapes.dots[3], X(iw * .3), Y(64), 6, C.red);
-        g += dotsAt(X(iw * .4), Y(14), 104, 24, 3.5, 6, C.blue, 10, 11);
-        g += octAt(X(iw + 4), Y(30), 62, C.pink, 8);
-        if (shapes.room) g += at(shapes.room, X(8), Y(ih - 4), 62, C.purple, 30);
-        g += dotsAt(X(iw * .34), Y(ih - 46), 100, 16, 3, 6, C.pink, 9, 5);
-        g += at(shapes.idot, X(iw - 30), Y(ih + 10), 66, C.teal, -12);
-      }
-      { let s3 = 9157; const r3 = () => (s3 = s3 * 16807 % 2147483647) / 2147483647, step = M ? 15 : 19, depth = M ? 46 : 70;   /* the blue field's dots spill onto the card: thick at the edge, thinning inward */
-        const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0); for (let u = 0; u < L; u += step) for (let row = 0; row < 4; row++) { const dd = row * step * .87 + r3() * 5;
-          if (r3() > Math.exp(-dd / (depth * .32)) * .95) continue; const x = x0 + (x1 - x0) * u / L + nx * dd + (row % 2) * step * .5 * Math.abs(ny) + (r3() - .5) * 5, y = y0 + (y1 - y0) * u / L + ny * dd + (row % 2) * step * .5 * Math.abs(nx) + (r3() - .5) * 5, rr = (M ? 3.4 : 4.4) * (.75 + r3() * .5);
-            g += r3() < .1 ? at(shapes.ring, x, y, rr * 1.35, C.blue, r3() * 360, 1) : at(shapes.dots[Math.floor(r3() * 16)], x, y, rr, C.blue); } };
-        edge(X(-4), Y(-4), X(iw + 4), Y(-4), 0, 1); edge(X(-4), Y(ih + 4), X(iw + 4), Y(ih + 4), 0, -1); edge(X(-4), Y(-4), X(-4), Y(ih + 4), 1, 0); edge(X(iw + 4), Y(-4), X(iw + 4), Y(ih + 4), -1, 0); }
-      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.m}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g>`;   /* the frame laid over the shapes: no cream hairline where they meet */ sv.classList.add('on'); };
+      { let q4 = 3301; const R4 = () => (q4 = q4 * 16807 % 2147483647) / 2147483647;   /* the same hand-cut details as the Our cards: Bays, Corridors, Oceania */
+        const cutP = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nn = Math.max(2, Math.round(L / 9)), bow = (R4() - .5) * L * .06; let dr = 0;
+          for (let k = 0; k < nn; k++) { const t = k ? k / nn : Math.min(.06, 2 / L); dr = dr * .5 + (R4() - .5) * Math.min(1.6, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+          return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+        const ngon = (cx, cy, r, k, rot) => Array.from({ length: k }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / k), cy + r * Math.sin(rot + i * 2 * Math.PI / k)]);
+        const sh = (pts, c) => `<path d="${cutP(pts)}" fill="${c}"/>`, dia = (x, y, r, c, tw = 0) => sh(ngon(x, y, r, 4, tw), c), oc8 = (x, y, r, c) => sh(ngon(x, y, r, 8, Math.PI / 8), c), hx6 = (x, y, r, c) => sh(ngon(x, y, r, 6, .3), c);
+        const star = (x, y, r, c, tw = .1) => sh(ngon(x, y, r, 4, tw), c) + sh(ngon(x, y, r, 4, tw + Math.PI / 4), c);
+        const band = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * wd / 2, ny = (x1 - x0) / L * wd / 2; return sh([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c); };
+        const k = M ? .62 : 1;
+        g += star(X(30 * k), Y(34 * k), 46 * k, C.gold, .15) + hx6(X(110 * k), Y(14 * k), 20 * k, C.pink);                                   /* Oceania, top left */
+        g += dotsAt(X(iw - (M ? 150 : 210)), Y(10), M ? 104 : 150, M ? 24 : 28, M ? 3.5 : 5.5, M ? 6 : 9, C.blue, 10, 11);
+        if (!M) g += band(X(iw - 150 * k), Y(ih * .36), X(iw + 30), Y(ih * .36 + 160 * k), 16 * k, C.blue) + band(X(iw - 120 * k), Y(ih * .52), X(iw + 20), Y(ih * .52 - 4), 18 * k, C.gold) + oc8(X(iw - 52 * k), Y(ih * .52 - 2), 22 * k, C.pink);
+        else g += band(X(iw - 70), Y(-10), X(iw + 20), Y(60), 9, C.blue) + oc8(X(iw - 18), Y(34), 13, C.pink);   /* on a phone the text runs edge to edge: Corridors stays in the corner */   /* Corridors, right side */
+        g += dia(X(10 * k), Y(ih + 10), 92 * k, C.purple, .05) + dia(X(120 * k), Y(ih + 4), 44 * k, C.orange, -.05) + oc8(X(120 * k), Y(ih + 4), 15 * k, C.gold);   /* Bays, bottom left */
+        g += dotsAt(X(M ? iw * .38 : 190), Y(ih - 40), M ? 100 : 130, M ? 16 : 18, M ? 3 : 4, M ? 6 : 7, C.pink, 9, 5);
+        g += dia(X(iw + 6), Y(ih + 8), 84 * k, C.orange, -.05) + star(X(iw - 110 * k), Y(ih - 18 * k), 24 * k, C.blue, .3);   /* Bays and Oceania, bottom right */
+        g += at(shapes.dots[3], X(M ? iw * .3 : 44), Y(M ? 64 : ih * .55), 6, C.red); }
+      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.m}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g><path d="${n.dataset.p} ${n.dataset.q}" fill-rule="evenodd" fill="#2c5494"/>`;   /* the frame laid over the shapes: no cream hairline where they meet */ sv.classList.add('on'); };
     n.mlDeco(); }   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
