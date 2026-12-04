@@ -70,10 +70,15 @@
     dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
-  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; });   /* every screen now stacks */
-    const H = Math.max(...cards.map(c => c.offsetHeight)); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(86, innerHeight - H + 84) + i * 14 + 'px';   /* below the header; at most the shapes along the foot run off the screen, never the words */ }); };
+  /* every screen: the cards stack, all the same height, and each fits whole on the screen below the header: if they would be too tall,
+     their type and spacing are scaled down together until they fit */
+  const stack = () => { const T = 86, A = Math.max(320, innerHeight - T - 2 * 14 - 8);
+    cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); });
+    const tall = () => Math.max(...cards.map(c => c.offsetHeight)); let k = 1;
+    if (tall() > A) { let lo = .5, hi = 1; for (let it = 0; it < 8; it++) { k = (lo + hi) / 2; cards.forEach(c => c.style.setProperty('--k', k)); if (tall() > A) hi = k; else lo = k; } k = lo; cards.forEach(c => c.style.setProperty('--k', k)); }
+    const H = tall(); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = T + i * 14 + 'px'; }); };
   const drawAll = () => { stack(); cards.forEach(draw); };
-  SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
+  SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll)); if (window.visualViewport) visualViewport.addEventListener('resize', () => requestAnimationFrame(stack));
 
   /* the shapes that come from the page's own patterns: the octagons and squares with the o from the octagon field, the rooms from the BSB plan */
   const ready = [];

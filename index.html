@@ -4440,11 +4440,11 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc > svg.oc-frame{z-index:-2}.oc > svg.oc-deco{z-index:-1;opacity:0;transition:opacity .7s}.oc > svg.oc-deco.on{opacity:1}
 .oc-frame path:first-child{fill:var(--fr);stroke:#f2eedd;stroke-width:6px;paint-order:stroke}.oc-frame path:last-child{fill:#f2eedd}
 .oc h3{margin:0 0 .62em;font-family:Inter,system-ui,sans-serif;font-weight:300;color:#2c5494;line-height:.95;letter-spacing:-.01em}
-.oc h3 .oc-our{display:block;font-size:clamp(24px,2.4vw,34px);margin-bottom:.06em}
+.oc h3 .oc-our{display:block;font-size:calc(clamp(24px,2.4vw,34px) * var(--k,1));margin-bottom:.06em}
 .oc h3::after{content:'';display:block;width:clamp(58px,6vw,84px);height:clamp(7px,.7vw,9px);margin:clamp(18px,1.8vw,26px) 0 0 2px;background:var(--hd);clip-path:polygon(0 30%,8% 0,46% 18%,100% 6%,97% 72%,58% 100%,4% 88%);rotate:-3deg}   /* a thin strip of cut paper under each title */
 .oc-2 h3::after{rotate:2deg;width:clamp(48px,5vw,70px)}.oc-3 h3::after{rotate:-1deg;width:clamp(66px,7vw,96px)}
-.oc h3 em{display:block;font-family:Figtree,Inter,system-ui,sans-serif;font-style:normal;font-weight:900;font-variation-settings:normal;font-size:clamp(58px,7.2vw,108px);color:var(--hd);letter-spacing:-.015em}
-.oc p{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:clamp(20.5px,1.8vw,25px);line-height:1.55;letter-spacing:-.005em;color:#2c5494}
+.oc h3 em{display:block;font-family:Figtree,Inter,system-ui,sans-serif;font-style:normal;font-weight:900;font-variation-settings:normal;font-size:calc(clamp(58px,7.2vw,108px) * var(--k,1));color:var(--hd);letter-spacing:-.015em}
+.oc p{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:calc(clamp(20.5px,1.8vw,25px) * var(--k,1));line-height:1.55;letter-spacing:-.005em;color:#2c5494}
 .oc p+p{margin-top:.8em}
 .oc p em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}
 .oc mark{color:var(--mkc);font-weight:700;background:var(--mk) no-repeat 0 0/100% 100%;padding:.08em .28em .1em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -4462,7 +4462,7 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc-nav .rv-b i{width:46% !important;height:46% !important;background:#f2eedd !important}
 @media (hover:hover){.oc-nav .rv-b:hover i{background:#e7aa4d !important}}
 .oc-nav .rv-b[disabled]{visibility:hidden}
-@media (max-width:700px){.oc-track{display:block;overflow:visible;scroll-snap-type:none;padding:10px 16px 40px;cursor:auto}.oc{position:sticky;width:auto;margin:0 0 26px}.oc:last-child{margin-bottom:0}.oc-nav{display:none !important}.oc p{font-size:18.5px;line-height:1.42}.oc h3 em{font-size:48px}.oc h3 .oc-our{font-size:21px}.oc h3{margin-bottom:.5em}.oc h3::after{margin-top:12px !important}.oc-1{--pad:46px 22px 76px 22px}.oc-2{--pad:70px 22px 80px 24px}.oc-3{--pad:50px 24px 84px 22px}}   /* phones: the cards stack as you scroll */
+@media (max-width:700px){.oc-track{display:block;overflow:visible;scroll-snap-type:none;padding:10px 16px 40px;cursor:auto}.oc{position:sticky;width:auto;margin:0 0 26px}.oc:last-child{margin-bottom:0}.oc-nav{display:none !important}.oc p{font-size:calc(18.5px * var(--k,1));line-height:1.42}.oc h3 em{font-size:calc(48px * var(--k,1))}.oc h3 .oc-our{font-size:calc(21px * var(--k,1))}.oc h3{margin-bottom:.5em}.oc h3::after{margin-top:12px !important}.oc-1{--pad:46px 22px 76px 22px}.oc-2{--pad:70px 22px 80px 24px}.oc-3{--pad:50px 24px 84px 22px}}   /* phones: the cards stack as you scroll */
 .oc-dots{display:flex;gap:12px}.oc-dots b{width:15px;height:15px;border-radius:52% 48% 50% 46%/47% 53% 48% 52%;background:transparent;box-shadow:inset 0 0 0 3px #2c5494;transition:background .25s,scale .25s,box-shadow .25s}.oc-dots b.on{background:#2c5494;box-shadow:inset 0 0 0 3px #2c5494;scale:1.2}
 
 /* every screen: the cards stack as you scroll. Each card's colour runs the full width of the page as a band with hand-cut top and bottom
@@ -4472,7 +4472,7 @@ html body .oc-track{display:block !important;overflow:visible !important;scroll-
 html body .oc-nav{display:none !important}
 html body .oc-wrap > .ab-stripes{display:none !important}
 .oc-wrap{--sw:min(920px,90vw);--bb:clamp(26px,3.4vw,46px)}
-html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:calc(var(--bb) + var(--pt)) calc((100vw - var(--sw)) / 2 + var(--pr)) calc(var(--bb) + var(--pb)) calc((100vw - var(--sw)) / 2 + var(--pl)) !important}
+html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:calc(var(--bb) + var(--pt) * var(--k,1)) calc((100vw - var(--sw)) / 2 + var(--pr)) calc(var(--bb) + var(--pb) * var(--k,1)) calc((100vw - var(--sw)) / 2 + var(--pl)) !important}
 .oc-1{--pt:clamp(44px,5vw,70px);--pr:clamp(26px,7vw,90px);--pb:clamp(60px,6.5vw,88px);--pl:clamp(26px,6vw,84px)}
 .oc-2{--pt:clamp(56px,6.5vw,84px);--pr:clamp(26px,6vw,84px);--pb:clamp(62px,6.5vw,88px);--pl:clamp(28px,7vw,92px)}
 .oc-3{--pt:clamp(46px,5vw,70px);--pr:clamp(28px,7vw,92px);--pb:clamp(64px,7vw,92px);--pl:clamp(26px,6vw,84px)}
@@ -4500,7 +4500,7 @@ html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw
 .people .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
 .people .card h3 .nm-p{display:inline-block;rotate:-3deg;transform-origin:0 70%}.people .card h3 .nm-p:nth-child(2){rotate:2deg}.people .card h3 .nm-p:nth-child(3){rotate:1.5deg}.people .card h3 .nm-gd{color:#e7aa4d}   /* a last name in gold */   /* each part of a name set a little askew, like cut-out letters */
 </style>
-<script src="assets/mlocards.js?v=10"></script>
+<script src="assets/mlocards.js?v=12"></script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
 <script src="assets/mlhover.js?v=3"></script>
