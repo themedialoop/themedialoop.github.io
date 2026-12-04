@@ -58,7 +58,7 @@
     (w, h) => [[-6, -2], [w * .45, 3], [w + 5, 4], [w + 3, h * .52], [w - 2, h + 7], [w * .55, h - 1], [4, h + 2], [-3, h * .48]]];
   /* the band: the card's colour across the whole width, its top and bottom edges cut by hand (straight cuts, a few small steps) */
   const band = (w, h, n) => { let q = 41 + n * 97; const r = () => (q = q * 16807 % 2147483647) / 2147483647, edge = (y0, dir) => { const pts = []; let x = -12, y = y0;
-      while (x < w + 12) { pts.push([x, y]); x += w * (.12 + r() * .16); y = y0 + dir * r() * 10; if (r() < .3) { pts.push([x, y]); y = y0 + dir * r() * 10; } } pts.push([w + 12, y0 + dir * r() * 8]); return pts; };   /* straight cuts at small angles, the odd little step */
+      while (x < w + 12) { pts.push([x, y]); x += w * (.16 + r() * .18); y = y0 + dir * r() * 8; } pts.push([w + 12, y0 + dir * r() * 6]); return pts; };   /* straight cuts at small angles, meeting at soft bends: no steps, no sharp points */
     const T = edge(4, 1), B = edge(h - 4, -1).reverse(); return 'M' + T.concat(B).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
   const draw = c => { const n = cards.indexOf(c), w = c.offsetWidth, h = c.offsetHeight, cs = getComputedStyle(c.parentElement.parentElement), sw = Math.min(w - 28, w < 700 ? w - 28 : Math.min(920, w * .9)), bb = w < 700 ? 18 : Math.min(46, Math.max(26, w * .034)), fr = FRAME[n % 3];
     const x0 = (w - sw) / 2, y0 = bb, sh = h - 2 * bb, s = Math.max(.52, Math.min(1, sw / 760));
