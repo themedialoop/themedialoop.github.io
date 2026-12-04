@@ -29,10 +29,10 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [];
+  let DPR = 1, SJ = [], VH = 0, SPR = null; const W0 = () => stage.clientWidth;
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
     const msEl = stage.querySelector('.mo-mast'), msTf = msEl.style.transform; msEl.style.transform = '';   /* measured at rest, not zoomed */
-    const dpr = DPR = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = DPR = Math.min(W0() < 700 ? 2 : 1.5, devicePixelRatio || 1); W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ VH = Math.ceil(innerHeight) + 2; cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); cv.style.height = VH + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
     const Dd = W < 700 ? 10 : 13, sp = Dd * 1.28, G = Dd * 1.5, hx = Math.min(W * .47, r.width * .6), hy = Math.max(r.height * 1.0, Dd * 6), mi = Math.max(W, H) / 16;
     const Mm = (e, n) => [cx + e * mi, cy - n * mi];
@@ -75,7 +75,6 @@
     const proj = (x, y, P) => { let best = 1e9, at = 0, acc = 0, nx = x, ny = y; for (let k = 0; k < P.length - 1; k++) { const a = P[k], b = P[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)), q = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); if (q < best) { best = q; at = acc + u * L; nx = a[0] + u * dx; ny = a[1] + u * dy; } acc += L; } return [best, at, nx, ny]; };
     for (const d of D) { let mq = 1e9, mx = 0, my = 0; for (let ti = 0; ti < tracks.length; ti++) { const [q, at, px, py] = proj(d.x, d.y, tracks[ti].p); if (q < mq) { mq = q; mx = px; my = py; } if (q < F * .62 && (d.ti == null || q < d.tq)) { d.ti = ti; d.s = at; d.tq = q; } } }   /* the dots that happen to lie along a route */
     for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
-    for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
     { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
       for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .1; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
     { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
@@ -125,7 +124,8 @@
     const Z = PIN ? ease(sp / (PIN * .7)) : 1, S = 2.05 - 1.05 * Z, LV = Z;   /* the camera: 2× in on the Loop at the top, the whole map at the end */
     const P = 0;   /* the page stays blue: no cream page, no coloured dots. The map comes up as you scroll, and the description card rises out of the blue */
     const B = PIN ? PIN : WE * .42, wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / Math.max(60, WE - B)));
-    { const tf = pin ? `translateY(${pin.toFixed(1)}px)` : ''; if (cv.style.transform !== tf) cv.style.transform = tf;
+    const vy0 = Math.max(0, Math.min(H - VH, sp - pin));   /* the top of the screen, in the field's own coordinates */
+    { const tf = `translateY(${(pin + vy0).toFixed(1)}px)`; if (cv.style.transform !== tf) cv.style.transform = tf;
       const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = (pin ? `translateY(${pin.toFixed(1)}px) ` : '') + (mz > 1.001 ? `scale(${mz.toFixed(4)})` : '');
       if (ms && ms.style.transform !== mf) { ms.style.transform = mf; ms.style.transformOrigin = `50% 55%`; }
       if (ms) ms.style.opacity = ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
@@ -142,59 +142,36 @@
     const gust = d => { if (seenStart || still) return [0, 0, 1]; const u = ease((t - .15 - d.md * .9 - (d.y / H) * .5) / 1.5); if (u >= 1) return [0, 0, 1]; const k = 1 - u;
       return [k * (W * .22 + d.md * 60) + Math.sin(d.ph + t * 2.2) * 14 * k, -k * (H * .45 + d.md * 120), u]; };
     const gd = (now - T0) / 1000;
-    const cam = () => g.setTransform(DPR * S, 0, 0, DPR * S, DPR * LC[0] * (1 - S), DPR * LC[1] * (1 - S));   /* zoomed about the centre of the Loop */
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below it */
-    const nt = stage.querySelector('.mo-note'), ENDY = nt ? nt.getBoundingClientRect().bottom - cv.getBoundingClientRect().top - (W < 700 ? 6 : 10) : H;
-    const blueNow = (nt ? nt.getBoundingClientRect().bottom : cv.getBoundingClientRect().bottom) > 90;   /* blue for as long as the blue page is under the header */
-    if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
-    if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue now, so the page under it can be cream */
-    g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0);
+    /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
+    if (Math.abs(Math.ceil(innerHeight) + 2 - VH) > 1) { VH = Math.ceil(innerHeight) + 2; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; }   /* the phone's bars come and go */
+    if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => { const c = document.createElement('canvas'), R0 = 48; c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); return c; }); }
+    const nt = stage.querySelector('.mo-note'), nb = nt ? nt.getBoundingClientRect().bottom : 1e9, st0 = stage.getBoundingClientRect().top + pin;   /* where the field's origin is on screen */
+    const ENDY = nt ? nb - st0 - (W < 700 ? 6 : 10) : H;   /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below */
+    const blueNow = (nt ? nb : st0 + H) > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
+    if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */
+    g.setTransform(DPR, 0, 0, DPR, 0, -vy0 * DPR); g.clearRect(0, vy0, W, VH);
+    g.save(); g.beginPath(); g.moveTo(0, vy0 - 2); g.lineTo(W, vy0 - 2);
     for (let k = 0, n = Math.ceil(W / 46); k <= n; k++) g.lineTo(W - k * W / n, ENDY + SJ[k % 64] * 9 + SJ[(k + 7) % 64] * 4); g.closePath(); g.clip();
-    if (P < 1) {
-      g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); cam();
-      const fieldIn = ease((Z - .25) / .6);   /* the dots away from the lines come in as the view widens */
-      for (const d of D) { const cl = clr(d); if (cl) continue;
-        const on = d.ti != null, trn = trainAt(d), [gx, gy, ga] = gust(d); if (ga <= 0) continue;
-        let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
-        if (r < .3) continue;
-        if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
-        const fa = 1;   /* always solid cream: no fading */   /* the field is there from the start (blown in), and comes up fully as the view widens */
-        g.fillStyle = d.yg ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = 1; const x = d.x + gx, y = d.y + gy;
-        if (d.bz == null) { const u = hsh(d.ph * 91.37); d.bz = !on && !d.ring && !d.yr && u < .025 ? 1 + Math.floor(u / .005) : 0; }   /* about one dot in forty: a shape from the Oceania and Bays prints */
-        if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2), a0 = (d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1)), poly = (n, rad, rot) => { g.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) g.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); g.closePath(); };
-          g.beginPath(); if (k === 1) poly(4, rr * 1.1, a0 * .2);                       /* Bays: a square turned 45° */
-          else if (k === 2) { poly(4, rr * 1.05, a0); poly(4, rr * 1.05, a0 + Math.PI / 4); }   /* Oceania: the Netsch star, two squares */
-          else if (k === 3) poly(6, rr, a0);                                           /* a hexagon */
-          else if (k === 4) poly(8, rr, a0 + Math.PI / 8);                             /* an octagon */
-          else poly(4, rr * .95, a0 + Math.PI / 4);                                    /* a square */
-          g.fill('nonzero'); continue; }
-        if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES) ring(x, y, r, d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
-      g.globalAlpha = 1; g.restore(); g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      if (P > 0) {   /* the wordmark's box opens out into the cream card: a hand-cut sheet growing from the words to past the edges */
-        g.setTransform(DPR, 0, 0, DPR, 0, 0); const e = P * P * (3 - 2 * P), mx = (TB[0] + TB[2]) / 2, my = (TB[1] + TB[3]) / 2, hw0 = (TB[2] - TB[0]) / 2 * .9, hh0 = (TB[3] - TB[1]) / 2 * .8;
-        const hw = hw0 + (W * .75 - hw0) * e, hh = hh0 + (innerHeight * .75 - hh0) * e, rc = Math.min(18, hh * .3), jit = 3 + 4 * (1 - e), pts = [];
-        const cy0 = my;
-        for (let k = 0; k < 64; k++) { const a = k / 64 * 6.283, cx_ = Math.cos(a), sy = Math.sin(a), m = Math.max(Math.abs(cx_) / hw, Math.abs(sy) / hh) || 1; pts.push([mx + cx_ / m + SJ[k] * jit, cy0 + sy / m + SJ[(k + 21) % 64] * jit]); }
-        g.fillStyle = '#f2eedd'; g.beginPath(); pts.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); }
-    }
-    else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
-    {   /* the cream page's dots: each comes up through the cream once its patch has turned */
-   /* the main page: cream, mostly blue dots with the other colours among them; the routes only felt in their running swell */
-      let left = 0;
-      for (const d of D) { clr(d); if (d.cl > .55) continue;
-        if (!d.fc) { const u = hsh(d.ph * 42.71); d.fc = (d.ti != null ? u < .82 : u < .66) ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c'; }
-        const pop = ease((P - .86 - d.md * .1) / .1); if (pop <= 0) { left++; continue; }
-        let [x, y, a] = blow(d); if (a <= 0) continue; left++; if (!still) { const ow = t / (d.per * 1.3) * 6.283 * (d.md < .5 ? 1 : -1); x += Math.cos(ow + d.ph) * 1.8; y += Math.sin(ow + d.ph) * 1.8; }   /* every dot alive: drifting round a little circle */
-        const tr = trainAt(d), r = Math.min(d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .18 * ripple(d) + 1.15 * tr), d.room / (d.oc ? 1.85 : d.ti != null || d.ring ? 1.15 : 1)); if (r < .3) continue;
-        if (d.oc == null) d.oc = !d.ring && d.ti == null && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
-        const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
-        const on2 = d.ti != null; g.globalAlpha = a * (LINES === 'b' && !on2 ? .75 : 1); g.fillStyle = LINES === 'a' && on2 ? '#2c5494' : LINES === 'd' ? (tr > .15 ? '#e0773a' : d.fc) : tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
-        if (d.ok == null) { const u = hsh(d.ph * 77.7); d.ok = d.ti == null && !d.oc && !d.ring && u < .018 ? 1 + Math.floor(u / .006) : 0; }   /* very rarely: an i-dot, a square or a hexagon */
-        if (d.ok) odd(x, y, r, d.ok, spin, d.hole); else
-        if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
-        else if (HOLES && (d.ring || (LINES === 'c' && on2 && !d.solid))) ring(x, y, r * (LINES === 'c' && on2 ? 1.15 : 1), d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
-      g.globalAlpha = 1; }
+    g.fillStyle = '#2c5494'; g.fillRect(0, vy0, W, VH);
+    const yA = vy0 - 40, yB = Math.min(vy0 + VH, ENDY + 20) + 40, ox = LC[0] * (1 - S), oy = LC[1] * (1 - S);   /* only what is on screen gets drawn */
+    const cream = new Path2D(), gold = new Path2D(), rings = [];
+    const polyP = (P2, x, y, n, rad, rot) => { P2.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) P2.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); P2.closePath(); };
+    for (const d of D) { if (clr(d)) continue;
+      const [gx, gy, ga] = gust(d); if (ga <= 0) continue; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
+      const on = d.ti != null, trn = trainAt(d);
+      let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
+      if (r < .3) continue; const R = r * S;
+      if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
+      if (d.bz == null) { const u = hsh(d.ph * 91.37); d.bz = !on && !d.ring && !d.yr && u < .025 ? 1 + Math.floor(u / .005) : 0; }   /* about one dot in forty: a shape from the Oceania and Bays prints */
+      if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
+        if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
+        else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
+      if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && SPR) { rings.push([sx, sy, R, d.hole, ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg]); continue; }
+      const P2 = d.yg ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
+    g.fillStyle = '#f2eedd'; g.fill(cream); g.fillStyle = '#e7aa4d'; g.fill(gold);
+    for (const [x, y, R, h, a, yg] of rings) { const sp2 = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], k = R / 48, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR;
+      g.setTransform(c, s2, -s2, c, x * DPR, (y - vy0) * DPR); g.drawImage(sp2, -50, -50); }
+    g.restore();
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();

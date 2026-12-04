@@ -293,9 +293,10 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   cv.addEventListener('pointerdown', e => { if (e.button || (LAND && BANG == null)) return; SPIN.held = true; SPIN.last = ang(e); SPIN.v = 0; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
   cv.addEventListener('pointermove', e => { if (!SPIN.held) return; const a = ang(e); let d = a - SPIN.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; SPIN.last = a; SPIN.a += d; SPIN.v = d; });
   const letGo = () => { SPIN.held = false; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
-  const coast = () => { if (!SPIN.held) { SPIN.a += SPIN.v; SPIN.v *= .95; } requestAnimationFrame(coast); }; coast();
+  const coast = () => { if (!SPIN.held) { SPIN.a += SPIN.v; SPIN.v *= .95; } if (!document.documentElement.classList.contains('mi-on')) requestAnimationFrame(coast); }; coast();
   let ST = null; const STL = now => { if (LAND || still) return 1; if (ST == null) ST = now; const u = Math.min(1, (now - ST) / 2000); return 1 - (1 - u) ** 3; };   /* without the blue screen, the field settles into place: drifting in a little, turning the way it orbits, growing to size */
-  const frame = now => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const frame = now => { if (document.documentElement.classList.contains('mi-on')) { cv.width = cv.height = 0; return; }   /* the new opening draws the field: this one is hidden, so it stops */
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (LAND && BANG == null) { requestAnimationFrame(frame); return; }   /* still on the blue: nothing yet */
     const xb = BANG == null ? 1e3 : (now - BANG) / 1000, burst = still ? 0 : 5 * (1 - Math.exp(-xb / .55)), gs = still ? 1 : 1 - .75 * Math.exp(-xb / .3), fade = Math.min(1, xb / .12) * STL(now);   /* the bang: everything starts at the centre, rushes out, then settles to the slow drift */
     const pr = pg.getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight) { requestAnimationFrame(frame); return; }   /* off screen: rest */
