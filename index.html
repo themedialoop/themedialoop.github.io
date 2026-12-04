@@ -4412,14 +4412,39 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 </script>
 <style>
 /* events: the BSB field as cut paper, gold pieces on cream, whole pieces only (a few stick out a little at the top and bottom) */
-html body #events.events:not(#_){background:var(--cream,#f2eedd) !important;clip-path:none !important;overflow:visible !important}
+html body #events.events:not(#_){background:#e7aa4d !important;clip-path:none !important;overflow:hidden !important}   /* Oceania in gold: cream cut-outs on a gold ground */
+#events > .ev-oc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#events > .ev-oc g{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-25deg);opacity:0;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s linear}
+#events > .ev-oc g.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){#events > .ev-oc g{transform:none;opacity:1;transition:none}}
 html body #events > .ev-net{display:none !important}
 #events > .ev-field{position:absolute;inset:clamp(40px,6vh,70px) 0;pointer-events:none;z-index:0}
 html body .ap-stripes:not(#_){overflow:visible}
 </style>
 <script>
-(() => { const ev = document.getElementById('events'); if (!ev || !window.mlField) return; const f = document.createElement('div'); f.className = 'ev-field'; f.setAttribute('aria-hidden', 'true'); ev.prepend(f);
-  mlField(f, { solid: true, whole: true, settle: true, popSlow: 200, rings: .6, color: '#e7aa4d', spots: [], share: 0, scale: W => W < 700 ? .42 : W < 1100 ? .56 : .66 }); })();
+(() => { const ev = document.getElementById('events'); if (!ev) return;
+  /* Oceania, the Sky, in gold: cream squares, diamonds, hexagons, octagons, dots and Netsch stars (two squares, one turned on the other) on a staggered grid.
+     As the band scrolls into view each cut-out pops out of the gold, quickly, with a little spring, and then stays. */
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'ev-oc'); sv.setAttribute('aria-hidden', 'true'); ev.prepend(sv);
+  let q = 7; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
+  const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
+  const cut = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 9)), bow = (R() - .5) * L * .07; let dr = 0;
+      for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 2 / L); dr = dr * .5 + (R() - .5) * Math.min(1.6, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+    return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+  const KINDS = 'DSHCOSDOHCSO';
+  let gs = [];
+  const build = () => { const W = ev.clientWidth, H = ev.clientHeight, sx = W < 700 ? 96 : 150, sy = sx * .85, r0 = sx * .22; q = 7;
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
+    for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
+      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d;
+      if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
+      else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
+      html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`; }
+    sv.innerHTML = html; gs = [...sv.children]; tick(); };
+  const tick = () => { if (!gs.length) return; const top = ev.getBoundingClientRect().top, line = innerHeight * .9;
+    for (const g of gs) if (!g.classList.contains('on') && top + +g.dataset.y < line) g.classList.add('on'); };
+  addEventListener('scroll', tick, { passive: true }); let rw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; build(); } });
+  rw = innerWidth; build(); if (document.fonts) document.fonts.ready.then(build); })();
 </script>
 <style>
 /* the Apply card pops in like the paper behind it, with a little spring */
