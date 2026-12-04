@@ -140,9 +140,10 @@
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
     /* the first visit: the dots blow in off the lake (the top of the page) on a soft gust, each in its own time, swaying as they settle */
     if (G0 == null) G0 = now; const gt = (now - G0) / 1000;   /* the breeze starts with the first frame that is drawn */
-    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a quick breeze blows the dots in from the west, a short way */
-      const u = (gt - .06 - d.md * .3 - (d.x / W) * .24) / .6;   /* all settled within 1.2 s */ if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0]; const k = 1 - (1 - (1 - u) ** 3);
-      return [-k * (46 + d.md * 40), -k * (8 + d.md * 10), 1]; };
+    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a soft breeze from the west carries the dots in, a wave across the page; each one drifts a short way and grows to its size as it settles */
+      const u = (gt - .05 - (d.x / W) * .4 - d.md * .1) / .65; if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0];
+      const e = 1 - (1 - u) ** 4, k = 1 - e;   /* a long, soft ease-out: no jolt at the start, no snap at the end */
+      return [-k * (60 + d.md * 30) + Math.sin(u * Math.PI) * 6 * (d.md - .5), -k * (14 + d.md * 10), .35 + .65 * e]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
     if (Math.abs(Math.ceil(innerHeight) + 2 - VH) > 1) { VH = Math.ceil(innerHeight) + 2; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; }   /* the phone's bars come and go */
@@ -159,13 +160,13 @@
     const cream = new Path2D(), gold = new Path2D(), rings = [];
     const polyP = (P2, x, y, n, rad, rot) => { P2.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) P2.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); P2.closePath(); };
     for (const d of D) { if (clr(d)) continue;
-      const [gx, gy, ga] = gust(d); if (ga <= 0) continue; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
+      const [gx, gy, gs] = gust(d); if (gs <= 0) continue; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
       const on = d.ti != null, trn = trainAt(d);
       let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
-      if (r < .3) continue; const R = r * S;
+      if (r < .3) continue; const R = r * S * gs;
       if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
       if (d.bz == null) { const u = hsh(d.ph * 91.37); d.bz = !on && !d.ring && !d.yr && u < .025 ? 1 + Math.floor(u / .005) : 0; }   /* about one dot in forty: a shape from the Oceania and Bays prints */
-      if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
+      if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
         if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
         else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
       if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && SPR) { rings.push([sx, sy, R, d.hole, ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg]); continue; }
