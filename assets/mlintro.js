@@ -85,40 +85,44 @@
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
 
+  /* the colours of the L, in medialoop's palette; the Loop itself in the colours of the lines that run round it */
+  const LINE = [null, '#e7aa4d', '#9b6aa6', '#e0503c', '#2c5494', '#2a8c8c', '#d8708e', '#2a8c8c', '#e0773a'], LOOPC = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
+  const back = x => { x = Math.min(1, Math.max(0, x)); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };   /* a little overshoot: things pop */
   const frame = now => { running = false;
     if (!ensure()) { running = true; requestAnimationFrame(frame); return; }
     const t = (now - T0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    /* 0–2 s the dots wake; 2.2–4.4 s some of them travel into the letters of the wordmark while the rest clear away round it;
-       4.3 s the wordmark itself comes up over its dots; 5.4 s cream grows out of every dot, from the wordmark outward, until it fills the page */
-    const wake = ease(t / 1.8), talkOn = t > 1.8 && t < 5.4 && !still, WIPE = 5.4;
-    if (t > 4.3 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
-    if (t > WIPE + .35 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
-    vel *= .93; pos += dt * (still ? 0 : 70 + 900 * vel);   /* the trains: steady, quicker as you scroll */
-    if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .45 + Math.random() * .6; }
-    for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .2; k.n++; }
+    /* quick and bouncy: 0–.9 s the dots pop awake; .9–1.9 s some of them hop into the letters of the wordmark; 2 s the wordmark lands;
+       2.5 s every dot pops open into cream, from the wordmark outward; then the L map pops up in colour, line by line, and its trains run on */
+    const wake = back(t / .9), talkOn = t > .9 && t < 2.6 && !still, WIPE = 2.5, CREAM = WIPE + 1.3;
+    if (t > 2 && !markShown) { markShown = true; root.classList.remove('mi-nomark'); }
+    if (t > WIPE + .15 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
+    vel *= .93; pos += dt * (still ? 0 : 90 + 900 * vel);   /* the trains: lively, quicker as you scroll */
+    if (talkOn && t > nextTalk && D.length) { talks.push({ i: Math.floor(Math.random() * D.length), at: t, n: 0 }); nextTalk = t + .15 + Math.random() * .2; }
+    for (const k of talks) if (k.n < 5 && t > k.at) { D[k.i].pulse = 1; const nb = D[k.i].nb; if (!nb.length) { k.n = 9; continue; } k.i = nb[Math.floor(Math.random() * nb.length)]; k.at = t + .12; k.n++; }
     talks = talks.filter(k => k.n < 5);
-    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.18, grow = (x, y) => ease((t - WIPE - Math.hypot(x - LC[0], y - LC[1]) / far * 2.3) / 1.3), all = t > WIPE + 3.8;
-    g.fillStyle = all ? '#f2eedd' : '#2c5494'; g.fillRect(0, 0, W, H);
-    if (all) { done = true; cv.style.opacity = 0; return; }
-    g.fillStyle = '#f2eedd'; const amp = still ? 0 : .16 + .12 * vel, gather = t > 2.2 && LD;
-    for (const d of D) { d.pulse *= .93; if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.md * .9; }
-      const gw = t > WIPE ? grow(d.x, d.y) : 0;
-      const k = (d.taken && gather) ? 0 : 1 - d.cl * ease((t - 2.5 - d.dl) / 1.5);   /* the dots over the wordmark clear away, from the middle out */
-      let r = (d.r0 + (d.r - d.r0) * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .45 * d.pulse) * (.35 + .65 * wake) * k;
-      r = r + (RT - r) * gw; if (r < .3) continue;
-      if (d.ring && HOLES && gw < .35) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2 * (1 - gw * 2.5))); g.fill(p, 'evenodd'); }
-      else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
-    const wl = TK.sp * 1.6;   /* a train is a swell running along a line: the dots stay put and grow as it passes */
-    for (const d of TK.TD) { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0;
-      for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); }
-      if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + d.ph / 7; }
-      let r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * Math.min(1, sw)) * (1 - d.cl * ease((t - 2.5 - d.dl) / 1.5));
-      const gw = t > WIPE ? grow(d.x, d.y) : 0; r = r + (RT - r) * gw;
-      if (r < .3) continue; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
-    if (gather) for (const q of LD) {   /* the dots that make the letters */
-      const u = ease((t - 2.2 - q.dl) / 1.6), x = q.sx + (q.x - q.sx) * u, y = q.sy + (q.y - q.sy) * u, fade = 1 - ease((t - 4.7) / .8);
-      if (fade <= 0) continue; const r = (q.r0 + (TK.Dd * .5 - q.r0) * u) * fade; if (r < .3) continue;
-      g.fillStyle = q.gold && u > .6 ? '#e7aa4d' : '#f2eedd'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.18, grow = (x, y) => back((t - WIPE - Math.hypot(x - LC[0], y - LC[1]) / far * .8) / .4);
+    const amp = still ? 0 : .16 + .12 * vel, wl = TK.sp * 1.6;
+    const swell = d => { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0; for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); } return Math.min(1, sw); };
+    const clr = d => { if (d.cl == null) { const e = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)); d.cl = 1 - ease((e - .7) / .45); d.dl = .5 * e + (d.md != null ? d.md : d.ph / 7) * .5; } return d.cl; };
+    if (t < CREAM) {
+      g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2eedd';
+      const gather = t > .9 && LD;
+      for (const d of D) { d.pulse *= .9; clr(d); const gw = t > WIPE ? grow(d.x, d.y) : 0;
+        const k = (d.taken && gather) ? 0 : 1 - d.cl * ease((t - 1.1 - d.dl * .6) / .6);
+        let r = Math.max(0, (d.r0 + (d.r - d.r0) * Math.min(1, wake)) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .55 * d.pulse) * wake * k);
+        r = r + (RT - r) * gw; if (r < .3) continue;
+        if (d.ring && HOLES && gw < .3) { const p = new Path2D(); p.arc(d.x, d.y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(d.x, d.y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
+        else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+      for (const d of TK.TD) { clr(d); let r = Math.max(0, d.r * wake * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * swell(d)) * (1 - d.cl * ease((t - 1.1 - d.dl * .6) / .6)));
+        const gw = t > WIPE ? grow(d.x, d.y) : 0; r = r + (RT - r) * gw; if (r < .3) continue; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
+      if (gather) for (const q of LD) { const u = back((t - .9 - q.dl * .5) / .8), x = q.sx + (q.x - q.sx) * u, y = q.sy + (q.y - q.sy) * u, fade = 1 - ease((t - 2.2) / .4);
+        if (fade <= 0) continue; const r = (q.r0 + (TK.Dd * .5 - q.r0) * Math.min(1, u)) * fade; if (r < .3) continue;
+        g.fillStyle = q.gold && u > .6 ? '#e7aa4d' : '#f2eedd'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } g.fillStyle = '#f2eedd'; }
+    else {   /* the main page: cream, with the L map in colour, its trains running */
+      g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H);
+      for (const d of TK.TD) { if (d.c2 == null) d.c2 = Math.hypot((d.x - LC[0]) / (LC[2] * .9), (d.y - LC[1]) / (LC[3] * .95)) < 1 ? 1 : 0; if (d.c2) continue;   /* only the wordmark's own space is kept clear: the whole Loop shows round it */ const tr = TK.tracks[d.ti], pop = back((t - CREAM - (d.ti === 0 ? d.s / tr.len * .5 : .25 + d.s / Math.max(1, tr.len) * .9)) / .35);
+        if (pop <= 0) continue; const r = d.r * 1.12 * pop * (1 + .1 * Math.sin(t / d.per * 6.283 + d.ph) + .75 * swell(d)); if (r < .3) continue;
+        g.fillStyle = d.ti === 0 ? LOOPC[Math.floor(d.s / (TK.sp * 3)) % LOOPC.length] : LINE[d.ti] || '#2c5494'; g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();
