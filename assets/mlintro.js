@@ -107,13 +107,16 @@
     /* scroll drives it: the first stretch of scrolling turns the blue page to cream (each cream dot swells, from the wordmark outward, until
        they join; the coloured dots come up through them); the next stretch blows the dots away before the description arrives.
        Left alone, it turns by itself after a few seconds. Scrolling back up turns it back. */
-    const WE = windEnd(), B = WE * .42, sp = Math.max(0, scrollY), auto = seenStart ? 1 : ease((t - 5) / 2.2);
-    const P = Math.max(auto, Math.min(1, sp / B)), wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / (WE - B)));
+    /* the blue page holds still for the first few scrolls (about a screen and a bit), the train lines coming up more and more clearly;
+       then it turns to cream, and after that the dots blow away as the page moves on */
+    const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd(), B = PIN ? PIN : WE * .42, LV = PIN ? ease(sp / (PIN * .7)) : 0;
+    const P = seenStart ? 1 : PIN ? ease((sp - PIN * .72) / (PIN * .28)) : Math.min(1, sp / B), wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / Math.max(60, WE - B)));
+    { const tf = pin ? `translateY(${pin.toFixed(1)}px)` : ''; if (cv.style.transform !== tf) { cv.style.transform = tf; const ms = stage.querySelector('.mo-mast'); if (ms) ms.style.transform = tf; } }   /* pinned in place while it holds */
     const blueNow = P < .55; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
     if (!blueNow && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const wl = TK.F * 1.8, swell = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 300); let sw = 0; for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); } return Math.min(1, sw); };
-    const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
+    const trainAt = d => { if (d.ti == null) return 0; if (TK.lv) {} const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
       for (let o = 0; o < L; o += gap) { const u = ((d.s - pos - o - d.ti * 97) % L + L) % L; if (u < car) v = Math.max(v, Math.sin(Math.PI * u / car) ** .5); } return v; };
     const ripple = d => d.ti == null ? 0 : .5 + .5 * Math.sin(d.s / (TK.F * 2.6) - t * 3.2);   /* the whole line ripples softly in the direction of travel, so it reads as a line even between trains */
     const clr = d => { if (d.cl == null) { const ax = Math.min(LC[2] * 1.06, W * .47), ay = LC[3] * 1.32, x = (d.x - LC[0]) / ax, y = (d.y - LC[1]) / ay; let inside = false; for (let a = 0, b = LOOPSHAPE.length - 1; a < LOOPSHAPE.length; b = a++) { const [xa, ya] = LOOPSHAPE[a], [xb, yb] = LOOPSHAPE[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; } d.cl = inside || (d.x > TB[0] && d.x < TB[2] && d.y > TB[1] && d.y < TB[3]) ? 1 : 0; } return d.cl; };   /* the clearing is the Loop itself, its real outline (Wacker, Lake Shore, Roosevelt), turned so the lake is up */
@@ -125,10 +128,10 @@
       g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2eedd';
       for (const d of D) { const gw = gwOf(d), cl = clr(d); if (cl && gw <= 0) continue;
         const on = d.ti != null, trn = trainAt(d);
-        let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1)); r = r + (RT * 1.25 - r) * gw;   /* never touching while they swell; then the dots grow and join: the cream comes up out of them */
+        let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (on ? 1 + .3 * LV : 1 - .18 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1)); r = r + (RT * 1.25 - r) * gw;   /* never touching while they swell; then the dots grow and join: the cream comes up out of them */
         if (r < .3) continue;
         if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
-        g.fillStyle = gw > .1 ? '#f2eedd' : d.yg ? '#e7aa4d' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = LINES === 'b' && !on && gw < .1 ? .72 : 1;
+        g.fillStyle = gw > .1 ? '#f2eedd' : d.yg ? '#e7aa4d' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = gw < .1 && !on ? 1 - .45 * LV : 1;   /* as you scroll, the field steps back and the lines come forward */
         if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES && gw < .15) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; g.fillStyle = '#f2eedd'; }
     else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
