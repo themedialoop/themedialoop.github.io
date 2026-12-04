@@ -36,8 +36,11 @@
   const oct = (x, y, r, c) => sh(ngon(x, y, r, 8, Math.PI / 8), c);
   const hex = (x, y, r, c, rot = .3) => sh(ngon(x, y, r, 6, rot), c);
   const star = (x, y, r, c, tw = .1) => sh(ngon(x, y, r, 4, tw), c) + sh(ngon(x, y, r, 4, tw + Math.PI / 4), c);   /* Oceania: the Netsch star, two squares */
-  const bandP = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * wd / 2, ny = (x1 - x0) / L * wd / 2;   /* Corridors: a cut strip */
-    return sh([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c); };
+  let bsd = 77; const bR = () => (bsd = bsd * 16807 % 2147483647) / 2147483647;
+  const bandP = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, n = Math.max(4, Math.round(L / 14)), top = [], bot = []; let wob = 0, wv = 0;   /* a cut strip that never pinches: it wanders as a whole, its width only breathing a little */
+    for (let k = 0; k <= n; k++) { const t = k / n; wob = wob * .7 + (bR() - .5) * wd * .14; wv = wv * .6 + (bR() - .5) * .1; const hw = wd / 2 * (1 + wv), cx = x0 + ux * L * t + nx * wob, cy = y0 + uy * L * t + ny * wob;
+      top.push([cx + nx * hw, cy + ny * hw]); bot.push([cx - nx * hw, cy - ny * hw]); }
+    return `<path d="M${top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c}"/>`; };
   const RECIPE = [
     /* interests (blue band): Bays in the top corner, Oceania along the foot */
     (w, h, s) => dia(w - 10 * s, 40 * s, 120 * s, C.orange, .05) + dia(w - 168 * s, -28 * s, 82 * s, C.gold, -.04) + dia(w - 86 * s, 168 * s, 48 * s, C.pink) + oct(w - 86 * s, 168 * s, 18 * s, C.blue)

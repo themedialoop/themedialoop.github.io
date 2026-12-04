@@ -273,7 +273,10 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         const ngon = (cx, cy, r, k, rot) => Array.from({ length: k }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / k), cy + r * Math.sin(rot + i * 2 * Math.PI / k)]);
         const sh = (pts, c) => `<path d="${cutP(pts)}" fill="${c}"/>`, dia = (x, y, r, c, tw = 0) => sh(ngon(x, y, r, 4, tw), c), oc8 = (x, y, r, c) => sh(ngon(x, y, r, 8, Math.PI / 8), c), hx6 = (x, y, r, c) => sh(ngon(x, y, r, 6, .3), c);
         const star = (x, y, r, c, tw = .1) => sh(ngon(x, y, r, 4, tw), c) + sh(ngon(x, y, r, 4, tw + Math.PI / 4), c);
-        const band = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * wd / 2, ny = (x1 - x0) / L * wd / 2; return sh([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c); };
+        const band = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, n = Math.max(4, Math.round(L / 14)), top = [], bot = []; let wob = 0, wv = 0;   /* a cut strip that never pinches: it wanders as a whole, its width only breathing a little */
+    for (let k = 0; k <= n; k++) { const t = k / n; wob = wob * .7 + (R4() - .5) * wd * .14; wv = wv * .6 + (R4() - .5) * .1; const hw = wd / 2 * (1 + wv), cx = x0 + ux * L * t + nx * wob, cy = y0 + uy * L * t + ny * wob;
+      top.push([cx + nx * hw, cy + ny * hw]); bot.push([cx - nx * hw, cy - ny * hw]); }
+    return `<path d="M${top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c}"/>`; };
         const k = M ? .62 : 1;
         g += star(X(30 * k), Y(34 * k), 46 * k, C.gold, .15) + hx6(X(110 * k), Y(14 * k), 20 * k, C.pink);                                   /* Oceania, top left */
         g += dotsAt(X(iw - (M ? 150 : 210)), Y(10), M ? 104 : 150, M ? 24 : 28, M ? 3.5 : 5.5, M ? 6 : 9, C.blue, 10, 11);
