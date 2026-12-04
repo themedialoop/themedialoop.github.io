@@ -170,7 +170,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
-      + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom.</span></p>';
+      + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom!</span></p>';
     pg.append(n);
     const soft = (P, rc) => { let d = ''; const C8 = [0, 2, 4, 6];
       for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
