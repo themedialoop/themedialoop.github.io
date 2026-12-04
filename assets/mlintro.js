@@ -24,30 +24,44 @@
   const near = (x, y, p, r) => { for (let k = 0; k < p.length - 1; k++) if (segD(x, y, p[k], p[k + 1]) < r) return true; return false; };
 
   /* the map: the Loop round the wordmark, and lines in from the edges, drawn the way transit maps are, square and at 45° */
+  const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
+  /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
+     north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
     const dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.min(stage.clientHeight, Math.max(innerHeight, 400)); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
-    const hw = Math.min(W * .45, r.width * .66), hh = Math.max(r.height * 1.05, 62), sp = W < 700 ? 15 : 19;
-    let sq = 7; const rq = () => (sq = sq * 16807 % 2147483647) / 2147483647;
-    const smooth = (P, k = 4) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
-    /* the loop: a soft, uneven ring round the wordmark, like a hand-drawn transit map */
-    const lp = [], ph = [rq() * 6.283, rq() * 6.283]; for (let k = 0; k <= 72; k++) { const a = k / 72 * 6.283, m = 1 + .07 * Math.sin(2 * a + ph[0]) + .05 * Math.sin(3 * a + ph[1]); lp.push([cx + Math.cos(a) * hw * m, cy + Math.sin(a) * hh * m]); }
-    const loop = lp, onLoop = a => { const m = 1 + .07 * Math.sin(2 * a + ph[0]) + .05 * Math.sin(3 * a + ph[1]); return [cx + Math.cos(a) * hw * m, cy + Math.sin(a) * hh * m]; };
-    /* lines wander in from the edges to the loop, bending as they go */
-    const route = (from, a) => { const to = onLoop(a), pts = [from], N = 4; for (let k = 1; k < N; k++) { const u = k / N, x = from[0] + (to[0] - from[0]) * u, y = from[1] + (to[1] - from[1]) * u, L = Math.hypot(to[0] - from[0], to[1] - from[1]), j = (rq() - .5) * L * .22;
-        pts.push([x - (to[1] - from[1]) / L * j, y + (to[0] - from[0]) / L * j]); } pts.push(to); return smooth(pts); };
-    const lines = [route([cx - hw * .7, -20], -2.0), route([cx + hw * .5, -20], -1.0), route([-20, cy - hh * .9], 3.4), route([-20, H * .9], 2.5), route([cx + hw * .05, H + 20], 1.6), route([W + 20, H * .82], .7)];
-    const n = cy - hh, s = cy + hh, w = cx - hw, e = cx + hw;
-    const tracks = [{ p: loop }, ...lines.map(p => ({ p }))];
+    const Dd = W < 700 ? 10 : 13, sp = Dd * 1.28, G = Dd * 1.5, hx = Math.min(W * .47, r.width * .6), hy = Math.max(r.height * 1.0, Dd * 6), mi = Math.max(W, H) / 16;
+    const Mm = (e, n) => [cx + e * mi, cy - n * mi];
+    const rring = (ax, ay) => { const rc = Math.min(ax, ay) * .55, pts = [], arc = (x0, y0, a0) => { for (let k = 0; k <= 10; k++) { const a = a0 + k / 10 * Math.PI / 2; pts.push([x0 + Math.cos(a) * rc, y0 + Math.sin(a) * rc]); } };
+      arc(cx + ax - rc, cy - ay + rc, -Math.PI / 2); arc(cx + ax - rc, cy + ay - rc, 0); arc(cx - ax + rc, cy + ay - rc, Math.PI / 2); arc(cx - ax + rc, cy - ay + rc, Math.PI); pts.push(pts[0]); return pts; };
+    const top = cy - hy, bot = cy + hy, wst = cx - hx, est = cx + hx;
+    const A = (x, y) => { const q = [x, y]; q.a = 1; return q; }, inBox = q => Math.abs(q[0] - cx) < hx + G * 1.6 && Math.abs(q[1] - cy) < hy + G * 1.6;
+    const R = (pts, k = 3) => chaikin(pts.filter(q => q.a || !inBox(q)), k);   /* the routes never cut through the Loop: their points near it are dropped, the lines join it where they meet it */
+    const lines = [
+      R([A(cx - hx * .55, top), A(cx - hx * .55, top - G * 2), Mm(-1.1, 2), Mm(-1.1, 4.4), Mm(-1.7, 5.4), Mm(-2.7, 6.3), Mm(-3.7, 6.8), Mm(-6, 7.6)]),              /* Brown: north, then north-west to Kimball */
+      R([A(cx - hx * .2, top), A(cx - hx * .2, top - G * 2), Mm(.5, 2.4), Mm(1, 4.5), Mm(1.15, 7), Mm(.8, 9.6), Mm(.2, 11.6), Mm(-.2, 14)]),                         /* Purple: north to Howard and Evanston */
+      R([Mm(-.3, 13), Mm(-.3, 9.6), Mm(-.1, 7.6), Mm(-.45, 5), Mm(.2, 2.6), A(est + G * 2.2, top - G), A(est + G * 2.2, bot + G), Mm(.2, -2.6), Mm(-.3, -5), Mm(-.3, -8), Mm(-.35, -12)]),   /* Red: Howard to 95th, beside the Loop */
+      R([Mm(-14.5, 9.8), Mm(-10.5, 8.9), Mm(-6.5, 8.5), Mm(-3.6, 6), Mm(-2, 3.6), A(wst - G * 2.2, top - G * 2), A(wst - G * 2.2, bot + G), Mm(-2.5, -1.1), Mm(-6, -1), Mm(-9.6, -.9), Mm(-14, -.9)]),   /* Blue: O'Hare, past the Loop, out west to Forest Park */
+      R([A(wst, top + G * .6), A(wst - G * 4, top + G * .6), Mm(-4, -.05), Mm(-8.6, -.1), Mm(-14, -.1)]),                                                          /* Green: west along Lake St to Harlem */
+      R([A(cx + hx * .35, bot), A(cx + hx * .35, bot + G * 2), Mm(.5, -2.5), Mm(.55, -5.6), Mm(.5, -6.4), Mm(1.8, -6.6), Mm(3, -6.7)]),                            /* Green: south to Garfield and Cottage Grove */
+      R([A(wst, cy + hy * .15), A(wst - G * 3, cy + hy * .15), Mm(-2.2, -.6), Mm(-2.5, -1.6), Mm(-4.5, -1.7), Mm(-6.6, -1.7), Mm(-12, -1.8)]),                   /* Pink: west, then south-west to 54th/Cermak */
+      R([A(cx - hx * .25, bot), A(cx - hx * .25, bot + G * 2), Mm(-1.4, -2.3), Mm(-3.1, -4.1), Mm(-3.6, -5), Mm(-4, -7)]),                                         /* Orange: south-west to Midway */
+      R([Mm(-.3, 9.6), Mm(-1.3, 10.3), Mm(-2.2, 11.1), Mm(-4, 12)], 2)];                                                                                         /* Yellow: Howard west to Skokie */
+    const tracks = [{ p: rring(hx, hy) }, { p: rring(hx - G, hy - G) }, ...lines.map(p => ({ p }))];
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
     let sj = 3; const rj = () => (sj = sj * 16807 % 2147483647) / 2147483647;
-    const TD = []; tracks.forEach((t, ti) => { const st = t.len / t.n; for (let i = 0; i < t.n; i++) { const q = along(t.p, i * st); TD.push({ x: q[0] + (rj() - .5) * 5, y: q[1] + (rj() - .5) * 5, s: i * st, ti, r: (W < 700 ? 2.3 : 2.9) * (.8 + rj() * .45), ph: rj() * 6.283, per: 2.8 + rj() * 3 }); } });   /* the map's dots sit still among the others, the size of the small field dots */
-    const f = mlBSB({ W, H, u: W < 700 ? 64 : 96, seed: 5, gap: 6, edge: null }); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    const rmax = Math.max(...f.dots.map(d => d.r));
-    D = f.dots.filter(d => !tracks.some(t => near(d.x, d.y, t.p, sp * .42))).map(d => ({ x: d.x, y: d.y, r: d.r, r0: d.r * (.6 + rnd() * .7), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0,
-      ring: d.r > rmax * .55 && rnd() < .3, hole: Math.floor(rnd() * 3),   /* some of the bigger dots are open circles with the logo's i-dot in them */
-      inner: ((d.x - cx) / (hw * .9)) ** 2 + ((d.y - cy) / (hh * .88)) ** 2 < 1 }));   /* inside the loop: they melt away for the wordmark */
-    for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < 80).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
+    const cs = Dd * 2, HG = new Map(), hk = (x, y) => Math.floor(x / cs) * 65536 + Math.floor(y / cs);
+    const hit = (x, y, rr) => { const gx = Math.floor(x / cs), gy = Math.floor(y / cs); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = HG.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if ((q.x - x) ** 2 + (q.y - y) ** 2 < (rr + q.r + Dd * .35) ** 2) return true; } return false; };
+    const add = q => { const k = hk(q.x, q.y); (HG.get(k) || HG.set(k, []).get(k)).push(q); };
+    const TD = []; tracks.forEach((t, ti) => { const st = t.len / t.n; for (let i = 0; i < t.n; i++) { const q = along(t.p, i * st); if (q[0] < -Dd || q[0] > W + Dd || q[1] < -Dd || q[1] > H + Dd) continue;
+      const d = { x: q[0], y: q[1], s: i * st, ti, r: Dd * .44 * (.95 + rj() * .1), ph: rj() * 6.283, per: 2.8 + rj() * 3 }; if (hit(d.x, d.y, d.r * .6)) continue; TD.push(d); add(d); } });
+    /* the rest of the page: slightly smaller dots, and open circles with the logo's i-dot in them */
+    const inner = (x, y) => { const ax = hx - G * 1.5, ay = hy - G * 1.5, rc = Math.min(ax, ay) * .55, dx = Math.max(0, Math.abs(x - cx) - (ax - rc)), dy = Math.max(0, Math.abs(y - cy) - (ay - rc)); return Math.hypot(dx, dy) < rc; };
+    D = []; const F = Dd * 1.32; let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    for (let y = F * .4, row = 0; y < H + F; y += F * .87, row++) for (let x = (row % 2) * F * .5 - F * .3; x < W + F; x += F) {
+      const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .16, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
+      if (hit(px, py, rr)) continue; const d = { x: px, y: py, r: rr, r0: rr * (.6 + rnd() * .6), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0, ring, hole: Math.floor(rnd() * 3), inner: inner(px, py) }; D.push(d); add(d); }
+    for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
     TK = { tracks, TD, sp }; return true; };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
@@ -74,7 +88,7 @@
       const wl = TK.sp * 1.6;   /* a train is a swell running along a line: the dots stay put and grow as it passes, the way the Loop map did at the foot of the page */
       for (const d of TK.TD) { const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 260); let sw = 0;
         for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); }
-        const r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .9 * Math.min(1, sw));
+        const r = d.r * (.35 + .65 * wake) * (1 + amp * Math.sin(t / d.per * 6.283 + d.ph) + .6 * Math.min(1, sw));
         g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); }
       g.globalAlpha = 1; }
     if (settle >= 1) { done = true; cv.style.opacity = 0; return; }
