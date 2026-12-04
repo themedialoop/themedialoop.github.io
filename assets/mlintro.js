@@ -29,7 +29,7 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null; const W0 = () => stage.clientWidth;
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
     const msEl = stage.querySelector('.mo-mast'), msTf = msEl.style.transform; msEl.style.transform = '';   /* measured at rest, not zoomed */
     const dpr = DPR = Math.min(W0() < 700 ? 2 : 1.5, devicePixelRatio || 1); W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ VH = Math.ceil(innerHeight) + 2; cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); cv.style.height = VH + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
@@ -139,8 +139,10 @@
     const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = ease(wind) * (.75 + d.md * .5), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((wind - .2 - d.md * .35) / .45)]; };   /* blown out and away from the wordmark, a little to the east: never across the words */
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
     /* the first visit: the dots blow in off the lake (the top of the page) on a soft gust, each in its own time, swaying as they settle */
-    const gust = d => { if (seen || still) return [0, 0, 1];   /* the dots blow in on the first visit; after that they are already there */ const u = ease((t - .15 - d.md * .9 - (d.y / H) * .5) / 1.5); if (u >= 1) return [0, 0, 1]; const k = 1 - u;
-      return [k * (W * .22 + d.md * 60) + Math.sin(d.ph + t * 2.2) * 14 * k, -k * (H * .45 + d.md * 120), u]; };
+    if (G0 == null) G0 = now; const gt = (now - G0) / 1000;   /* the breeze starts with the first frame that is drawn */
+    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a quick breeze blows the dots in from the west, a short way, all settled within 0.4 s */
+      const u = (gt - .04 - d.md * .1 - (d.x / W) * .08) / .2; if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0]; const k = 1 - (1 - (1 - u) ** 3);
+      return [-k * (46 + d.md * 40), -k * (8 + d.md * 10), 1]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
     if (Math.abs(Math.ceil(innerHeight) + 2 - VH) > 1) { VH = Math.ceil(innerHeight) + 2; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; }   /* the phone's bars come and go */
