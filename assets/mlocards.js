@@ -61,7 +61,12 @@
     const [pf, pc] = c.querySelectorAll('.oc-frame path'), qd = soft(Q, 14); pf.setAttribute('d', soft(P, 11)); pc.setAttribute('d', qd);
     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
     dv.innerHTML = `<defs><clipPath id="${id}"><path d="${qd}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${F} ${F})">${RECIPE[n % 3](w - 2 * F, h - 2 * F, s)}</g></g>`; dv.classList.add('on'); };
-  const drawAll = () => cards.forEach(draw);
+  /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
+  const SMALL = matchMedia('(max-width:700px)');
+  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; }); if (!SMALL.matches) return;
+    const H = Math.max(...cards.map(c => c.offsetHeight)); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(86, innerHeight - H - 18) + i * 14 + 'px'; }); };
+  const drawAll = () => { stack(); cards.forEach(draw); };
+  SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
 
   /* the shapes that come from the page's own patterns: the octagons and squares with the o from the octagon field, the rooms from the BSB plan */
   const ready = [];
