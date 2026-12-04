@@ -129,7 +129,6 @@
       const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = (pin ? `translateY(${pin.toFixed(1)}px) ` : '') + (mz > 1.001 ? `scale(${mz.toFixed(4)})` : '');
       if (ms && ms.style.transform !== mf) { ms.style.transform = mf; ms.style.transformOrigin = `50% 55%`; }
       if (ms) ms.style.opacity = ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
-    const blueNow = cv.getBoundingClientRect().bottom > 90;   /* blue for as long as the blue page is under the header */ if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
     if (sp > PIN * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
@@ -145,12 +144,19 @@
     const gd = (now - T0) / 1000;
     const cam = () => g.setTransform(DPR * S, 0, 0, DPR * S, DPR * LC[0] * (1 - S), DPR * LC[1] * (1 - S));   /* zoomed about the centre of the Loop */
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below it */
+    const nt = stage.querySelector('.mo-note'), ENDY = nt ? nt.getBoundingClientRect().bottom - cv.getBoundingClientRect().top - (W < 700 ? 6 : 10) : H;
+    const blueNow = (nt ? nt.getBoundingClientRect().bottom : cv.getBoundingClientRect().bottom) > 90;   /* blue for as long as the blue page is under the header */
+    if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
+    if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue now, so the page under it can be cream */
+    g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0);
+    for (let k = 0, n = Math.ceil(W / 46); k <= n; k++) g.lineTo(W - k * W / n, ENDY + SJ[k % 64] * 9 + SJ[(k + 7) % 64] * 4); g.closePath(); g.clip();
     if (P < 1) {
       g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); cam();
       const fieldIn = ease((Z - .25) / .6);   /* the dots away from the lines come in as the view widens */
       for (const d of D) { const cl = clr(d); if (cl) continue;
         const on = d.ti != null, trn = trainAt(d), [gx, gy, ga] = gust(d); if (ga <= 0) continue;
-        let r = d.r * (on ? 1 + .3 * LV : 1 - .3 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
+        let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
         if (r < .3) continue;
         if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
         const fa = 1;   /* always solid cream: no fading */   /* the field is there from the start (blown in), and comes up fully as the view widens */
@@ -163,8 +169,8 @@
           else if (k === 4) poly(8, rr, a0 + Math.PI / 8);                             /* an octagon */
           else poly(4, rr * .95, a0 + Math.PI / 4);                                    /* a square */
           g.fill('nonzero'); continue; }
-        if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES) ring(x, y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
-      g.globalAlpha = 1;
+        if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES) ring(x, y, r, d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+      g.globalAlpha = 1; g.restore(); g.setTransform(DPR, 0, 0, DPR, 0, 0);
       if (P > 0) {   /* the wordmark's box opens out into the cream card: a hand-cut sheet growing from the words to past the edges */
         g.setTransform(DPR, 0, 0, DPR, 0, 0); const e = P * P * (3 - 2 * P), mx = (TB[0] + TB[2]) / 2, my = (TB[1] + TB[3]) / 2, hw0 = (TB[2] - TB[0]) / 2 * .9, hh0 = (TB[3] - TB[1]) / 2 * .8;
         const hw = hw0 + (W * .75 - hw0) * e, hh = hh0 + (innerHeight * .75 - hh0) * e, rc = Math.min(18, hh * .3), jit = 3 + 4 * (1 - e), pts = [];

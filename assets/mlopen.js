@@ -166,7 +166,7 @@ async function landing() {
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
   /* beside the card, on wide screens: a blue paper cut-out on either side, each its own hand-cut shape */
-  const sides = (n, w, h) => { n.querySelectorAll('.mo-side').forEach(e => e.remove()); const room = (W - w) / 2; if (M || room < 110) return;
+  const sides = (n, w, h) => { n.querySelectorAll('.mo-side').forEach(e => e.remove()); return;   /* (no cut-outs beside the card: it sits on the full blue of the opening) */ const room = (W - w) / 2; if (M || room < 110) return;
     [[-1, 7], [1, 19]].forEach(([dir, seed]) => { let q = seed * 7919; const r = () => (q = q * 16807 % 2147483647) / 2147483647;
       const gap = 28 + r() * 22, sw = room - gap + 60, sh = h * (.95 + r() * .07), j = () => (r() - .5) * 22;   /* about the card's own height */   /* square-ish, cut by hand, running off the edge of the page */
       const inner = dir < 0 ? sw : 0, outer = dir < 0 ? 0 : sw, pts = [[outer, j() + 6], [inner + j() * .6, 4 + r() * 18], [inner + j() * .5, sh * (.45 + r() * .1)], [inner + j() * .6, sh - 4 - r() * 18], [outer, sh + j() - 6]];
@@ -191,7 +191,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
           e.style.opacity = (Math.min(1, q * 1.6)).toFixed(3); }); };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
-    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
+    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="none"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
       + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom!</span></p>';
     pg.append(n);
@@ -283,7 +283,12 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         g += dotsAt(X(iw * .34), Y(ih - 46), 100, 16, 3, 6, C.pink, 9, 5);
         g += at(shapes.idot, X(iw - 30), Y(ih + 10), 66, C.teal, -12);
       }
-      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.m}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g><path d="${n.dataset.p} ${n.dataset.q}" fill-rule="evenodd" fill="#2c5494"/>`;   /* the frame laid over the shapes: no cream hairline where they meet */ sv.classList.add('on'); };
+      { let s3 = 9157; const r3 = () => (s3 = s3 * 16807 % 2147483647) / 2147483647, step = M ? 15 : 19, depth = M ? 46 : 70;   /* the blue field's dots spill onto the card: thick at the edge, thinning inward */
+        const edge = (x0, y0, x1, y1, nx, ny) => { const L = Math.hypot(x1 - x0, y1 - y0); for (let u = 0; u < L; u += step) for (let row = 0; row < 4; row++) { const dd = row * step * .87 + r3() * 5;
+          if (r3() > Math.exp(-dd / (depth * .32)) * .95) continue; const x = x0 + (x1 - x0) * u / L + nx * dd + (row % 2) * step * .5 * Math.abs(ny) + (r3() - .5) * 5, y = y0 + (y1 - y0) * u / L + ny * dd + (row % 2) * step * .5 * Math.abs(nx) + (r3() - .5) * 5, rr = (M ? 3.4 : 4.4) * (.75 + r3() * .5);
+            g += r3() < .1 ? at(shapes.ring, x, y, rr * 1.35, C.blue, r3() * 360, 1) : at(shapes.dots[Math.floor(r3() * 16)], x, y, rr, C.blue); } };
+        edge(X(-4), Y(-4), X(iw + 4), Y(-4), 0, 1); edge(X(-4), Y(ih + 4), X(iw + 4), Y(ih + 4), 0, -1); edge(X(-4), Y(-4), X(-4), Y(ih + 4), 1, 0); edge(X(iw + 4), Y(-4), X(iw + 4), Y(ih + 4), -1, 0); }
+      sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.innerHTML = `<defs><clipPath id="mlnoteclip"><path d="${n.dataset.m}"/></clipPath></defs><g clip-path="url(#mlnoteclip)">${g}</g>`;   /* the frame laid over the shapes: no cream hairline where they meet */ sv.classList.add('on'); };
     n.mlDeco(); }   /* (on the blue, the octagon pictures are made after the entrance, so it stays smooth) */
   const CALM = +(new URLSearchParams(location.search).get('calm') || 5)   /* 5: the field turns slowly round the logo, every piece breathing and turning on its own (the default) */, PTR = { x: 0, y: 0, tx: 0, ty: 0 };
   if (CALM === 3) { addEventListener('pointermove', e => { PTR.tx = (e.clientX / innerWidth - .5) * 2; PTR.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true }); const ease = () => { PTR.x += (PTR.tx - PTR.x) * .04; PTR.y += (PTR.ty - PTR.y) * .04; requestAnimationFrame(ease); }; ease(); }
