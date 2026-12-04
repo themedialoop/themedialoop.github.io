@@ -849,6 +849,13 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 @media (prefers-reduced-motion:reduce){.mo-note{animation:none}}
 </style>
 <link rel="stylesheet" href="assets/mlhl.css?v=6">
+<style>
+/* the Apply card's words: the key idea on a gold slip, the degrees underlined by hand, the warm words in Fraunces italic */
+html body .apply .ap-t mark.ap-k:not(#_){color:#2c5494;font-weight:650;padding:.06em .32em .1em;margin:0 .04em;background:var(--hl-gold) center/100% 100% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html body .apply .ap-t .sq{font-weight:650}
+html body .apply .ap-t em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em;letter-spacing:-.005em}
+html body .apply .ap-t:not(#_):not(#_){font-size:clamp(17px,1.4vw,21px) !important;line-height:1.5 !important}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1036,7 +1043,7 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
   <a class="apply" href="https://comm.uic.edu/academics/graduate-studies/prospective-students/" target="_blank" rel="noopener">
     <canvas aria-hidden="true"></canvas>
     <span class="ap-h">Apply</span>
-    <span class="ap-t">We are housed with the Department of Communication at the University of Illinois Chicago. Potential graduate students for PhD programs and Master's degrees are welcome to apply for the upcoming admissions cycle.</span>
+    <span class="ap-t">We are housed with the Department of Communication at the <mark class="ap-k">University of Illinois Chicago</mark>. Potential graduate students for <span class="sq">PhD programs</span> and <span class="sq">Master's degrees</span> are <em>welcome</em> to apply for the <em>upcoming</em> admissions cycle.</span>
     <span class="ap-go">More information</span>
   </a>
 </footer>
@@ -4273,6 +4280,8 @@ html body .apply > canvas,html body .apply .kdots{display:none !important}
 .ap-stripes i{position:absolute;inset:-12% 0;animation:apStripe 9s ease-in-out infinite alternate}
 .ap-stripes i svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* seven equal hand-drawn stripes, bobbing gently up and down */
 @keyframes apStripe{from{translate:0 -4%}to{translate:0 4%}}
+.ap-stripes{background:#f2eedd url('assets/bays-tile.svg?v=3') repeat;background-size:744px 744px;background-position:center 30%}.ap-stripes i{display:none}   /* Bays: Netsch's squares turned 45°, cut as paper, behind the Apply card */
+@media (max-width:700px){.ap-stripes{background-size:496px 496px}}
 html body .apply.apply:not(#_){background:#f2eedd !important;color:#2c5494 !important}
 html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#f2eedd !important}   /* a cream card, its button blue */
 html body .apply .ap-plan{display:none !important}   /* no dots on the card */
@@ -4287,7 +4296,7 @@ html body .apply{position:relative;z-index:1}
   const fit = () => { const X = el => { let x = 0; for (let e = el; e; e = e.offsetParent) x += e.offsetLeft; return x; };   /* page position, unaffected by any fly-in motion */ const VH = Math.max(innerHeight, document.documentElement.clientHeight), pad = Math.max(innerWidth < 700 ? 40 : 70, a.offsetHeight / 5 + 12, (VH - a.offsetHeight) / 2), vw = document.documentElement.clientWidth, hl = X(host);   /* a whole screen of stripes, the card in the middle */
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
-  let hc = null; const tile = () => { if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 50 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H, sq) => { const m = sz(W) * (sq ? .1 : 1.12); return y > m && y < H - m; }, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
+  let hc = null; const tile = () => { return;   /* (the Bays print is now a CSS background on the band) */ if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 50 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H, sq) => { const m = sz(W) * (sq ? .1 : 1.12); return y > m && y < H - m; }, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
   const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
