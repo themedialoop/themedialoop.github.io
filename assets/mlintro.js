@@ -146,8 +146,8 @@
     if (Math.abs(Math.ceil(innerHeight) + 2 - VH) > 1) { VH = Math.ceil(innerHeight) + 2; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; }   /* the phone's bars come and go */
     if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => { const c = document.createElement('canvas'), R0 = 48; c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); return c; }); }
     const nt = stage.querySelector('.mo-note'), nb = nt ? nt.getBoundingClientRect().bottom : 1e9, st0 = stage.getBoundingClientRect().top + pin;   /* where the field's origin is on screen */
-    const ENDY = nt ? nb - st0 - (W < 700 ? 6 : 10) : H;   /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below */
-    const blueNow = (nt ? nb : st0 + H) > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
+    const ENDY = nt ? nb - nt.offsetHeight * .5 - st0 : H;   /* the blue page ends half way down the description card: a hand-cut edge behind it, the page's cream below */   /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below */
+    const blueNow = (nt ? nb - nt.offsetHeight * .5 : st0 + H) > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
     if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */
     g.setTransform(DPR, 0, 0, DPR, 0, -vy0 * DPR); g.clearRect(0, vy0, W, VH);
     g.save(); g.beginPath(); g.moveTo(0, vy0 - 2); g.lineTo(W, vy0 - 2);
