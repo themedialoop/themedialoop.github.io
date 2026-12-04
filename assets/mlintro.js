@@ -85,6 +85,7 @@
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
   new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
+  const hsh = v => { const x = Math.sin(v) * 43758.5453; return x - Math.floor(x); };   /* an even spread from a dot's own number */
   const HS = 1.15;   /* the i-dot hole, the same size in every open circle as in the site's other open dots */
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
 
@@ -112,11 +113,14 @@
     else {   /* the main page: cream, mostly blue dots with the other colours among them; the routes only felt in their running swell */
       g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); let left = 0;
       for (const d of D) { clr(d); if (d.cl > .55) continue;
-        if (!d.fc) { const u = (Math.sin(d.ph * 4271) + 1) / 2; d.fc = (d.ti != null ? u < .82 : u < .66) ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c'; }
+        if (!d.fc) { const u = hsh(d.ph * 42.71); d.fc = (d.ti != null ? u < .82 : u < .66) ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c'; }
         const pop = ease((t - CREAM - Math.hypot(d.x - LC[0], d.y - LC[1]) / far * .35 - d.md * .15) / .3); if (pop <= 0) { left++; continue; }
         const [x, y, a] = blow(d); if (a <= 0) continue; left++;
         const r = d.r * pop * (1 - d.cl) * (1 + .1 * Math.sin(t / d.per * 6.283 + d.ph) + .32 * swell(d)); if (r < .3) continue;
-        g.globalAlpha = a; g.fillStyle = d.fc; if (d.ring && HOLES) ring(x, y, r, d.hole); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+        if (d.oc == null) d.oc = !d.ring && hsh(d.ph * 61.51) < .045 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
+        g.globalAlpha = a; g.fillStyle = d.fc;
+        if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + d.ph * .2; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
+        else if (d.ring && HOLES) ring(x, y, r, d.hole); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
