@@ -100,7 +100,7 @@ async function landing() {
   const idot = [...wm.querySelectorAll('path')].find(p => p.getAttribute('fill') === C.gold) || wm.querySelectorAll('path')[1], pr0 = pg.getBoundingClientRect(), ir0 = idot.getBoundingClientRect(), ir = { left: ir0.left - pr0.left, top: ir0.top - pr0.top, width: ir0.width, height: ir0.height }, bb = idot.getBBox(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
   const letters = [...wm.querySelectorAll('path')].filter(p => p !== idot);
   /* the blue, drawn on its own canvas so it can leave in any shape */
-  const ov = document.createElement('canvas'); ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none'; pg.append(ov); const dp = Math.min(2, devicePixelRatio || 1); ov.width = W * dp; ov.height = H * dp; const o = ov.getContext('2d'); o.setTransform(dp, 0, 0, dp, 0, 0);
+  const ov = document.createElement('canvas'); ov.style.cssText = `position:absolute;inset:0;width:100%;height:${H}px;z-index:5;pointer-events:none`; pg.append(ov); const dp = Math.min(2, devicePixelRatio || 1); ov.width = W * dp; ov.height = H * dp; const o = ov.getContext('2d'); o.setTransform(dp, 0, 0, dp, 0, 0);
   const solid = () => { o.clearRect(0, 0, W, H); o.fillStyle = C.blue; o.fillRect(0, 0, W, H); }; solid();
   mast.style.zIndex = 6; idot.style.opacity = 0; letters.forEach(p => { p.style.transition = 'none'; p.style.fill = C.cream; }); tag.style.transition = 'none'; tag.style.color = C.cream;   /* cream at once: the logo is simply there */
   requestAnimationFrame(() => requestAnimationFrame(() => { letters.forEach(p => p.style.transition = 'fill .55s ease'); tag.style.transition = 'color .55s ease'; }));   /* (and turns blue smoothly later, when the page arrives) */
@@ -179,14 +179,14 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
       const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
       const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
-      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; n.dataset.q = soft(Q, 14); if (n.mlDeco) n.mlDeco(); };
+      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); if (n.mlDeco) n.mlDeco(); };
     cut(); await document.fonts.ready; cut(); }
   if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
   await DATA;
   /* An endless zoom: every shape flies straight out from the logo, growing as it comes, in every direction. The field is built
      self-similar (one ring of shapes, repeated at every power of Z), so scaling it by Z brings it back to itself: the flight loops
      forever, and because everything scales together, shapes that never touched never will. */
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1'; cv.className = 'mo-sky'; pg.insertBefore(cv, art); art.style.display = 'none';
+  const cv = document.createElement('canvas'); cv.style.cssText = `position:absolute;inset:0;width:100%;height:${H}px;z-index:1`; cv.className = 'mo-sky'; pg.insertBefore(cv, art); art.style.display = 'none';
   const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
   /* the shapes, each a Path2D with its centre and radius */
   const T = { dot: [], ring: [], hex: [], plan: [], oct: [], octO: [], sqO: [] }, tpl = (d, rule = 'nonzero', cx = 0, cy = 0, Rr = 100) => ({ p: new Path2D(d), rule, cx, cy, R: Rr });
