@@ -28,10 +28,16 @@
     const dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.min(stage.clientHeight, Math.max(innerHeight, 400)); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
     const hw = Math.min(W * .45, r.width * .66), hh = Math.max(r.height * 1.05, 62), sp = W < 700 ? 15 : 19;
-    const n = cy - hh, s = cy + hh, w = cx - hw, e = cx + hw, loop = [[w, n], [e, n], [e, s], [w, s], [w, n]];
-    const sw = cy + hh * .45, se = s;
-    const lines = [[[cx - hw * .45, -10], [cx - hw * .45, n]], [[cx + hw * .3, -10], [cx + hw * .3, n]], [[-10, cy - hh * .35], [w, cy - hh * .35]],
-      [[w - (H + 10 - sw), H + 10], [w, sw]].map(q => q), [[cx + hw * .1, H + 10], [cx + hw * .1, s]], [[e + (H + 10 - se), H + 10], [e, se]]];   /* north ×2, west, south-west at 45°, south, south-east at 45° */
+    let sq = 7; const rq = () => (sq = sq * 16807 % 2147483647) / 2147483647;
+    const smooth = (P, k = 4) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
+    /* the loop: a soft, uneven ring round the wordmark, like a hand-drawn transit map */
+    const lp = [], ph = [rq() * 6.283, rq() * 6.283]; for (let k = 0; k <= 72; k++) { const a = k / 72 * 6.283, m = 1 + .07 * Math.sin(2 * a + ph[0]) + .05 * Math.sin(3 * a + ph[1]); lp.push([cx + Math.cos(a) * hw * m, cy + Math.sin(a) * hh * m]); }
+    const loop = lp, onLoop = a => { const m = 1 + .07 * Math.sin(2 * a + ph[0]) + .05 * Math.sin(3 * a + ph[1]); return [cx + Math.cos(a) * hw * m, cy + Math.sin(a) * hh * m]; };
+    /* lines wander in from the edges to the loop, bending as they go */
+    const route = (from, a) => { const to = onLoop(a), pts = [from], N = 4; for (let k = 1; k < N; k++) { const u = k / N, x = from[0] + (to[0] - from[0]) * u, y = from[1] + (to[1] - from[1]) * u, L = Math.hypot(to[0] - from[0], to[1] - from[1]), j = (rq() - .5) * L * .22;
+        pts.push([x - (to[1] - from[1]) / L * j, y + (to[0] - from[0]) / L * j]); } pts.push(to); return smooth(pts); };
+    const lines = [route([cx - hw * .7, -20], -2.0), route([cx + hw * .5, -20], -1.0), route([-20, cy - hh * .9], 3.4), route([-20, H * .9], 2.5), route([cx + hw * .05, H + 20], 1.6), route([W + 20, H * .82], .7)];
+    const n = cy - hh, s = cy + hh, w = cx - hw, e = cx + hw;
     const tracks = [{ p: loop }, ...lines.map(p => ({ p }))];
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
     let sj = 3; const rj = () => (sj = sj * 16807 % 2147483647) / 2147483647;
@@ -40,7 +46,7 @@
     const rmax = Math.max(...f.dots.map(d => d.r));
     D = f.dots.filter(d => !tracks.some(t => near(d.x, d.y, t.p, sp * .42))).map(d => ({ x: d.x, y: d.y, r: d.r, r0: d.r * (.6 + rnd() * .7), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0,
       ring: d.r > rmax * .55 && rnd() < .3, hole: Math.floor(rnd() * 3),   /* some of the bigger dots are open circles with the logo's i-dot in them */
-      inner: d.x > w + sp * .6 && d.x < e - sp * .6 && d.y > n + sp * .6 && d.y < s - sp * .6 }));   /* inside the loop: they melt away for the wordmark */
+      inner: ((d.x - cx) / (hw * .9)) ** 2 + ((d.y - cy) / (hh * .88)) ** 2 < 1 }));   /* inside the loop: they melt away for the wordmark */
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < 80).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
     TK = { tracks, TD, sp }; return true; };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
