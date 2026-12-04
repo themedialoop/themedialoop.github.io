@@ -181,10 +181,11 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
        from off to the west, tumbling, settling into place one after another */
     { const still2 = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf2 = 0;
       /* the card floats up once, on its own time, as it comes into view: a soft rise and fade, nothing tied to every pixel of the scroll */
+      /* the card flies in: it waits well below, turned a little, and as its place comes into view it sweeps up into it with a small spring and straightens */
       let shown = false;
-      const blowIn = () => { raf2 = 0; if (shown) return; const r = n.getBoundingClientRect();
-        if (!still2 && r.top >= innerHeight * 1.02) { if (n.style.translate !== '0px 40vh') { n.style.transition = 'none'; n.style.translate = '0 40vh'; n.style.opacity = '1'; } return; }   /* waiting further down, solid */   /* waiting below, out of sight */
-        { shown = true; void n.offsetWidth; n.style.transition = 'translate 1.1s cubic-bezier(.22,.8,.25,1)'; n.style.translate = '0 0'; n.style.opacity = '1';   /* floats up into place, no fade */ } };
+      const blowIn = () => { raf2 = 0; if (shown) return; const top = n.getBoundingClientRect().top - (n.dataset.wait && !shown ? innerHeight * .75 : 0);   /* where it will rest */
+        if (!still2 && top >= innerHeight * .92) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = 'translateY(75vh) rotate(-7deg)'; n.style.opacity = '1'; } return; }
+        shown = true; void n.offsetWidth; n.style.transition = 'transform 1.2s cubic-bezier(.18,1.15,.35,1)'; n.style.transform = 'none';   /* (transform, so the gentle float animation on translate and rotate keeps running underneath) */ };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
