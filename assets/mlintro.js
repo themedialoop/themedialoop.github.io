@@ -29,10 +29,10 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null, CF0 = 0, CALM = 0; const W0 = () => stage.clientWidth;
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
     const msEl = stage.querySelector('.mo-mast'), msTf = msEl.style.transform; msEl.style.transform = '';   /* measured at rest, not zoomed */
-    const dpr = DPR = Math.min(W0() < 700 ? 2 : 1.5, devicePixelRatio || 1); W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ VH = Math.ceil(innerHeight) + 2; cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); cv.style.height = VH + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
+    const dpr = DPR = Math.min(2, devicePixelRatio || 1);   /* full sharpness: moving dots drawn at the screen's own pixels never look blocky */ W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ VH = Math.ceil(Math.max(innerHeight, document.documentElement.clientHeight)) + 120; cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); cv.style.height = VH + 'px'; cv.style.width = W + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
     const Dd = W < 700 ? 10 : 13, sp = Dd * 1.28, G = Dd * 1.5, hx = Math.min(W * .47, r.width * .6), hy = Math.max(r.height * 1.0, Dd * 6), mi = Math.max(W, H) / 16;
     const Mm = (e, n) => [cx + e * mi, cy - n * mi];
@@ -124,10 +124,16 @@
     const Z = PIN ? ease(sp / (PIN * .7)) : 1, S = 2.05 - 1.05 * Z, LV = Z;   /* the camera: 2× in on the Loop at the top, the whole map at the end */
     const P = 0;   /* the page stays blue: no cream page, no coloured dots. The map comes up as you scroll, and the description card rises out of the blue */
     const B = PIN ? PIN : WE * .42, wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / Math.max(60, WE - B)));
-    const vy0 = Math.max(0, Math.min(H - VH, sp - pin));   /* the top of the screen, in the field's own coordinates */
-    { const tf = `translateY(${(pin + vy0).toFixed(1)}px)`; if (cv.style.transform !== tf) cv.style.transform = tf;
-      const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = (pin ? `translateY(${pin.toFixed(1)}px) ` : '') + (mz > 1.001 ? `scale(${mz.toFixed(4)})` : '');
-      if (ms && ms.style.transform !== mf) { ms.style.transform = mf; ms.style.transformOrigin = `50% 55%`; }
+    const vy0 = sp - pin;   /* the top of the screen, in the field's own coordinates */
+    /* the canvas is fixed to the screen and the field is drawn scrolled inside it: moving the canvas itself with the scroll
+       lagged a frame behind the phone's own scrolling, and the dots shook. The wordmark is held the same way while the page is pinned. */
+    { if (cv.style.position !== 'fixed') { cv.style.position = 'fixed'; cv.style.top = '0px'; cv.style.left = '0px'; cv.style.width = W + 'px'; cv.style.transform = ''; }
+      const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z);
+      if (ms) { if (ms._t0 == null || (ms.style.position !== 'fixed' && (ms._ts !== ms.style.top || ms._ls !== ms.style.left))) { ms._t0 = ms.offsetTop; ms._l0 = ms.offsetLeft; ms._st = stage.getBoundingClientRect().top + scrollY; ms._ts = ms.style.top; ms._ls = ms.style.left; }   /* (its own place, as the opening set it) */
+        const held = PIN && sp < PIN, mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
+        if (held) { if (ms.style.position !== 'fixed') { ms.style.position = 'fixed'; ms.style.top = (ms._st + ms._t0) + 'px'; ms.style.left = ms._l0 + 'px'; } if (ms.style.transform !== mf) ms.style.transform = mf; }
+        else { if (ms.style.position === 'fixed') { ms.style.position = ''; ms.style.top = ms._ts; ms.style.left = ms._ls; } const tf = (PIN ? `translateY(${PIN}px) ` : '') + mf; if (ms.style.transform !== tf) ms.style.transform = tf; }
+        ms.style.transformOrigin = '50% 55%'; }
       if (ms) ms.style.opacity = ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
     if (sp > PIN * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
@@ -139,28 +145,35 @@
     const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = ease(wind) * (.75 + d.md * .5), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((wind - .2 - d.md * .35) / .45)]; };   /* blown out and away from the wordmark, a little to the east: never across the words */
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
     /* the first visit: the dots blow in off the lake (the top of the page) on a soft gust, each in its own time, swaying as they settle */
-    if (G0 == null) G0 = now; const gt = (now - G0) / 1000;   /* the breeze starts with the first frame that is drawn */
-    const gust = d => { if (seen || still) return [0, 0, 1];   /* the first visit: a soft breeze from the west carries the dots in, a wave across the page; each one drifts a short way and grows to its size as it settles */
-      const u = (gt - .05 - (d.x / W) * .4 - d.md * .1) / .65; if (u >= 1) return [0, 0, 1]; if (u <= 0) return [0, 0, 0];
-      const e = 1 - (1 - u) ** 4, k = 1 - e;   /* a long, soft ease-out: no jolt at the start, no snap at the end */
-      return [-k * (60 + d.md * 30) + Math.sin(u * Math.PI) * 6 * (d.md - .5), -k * (14 + d.md * 10), .35 + .65 * e]; };
+    /* the breeze waits for the page to settle (a few smooth frames in a row), so it never plays through the stutter of everything else loading */
+    if (G0 == null) { if (!CF0) CF0 = now; CALM = (dt > 0 && dt < .024) ? CALM + 1 : 0; if (CALM >= 4 || now - CF0 > 1400 || seen || still) G0 = now; }
+    const gt = G0 == null ? -1 : (now - G0) / 1000;
+    if (gt > 1.7 && window.mlIntroCalm) { window.mlIntroCalm(); window.mlIntroCalm = null; }
+    const ease3 = x => 1 - (1 - x) ** 3, smooth = x => x * x * (3 - 2 * x);
+    const gust = d => { if (seen || still) return [0, 0, 1, 1];   /* the first visit: a breeze from the west lifts the dots in, a soft wave crossing the page.
+        Each one drifts a short way on the air, swaying a little, swelling gently to its size and fading up as it lands. */
+      if (gt < 0) return [0, 0, 0, 0];
+      const u = (gt - (d.x / W) * .55 - d.md * .22) / .95; if (u >= 1) return [0, 0, 1, 1]; if (u <= 0) return [0, 0, 0, 0];
+      const e = ease3(u), k = 1 - e, sw = Math.sin(u * Math.PI * 1.5 + d.ph) * k;   /* the sway dies away as it lands */
+      return [-k * (38 + d.md * 26) + sw * 4, -k * (12 + d.md * 8) + sw * 3, .6 + .4 * e, smooth(Math.min(1, u * 1.7))]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
-    if (Math.abs(Math.ceil(innerHeight) + 2 - VH) > 1) { VH = Math.ceil(innerHeight) + 2; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; }   /* the phone's bars come and go */
-    if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => { const c = document.createElement('canvas'), R0 = 48; c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); return c; }); }
+    { const vh = Math.ceil(Math.max(innerHeight, document.documentElement.clientHeight, (window.visualViewport ? visualViewport.height : 0))) + 120; if (vh > VH) { VH = vh; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; } }   /* only ever grows: the phone's bars coming and going never resize it */
+    if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => [6, 9, 13, 19, 28, 40, 56].map(R0 => { const c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); c.R0 = R0; return c; })); }   /* ring sprites at several sizes: each ring is stamped from the one nearest its size on screen, so it stays crisp and never shimmers */
     const nt = stage.querySelector('.mo-note'), nb = nt ? stage.getBoundingClientRect().top + nt.offsetTop + nt.offsetHeight : 1e9,   /* where the card rests, not where it is mid-rise */ st0 = stage.getBoundingClientRect().top + pin;   /* where the field's origin is on screen */
     const ENDY = nt ? nb - nt.offsetHeight * .5 - st0 : H;   /* the blue page ends half way down the description card: a hand-cut edge behind it, the page's cream below */   /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below */
     const blueNow = (nt ? nb - nt.offsetHeight * .5 : st0 + H) > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
     if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */
+    const gone = ENDY + 20 - vy0 < 0; cv.style.visibility = gone ? 'hidden' : ''; if (gone) { if (vis) { running = true; requestAnimationFrame(frame); } return; }
     g.setTransform(DPR, 0, 0, DPR, 0, -vy0 * DPR); g.clearRect(0, vy0, W, VH);
     g.save(); g.beginPath(); g.moveTo(0, vy0 - 2); g.lineTo(W, vy0 - 2);
     for (let k = 0, n = Math.ceil(W / 46); k <= n; k++) g.lineTo(W - k * W / n, ENDY + SJ[k % 64] * 9 + SJ[(k + 7) % 64] * 4); g.closePath(); g.clip();
     g.fillStyle = '#2c5494'; g.fillRect(0, vy0, W, VH);
     const yA = vy0 - 40, yB = Math.min(vy0 + VH, ENDY + 20) + 40, ox = LC[0] * (1 - S), oy = LC[1] * (1 - S);   /* only what is on screen gets drawn */
-    const cream = new Path2D(), gold = new Path2D(), rings = [];
+    const LV5 = 6, creamL = Array.from({ length: LV5 }, () => new Path2D()), goldL = Array.from({ length: LV5 }, () => new Path2D()), rings = [];   /* paths by how far faded in, so the whole field is still filled in a few strokes */
     const polyP = (P2, x, y, n, rad, rot) => { P2.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) P2.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); P2.closePath(); };
     for (const d of D) { if (clr(d)) continue;
-      const [gx, gy, gs] = gust(d); if (gs <= 0) continue; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
+      const [gx, gy, gs, ga] = gust(d); if (ga <= .01) continue; const lv = Math.min(LV5 - 1, Math.round(ga * (LV5 - 1))), cream = creamL[lv], gold = goldL[lv]; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
       const on = d.ti != null, trn = trainAt(d);
       let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
       if (r < .3) continue; const R = r * S * gs;
@@ -169,11 +182,13 @@
       if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
         if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
         else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
-      if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && SPR) { rings.push([sx, sy, R, d.hole, ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg]); continue; }
+      if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && SPR) { rings.push([sx, sy, R, d.hole, ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg, ga]); continue; }
       const P2 = d.yg ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
-    g.fillStyle = '#f2eedd'; g.fill(cream); g.fillStyle = '#e7aa4d'; g.fill(gold);
-    for (const [x, y, R, h, a, yg] of rings) { const sp2 = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], k = R / 48, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR;
-      g.setTransform(c, s2, -s2, c, x * DPR, (y - vy0) * DPR); g.drawImage(sp2, -50, -50); }
+    for (let l = 0; l < LV5; l++) { g.globalAlpha = l / (LV5 - 1); if (!g.globalAlpha) continue; g.fillStyle = '#f2eedd'; g.fill(creamL[l]); g.fillStyle = '#e7aa4d'; g.fill(goldL[l]); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    for (const [x, y, R, h, a, yg, ga] of rings) { const set = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], need = R * DPR; let sp2 = set[set.length - 1]; for (const c2 of set) if (c2.R0 >= need) { sp2 = c2; break; }
+      const k = R / sp2.R0, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.globalAlpha = ga; g.setTransform(c, s2, -s2, c, x * DPR, (y - vy0) * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
+    g.globalAlpha = 1;
     g.restore();
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();

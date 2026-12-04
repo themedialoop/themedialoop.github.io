@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=81" as="script">
+<link rel="preload" href="assets/mlopen.js?v=82" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -803,7 +803,7 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=92"></script>
 <script src="assets/mlfield.js?v=39"></script>
-<script src="assets/mlcut.js?v=23" defer></script>
+<script src="assets/mlcut.js?v=27" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=10" defer></script>
 <style>
@@ -927,7 +927,7 @@ html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margi
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=81"></script>
+<script src="assets/mlopen.js?v=82"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -954,7 +954,12 @@ html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-blue 
 html.mi-on .mo-tag .w{display:inline-block;rotate:-12deg;transform-origin:50% 50%;vertical-align:middle;translate:0 -.17em;line-height:1;margin:0 .14em 0 .1em;font-size:1.6em;font-weight:800 !important;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}   /* gold, tilted, its middle level with the middle of the small letters round it */
 html.mi-blue body{background:#2c5494}html.mi-drawn.mi-blue body,html.mi-drawn.mi-blue{background:#f2eedd !important}
 </style>
-<script src="assets/mlintro.js?v=60"></script>
+<script>/* below-the-fold set-up waits until the opening's breeze has played, so nothing else competes with it for the first second or two */
+(() => { const Q = []; let done = false, ran = false; const idle = window.requestIdleCallback || (f => setTimeout(f, 30));
+  const next = () => { const f = Q.shift(); if (!f) { ran = true; return; } try { f(); } catch (e) {} idle(next, { timeout: 400 }); };   /* one piece of set-up per quiet moment, never all at once */
+  const flush = () => { if (done) return; done = true; idle(next, { timeout: 400 }); };
+  window.mlLater = f => { if (done && ran) f(); else { Q.push(f); if (done && ran === true) next(); } }; window.mlIntroCalm = flush; setTimeout(flush, 6000); })();</script>
+<script src="assets/mlintro.js?v=65"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
@@ -1075,7 +1080,7 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
   const fit = () => innerWidth > 900 && L.querySelectorAll('a').forEach(a => { const y = a.querySelector('.yr'), t = a.querySelector('.ttl'); if (!y || !t) return;
     const cs = getComputedStyle(a), h = t.offsetHeight + parseFloat(cs.paddingTop) * .5;   /* it reaches up and down into the strip's padding, so it spans nearly the whole strip without making it taller */
     y.style.setProperty('--yr', '100px'); const len = y.getBoundingClientRect().height || 1, tf = parseFloat(getComputedStyle(t.querySelector('.ttl-main') || t).fontSize) || 28; y.style.setProperty('--yr', Math.max(18, Math.min(100 * h / len, tf * .95)).toFixed(1) + 'px'); });   /* a little bigger than the paper's title, never taller than the strip */
-  fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); })();
+  (window.mlLater || (f => f()))(() => { fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => fit()).observe(L); }); })();
 </script>
 <!-- the footprint band: Netsch's plan, before Join Our Orbit -->
 
@@ -4148,7 +4153,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   if (window.mlBreezeOn) mlBreezeOn(cv, band);   /* blown in and out by the breeze, like the other dots */
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host);
+  (window.mlLater || (f => f()))(() => { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); });
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) build(); if (vis && !raf) raf = requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(band); })();
 </script>
 <style>
@@ -4288,7 +4293,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
       g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * (y + gust * Math.sin(x / 90 + t * 2 + d.ph) * 6)); g.rotate(d.rot + t * d.sp + gust * .25 * Math.sign(draw.v || 0));   /* a gust lifts them in a soft wave and swells them a touch */ g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); addEventListener('resize', go);
+  (window.mlLater || (f => f()))(() => { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); }); addEventListener('resize', go);
   if (reduce) addEventListener('scroll', () => { if (vis && !raf) raf = requestAnimationFrame(draw); }, { passive: true });
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) build(); if (vis && !raf) raf = requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(band); })();
 </script>
@@ -4519,7 +4524,7 @@ html body .ap-stripes:not(#_){overflow:visible}
   const build = () => { const W = ev.clientWidth, H = ev.clientHeight, sx = W < 700 ? 96 : 150, sy = sx * .85, r0 = sx * .22; q = 7;
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
     for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => px - rr > 6 && px + rr < W - 6 && py - rr > 6 && py + rr < H - 6;   /* only whole pieces: none cut off at the band's edges */
+      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => py - rr > 6 && py + rr < H - 6;   /* edge to edge left to right (a piece may run off a side); whole along the top and bottom */
       if (!whole(cx, cy, r * 1.35)) { R(); R(); continue; }
       if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
       else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
@@ -4531,7 +4536,7 @@ html body .ap-stripes:not(#_){overflow:visible}
   const tick = () => { if (!gs.length) return; const top = ev.getBoundingClientRect().top, line = innerHeight * .9;
     for (const g of gs) if (!g.classList.contains('on') && top + +g.dataset.y < line) g.classList.add('on'); };
   addEventListener('scroll', tick, { passive: true }); let rw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; build(); } });
-  rw = innerWidth; build(); if (document.fonts) document.fonts.ready.then(build); })();
+  rw = innerWidth; (window.mlLater || (f => f()))(() => { build(); if (document.fonts) document.fonts.ready.then(build); }); })();
 </script>
 <style>
 /* the Apply card pops in like the paper behind it, with a little spring */
@@ -4617,7 +4622,7 @@ html body .ev .ev-when:not(#_){font-family:Fraunces,Georgia,serif !important;fon
 .people .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:340 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
 .people .card h3 .nm-p{display:inline-block;rotate:-3deg;transform-origin:0 70%}.people .card h3 .nm-p:nth-child(2){rotate:2deg}.people .card h3 .nm-p:nth-child(3){rotate:1.5deg}.people .card h3 .nm-gd{color:#e7aa4d}   /* a last name in gold */   /* each part of a name set a little askew, like cut-out letters */
 </style>
-<script src="assets/mlocards.js?v=20"></script>
+<script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=21'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
 <script src="assets/mlsquig.js?v=4"></script>
@@ -4648,7 +4653,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
   const build = () => { const W = ev.clientWidth, H = ev.clientHeight, sx = W < 700 ? 96 : 150, sy = sx * .85, r0 = sx * .22; q = 11;
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
     for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => px - rr > 6 && px + rr < W - 6 && py - rr > 6 && py + rr < H - 6;   /* only whole pieces: none cut off at the band's edges */
+      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => py - rr > 6 && py + rr < H - 6;   /* edge to edge left to right (a piece may run off a side); whole along the top and bottom */
       if (!whole(cx, cy, r * 1.35)) { R(); R(); continue; }
       if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
       else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
@@ -4659,7 +4664,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
   const tick = () => { if (!gs.length) return; const top = ev.getBoundingClientRect().top, line = innerHeight * .95;
     for (const g of gs) if (!g.classList.contains('on') && top + +g.dataset.y < line) g.classList.add('on'); };
   addEventListener('scroll', tick, { passive: true }); let rw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; build(); } });
-  rw = innerWidth; build(); if (document.fonts) document.fonts.ready.then(build); })();
+  rw = innerWidth; (window.mlLater || (f => f()))(() => { build(); if (document.fonts) document.fonts.ready.then(build); }); })();
 </script>
 </body>
 </html>

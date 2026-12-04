@@ -58,6 +58,9 @@ const cutMask = (el, pts) => { const w = Math.max(1, el.offsetWidth), h = Math.m
   const ro = new ResizeObserver(es => es.forEach(e => cutOne(e.target)));
   const watched = new WeakSet();
   const scan = () => { for (const el of document.querySelectorAll(SEL)) { if (watched.has(el)) continue; watched.add(el); ro.observe(el); } };   /* the observer hands back every new piece in one batch, so the page is not measured piece by piece */
-  let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.body, { childList: true, subtree: true });
-  scan(); addEventListener('load', scan);
+  let t = 0, late = false; new MutationObserver(() => { if (!late) return; clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.body, { childList: true, subtree: true });   /* (new pieces are picked up once the opening has played) */
+  /* what is on the first screen is cut at once; the rest waits until the opening's breeze has played */
+  { const vis = () => { for (const el of document.querySelectorAll(SEL)) { if (watched.has(el)) continue; const r = el.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.top < innerHeight * 1.2) { watched.add(el); ro.observe(el); } } };
+    vis(); (window.mlLater || (f => f()))(() => { late = true; const rest = [...document.querySelectorAll(SEL)].filter(el => !watched.has(el)), idle = window.requestIdleCallback || (f => setTimeout(f, 30));
+      const step = () => { rest.splice(0, 6).forEach(el => { if (watched.has(el)) return; watched.add(el); ro.observe(el); }); if (rest.length) idle(step, { timeout: 300 }); else addEventListener('load', scan); }; step(); }); }   /* a few at a time, in quiet moments */
 })();

@@ -249,7 +249,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const b = q.bb, im = new Image(); im.onload = () => { e.c.getContext('2d').drawImage(im, 0, 0, S0, S0); e.ok = true; };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}" width="${S0}" height="${S0}"><g fill="${col}">${q.svg}</g></svg>`); return e; };   /* each one drawn once per colour from its own SVG, then reused */
   window.mlShapes = { T, art: art_img };   /* the same pieces, lent to the Loop map at the foot of the page */
-  const warm = () => { for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c); }; LAND ? setTimeout(warm, 2600) : warm();
+  const warm = () => { if (document.documentElement.classList.contains('mi-on')) return;   /* (the old flying field is hidden: no need for its pictures) */ for (const t of [...T.octO, ...T.sqO]) for (const c of [C.blue, C.gold, C.pink, C.teal, C.orange, C.purple]) art_img(t, c); }; LAND ? setTimeout(warm, 2600) : warm();
   /* the note's shapes: the same dots, open dots, octagon with the o, floor-plan room and i-dot as the field around it */
   if (NOTE) { const n = NOTE, sv = n.querySelector('.mo-deco'), ID0 = IDOT_PTS, icx = cent(ID0), isz = Math.max(...ID0.map(([x, y]) => Math.hypot(x - icx[0], y - icx[1]))), IDN = ID0.map(([x, y]) => [(x - icx[0]) / isz, (y - icx[1]) / isz]);
     const oct = T.octO[0], room = (() => { const c = F.s.filter(p => { const A = area(p), hr = A / area(hull(p)); return hr >= .95 && p.length >= 5; }).sort((a, b) => area(b) - area(a)); return c[Math.min(3, c.length - 1)]; })();
