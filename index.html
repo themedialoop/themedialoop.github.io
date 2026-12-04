@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=62" as="script">
+<link rel="preload" href="assets/mlopen.js?v=63" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -869,7 +869,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=62"></script>
+<script src="assets/mlopen.js?v=63"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -896,7 +896,7 @@ html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-on .m
 html.mi-on .mo-tag .w{display:inline-block;rotate:-12deg;transform-origin:50% 50%;vertical-align:middle;translate:0 -.17em;line-height:1;margin:0 .14em 0 .1em;font-size:1.6em;font-weight:800 !important;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}   /* gold, tilted, its middle level with the middle of the small letters round it */
 html.mi-blue body{background:#2c5494}
 </style>
-<script src="assets/mlintro.js?v=23"></script>
+<script src="assets/mlintro.js?v=24"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
@@ -4485,7 +4485,7 @@ html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:
 html body #statement mark.st-k:not(#_):not(#_):not(#_){color:#2c5494;font-weight:600;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100% !important;padding:.04em .22em .08em !important;margin:0 -.03em;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-size:1em;line-height:inherit}
 html body #statement mark.pz:not(#_):not(#_):not(#_):not(#_){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%239b6aa6%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") !important}
 html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw{display:inline-block;position:relative;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.32em;line-height:1;color:#f2eedd;padding:0 .04em .22em;margin:0;background:none}
-#statement .pzl{display:block;margin-top:.55em;font-size:1.7em;font-weight:900;line-height:1.2;letter-spacing:-.01em;color:#2c5494}#statement .pzs{margin-top:.12em}
+#statement .pzl{display:block;margin-top:.95em;font-size:1.7em;font-weight:900;line-height:1.2;letter-spacing:-.01em;color:#2c5494}#statement .pzs{margin-top:.12em;margin-bottom:.9em}   /* the big line gets its own moment, with air above and below */
 #statement .pzl .pzw{display:inline-block;position:relative;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 40,"WONK" 1;font-size:1.5em;line-height:.9;letter-spacing:.005em;padding:0 .06em .2em;margin:.18em 0 0 .04em;rotate:-4deg;transform-origin:0 100%;white-space:nowrap}   /* pizzazz! in every colour of the brand, big and tilted, the gold squiggle under it */
 #statement .pzl .pzw i{font-style:inherit}
 #statement .pzh{font-weight:inherit;padding:0 .14em .04em;margin:0 -.04em;background:no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}#statement .pzh-g{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E")}#statement .pzh-p{color:#f2eedd;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* Good and happy on hand-cut slips */
@@ -4503,6 +4503,7 @@ html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw
 <script src="assets/mlocards.js?v=13"></script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
+<script src="assets/mlsquig.js?v=4"></script>
 <script src="assets/mlhover.js?v=3"></script>
 </body>
 </html>

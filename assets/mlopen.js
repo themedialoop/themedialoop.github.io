@@ -168,11 +168,11 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
   /* beside the card, on wide screens: a blue paper cut-out on either side, each its own hand-cut shape */
   const sides = (n, w, h) => { n.querySelectorAll('.mo-side').forEach(e => e.remove()); const room = (W - w) / 2; if (M || room < 110) return;
     [[-1, 7], [1, 19]].forEach(([dir, seed]) => { let q = seed * 7919; const r = () => (q = q * 16807 % 2147483647) / 2147483647;
-      const gap = 28 + r() * 22, sw = room - gap + 60, sh = h * (.6 + r() * .2), j = () => (r() - .5) * 22;   /* square-ish, cut by hand, running off the edge of the page */
+      const gap = 28 + r() * 22, sw = room - gap + 60, sh = h * (.95 + r() * .07), j = () => (r() - .5) * 22;   /* about the card's own height */   /* square-ish, cut by hand, running off the edge of the page */
       const inner = dir < 0 ? sw : 0, outer = dir < 0 ? 0 : sw, pts = [[outer, j() + 6], [inner + j() * .6, 4 + r() * 18], [inner + j() * .5, sh * (.45 + r() * .1)], [inner + j() * .6, sh - 4 - r() * 18], [outer, sh + j() - 6]];
       if (r() < .6) pts.splice(2, 0, [inner + dir * (6 + r() * 10), sh * (.2 + r() * .15)]);   /* the odd extra cut on the inner side */
       const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z', e = document.createElement('div'); e.className = 'mo-side'; e.setAttribute('aria-hidden', 'true');
-      const top = (h - sh) * (.3 + r() * .4);
+      const top = (h - sh) / 2 + (r() - .5) * 16;
       e.style.cssText = `position:absolute;top:${top.toFixed(0)}px;${dir < 0 ? 'right' : 'left'}:calc(100% + ${gap.toFixed(0)}px);width:${sw.toFixed(0)}px;height:${sh.toFixed(0)}px;rotate:${(dir * (1 + r() * 2.5)).toFixed(1)}deg;pointer-events:none`;
       e.innerHTML = `<svg viewBox="0 0 ${sw.toFixed(0)} ${sh.toFixed(0)}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path fill="#2c5494" d="${d}"/></svg>`; n.append(e); }); };
   /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
