@@ -92,6 +92,11 @@
   new ResizeObserver(() => { if (TK && (Math.abs(stage.clientWidth - W) > 2 || Math.abs(Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6)) - H) > 40)) { TK = null; ensure(); kick(); } }).observe(stage);
   const hsh = v => { const x = Math.sin(v) * 43758.5453; return x - Math.floor(x); };   /* an even spread from a dot's own number */
   const LOOPSHAPE = [[-0.67, 0.966], [-0.78, 0.899], [-0.824, 0.758], [-0.824, 0.084], [-0.934, -0.011], [-0.978, -0.14], [-1.0, -0.899], [-0.934, -1.0], [-0.648, -1.0], [-0.516, -0.871], [-0.407, -0.798], [0.538, -0.798], [0.802, -0.59], [1.0, -0.449], [1.0, 0.871], [0.407, 0.871], [0.297, 0.955], [0.143, 1.0], [-0.516, 1.0]];   /* the Loop's outline from the street map, east up, fitted to -1..1 */
+  const IDP = window.mlIDotPath ? new Path2D(window.mlIDotPath) : null;
+  const odd = (x, y, r, kind, rot, hole) => { const M = new DOMMatrix().translate(x, y).rotate(rot), p = new Path2D();   /* the site's little shapes, now and then among the dots */
+    if (kind === 1 && IDP) { p.addPath(IDP, M.scale(r * 1.25)); g.fill(p); return; }   /* the logo's i-dot */
+    if (kind === 2) { const s2 = r * 1.35; p.addPath(new Path2D(`M${-s2} ${-s2}L${s2} ${-s2 * .92}L${s2 * .95} ${s2}L${-s2} ${s2 * .96}Z`), M); if (HOLES) p.addPath(HOLES[hole], M.scale(s2 * HS * .7)); g.fill(p, 'evenodd'); return; }   /* a square with the i-dot cut in it */
+    const h6 = r * 1.5; let d = ''; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; d += (k ? 'L' : 'M') + (Math.cos(a) * h6 * (k % 2 ? .94 : 1)).toFixed(1) + ' ' + (Math.sin(a) * h6).toFixed(1); } p.addPath(new Path2D(d + 'Z'), M); g.fill(p); };   /* a BSB hexagon */
   const HS = 1.15;   /* the i-dot hole, the same size in every open circle as in the site's other open dots */
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
 
@@ -146,6 +151,8 @@
         if (d.oc == null) d.oc = !d.ring && d.ti == null && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
         const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
         const on2 = d.ti != null; g.globalAlpha = a * (LINES === 'b' && !on2 ? .75 : 1); g.fillStyle = LINES === 'a' && on2 ? '#2c5494' : LINES === 'd' ? (tr > .15 ? '#e0773a' : d.fc) : tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
+        if (d.ok == null) { const u = hsh(d.ph * 77.7); d.ok = d.ti == null && !d.oc && !d.ring && u < .018 ? 1 + Math.floor(u / .006) : 0; }   /* very rarely: an i-dot, a square or a hexagon */
+        if (d.ok) odd(x, y, r, d.ok, spin, d.hole); else
         if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
         else if (HOLES && (d.ring || (LINES === 'c' && on2 && !d.solid))) ring(x, y, r * (LINES === 'c' && on2 ? 1.15 : 1), d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
