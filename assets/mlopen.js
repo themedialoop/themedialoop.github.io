@@ -165,6 +165,15 @@ async function landing() {
   if (still) start(); else setTimeout(start, 6500); hooks.ready && hooks.ready(start); }
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
+  /* beside the card, on wide screens: a blue paper cut-out on either side, each its own hand-cut shape */
+  const sides = (n, w, h) => { n.querySelectorAll('.mo-side').forEach(e => e.remove()); const room = (W - w) / 2 - 36; if (M || room < 90) return;
+    [[-1, 7], [1, 19]].forEach(([dir, seed]) => { let q = seed * 7919; const r = () => (q = q * 16807 % 2147483647) / 2147483647;
+      const sw = Math.min(room, 260) * (.78 + r() * .2), sh = h * (.62 + r() * .22), N = 7 + Math.floor(r() * 3), pts = [];
+      for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2 + (r() - .5) * .5, rx = .5 + (r() - .5) * .22, ry = .5 + (r() - .5) * .18; pts.push([sw / 2 + Math.cos(a) * sw * rx * 1.02, sh / 2 + Math.sin(a) * sh * ry * 1.02].map(v => Math.max(0, v))); }   /* a few straight cuts round an uneven oval */
+      const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z', e = document.createElement('div'); e.className = 'mo-side'; e.setAttribute('aria-hidden', 'true');
+      const gap = 30 + r() * 24, top = (h - sh) * (.25 + r() * .5);
+      e.style.cssText = `position:absolute;top:${top.toFixed(0)}px;${dir < 0 ? 'right' : 'left'}:calc(100% + ${gap.toFixed(0)}px);width:${sw.toFixed(0)}px;height:${sh.toFixed(0)}px;rotate:${(dir * (3 + r() * 5)).toFixed(1)}deg;pointer-events:none`;
+      e.innerHTML = `<svg viewBox="0 0 ${sw.toFixed(0)} ${sh.toFixed(0)}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path fill="#2c5494" d="${d}"/></svg>`; n.append(e); }); };
   /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
   { const n = document.createElement('div'); n.className = 'mo-note mo-wait'; NOTE = n; const wake = () => { if (n.getBoundingClientRect().top < innerHeight * .88) { n.classList.remove('mo-wait'); removeEventListener('scroll', wake); } }; addEventListener('scroll', wake, { passive: true }); requestAnimationFrame(wake);   /* the card waits until you scroll */ const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
@@ -179,7 +188,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
       const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
       const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
-      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
+      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; sides(n, w, h); { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
     cut(); await document.fonts.ready; cut(); }
   if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
   await DATA;
