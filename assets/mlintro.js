@@ -121,13 +121,17 @@
     else {   /* the main page: cream, filled with gold dots and open circles; the L map is only a faint trace in them, its trains a gentle swell */
       g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); g.fillStyle = '#e7aa4d';
       const at = d => { const ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, push = still ? 0 : vel * (12 + oL * .04) * (.6 + .4 * Math.sin(d.ph * 3)); return [d.x + ox / oL * push, d.y + oy / oL * push, oL]; };
-      for (const d of D) { clr(d); if (d.cl > .55) continue; const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - d.md * .25) / .35); if (pop <= 0) continue;
+      for (const d of D) { clr(d); if (d.cl > .55) continue; if (!d.fc) { const u = (Math.sin(d.ph * 4271) + 1) / 2; d.fc = u < .7 ? '#e7aa4d' : u < .8 ? '#e0773a' : u < .88 ? '#d8708e' : u < .94 ? '#9b6aa6' : u < .985 ? '#2a8c8c' : '#e0503c'; } g.fillStyle = d.fc;   /* mostly gold, the other colours scattered through */
+        const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - d.md * .25) / .35); if (pop <= 0) continue;
         const r = d.r * pop * (1 - d.cl) * (1 + .12 * Math.sin(t / d.per * 6.283 + d.ph) + .5 * vel); if (r < .3) continue;
         if (d.ring && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
         else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+      g.fillStyle = '#2c5494';   /* the L in blue dots, open circles among them */
       for (const d of TK.TD) { clr(d); if (d.cl > .55) continue; const [x, y, oL] = at(d), pop = back((t - CREAM - oL / far * .7 - (d.ph / 6.283) * .25) / .35); if (pop <= 0) continue;
-        const r = d.r * pop * (1 - d.cl) * (1 + .08 * Math.sin(t / d.per * 6.283 + d.ph) + .35 * swell(d) + .5 * vel); if (r < .3) continue;
-        g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+        if (d.rg == null) { d.rg = Math.sin(d.ph * 977) > .2 ? 1 : 0; d.hl = Math.floor(d.ph * 3) % 3; }   /* some of the map's dots are open circles too */
+        const r = d.r * (d.rg ? 1.25 : 1) * pop * (1 - d.cl) * (1 + .08 * Math.sin(t / d.per * 6.283 + d.ph) + .35 * swell(d) + .5 * vel); if (r < .3) continue;
+        if (d.rg && HOLES) { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[d.hl], new DOMMatrix().translate(x, y).scale(r * 1.2)); g.fill(p, 'evenodd'); }
+        else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } } }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();

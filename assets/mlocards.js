@@ -60,13 +60,24 @@
   const band = (w, h, n) => { let q = 41 + n * 97; const r = () => (q = q * 16807 % 2147483647) / 2147483647, edge = (y0, dir) => { const pts = []; let x = -12, y = y0;
       while (x < w + 12) { pts.push([x, y]); x += w * (.16 + r() * .18); y = y0 + dir * r() * 8; } pts.push([w + 12, y0 + dir * r() * 6]); return pts; };   /* straight cuts at small angles, meeting at soft bends: no steps, no sharp points */
     const T = edge(4, 1), B = edge(h - 4, -1).reverse(); return 'M' + T.concat(B).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+  /* the cream sheet cut like the resource cards: a rounded rectangle whose sides wander inward a few pixels in straight scissor strokes */
+  const cutRect = (x0, y0, w, h, seed, grow = 0) => { let q = seed; const R = () => (q = q * 16807 % 2147483647) / 2147483647, r = 14 + grow, A = 4.2, P = [];
+    x0 -= grow; y0 -= grow; w += 2 * grow; h += 2 * grow;
+    const push = (x, y, nx, ny) => P.push([x, y, nx, ny]), edge = (ax, ay, bx, by, nx, ny) => { const L = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.round(L / 6)); for (let i = 0; i < m; i++) push(ax + (bx - ax) * i / m, ay + (by - ay) * i / m, nx, ny); };
+    const arc = (cx, cy, a0) => { const s0 = [cx + r * Math.cos(a0), cy + r * Math.sin(a0)], s1 = [cx + r * Math.cos(a0 + Math.PI / 2), cy + r * Math.sin(a0 + Math.PI / 2)], f = .45 + R() * .2;
+      for (let i = 0; i < 9; i++) { const t = i / 9, a = a0 + Math.PI / 2 * t, ax = cx + r * Math.cos(a), ay = cy + r * Math.sin(a), lx = s0[0] + (s1[0] - s0[0]) * t, ly = s0[1] + (s1[1] - s0[1]) * t; push(lx + (ax - lx) * f, ly + (ay - ly) * f, -Math.cos(a), -Math.sin(a)); } };
+    edge(x0 + r, y0, x0 + w - r, y0, 0, 1); arc(x0 + w - r, y0 + r, -Math.PI / 2); edge(x0 + w, y0 + r, x0 + w, y0 + h - r, -1, 0); arc(x0 + w - r, y0 + h - r, 0);
+    edge(x0 + w - r, y0 + h, x0 + r, y0 + h, 0, -1); arc(x0 + r, y0 + h - r, Math.PI / 2); edge(x0, y0 + h - r, x0, y0 + r, 1, 0); arc(x0 + r, y0 + r, Math.PI);
+    const N = P.length, depth = new Array(N); let k0 = 0, d0 = R() * A; const first = d0;
+    while (k0 < N) { const step = Math.max(3, Math.round((30 + R() * 50) / 6)), k1 = Math.min(N, k0 + step), d1 = k1 >= N ? first : R() * A; for (let k = k0; k < k1; k++) depth[k] = d0 + (d1 - d0) * (k - k0) / (k1 - k0); k0 = k1; d0 = d1; }
+    return 'M' + P.map(([x, y, nx, ny], k) => (x + nx * depth[k]).toFixed(1) + ' ' + (y + ny * depth[k]).toFixed(1)).join('L') + 'Z'; };
   const draw = c => { const n = cards.indexOf(c), w = c.offsetWidth, h = c.offsetHeight, cs = getComputedStyle(c.parentElement.parentElement), sw = Math.min(w - 28, w < 700 ? w - 28 : Math.min(920, w * .9)), bb = w < 700 ? 18 : Math.min(46, Math.max(26, w * .034)), fr = FRAME[n % 3];
     const x0 = (w - sw) / 2, y0 = bb, sh = h - 2 * bb, s = Math.max(.52, Math.min(1, sw / 760));
     const Q = fr(sw, sh).map(([x, y]) => [x0 + x, y0 + y]), cx = x0 + sw / 2, cy = y0 + sh / 2, Qx = Q.map(([x, y]) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1; return [x + dx / L * 8, y + dy / L * 8]; });
-    const pd = band(w, h, n), qd = soft(Q, 14);
+    const pd = band(w, h, n), qd = cutRect(x0, y0, sw, sh, 977 + n * 131);
     const [pf, pc] = c.querySelectorAll('.oc-frame path'); pf.setAttribute('d', pd); pc.setAttribute('d', qd);
     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${soft(Qx, 16)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)})">${RECIPE[n % 3](sw, sh, s)}</g></g><path d="${pd} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`;   /* the band laid over the shapes' edges, so no cream hairline shows */
+    dv.innerHTML = `<defs><clipPath id="${id}"><path d="${cutRect(x0, y0, sw, sh, 977 + n * 131, 8)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)})">${RECIPE[n % 3](sw, sh, s)}</g></g><path d="${pd} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`;   /* the band laid over the shapes' edges, so no cream hairline shows */
     dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
