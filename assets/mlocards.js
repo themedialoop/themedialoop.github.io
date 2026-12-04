@@ -64,7 +64,7 @@
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
   const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; }); if (!SMALL.matches) return;
-    const H = Math.max(...cards.map(c => c.offsetHeight)); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(86, innerHeight - H + 56) + i * 14 + 'px';   /* below the header; at most the shapes along the foot run off the screen, never the words */ }); };
+    const H = Math.max(...cards.map(c => c.offsetHeight)); cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(86, innerHeight - H + 84) + i * 14 + 'px';   /* below the header; at most the shapes along the foot run off the screen, never the words */ }); };
   const drawAll = () => { stack(); cards.forEach(draw); };
   SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
 
