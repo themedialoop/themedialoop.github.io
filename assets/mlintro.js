@@ -74,6 +74,8 @@
     for (const d of D) { let mq = 1e9, mx = 0, my = 0; for (let ti = 0; ti < tracks.length; ti++) { const [q, at, px, py] = proj(d.x, d.y, tracks[ti].p); if (q < mq) { mq = q; mx = px; my = py; } if (q < F * .62 && (d.ti == null || q < d.tq)) { d.ti = ti; d.s = at; d.tq = q; } } }   /* the dots that happen to lie along a route */
     for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
+    { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
+      for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .1; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
     LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; return true; };
   /* the wordmark, as points: its letters sampled on a fine grid, each point taken by the nearest dot of the field, which travels there */
   let LD = null;
@@ -121,11 +123,11 @@
       g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2eedd';
       for (const d of D) { const gw = gwOf(d), cl = clr(d); if (cl && gw <= 0) continue;
         const on = d.ti != null, trn = trainAt(d);
-        let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = r + (RT * 1.25 - r) * gw;   /* the dots grow and join: the cream comes up out of them */
+        let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1)); r = r + (RT * 1.25 - r) * gw;   /* never touching while they swell; then the dots grow and join: the cream comes up out of them */
         if (r < .3) continue;
         if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
         g.fillStyle = gw > .1 ? '#f2eedd' : d.yg ? '#e7aa4d' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = LINES === 'b' && !on && gw < .1 ? .72 : 1;
-        if (((LINES === 'c' && on) || d.yr || d.ring) && HOLES && gw < .15) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+        if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && HOLES && gw < .15) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; g.fillStyle = '#f2eedd'; }
     else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
     {   /* the cream page's dots: each comes up through the cream once its patch has turned */
@@ -135,12 +137,12 @@
         if (!d.fc) { const u = hsh(d.ph * 42.71); d.fc = (d.ti != null ? u < .82 : u < .66) ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c'; }
         const pop = ease((gwOf(d) - .75) / .25); if (pop <= 0) { left++; continue; }
         let [x, y, a] = blow(d); if (a <= 0) continue; left++; if (!still) { const ow = t / (d.per * 1.3) * 6.283 * (d.md < .5 ? 1 : -1); x += Math.cos(ow + d.ph) * 1.8; y += Math.sin(ow + d.ph) * 1.8; }   /* every dot alive: drifting round a little circle */
-        const tr = trainAt(d), r = d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .18 * ripple(d) + 1.15 * tr); if (r < .3) continue;
+        const tr = trainAt(d), r = Math.min(d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .18 * ripple(d) + 1.15 * tr), d.room / (d.oc ? 1.85 : d.ti != null || d.ring ? 1.15 : 1)); if (r < .3) continue;
         if (d.oc == null) d.oc = !d.ring && d.ti == null && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
         const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
         const on2 = d.ti != null; g.globalAlpha = a * (LINES === 'b' && !on2 ? .75 : 1); g.fillStyle = LINES === 'a' && on2 ? '#2c5494' : LINES === 'd' ? (tr > .15 ? '#e0773a' : d.fc) : tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
         if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
-        else if (HOLES && (d.ring || (LINES === 'c' && on2))) ring(x, y, r * (LINES === 'c' && on2 ? 1.15 : 1), d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+        else if (HOLES && (d.ring || (LINES === 'c' && on2 && !d.solid))) ring(x, y, r * (LINES === 'c' && on2 ? 1.15 : 1), d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
