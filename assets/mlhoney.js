@@ -179,7 +179,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
       else halls.forEach(h => h.g.style.fill = BLUE);
       update(true);
     };
-    if (mode === 'mix' && !opt.keep && opt.grab !== false) { band.style.pointerEvents = 'auto'; band.style.cursor = 'grab'; band.style.touchAction = 'pan-y'; const G = band._g = { held: false, x: 0 };
+    if (mode === 'mix' && !opt.keep && !opt.stay && opt.grab !== false) { band.style.pointerEvents = 'auto'; band.style.cursor = 'grab'; band.style.touchAction = 'pan-y'; const G = band._g = { held: false, x: 0 };
       band.addEventListener('pointerdown', e => { if (e.button) return; G.held = true; G.x = e.clientX; band._v = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
       band.addEventListener('pointermove', e => { if (!G.held) return; const d = e.clientX - G.x; G.x = e.clientX; band._dx = (band._dx || 0) + d; band._v = d * .6; });
       const up = () => { G.held = false; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up); }   /* grab the river and pull it sideways to see more of it */
@@ -189,6 +189,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
         if (drift.on) drift.raf = requestAnimationFrame(drift.tick); } };
     const update = force => {
       if (!halls.length) return; const r = band.getBoundingClientRect(), vh = innerHeight;
+      if (mode === 'mix' && opt.stay) { lastY = scrollY; return; }   /* stay: the field stands still */
       if (mode === 'mix') { drift.p = Math.min(1.4, Math.max(-.4, (vh - r.top) / (vh + Math.min(r.height, vh)))); drift.on = r.bottom > -100 && r.top < vh + 100; if (drift.on && !drift.raf) drift.raf = requestAnimationFrame(drift.tick); lastY = scrollY; return; }
       if (!force && (r.bottom < -200 || r.top > vh + 200)) { lastY = scrollY; return; }
       const enter = Math.min(1, Math.max(0, (vh - r.top) / (vh * .7))), exit = Math.min(1, Math.max(0, (vh * .55 - r.bottom) / (vh * .55)));
