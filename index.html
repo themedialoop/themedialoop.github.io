@@ -868,6 +868,15 @@ html body #resources .res .r-desc em:not(#_){font-family:Fraunces,Georgia,serif;
 html body #resources .res-nav .rv-b[disabled]:not(#_):not(#_){visibility:visible !important;display:grid !important;opacity:.32 !important;background:#2c5494 !important;color:#f2eedd !important;box-shadow:none !important;cursor:not-allowed !important;pointer-events:none;transform:none !important;filter:saturate(.6)}
 html body #resources .res-nav .rv-b:not(#_){transition:opacity .3s ease}
 </style>
+<style>
+/* the Apply card sits in the middle of the Bays band */
+html body a.apply:not(#_):not(#_){margin-left:auto !important;margin-right:auto !important}
+html body .ap-stripes:not(#_){background:#f2eedd !important}
+.ap-stripes > svg.ap-bays{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+<style>
+html body p.contact em.ct-mg:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:-.005em}   /* "magical" in Fraunces italic */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1045,7 +1054,7 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
 
 <footer class="wrap" id="contact" data-net="0.14 0.42 0.33" data-net-m="0.12 0.4 0.36">
   <h2 class="bz-h sec-h ct-h"><span class="bz-a">Join</span> <span class="bz-b">Our Orbit</span></h2>
-  <p class="contact">There is something rather magical about finding another person who thinks like you.</p>
+  <p class="contact">There is something rather <em class="ct-mg">magical</em> about finding another person who thinks like you.</p>
   <p class="contact ct-pz"><mark class="pz">Please take</mark><br><mark class="pz">a moment to connect.</mark></p>
   <div class="mail-row">
   <a class="mail" href="contact.html"><span class="glink">You can send us a note here.</span></a>
@@ -4292,8 +4301,7 @@ html body .apply > canvas,html body .apply .kdots{display:none !important}
 .ap-stripes i{position:absolute;inset:-12% 0;animation:apStripe 9s ease-in-out infinite alternate}
 .ap-stripes i svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* seven equal hand-drawn stripes, bobbing gently up and down */
 @keyframes apStripe{from{translate:0 -4%}to{translate:0 4%}}
-.ap-stripes{background:#f2eedd url('assets/bays-tile.svg?v=3') repeat;background-size:744px 744px;background-position:center 30%}.ap-stripes i{display:none}   /* Bays: Netsch's squares turned 45°, cut as paper, behind the Apply card */
-@media (max-width:700px){.ap-stripes{background-size:496px 496px}}
+.ap-stripes i{display:none}
 html body .apply.apply:not(#_){background:#f2eedd !important;color:#2c5494 !important}
 html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#f2eedd !important}   /* a cream card, its button blue */
 html body .apply .ap-plan{display:none !important}   /* no dots on the card */
@@ -4309,7 +4317,30 @@ html body .apply{position:relative;z-index:1}
     a.style.setProperty('margin-top', pad + 'px', 'important'); a.style.setProperty('margin-bottom', pad + 'px', 'important');
     band.style.left = -hl + 'px'; band.style.width = vw + 'px'; band.style.top = (a.offsetTop - pad) + 'px'; band.style.height = (a.offsetHeight + pad * 2) + 'px'; };
   let hc = null; const tile = () => { return;   /* (the Bays print is now a CSS background on the band) */ if (!hc && window.mlHoney && band.clientHeight) { hc = 1; const sz = W => W < 700 ? 50 : 92; mlHoney(band, { mode: 'mix', seed: 57, size: sz, keep: (x, y, W, H, sq) => { const m = sz(W) * (sq ? .1 : 1.12); return y > m && y < H - m; }, weights: { '#2c5494': .24, '#e7aa4d': .22, '#e0773a': .18, '#d8708e': .16, '#9b6aa6': .1, '#2a8c8c': .1 } }); } };   /* Netsch's octagons and squares, in a colourful mix; only whole ones top to bottom */
-  const fit2 = () => { fit(); tile(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
+  /* Bays, drawn to fit: Netsch's squares turned 45°, cut as paper, laid out from the card's centre, and only whole pieces (none cut off at the edges) */
+  let bk = '';
+  const bays = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H) return; const ab = [a.offsetLeft, a.offsetTop, a.offsetWidth, a.offsetHeight].join(), key = W + 'x' + H + ':' + ab; if (key === bk) return; bk = key;
+    let q = 4242; const R = () => (q = q * 16807 % 2147483647) / 2147483647, C = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'], CR = '#f2eedd';
+    const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
+    const cut = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 10)), bow = (R() - .5) * L * .07; let dr = 0;
+        for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 3 / L); dr = dr * .55 + (R() - .5) * Math.min(2.4, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+      return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+    const br = band.getBoundingClientRect(), ar = a.getBoundingClientRect(), K = [ar.left - br.left - 10, ar.top - br.top - 10, ar.right - br.left + 10, ar.bottom - br.top + 10];   /* the card, in the band's own coordinates */
+    const S = W < 700 ? 112 : 168, Rd = S * .43, m = 8, cx0 = (K[0] + K[2]) / 2, cy0 = (K[1] + K[3]) / 2, inside = (x, y, r) => x - r > m && x + r < W - m && y - r > m && y + r < H - m && (x + r < K[0] || x - r > K[2] || y + r < K[1] || y - r > K[3]);
+    let out = '';
+    for (let j = -Math.ceil(H / S) - 1; j <= Math.ceil(H / S) + 1; j++) for (let i = -Math.ceil(W / S) - 1; i <= Math.ceil(W / S) + 1; i++) {
+      const x = cx0 + i * S + (j % 2 ? S / 2 : 0), y = cy0 + j * S / 2, u = R(), c = C[Math.floor(R() * C.length)];
+      if (u < .1) { const rh = Rd * .6; if (!inside(x, y, rh + 3)) continue; out += `<path d="${cut(ngon(x, y, rh, 6, R()))}" fill="${c}"/>`; if (R() < .55) out += `<path d="${cut(ngon(x, y, rh * .3, 10, R()))}" fill="${CR}"/>`; continue; }   /* an empty bay: a hexagon */
+      const oc = u < .17, rr = oc ? Rd * .82 : Rd; if (!inside(x, y, rr + 3)) continue;
+      out += `<path d="${cut(oc ? ngon(x, y, rr, 8, Math.PI / 8) : ngon(x, y, rr, 4, (R() - .5) * .1))}" fill="${c}"/>`; const v = R();
+      if (v < .45) out += `<path d="${cut(ngon(x + (R() - .5) * 14, y + (R() - .5) * 14, Rd * (.2 + R() * .08), 10, R()))}" fill="${CR}"/>`;   /* a window cut in it */
+      else if (v < .6) { const c2 = [...C, '#e0503c'].filter(k => k !== c)[Math.floor(R() * 5)]; out += `<path d="${cut(ngon(x, y, Rd * .36, R() < .5 ? 8 : 4, Math.PI / 8))}" fill="${c2}"/>`; } }   /* or a smaller piece laid on it */
+    for (let j = -Math.ceil(H / S) - 1; j <= Math.ceil(H / S) + 1; j++) for (let i = -Math.ceil(W / S) - 1; i <= Math.ceil(W / S) + 1; i++) {   /* small pinned octagons in some of the courts */
+      if (R() > .22) continue; const x = cx0 + i * S + (j % 2 ? 0 : S / 2), y = cy0 + j * S / 2, rr = S * .085; if (!inside(x, y, rr + 2)) continue;
+      out += `<path d="${cut(ngon(x, y, rr, 8, Math.PI / 8))}" fill="${['#e0503c', '#e0773a', '#2c5494'][Math.floor(R() * 3)]}"/><path d="${cut(ngon(x, y, rr * .36, 10, R()))}" fill="${CR}"/>`; }
+    let sv = band.querySelector('svg.ap-bays'); if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'ap-bays'); band.append(sv); }
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = out; };
+  const fit2 = () => { fit(); bays(); }; fit2(); addEventListener('resize', fit2); addEventListener('load', fit2); new ResizeObserver(fit2).observe(a); new ResizeObserver(fit2).observe(document.documentElement); setTimeout(fit2, 1500); })();
 </script>
 <style>
 /* the Our cards: all blue, cream words, a gold open/close dot, no dots inside. Behind them, fat vertical stripes in the palette (no blue),
