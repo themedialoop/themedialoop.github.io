@@ -870,12 +870,22 @@ html body #resources .res-nav .rv-b:not(#_){transition:opacity .3s ease}
 </style>
 <style>
 /* the Apply card sits in the middle of the Bays band */
-html body a.apply:not(#_):not(#_){margin-left:auto !important;margin-right:auto !important}
 html body .ap-stripes:not(#_){background:#f2eedd !important}
 .ap-stripes > svg.ap-bays{position:absolute;inset:0;width:100%;height:100%;display:block}
 </style>
 <style>
 html body p.contact em.ct-mg:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:-.005em}   /* "magical" in Fraunces italic */
+</style>
+<style>
+/* the pizzazz lines, set as one piece: a bold lead-in, "pizzazz!" alone on its line, big, tilted, every letter its own colour on a gold
+   hand-drawn underline, and the reply below. "Good research" in Fraunces, weighted to sit level with the bold Inter beside it */
+html body #statement .pzl:not(#_){display:block;font-size:clamp(28px,3.1vw,46px);font-weight:850;line-height:1.12;letter-spacing:-.015em;color:#2c5494;margin:0}
+html body #statement .pz1:not(#_){margin-top:1.1em}
+html body #statement .pz1 .pzg:not(#_){font-family:FrauncesU,Georgia,serif;font-weight:560;font-style:normal;font-size:1.1em;letter-spacing:-.02em;font-variation-settings:"opsz" 144,"SOFT" 50,"WONK" 1}
+html body #statement .pz2:not(#_){margin:.06em 0 .32em -.03em;line-height:1}
+html body #statement .pz2 .pzw:not(#_){display:inline-block;font-size:2.15em;line-height:1;margin:0;padding:0 .1em .16em .02em;rotate:-5deg;transform-origin:0 70%}
+html body #statement .pzs:not(#_){margin-top:.15em;margin-bottom:.9em}
+@media (max-width:700px){html body #statement .pzl:not(#_){font-size:clamp(24px,7vw,32px)}html body #statement .pz2 .pzw:not(#_){font-size:1.95em}}
 </style>
 </head>
 <body>
@@ -937,7 +947,7 @@ html.mi-blue body{background:#2c5494}html.mi-drawn.mi-blue body,html.mi-drawn.mi
 
   <section id="about" data-net="-0.03 0.0 0.17" data-net-m="-0.1 0.17 0.18" data-net-at="0 0.35">
     <h2 class="bz-h sec-h"><span class="bz-a">Get to</span> <span class="bz-b">Know Us</span></h2>
-    <p class="statement ab-lead" id="statement">Our goal, quite unapologetically, is to create <mark class="st-k">fresh scientific insights</mark> about communication technologies by bringing <em>warmth</em>, <span class="st-wv">rigor</span>, and <em>playfulness</em> to our research projects. In our philosophy, <em>whimsy and creativity</em> sit happily alongside <span class="st-wv">statistics and meticulous measurement</span>. We have a fondness for the <em>artisanal qualities</em> of doing scientific research and think they ought to be celebrated, with much <em>jubilation</em>.<br><span class="pzl"><span class="pzg">Good research</span> deserves a bit of <span class="pzw"><i style="color:#d8708e">p</i><i style="color:#2a8c8c">i</i><i style="color:#e0773a">z</i><i style="color:#9b6aa6">z</i><i style="color:#e0503c">a</i><i style="color:#2c5494">z</i><i style="color:#d8708e">z</i><i style="color:#2a8c8c">!</i></span></span><br><span class="pzl pzs">We&rsquo;re <b class="pzh pzh-p">happy</b> to supply it.</span></p>
+    <p class="statement ab-lead" id="statement">Our goal, quite unapologetically, is to create <mark class="st-k">fresh scientific insights</mark> about communication technologies by bringing <em>warmth</em>, <span class="st-wv">rigor</span>, and <em>playfulness</em> to our research projects. In our philosophy, <em>whimsy and creativity</em> sit happily alongside <span class="st-wv">statistics and meticulous measurement</span>. We have a fondness for the <em>artisanal qualities</em> of doing scientific research and think they ought to be celebrated, with much <em>jubilation</em>.<br><span class="pzl pz1"><span class="pzg">Good research</span> deserves a&nbsp;bit&nbsp;of</span><span class="pzl pz2"><span class="pzw"><i style="color:#d8708e">p</i><i style="color:#e7aa4d">i</i><i style="color:#e0773a">z</i><i style="color:#9b6aa6">z</i><i style="color:#e0503c">a</i><i style="color:#2c5494">z</i><i style="color:#d8708e">z</i><i style="color:#e0773a">!</i></span></span><span class="pzl pzs">We&rsquo;re <b class="pzh pzh-p">happy</b> to supply&nbsp;it.</span></p>
     <div class="oc-wrap" aria-roledescription="carousel" aria-label="About medialoop">
       <div class="oc-track" tabindex="0">
         <article class="oc oc-1" aria-label="Our interests"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
@@ -4326,7 +4336,7 @@ html body .apply{position:relative;z-index:1}
         for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 3 / L); dr = dr * .55 + (R() - .5) * Math.min(2.4, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
       return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
     const br = band.getBoundingClientRect(), ar = a.getBoundingClientRect(), K = [ar.left - br.left - 10, ar.top - br.top - 10, ar.right - br.left + 10, ar.bottom - br.top + 10];   /* the card, in the band's own coordinates */
-    const S = W < 700 ? 112 : 168, Rd = S * .43, m = 8, cx0 = (K[0] + K[2]) / 2, cy0 = (K[1] + K[3]) / 2, inside = (x, y, r) => x - r > m && x + r < W - m && y - r > m && y + r < H - m && (x + r < K[0] || x - r > K[2] || y + r < K[1] || y - r > K[3]);
+    const S = W < 700 ? 168 : 248, Rd = S * .43, m = 8, cx0 = W / 2, cy0 = H / 2, inside = (x, y, r) => y - r > m && y + r < H - m;   /* runs off the page at the sides; along the top and bottom only whole pieces, so no straight cut through them */
     let out = '';
     for (let j = -Math.ceil(H / S) - 1; j <= Math.ceil(H / S) + 1; j++) for (let i = -Math.ceil(W / S) - 1; i <= Math.ceil(W / S) + 1; i++) {
       const x = cx0 + i * S + (j % 2 ? S / 2 : 0), y = cy0 + j * S / 2, u = R(), c = C[Math.floor(R() * C.length)];
