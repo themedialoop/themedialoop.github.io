@@ -176,7 +176,20 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       e.style.cssText = `position:absolute;top:${top.toFixed(0)}px;${dir < 0 ? 'right' : 'left'}:calc(100% + ${gap.toFixed(0)}px);width:${sw.toFixed(0)}px;height:${sh.toFixed(0)}px;rotate:${(dir * (1 + r() * 2.5)).toFixed(1)}deg;pointer-events:none`;
       e.innerHTML = `<svg viewBox="0 0 ${sw.toFixed(0)} ${sh.toFixed(0)}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path fill="#2c5494" d="${d}"/></svg>`; n.append(e); }); };
   /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
-  { const n = document.createElement('div'); n.className = 'mo-note mo-wait'; NOTE = n; const wake = () => { if (n.getBoundingClientRect().top < innerHeight * .88) { n.classList.remove('mo-wait'); removeEventListener('scroll', wake); } }; addEventListener('scroll', wake, { passive: true }); requestAnimationFrame(wake);   /* the card waits until you scroll */ const FR = M ? 12 : 18;
+  { const n = document.createElement('div'); n.className = 'mo-note'; NOTE = n;
+    /* the card blows in on the wind as you scroll: the blue sheets beside it, the frame, the shapes, each paragraph and its marked words, each piece
+       from off to the west, tumbling, settling into place one after another */
+    { const still2 = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf2 = 0;
+      const blowIn = () => { raf2 = 0; const r = n.getBoundingClientRect(), u = still2 ? 1 : Math.min(1, Math.max(0, (innerHeight * .98 - r.top) / (innerHeight * .62)));
+        const parts = [...n.querySelectorAll(':scope > .mo-side, :scope > svg, :scope > p, :scope > p mark, :scope > p em, :scope > p .sq, :scope > p .vv')];
+        parts.forEach((e, i) => { if (e._wd == null) { const h = Math.sin((i + 1) * 91.7) * 43758.5; e._wd = h - Math.floor(h); }
+          const k = Math.min(1, Math.max(0, (u - e._wd * .35 - (i / parts.length) * .15) / .5)), q = 1 - (1 - k) ** 3, off = 1 - q, sgn = e.matches('.mo-side') && e.style.left ? 1 : -1;
+          const dx = (sgn > 0 ? 1 : -1) * off * (innerWidth * (.55 + e._wd * .5)), dy = off * (-60 - e._wd * 160) + Math.sin(off * 7 + e._wd * 9) * 26 * off, rot = off * (e._wd - .5) * 90;
+          if (e._inl == null) e._inl = getComputedStyle(e).display === 'inline';
+          if (e._inl) { e.style.position = 'relative'; e.style.left = off > .001 ? (dx * .5).toFixed(1) + 'px' : ''; e.style.top = off > .001 ? (dy * .6).toFixed(1) + 'px' : ''; }   /* words that wrap across lines keep their slips whole: they drift in without turning */
+          else e.style.transform = off > .001 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)` : '';
+          e.style.opacity = (Math.min(1, q * 1.6)).toFixed(3); }); };
+      const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
@@ -189,7 +202,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
       const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
       const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
-      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; sides(n, w, h); { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
+      const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; sides(n, w, h); n._blow && n._blow(); { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
     cut(); await document.fonts.ready; cut(); }
   if (LAND) landing();   /* the blue screen starts now, with the logo; the field is built behind it */
   await DATA;
