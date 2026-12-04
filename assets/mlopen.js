@@ -181,10 +181,10 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
        from off to the west, tumbling, settling into place one after another */
     { const still2 = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf2 = 0;
       const blowIn = () => { raf2 = 0; const r = n.getBoundingClientRect(), u = still2 ? 1 : Math.min(1, Math.max(0, (innerHeight * .98 - r.top) / (innerHeight * .62)));
-        const parts = [...n.querySelectorAll(':scope > .mo-side, :scope > svg, :scope > p, :scope > p mark, :scope > p em, :scope > p .sq, :scope > p .vv')];
+        const parts = [n];   /* the card blows in whole, as one piece */
         parts.forEach((e, i) => { if (e._wd == null) { const h = Math.sin((i + 1) * 91.7) * 43758.5; e._wd = h - Math.floor(h); }
-          const k = Math.min(1, Math.max(0, (u - e._wd * .35 - (i / parts.length) * .15) / .5)), q = 1 - (1 - k) ** 3, off = 1 - q, sgn = e.matches('.mo-side') && e.style.left ? 1 : -1;
-          const dx = (sgn > 0 ? 1 : -1) * off * (innerWidth * (.55 + e._wd * .5)), dy = off * (-60 - e._wd * 160) + Math.sin(off * 7 + e._wd * 9) * 26 * off, rot = off * (e._wd - .5) * 90;
+          const k = Math.min(1, Math.max(0, (u - .05) / .7)), q = 1 - (1 - k) ** 3, off = 1 - q, sgn = e.matches('.mo-side') && e.style.left ? 1 : -1;
+          const dx = -off * innerWidth * .8, dy = off * -120 + Math.sin(off * 6) * 30 * off, rot = -off * 22;
           if (e._inl == null) e._inl = getComputedStyle(e).display === 'inline';
           if (e._inl) { e.style.position = 'relative'; e.style.left = off > .001 ? (dx * .5).toFixed(1) + 'px' : ''; e.style.top = off > .001 ? (dy * .6).toFixed(1) + 'px' : ''; }   /* words that wrap across lines keep their slips whole: they drift in without turning */
           else e.style.transform = off > .001 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)` : '';
