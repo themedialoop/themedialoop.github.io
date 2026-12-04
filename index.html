@@ -878,7 +878,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
     start: () => { setTimeout(() => root.classList.remove('st-blue'), 1500); },
     done: () => { root.classList.remove('st-lock', 'st-blue'); try { sessionStorage.setItem('ml-opener-seen', '1'); } catch (e) {} } };
   const build = land => { el.innerHTML = ''; return mlOpen(el, { land, hooks: land ? hooks : {} }); };
-  const land = !seen && !(location.hash && location.hash.length > 1) && scrollY < 10; if (!land) root.classList.remove('st-land', 'st-blue');
+  const land = false; root.classList.remove('st-land', 'st-blue');   /* the blue landing is replaced by the four-movement opening (assets/mlintro.js) */
   if (land && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
   build(land);
   new IntersectionObserver(es => root.classList.toggle('st-on', es[0].intersectionRatio > .45 || root.classList.contains('st-lock')), { threshold: [0, .45, 1] }).observe(el);
@@ -886,6 +886,18 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   window.mlPlayOpener = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = ''; build(true); return true; };   /* the rabbit hole brings the landing back */
 })();
 </script>   <!-- (right after the opening, so the blue screen starts before the rest of the page has loaded) -->
+<style>
+/* the four-movement opening: its dots are drawn on .mi-cv behind the logo; the old flying field is not shown */
+html.mi-on #home .mo{background:transparent !important}html.mi-on #home .mo-sky{display:none !important}
+#home .mi-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}#home .mo{z-index:1}
+html.mi-on .mo-mast{transition:opacity 1.4s ease,translate 1.1s cubic-bezier(.2,.8,.2,1)}html.mi-on.mi-nomark .mo-mast{opacity:0 !important}
+html.mi-on .mo-mast svg path{transition:fill 1.6s ease}html.mi-blue .mo-mast svg path:not([fill="#e7aa4d"]){fill:#f2eedd !important}
+html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-blue .mo-tag{color:#f2eedd !important}
+html.mi-on .mo-tag .w{color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}
+html.mi-blue body{background:#2c5494}
+</style>
+<script src="assets/mlintro.js?v=2"></script>
+
 
 <main class="wrap" id="main" tabindex="-1">
   <!-- data-net: where the net sits for this section — x, y as fractions of the window, r as a fraction of the window's longer side -->
