@@ -29,11 +29,20 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null, CF0 = 0, CALM = 0; const W0 = () => stage.clientWidth;
-  const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
+  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
+  /* Safari scrolls the page on its own thread; anything a script moves to keep up arrives a frame late and shakes. So nothing is moved by script:
+     the canvas and the wordmark each sit in a holder taller than themselves by the length of the hold, and stick (position: sticky) to the top of
+     the screen for exactly that long. After it they scroll away with the page like anything else. */
+  const mount = () => { if (HOLD) return; const ms = stage.querySelector('.mo-mast'); if (!ms) return;
+    HOLD = document.createElement('div'); HOLD.className = 'mi-hold'; HOLD.setAttribute('aria-hidden', 'true'); HOLD.style.cssText = 'position:absolute;top:0;left:0;width:100%;z-index:0;pointer-events:none';
+    stage.prepend(HOLD); HOLD.append(cv); cv.style.cssText = 'position:sticky;top:0;left:auto;right:auto;bottom:auto;display:block;width:100%;pointer-events:none;z-index:0';
+    const hI = Math.ceil(ms.offsetTop + ms.offsetHeight + 240);
+    HOLDM = document.createElement('div'); HOLDM.style.cssText = 'position:absolute;top:0;left:0;width:100%;z-index:2;pointer-events:none';
+    HOLDI = document.createElement('div'); HOLDI.style.cssText = `position:sticky;top:0;height:${hI}px;width:100%`; HOLDI._h = hI; HOLDM.append(HOLDI); stage.append(HOLDM); HOLDI.append(ms); };
+  const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false; mount();
     const msEl = stage.querySelector('.mo-mast'), msTf = msEl.style.transform; msEl.style.transform = '';   /* measured at rest, not zoomed */
-    const dpr = DPR = Math.min(2, devicePixelRatio || 1);   /* full sharpness: moving dots drawn at the screen's own pixels never look blocky */ W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ VH = Math.ceil(Math.max(innerHeight, document.documentElement.clientHeight)) + 120; cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); cv.style.height = VH + 'px'; cv.style.width = W + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
-    const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
+    const dpr = DPR = Math.min(2, devicePixelRatio || 1);   /* full sharpness: moving dots drawn at the screen's own pixels never look blocky */ W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ cv.width = Math.round(W * dpr); HC = 0; FULL = true;   /* (its height is set in the frame, to reach half way down the description card) */ g.setTransform(dpr, 0, 0, dpr, 0, 0);   /* the canvas is only a screen tall: it rides along and draws the part of the field under it */
+    const sr = (HOLDI || stage).getBoundingClientRect(), r = mast.getBoundingClientRect(),   /* measured against the wordmark's own holder, so it is right even mid-scroll */ cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
     const Dd = W < 700 ? 10 : 13, sp = Dd * 1.28, G = Dd * 1.5, hx = Math.min(W * .47, r.width * .6), hy = Math.max(r.height * 1.0, Dd * 6), mi = Math.max(W, H) / 16;
     const Mm = (e, n) => [cx + e * mi, cy - n * mi];
     const rring = (ax, ay) => { const rc = Math.min(ax, ay) * .55, pts = [], arc = (x0, y0, a0) => { for (let k = 0; k <= 10; k++) { const a = a0 + k / 10 * Math.PI / 2; pts.push([x0 + Math.cos(a) * rc, y0 + Math.sin(a) * rc]); } };
@@ -121,20 +130,11 @@
        the lines coming in to it showing more and more of the map, and the rest of the dots coming in at the edges. Then the wordmark's own
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
     const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
-    const Z = PIN ? ease(sp / (PIN * .7)) : 1, S = 2.05 - 1.05 * Z, LV = Z;   /* the camera: 2× in on the Loop at the top, the whole map at the end */
-    const P = 0;   /* the page stays blue: no cream page, no coloured dots. The map comes up as you scroll, and the description card rises out of the blue */
-    const B = PIN ? PIN : WE * .42, wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / Math.max(60, WE - B)));
-    const vy0 = sp - pin;   /* the top of the screen, in the field's own coordinates */
-    /* the canvas is fixed to the screen and the field is drawn scrolled inside it: moving the canvas itself with the scroll
-       lagged a frame behind the phone's own scrolling, and the dots shook. The wordmark is held the same way while the page is pinned. */
-    { if (cv.style.position !== 'fixed') { cv.style.position = 'fixed'; cv.style.top = '0px'; cv.style.left = '0px'; cv.style.width = W + 'px'; cv.style.transform = ''; }
-      const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z);
-      if (ms) { if (ms._t0 == null || (ms.style.position !== 'fixed' && (ms._ts !== ms.style.top || ms._ls !== ms.style.left))) { ms._t0 = ms.offsetTop; ms._l0 = ms.offsetLeft; ms._st = stage.getBoundingClientRect().top + scrollY; ms._ts = ms.style.top; ms._ls = ms.style.left; }   /* (its own place, as the opening set it) */
-        const held = PIN && sp < PIN, mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
-        if (held) { if (ms.style.position !== 'fixed') { ms.style.position = 'fixed'; ms.style.top = (ms._st + ms._t0) + 'px'; ms.style.left = ms._l0 + 'px'; } if (ms.style.transform !== mf) ms.style.transform = mf; }
-        else { if (ms.style.position === 'fixed') { ms.style.position = ''; ms.style.top = ms._ts; ms.style.left = ms._ls; } const tf = (PIN ? `translateY(${PIN}px) ` : '') + mf; if (ms.style.transform !== tf) ms.style.transform = tf; }
-        ms.style.transformOrigin = '50% 55%'; }
-      if (ms) ms.style.opacity = ''; }   /* the wordmark zooms out with the map, sits on the cream card, and gives way to the description as the wind takes the dots */
+    const Zt = PIN ? ease(sp / (PIN * .7)) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
+    const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
+    const P = 0, wind = 0;
+    { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
+      if (ms) { if (ms.style.transform !== mf) ms.style.transform = mf; if (!ms._o) { ms._o = 1; ms.style.transformOrigin = '50% 55%'; } } }   /* the wordmark only zooms: its holder keeps it in place */
     if (sp > PIN * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
@@ -158,18 +158,23 @@
       return [-k * (38 + d.md * 26) + sw * 4, -k * (12 + d.md * 8) + sw * 3, .6 + .4 * e, smooth(Math.min(1, u * 1.7))]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
-    { const vh = Math.ceil(Math.max(innerHeight, document.documentElement.clientHeight, (window.visualViewport ? visualViewport.height : 0))) + 120; if (vh > VH) { VH = vh; cv.height = Math.round(VH * DPR); cv.style.height = VH + 'px'; } }   /* only ever grows: the phone's bars coming and going never resize it */
     if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => [6, 9, 13, 19, 28, 40, 56].map(R0 => { const c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); c.R0 = R0; return c; })); }   /* ring sprites at several sizes: each ring is stamped from the one nearest its size on screen, so it stays crisp and never shimmers */
-    const nt = stage.querySelector('.mo-note'), nb = nt ? stage.getBoundingClientRect().top + nt.offsetTop + nt.offsetHeight : 1e9,   /* where the card rests, not where it is mid-rise */ st0 = stage.getBoundingClientRect().top + pin;   /* where the field's origin is on screen */
-    const ENDY = nt ? nb - nt.offsetHeight * .5 - st0 : H;   /* the blue page ends half way down the description card: a hand-cut edge behind it, the page's cream below */   /* the blue page ends at the foot of the description card: a hand-cut edge, the page's cream below */
-    const blueNow = (nt ? nb - nt.offsetHeight * .5 : st0 + H) > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
+    /* the canvas is the field itself, top to the end of the blue (half way down the description card): its own coordinates, no scrolling inside it */
+    const nt = stage.querySelector('.mo-note'), ih = Math.max(innerHeight, document.documentElement.clientHeight);
+    const ENDY = nt ? nt.offsetTop + nt.offsetHeight * .5 - PIN : ih + 160;   /* a hand-cut edge behind the card, the page's cream below */
+    { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (Math.abs(want - HC) > 2) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; FULL = true; } }
+    const cr = cv.getBoundingClientRect(), vTop = -cr.top;
+    const blueNow = cr.top + ENDY > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
     if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */
-    const gone = ENDY + 20 - vy0 < 0; cv.style.visibility = gone ? 'hidden' : ''; if (gone) { if (vis) { running = true; requestAnimationFrame(frame); } return; }
-    g.setTransform(DPR, 0, 0, DPR, 0, -vy0 * DPR); g.clearRect(0, vy0, W, VH);
-    g.save(); g.beginPath(); g.moveTo(0, vy0 - 2); g.lineTo(W, vy0 - 2);
-    for (let k = 0, n = Math.ceil(W / 46); k <= n; k++) g.lineTo(W - k * W / n, ENDY + SJ[k % 64] * 9 + SJ[(k + 7) % 64] * 4); g.closePath(); g.clip();
-    g.fillStyle = '#2c5494'; g.fillRect(0, vy0, W, VH);
-    const yA = vy0 - 40, yB = Math.min(vy0 + VH, ENDY + 20) + 40, ox = LC[0] * (1 - S), oy = LC[1] * (1 - S);   /* only what is on screen gets drawn */
+    if (cr.bottom < -60 && !FULL) { if (vis) { running = true; requestAnimationFrame(frame); } return; }   /* scrolled away: rest */
+    /* only the part on screen (and a good margin round it) is redrawn each frame; the rest keeps its last picture, so a fast flick never shows a blank */
+    const y0 = FULL ? 0 : Math.max(0, vTop - ih * .5), y1 = FULL ? HC : Math.min(HC, vTop + ih * 1.5); FULL = false;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, y0, W, y1 - y0);
+    g.save(); g.beginPath(); g.moveTo(0, y0); g.lineTo(W, y0); g.lineTo(W, Math.min(y1, ENDY + 20));
+    if (y1 > ENDY - 20) { for (let k = 0, n = Math.ceil(W / 46); k <= n; k++) g.lineTo(W - k * W / n, ENDY + SJ[k % 64] * 9 + SJ[(k + 7) % 64] * 4); } else g.lineTo(0, y1);
+    g.closePath(); g.clip();
+    g.fillStyle = '#2c5494'; g.fillRect(0, y0, W, y1 - y0);
+    const yA = y0 - 40, yB = Math.min(y1, ENDY + 20) + 40, ox = LC[0] * (1 - S), oy = LC[1] * (1 - S);   /* only what is on screen gets drawn */
     const LV5 = 6, creamL = Array.from({ length: LV5 }, () => new Path2D()), goldL = Array.from({ length: LV5 }, () => new Path2D()), rings = [];   /* paths by how far faded in, so the whole field is still filled in a few strokes */
     const polyP = (P2, x, y, n, rad, rot) => { P2.moveTo(x + Math.cos(rot) * rad, y + Math.sin(rot) * rad); for (let q = 1; q < n; q++) P2.lineTo(x + Math.cos(rot + q * 6.283 / n) * rad, y + Math.sin(rot + q * 6.283 / n) * rad); P2.closePath(); };
     for (const d of D) { if (clr(d)) continue;
@@ -187,7 +192,7 @@
     for (let l = 0; l < LV5; l++) { g.globalAlpha = l / (LV5 - 1); if (!g.globalAlpha) continue; g.fillStyle = '#f2eedd'; g.fill(creamL[l]); g.fillStyle = '#e7aa4d'; g.fill(goldL[l]); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     for (const [x, y, R, h, a, yg, ga] of rings) { const set = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], need = R * DPR; let sp2 = set[set.length - 1]; for (const c2 of set) if (c2.R0 >= need) { sp2 = c2; break; }
-      const k = R / sp2.R0, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.globalAlpha = ga; g.setTransform(c, s2, -s2, c, x * DPR, (y - vy0) * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
+      const k = R / sp2.R0, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.globalAlpha = ga; g.setTransform(c, s2, -s2, c, x * DPR, y * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
     g.globalAlpha = 1;
     g.restore();
     if (vis) { running = true; requestAnimationFrame(frame); } };
