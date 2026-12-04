@@ -4519,12 +4519,13 @@ html body .ap-stripes:not(#_){overflow:visible}
   const build = () => { const W = ev.clientWidth, H = ev.clientHeight, sx = W < 700 ? 96 : 150, sy = sx * .85, r0 = sx * .22; q = 7;
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
     for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d;
+      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => px - rr > 6 && px + rr < W - 6 && py - rr > 6 && py + rr < H - 6;   /* only whole pieces: none cut off at the band's edges */
+      if (!whole(cx, cy, r * 1.35)) { R(); R(); continue; }
       if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
       else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
       html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`;
       /* and small dots scattered in the gaps between the shapes */
-      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14);
+      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14); if (!whole(dx, dy, rr + 2)) continue;
         html += `<g data-y="${dy.toFixed(0)}" style="transition-delay:${(R() * .25).toFixed(2)}s"><path d="${cut(ngon(dx, dy, rr, 10, R()))}" fill="#f2eedd"/></g>`; } }
     sv.innerHTML = html; gs = [...sv.children]; tick(); };
   const tick = () => { if (!gs.length) return; const top = ev.getBoundingClientRect().top, line = innerHeight * .9;
@@ -4647,11 +4648,12 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
   const build = () => { const W = ev.clientWidth, H = ev.clientHeight, sx = W < 700 ? 96 : 150, sy = sx * .85, r0 = sx * .22; q = 11;
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
     for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d;
+      const cx = x + (R() - .5) * 10, cy = y + (R() - .5) * 10, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => px - rr > 6 && px + rr < W - 6 && py - rr > 6 && py + rr < H - 6;   /* only whole pieces: none cut off at the band's edges */
+      if (!whole(cx, cy, r * 1.35)) { R(); R(); continue; }
       if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
       else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
       html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`;
-      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14);
+      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14); if (!whole(dx, dy, rr + 2)) continue;
         html += `<g data-y="${dy.toFixed(0)}" style="transition-delay:${(R() * .25).toFixed(2)}s"><path d="${cut(ngon(dx, dy, rr, 10, R()))}" fill="#f2eedd"/></g>`; } }
     sv.innerHTML = html; gs = [...sv.children]; tick(); };
   const tick = () => { if (!gs.length) return; const top = ev.getBoundingClientRect().top, line = innerHeight * .95;
