@@ -168,7 +168,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=63" as="script">
+<link rel="preload" href="assets/mlopen.js?v=64" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -869,7 +869,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=63"></script>
+<script src="assets/mlopen.js?v=64"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -896,7 +896,7 @@ html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-on .m
 html.mi-on .mo-tag .w{display:inline-block;rotate:-12deg;transform-origin:50% 50%;vertical-align:middle;translate:0 -.17em;line-height:1;margin:0 .14em 0 .1em;font-size:1.6em;font-weight:800 !important;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}   /* gold, tilted, its middle level with the middle of the small letters round it */
 html.mi-blue body{background:#2c5494}
 </style>
-<script src="assets/mlintro.js?v=27"></script>
+<script src="assets/mlintro.js?v=30"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
@@ -4101,6 +4101,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 @keyframes favMove{to{transform:translateX(-50%)}}
 .fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .fav-p.fun{font-style:italic;font-weight:400}
+.fav-p.fr{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* a sprinkle of Fraunces in the river */
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
 .fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
@@ -4128,7 +4129,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
   const wrap = document.createElement('div'); wrap.className = 'fav-pills'; wrap.setAttribute('aria-hidden', 'true');   /* (the words are listed for screen readers just above) */
   let n = 0, dn = 0; const WTS = [300, 400, 500, 600, 700, 800], sty = w => { const it = Math.random() < (w.fun ? .7 : .22), wt = WTS[Math.floor(Math.random() * 6)]; return `font-weight:${wt};font-style:${it ? 'italic' : 'normal'};font-size:${(.92 + Math.random() * .22).toFixed(2)}em;letter-spacing:${wt > 700 ? '-.01em' : wt < 400 ? '.005em' : '0'}`; };   /* every weight of Inter, some italic, a touch of size variety */
   const pk = () => { const u = Math.random(); return u < .42 ? 'k0' : u < .6 ? 'k0 gt' : u < .8 ? 'k1' : u < .86 ? 'k2' : u < .91 ? 'k3' : u < .95 ? 'k4' : u < .975 ? 'k5' : 'k6'; };   /* mostly blue (some with gold words), gold with blue words, a few orange, pink, purple, and now and then a surprise of teal or red */
-  wrap.innerHTML = [0, 1, 2, 3].map(r => { const row = all.filter((_, i) => i % 4 === r), DC = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'], h = row.map((w, i) => `<span class="fav-p ${pk()}" style="${sty(w)}">${w.t}</span>`
+  wrap.innerHTML = [0, 1, 2, 3].map(r => { const row = all.filter((_, i) => i % 4 === r), DC = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'], h = row.map((w, i) => `<span class="fav-p ${pk()}${(w.t.length * 7 + i * 3) % 10 === 0 ? ' fr' : ''}" style="${sty(w)}">${w.t}</span>`
       + ((i - [3, 10, 6, 13][r]) % 15 === 0 && i >= [3, 10, 6, 13][r] ? '<img class="fav-logo" src="assets/medialoop-wordmark.svg?v=3" alt="">' : i % 3 === 2 ? mlFavDot(DC[(i + r) % 5], [1, 4, 7].includes(dn++ % 10)) : '')).join('');   /* mostly blue; every few pills a dot, now and then the medialoop logo */
     return `<div class="fav-row"><div class="fav-tr" style="--d:${[96, 112, 88, 104][r]}s"><div class="fav-half">${h}</div><div class="fav-half">${h}</div></div></div>`; }).join('');
   box.append(wrap);
@@ -4497,7 +4498,7 @@ html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw
 .people .card h3 .nm-wv{padding-bottom:.1em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e7aa4d%27%20stroke-width%3D%272.8%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") repeat-x 0 100%/.8em .26em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a gold squiggle under it */
 .people .card h3 .nm-hl{padding:0 .12em .04em;margin:0 -.04em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* on a pink slip */
 .people .card h3 .nm-hl.nm-g{color:#2c5494;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* gold slip, blue name */
-.people .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
+.people .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:340 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
 .people .card h3 .nm-p{display:inline-block;rotate:-3deg;transform-origin:0 70%}.people .card h3 .nm-p:nth-child(2){rotate:2deg}.people .card h3 .nm-p:nth-child(3){rotate:1.5deg}.people .card h3 .nm-gd{color:#e7aa4d}   /* a last name in gold */   /* each part of a name set a little askew, like cut-out letters */
 </style>
 <script src="assets/mlocards.js?v=13"></script>

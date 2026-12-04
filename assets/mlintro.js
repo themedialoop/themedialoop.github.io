@@ -11,12 +11,12 @@
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
-  let T0 = performance.now() - (seen || still ? 20000 : 0); const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
+  let T0 = performance.now(); const seenStart = seen || still; const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
   let LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
   root.classList.add('mi-on'); if (!(seen || still)) root.classList.add('mi-blue');
   const kick = () => { if (!running && vis && !done) { running = true; requestAnimationFrame(frame); } };
   let lastY = scrollY, vel = 0;
-  addEventListener('scroll', () => { if (!settled && scrollY > 10) T0x(); vel = Math.min(1.4, vel + Math.abs(scrollY - lastY) / 90); lastY = scrollY; kick(); }, { passive: true });
+  addEventListener('scroll', () => { vel = Math.min(1.4, vel + Math.abs(scrollY - lastY) / 90); lastY = scrollY; kick(); }, { passive: true });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
 
   const plen = p => p.reduce((s, q, k) => k ? s + Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1]) : 0, 0);
@@ -29,7 +29,7 @@
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
   const build = () => { const mast = stage.querySelector('.mo-mast svg'); if (!mast) return false;
-    const dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.min(stage.clientHeight, Math.max(innerHeight, 400)); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6));   /* the field runs the full height of the opening, so there is no edge as you scroll */ cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sr = stage.getBoundingClientRect(), r = mast.getBoundingClientRect(), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * .55;
     const Dd = W < 700 ? 10 : 13, sp = Dd * 1.28, G = Dd * 1.5, hx = Math.min(W * .47, r.width * .6), hy = Math.max(r.height * 1.0, Dd * 6), mi = Math.max(W, H) / 16;
     const Mm = (e, n) => [cx + e * mi, cy - n * mi];
@@ -65,7 +65,7 @@
     const TD = [];   /* (the lines have no dots of their own: the field's dots that lie on a route carry its trains) */
     /* the rest of the page: slightly smaller dots, and open circles with the logo's i-dot in them */
     const inner = (x, y) => { const ax = hx - G * 1.5, ay = hy - G * 1.5, rc = Math.min(ax, ay) * .55, dx = Math.max(0, Math.abs(x - cx) - (ax - rc)), dy = Math.max(0, Math.abs(y - cy) - (ay - rc)); return Math.hypot(dx, dy) < rc; };
-    D = []; const F = Dd * 1.32 * 1.042;   /* about 8% fewer dots: room to breathe */ let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    D = []; const F = Dd * 1.32 * 1.12;   /* about 8% fewer dots: room to breathe */ let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     for (let y = F * .4, row = 0; y < H + F; y += F * .87, row++) for (let x = (row % 2) * F * .5 - F * .3; x < W + F; x += F) {
       const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .07, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
       if (hit(px, py, rr)) continue; const d = { x: px, y: py, r: rr, r0: rr * (.6 + rnd() * .6), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0, ring, hole: Math.floor(rnd() * 3), inner: inner(px, py), md: rnd() }; D.push(d); add(d); }
@@ -84,7 +84,7 @@
       LD = out; };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); };
   let tries = 0; const ensure = () => TK || (++tries < 400 && build());
-  new ResizeObserver(() => { if (TK && Math.abs(stage.clientWidth - W) > 2) { TK = null; ensure(); kick(); } }).observe(stage);
+  new ResizeObserver(() => { if (TK && (Math.abs(stage.clientWidth - W) > 2 || Math.abs(Math.max(400, Math.min(stage.clientHeight, innerHeight * 2.6)) - H) > 40)) { TK = null; ensure(); kick(); } }).observe(stage);
   const hsh = v => { const x = Math.sin(v) * 43758.5453; return x - Math.floor(x); };   /* an even spread from a dot's own number */
   const HS = 1.15;   /* the i-dot hole, the same size in every open circle as in the site's other open dots */
   const HOLES = window.mlIHole ? [0, 1, 2].map(k => mlIHole(k)) : null;
@@ -92,36 +92,45 @@
   /* the colours of the L, in medialoop's palette; the Loop itself in the colours of the lines that run round it */
   const LINE = [null, '#e7aa4d', '#9b6aa6', '#e0503c', '#2c5494', '#2a8c8c', '#d8708e', '#2a8c8c', '#e0773a'], LOOPC = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
   const back = x => { x = Math.min(1, Math.max(0, x)); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };   /* a little overshoot: things pop */
+  const windEnd = () => { const n = stage.querySelector('.mo-note'); if (!n) return H * .5; const top = n.getBoundingClientRect().top + scrollY; return Math.max(60, top + n.offsetHeight * .45 - innerHeight); };
   const frame = now => { running = false;
     if (!ensure()) { running = true; requestAnimationFrame(frame); return; }
     const t = (now - T0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     /* simple: the blue page with its dots and the wordmark is there at once; at 1.4 s the cream comes forward out of the dots (a quick pop),
        and the colourful dots pop up on it. Scrolling down blows them away, like wind off the lake. */
-    const POP = 1.4, CREAM = POP + .55;
-    if (t > POP + .1 && !settled) { settled = true; root.classList.remove('mi-blue'); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
+    /* scroll drives it: the first stretch of scrolling turns the blue page to cream (each cream dot swells, from the wordmark outward, until
+       they join; the coloured dots come up through them); the next stretch blows the dots away before the description arrives.
+       Left alone, it turns by itself after a few seconds. Scrolling back up turns it back. */
+    const WE = windEnd(), B = WE * .42, sp = Math.max(0, scrollY), auto = seenStart ? 1 : ease((t - 5) / 2.2);
+    const P = Math.max(auto, Math.min(1, sp / B)), wind = still ? 0 : Math.min(1, Math.max(0, (sp - B) / (WE - B)));
+    const blueNow = P < .55; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);
+    if (!blueNow && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const wl = TK.F * 1.8, swell = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 300); let sw = 0; for (let o = 0; o < L; o += gap) { let u = ((d.s - pos - o - d.ti * 97) % L + L) % L; u = Math.min(u, L - u) / wl; sw += Math.exp(-u * u); } return Math.min(1, sw); };
-    const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 2, 320), car = TK.F * 4.2; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
+    const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 3, 240), car = TK.F * 6; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
       for (let o = 0; o < L; o += gap) { const u = ((d.s - pos - o - d.ti * 97) % L + L) % L; if (u < car) v = Math.max(v, Math.sin(Math.PI * u / car) ** .5); } return v; };
-    const clr = d => { if (d.cl == null) { const ex = (d.x - LC[0]) / (LC[2] * 1.05), ey = (d.y - LC[1]) / (LC[3] * 1.35), an = Math.atan2(ey, ex), e = Math.hypot(ex, ey), cut = .92 + .07 * Math.sin(3 * an + 1.3) + .05 * Math.sin(5 * an + .4) + .03 * Math.sin(11 * an + 2) + (hsh(d.ph * 7.7) - .5) * .06; d.cl = e < cut ? 1 : 0; } return d.cl; };   /* the clearing round the wordmark cut by hand: uneven, no soft fade */
-    const far = Math.hypot(W, H) * .6, RT = TK.F * 1.18, wind = still ? 0 : ease(Math.max(0, scrollY) / (H * .55));
-    const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = wind * (.55 + d.md * .9), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((k - .5) / .5)]; };   /* blown out and away from the wordmark, a little to the east, tumbling: never across the words */
+    const clr = d => { if (d.cl == null) d.cl = Math.hypot((d.x - LC[0]) / (LC[2] * 1.05), (d.y - LC[1]) / (LC[3] * 1.35)) < .95 ? 1 : 0; return d.cl; };   /* a clean clearing round the wordmark: dots whole or not there, no fade */
+    const far = Math.hypot(W, Math.min(H, innerHeight)) * .6, RT = TK.F * 1.18;
+    const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = ease(wind) * (.75 + d.md * .5), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((wind - .2 - d.md * .35) / .45)]; };   /* every dot gone by the time the description is half in view */   /* blown out and away from the wordmark, a little to the east, tumbling: never across the words */
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
-    if (t < CREAM) {
+    const gwOf = d => ease((P * 1.7 - Math.hypot(d.x - LC[0], d.y - LC[1]) / far * .7 - d.md * .15) / .45);   /* how far this dot has swollen into cream */
+    if (P < 1) {
       g.fillStyle = '#2c5494'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2eedd';
-      for (const d of D) { clr(d); if (d.cl > .55) continue; const gw = t > POP ? ease((t - POP - Math.hypot(d.x - LC[0], d.y - LC[1]) / far * .3) / .3) : 0;
-        let r = d.r * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) + .45 * trainAt(d)); r = r + (RT * 1.1 - r) * gw;
-        if (d.ring && HOLES && gw < .2) ring(d.x, d.y, r, d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } } }
-    else {   /* the main page: cream, mostly blue dots with the other colours among them; the routes only felt in their running swell */
-      g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); let left = 0;
+      for (const d of D) { const gw = gwOf(d), cl = clr(d); if (cl && gw <= 0) continue;
+        let r = cl ? 0 : d.r * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) + .85 * trainAt(d)); r = r + (RT * 1.25 - r) * gw;   /* the dots grow and join: the cream comes up out of them */
+        if (r < .3) continue; if (d.ring && HOLES && gw < .15) ring(d.x, d.y, r, d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } } }
+    else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
+    {   /* the cream page's dots: each comes up through the cream once its patch has turned */
+   /* the main page: cream, mostly blue dots with the other colours among them; the routes only felt in their running swell */
+      let left = 0;
       for (const d of D) { clr(d); if (d.cl > .55) continue;
         if (!d.fc) { const u = hsh(d.ph * 42.71); d.fc = (d.ti != null ? u < .82 : u < .66) ? '#2c5494' : u < .82 ? '#e7aa4d' : u < .88 ? '#e0773a' : u < .93 ? '#d8708e' : u < .97 ? '#2a8c8c' : u < .99 ? '#9b6aa6' : '#e0503c'; }
-        const pop = ease((t - CREAM - Math.hypot(d.x - LC[0], d.y - LC[1]) / far * .35 - d.md * .15) / .3); if (pop <= 0) { left++; continue; }
+        const pop = ease((gwOf(d) - .75) / .25); if (pop <= 0) { left++; continue; }
         let [x, y, a] = blow(d); if (a <= 0) continue; left++; if (!still) { const ow = t / (d.per * 1.3) * 6.283 * (d.md < .5 ? 1 : -1); x += Math.cos(ow + d.ph) * 1.8; y += Math.sin(ow + d.ph) * 1.8; }   /* every dot alive: drifting round a little circle */
-        const tr = trainAt(d), r = d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) + .45 * tr); if (r < .3) continue;
+        const tr = trainAt(d), r = d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .85 * tr); if (r < .3) continue;
         if (d.oc == null) d.oc = !d.ring && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
         const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
-        g.globalAlpha = a; g.fillStyle = tr > .25 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
+        g.globalAlpha = a; g.fillStyle = tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
         if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
         else if (d.ring && HOLES) ring(x, y, r, d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
