@@ -863,6 +863,11 @@ html body #resources .res .r-desc mark:not(#_){color:#2c5494 !important;font-wei
 html body #resources .res .r-desc .sq:not(#_){font-weight:650}
 html body #resources .res .r-desc em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em;letter-spacing:-.005em}
 </style>
+<style>
+/* the resource arrows always show; when there are no more cards that way the arrow stays, faded, so it reads as "nothing that way" */
+html body #resources .res-nav .rv-b[disabled]:not(#_):not(#_){visibility:visible !important;display:grid !important;opacity:.32 !important;background:#2c5494 !important;color:#f2eedd !important;box-shadow:none !important;cursor:not-allowed !important;pointer-events:none;transform:none !important;filter:saturate(.6)}
+html body #resources .res-nav .rv-b:not(#_){transition:opacity .3s ease}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
