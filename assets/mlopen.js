@@ -184,7 +184,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         const parts = [n];   /* the card blows in whole, as one piece */
         parts.forEach((e, i) => { if (e._wd == null) { const h = Math.sin((i + 1) * 91.7) * 43758.5; e._wd = h - Math.floor(h); }
           const k = Math.min(1, Math.max(0, (u - .05) / .7)), q = 1 - (1 - k) ** 3, off = 1 - q, sgn = e.matches('.mo-side') && e.style.left ? 1 : -1;
-          const dx = -off * innerWidth * .8, dy = off * -120 + Math.sin(off * 6) * 30 * off, rot = -off * 22;
+          const dx = 0, dy = off * innerHeight * .55, rot = off * 3;   /* the card floats up from below */
           if (e._inl == null) e._inl = getComputedStyle(e).display === 'inline';
           if (e._inl) { e.style.position = 'relative'; e.style.left = off > .001 ? (dx * .5).toFixed(1) + 'px' : ''; e.style.top = off > .001 ? (dy * .6).toFixed(1) + 'px' : ''; }   /* words that wrap across lines keep their slips whole: they drift in without turning */
           else e.style.transform = off > .001 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)` : '';

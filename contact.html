@@ -464,6 +464,14 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <link rel="stylesheet" href="assets/mlhl.css?v=5">
+<style>
+/* the note's words, set like the rest of the site: the warm words in Fraunces italic, the key idea on a gold slip, a hand-drawn underline or two */
+html body .ct-more .ct-sq:not(#_){padding-bottom:.16em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q8 2.5 14.5 8.5 T27 8.8 T40 8 T53 9 T66 8.3 T78 8.6' stroke='%23e7aa4d' stroke-width='4.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% .3em repeat-x;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html body .r-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em;letter-spacing:-.005em}
+html body .r-sub mark.ct-k:not(#_){white-space:nowrap;color:#2c5494;font-weight:650;padding:.04em .3em .08em;margin:0 .03em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q8 2.5 14.5 8.5 T27 8.8 T40 8 T53 9 T66 8.3 T78 8.6' stroke='%23d8708e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% .3em repeat-x;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+</style>
+<style>@font-face{font-family:Fraunces;src:url(assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -517,8 +525,8 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
   <a class="back" href="index.html#contact"><span class="arr back-arr" aria-hidden="true"></span> Home</a>
   <header class="r-hero">
     <h1 class="r-h al-h ct-title" id="r-h">Do send us a little note</h1>
-    <p class="ct-more">Nothing would please us more than to hear from you.</p>
-    <p class="r-sub">Messy, rambling, it doesn&rsquo;t matter. Those are the best kind. But, please for everyone&rsquo;s sake, don&rsquo;t have AI write for you. Your voice is what matters, dear.</p>
+    <p class="ct-more">Nothing would please us more than to <span class="ct-sq">hear from you</span>.</p>
+    <p class="r-sub"><em>Messy, rambling,</em> it doesn&rsquo;t matter. Those are the <mark class="ct-k">best kind</mark>. But, please for everyone&rsquo;s sake, <span class="ct-no">don&rsquo;t have AI write for you</span>. <em>Your voice</em> is what matters, <em>dear</em>.</p>
   </header>
   <form class="cf" id="cf" novalidate>
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">   <!-- a trap for spam bots: people never see it -->
