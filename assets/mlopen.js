@@ -253,7 +253,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         g += at(shapes.idot, X(iw - 132), Y(ih + 14), 86, C.teal, -12);
       } else {
         g += at(shapes.ring, X(40), Y(44), 31, C.orange, -18, 1);
-        g += at(shapes.dots[3], X(14), Y(ih * .56), 5.5, C.red);
+        g += at(shapes.dots[3], X(iw * .3), Y(64), 6, C.red);
         g += dotsAt(X(iw * .4), Y(14), 104, 24, 3.5, 6, C.blue, 10, 11);
         g += octAt(X(iw + 4), Y(30), 62, C.pink, 8);
         if (shapes.room) g += at(shapes.room, X(8), Y(ih - 4), 62, C.purple, 30);
