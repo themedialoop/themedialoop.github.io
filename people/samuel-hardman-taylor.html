@@ -703,9 +703,9 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
     </ul>
   </section>
 
-  <section class="mm" aria-labelledby="mm-h">
+  <section class="mm mm-oc" aria-labelledby="mm-h">
     <h2 class="bz-h sec-h" id="mm-h"><span class="bz-a">More</span> <span class="bz-b">is More</span></h2>
-    <p class="mm-sub">Quick little links to some information you might find useful</p>
+    <p class="mm-sub">Quick <em>little</em> links to some information you might find <mark class="mm-k">useful</mark>.</p>
     <ul class="mm-row">
       <li><a class="mm-c mm-blue" href="../index.html"><span class="mm-t">medialoop research collective</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
       <li><a class="mm-c mm-gold" href="https://comm.uic.edu/profiles/taylor-samuel/" target="_blank" rel="noopener"><span class="mm-t">UIC Profile</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
@@ -717,16 +717,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 
 </main>
 
-<div class="p-plan" aria-hidden="true"></div>
-<style>
-/* the very foot of the profile: the BSB floor plan, cut from paper in all the colours, drifting slowly left to right, edge to edge */
-.p-plan{position:relative;left:50%;width:100vw;translate:-50% 0;height:clamp(320px,50vh,560px);margin-top:clamp(20px,4vw,50px);margin-bottom:0;overflow:hidden}
-</style>
-<script src="../assets/mlfield.js?v=39"></script>
-<script>
-(() => { const b = document.querySelector('.p-plan'); if (!b || !window.mlField) return;
-  mlField(b, { solid: true, flow: true, dir: 1, toBottom: true, color: '#2c5494', spots: ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c', '#e7aa4d'], share: .72, rings: .6, rare: { c: '#e0503c', p: .02 }, scale: W => W < 700 ? .34 : .46 }); })();
-</script>
+
 <style>
 .drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
 .drift canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1714,5 +1705,43 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 <style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
 <script src="../assets/mlnoflash.js?v=3"></script>
 <script src="../assets/mlhover.js?v=3"></script>
+<style>
+@font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+/* More is More: a purple Oceania behind it, edge to edge and a little more zoomed out than the others; the words stand out on it */
+html body section.mm.mm-oc:not(#_){position:relative;isolation:isolate;padding:clamp(70px,9vw,130px) 0 clamp(90px,11vw,150px) !important;margin-bottom:0 !important}
+.mm-oc > .mm-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;z-index:-1;background:#9b6aa6;overflow:hidden;pointer-events:none}
+.mm-oc > .mm-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mm-oc > .mm-bg g{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-25deg);opacity:0;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s linear}
+.mm-oc > .mm-bg g.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.mm-oc > .mm-bg g{transform:none;opacity:1;transition:none}}
+html body .mm-oc .sec-h:not(#_){display:inline-block;padding:.12em .3em .18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2eedd' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.5deg}
+html body .mm-oc .mm-sub:not(#_){display:inline-block;margin-top:clamp(16px,2vw,24px);padding:.3em .7em .4em;color:#2c5494;font-weight:500;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2eedd' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:1deg;max-width:none}
+html body .mm-oc .mm-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em}
+html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding:.02em .3em .06em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+</style>
+<script>
+(() => { const sec = document.querySelector('section.mm.mm-oc'); if (!sec) return;
+  const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.setAttribute('aria-hidden', 'true'); sec.prepend(bg);
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); bg.append(sv);
+  let q = 23; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
+  const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
+  const cut = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 8)), bow = (R() - .5) * L * .07; let dr = 0;
+      for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 2 / L); dr = dr * .5 + (R() - .5) * Math.min(1.4, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+    return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+  const KINDS = 'DSHCOSDOHCSO'; let gs = [];
+  const build = () => { const W = bg.clientWidth, H = bg.clientHeight; if (!W || !H) return; const sx = W < 700 ? 72 : 104, sy = sx * .85, r0 = sx * .22; q = 23;   /* smaller pieces, more of them: zoomed out */
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
+    for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
+      const cx = x + (R() - .5) * 8, cy = y + (R() - .5) * 8, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d;
+      if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
+      else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
+      html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`;
+      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14);
+        html += `<g data-y="${dy.toFixed(0)}" style="transition-delay:${(R() * .25).toFixed(2)}s"><path d="${cut(ngon(dx, dy, rr, 10, R()))}" fill="#f2eedd"/></g>`; } }
+    sv.innerHTML = html; gs = [...sv.children]; tick(); };
+  const tick = () => { if (!gs.length) return; const top = bg.getBoundingClientRect().top, line = innerHeight * .95; for (const g of gs) if (!g.classList.contains('on') && top + +g.dataset.y < line) g.classList.add('on'); };
+  addEventListener('scroll', tick, { passive: true }); let rw = innerWidth, rh = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - rw) > 40 || Math.abs(bg.clientHeight - rh) > 40) { rw = innerWidth; rh = bg.clientHeight; build(); } }).observe(bg);
+  build(); if (document.fonts) document.fonts.ready.then(build); })();
+</script>
 </body>
 </html>
