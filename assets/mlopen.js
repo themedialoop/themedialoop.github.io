@@ -166,7 +166,7 @@ async function landing() {
 const rgb2hex = c => { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; };
 const run = async () => { bg(C.cream); cardSpace(); await masthead();
   /* the note: a cream sheet in a blue frame, both cut a little off true; the page's own shapes tucked in at its edges, cut off by the sheet */
-  { const n = document.createElement('div'); n.className = 'mo-note'; NOTE = n; const FR = M ? 12 : 18;
+  { const n = document.createElement('div'); n.className = 'mo-note mo-wait'; NOTE = n; const wake = () => { if (scrollY > 24) { n.classList.remove('mo-wait'); removeEventListener('scroll', wake); } }; addEventListener('scroll', wake, { passive: true }); requestAnimationFrame(wake);   /* the card waits until you scroll */ const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
