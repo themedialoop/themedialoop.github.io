@@ -180,15 +180,11 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     /* the card blows in on the wind as you scroll: the blue sheets beside it, the frame, the shapes, each paragraph and its marked words, each piece
        from off to the west, tumbling, settling into place one after another */
     { const still2 = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf2 = 0;
-      const blowIn = () => { raf2 = 0; const r = n.getBoundingClientRect(), u = still2 ? 1 : Math.min(1, Math.max(0, (innerHeight * .98 - r.top) / (innerHeight * .62)));
-        const parts = [n];   /* the card blows in whole, as one piece */
-        parts.forEach((e, i) => { if (e._wd == null) { const h = Math.sin((i + 1) * 91.7) * 43758.5; e._wd = h - Math.floor(h); }
-          const k = Math.min(1, Math.max(0, (u - .05) / .7)), q = 1 - (1 - k) ** 3, off = 1 - q, sgn = e.matches('.mo-side') && e.style.left ? 1 : -1;
-          const dx = 0, dy = off * innerHeight * .55, rot = off * 3;   /* the card floats up from below */
-          if (e._inl == null) e._inl = getComputedStyle(e).display === 'inline';
-          if (e._inl) { e.style.position = 'relative'; e.style.left = off > .001 ? (dx * .5).toFixed(1) + 'px' : ''; e.style.top = off > .001 ? (dy * .6).toFixed(1) + 'px' : ''; }   /* words that wrap across lines keep their slips whole: they drift in without turning */
-          else e.style.transform = off > .001 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)` : '';
-          e.style.opacity = (Math.min(1, q * 1.6)).toFixed(3); }); };
+      /* the card floats up once, on its own time, as it comes into view: a soft rise and fade, nothing tied to every pixel of the scroll */
+      let shown = false;
+      const blowIn = () => { raf2 = 0; if (shown) return; const r = n.getBoundingClientRect();
+        if (!still2 && r.top >= innerHeight * .9) { if (n.style.opacity !== '0') { n.style.transition = 'none'; n.style.translate = '0 70px'; n.style.opacity = '0'; } return; }   /* waiting below, out of sight */
+        { shown = true; void n.offsetWidth; n.style.transition = 'translate 1s cubic-bezier(.2,.75,.25,1), opacity .7s ease-out'; n.style.translate = '0 0'; n.style.opacity = '1'; } };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
     n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
