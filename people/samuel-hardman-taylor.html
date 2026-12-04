@@ -1731,9 +1731,9 @@ html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding
   const KINDS = 'DSHCOSDOHCSO'; let gs = [];
   const build = () => { const W = bg.clientWidth, H = bg.clientHeight; if (!W || !H) return; const sx = W < 700 ? 72 : 104, sy = sx * .85, r0 = sx * .22; q = 23;   /* smaller pieces, more of them: zoomed out */
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
-    for (let j = 0, y = sy * .4; y < H + sy; j++, y += sy) for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 8, cy = y + (R() - .5) * 8, t = KINDS[(i * 5 + j * 7) % KINDS.length], r = r0 * (.9 + R() * .2); let d; const whole = (px, py, rr) => py - rr > 6 && py + rr < H - 6;   /* edge to edge left to right (a piece may run off a side); whole along the top and bottom */
-      if (!whole(cx, cy, r * 1.35)) { R(); R(); continue; }
+    for (let j = 0, m0 = r0 * 1.6 + 8, rows = Math.max(1, Math.round((H - 2 * m0) / sy) + 1), stp = rows > 1 ? (H - 2 * m0) / (rows - 1) : 0, y = rows > 1 ? m0 : H / 2; j < rows; j++, y = m0 + j * stp)   /* rows spread evenly from top to bottom: no empty strip at either edge */ for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
+      const cx = x + (R() - .5) * 8, r = r0 * (.9 + R() * .2), cy = Math.max(r * 1.35 + 8, Math.min(H - r * 1.35 - 8, y + (R() - .5) * 8)), t = KINDS[(i * 5 + j * 7) % KINDS.length]; let d; const whole = (px, py, rr) => py - rr > 6 && py + rr < H - 6;   /* edge to edge left to right; a piece near the top or bottom is nudged in so it stays whole, never dropped (no gaps) */
+      if (y - sy * .5 > H) continue;
       if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
       else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
       html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`;
