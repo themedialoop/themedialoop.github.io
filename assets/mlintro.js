@@ -12,9 +12,9 @@
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
   const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || 'c';   /* the routes as open circles */   /* preview options for how the routes show */
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
-  let T0 = performance.now(); const seenStart = seen || still; const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
+  let T0 = performance.now(); const seenStart = still;   /* every visit to home opens up close on the wordmark (only reduced motion starts zoomed out) */ const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
   let TB = [0, 0, 0, 0], LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
-  root.classList.add('mi-on'); if (!(seen || still)) root.classList.add('mi-blue');
+  root.classList.add('mi-on'); if (!still) root.classList.add('mi-blue');
   const kick = () => { if (!running && vis && !done) { running = true; requestAnimationFrame(frame); } };
   let lastY = scrollY, vel = 0;
   addEventListener('scroll', () => { vel = Math.min(1.4, vel + Math.abs(scrollY - lastY) / 90); lastY = scrollY; kick(); }, { passive: true });
@@ -139,7 +139,7 @@
     const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = ease(wind) * (.75 + d.md * .5), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((wind - .2 - d.md * .35) / .45)]; };   /* blown out and away from the wordmark, a little to the east: never across the words */
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
     /* the first visit: the dots blow in off the lake (the top of the page) on a soft gust, each in its own time, swaying as they settle */
-    const gust = d => { if (seenStart || still) return [0, 0, 1]; const u = ease((t - .15 - d.md * .9 - (d.y / H) * .5) / 1.5); if (u >= 1) return [0, 0, 1]; const k = 1 - u;
+    const gust = d => { if (seen || still) return [0, 0, 1];   /* the dots blow in on the first visit; after that they are already there */ const u = ease((t - .15 - d.md * .9 - (d.y / H) * .5) / 1.5); if (u >= 1) return [0, 0, 1]; const k = 1 - u;
       return [k * (W * .22 + d.md * 60) + Math.sin(d.ph + t * 2.2) * 14 * k, -k * (H * .45 + d.md * 120), u]; };
     const gd = (now - T0) / 1000;
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
