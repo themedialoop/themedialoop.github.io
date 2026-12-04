@@ -123,8 +123,9 @@
         const on = d.ti != null, trn = trainAt(d);
         let r = cl ? 0 : d.r * (LINES === 'b' ? (on ? 1.18 : .82) : 1) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = r + (RT * 1.25 - r) * gw;   /* the dots grow and join: the cream comes up out of them */
         if (r < .3) continue;
-        g.fillStyle = gw > .1 ? '#f2eedd' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = LINES === 'b' && !on && gw < .1 ? .72 : 1;
-        if ((LINES === 'c' && on && gw < .15 && HOLES) || (d.ring && HOLES && gw < .15 && !(LINES === 'c' && !on))) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
+        if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
+        g.fillStyle = gw > .1 ? '#f2eedd' : d.yg ? '#e7aa4d' : LINES === 'a' && on ? '#e7aa4d' : LINES === 'd' && trn > .15 ? '#e7aa4d' : '#f2eedd'; g.globalAlpha = LINES === 'b' && !on && gw < .1 ? .72 : 1;
+        if (((LINES === 'c' && on) || d.yr || d.ring) && HOLES && gw < .15) ring(d.x, d.y, r * (LINES === 'c' && on ? 1.15 : 1), d.hole, (d.ph * 57 + t * 30) % 360); else { g.beginPath(); g.arc(d.x, d.y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; g.fillStyle = '#f2eedd'; }
     else { g.fillStyle = '#f2eedd'; g.fillRect(0, 0, W, H); }
     {   /* the cream page's dots: each comes up through the cream once its patch has turned */
