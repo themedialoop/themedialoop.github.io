@@ -4445,10 +4445,12 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc-2{--pad:clamp(96px,10vw,120px) clamp(30px,7vw,92px) clamp(100px,11vw,140px) clamp(30px,8vw,100px)}
 .oc-3{--pad:clamp(70px,8vw,104px) clamp(30px,8vw,100px) clamp(104px,12vw,150px) clamp(30px,7vw,90px)}
 .oc-track,.oc-nav{position:relative;z-index:1}
-.oc-nav{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,34px);margin-top:4px}
-.oc-nav .rv-b{background:#e7aa4d}.oc-nav .rv-b i{background:#2c5494}@media (hover:hover){.oc-nav .rv-b:hover i{background:#2c5494}}.oc-nav .rv-b[disabled]{background:#f2eedd;cursor:default}
-.oc-dots{display:flex;gap:10px}.oc-dots b{width:11px;height:11px;border-radius:52% 48% 50% 46%/47% 53% 48% 52%;background:transparent;box-shadow:inset 0 0 0 2.5px #f2eedd;transition:background .25s,scale .25s}.oc-dots b.on{background:#f2eedd;scale:1.15}
-@media (max-width:700px){.oc-nav .rv-b{width:46px;height:46px}.oc-nav .rv-b i{width:28px;height:28px}}
+.oc-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.4vw,28px);width:max-content;margin:10px auto 0;padding:clamp(12px,1.4vw,16px) clamp(16px,2vw,24px);background:#f2eedd;border-radius:999px 980px 990px 970px/60px 50px 60px 55px;rotate:-1.5deg}   /* the arrows and dots on a hand-cut cream strip, so they read on the blue */
+.oc-nav .rv-b{width:clamp(64px,6vw,80px) !important;height:clamp(64px,6vw,80px) !important;background:#2c5494 !important}
+.oc-nav .rv-b i{width:46% !important;height:46% !important;background:#e7aa4d !important}
+@media (hover:hover){.oc-nav .rv-b:hover i{background:#f2eedd !important}}
+.oc-nav .rv-b[disabled]{visibility:hidden}
+.oc-dots{display:flex;gap:12px}.oc-dots b{width:15px;height:15px;border-radius:52% 48% 50% 46%/47% 53% 48% 52%;background:transparent;box-shadow:inset 0 0 0 3px #2c5494;transition:background .25s,scale .25s,box-shadow .25s}.oc-dots b.on{background:#e7aa4d;box-shadow:inset 0 0 0 3px #2c5494;scale:1.2}
 </style>
 <script src="assets/mlocards.js?v=1"></script>
 <script src="assets/mlnoflash.js?v=3"></script>
