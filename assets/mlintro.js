@@ -161,7 +161,7 @@
     if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => [6, 9, 13, 19, 28, 40, 56].map(R0 => { const c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); c.R0 = R0; return c; })); }   /* ring sprites at several sizes: each ring is stamped from the one nearest its size on screen, so it stays crisp and never shimmers */
     /* the canvas is the field itself, top to the end of the blue (half way down the description card): its own coordinates, no scrolling inside it */
     const nt = stage.querySelector('.mo-note'), ih = Math.max(innerHeight, document.documentElement.clientHeight);
-    const ENDY = nt ? nt.offsetTop + nt.offsetHeight * .5 - PIN : ih + 160;   /* a hand-cut edge behind the card, the page's cream below */
+    const ENDY = nt ? nt.offsetTop + nt.offsetHeight + (W < 700 ? 44 : 72) - PIN : ih + 160;   /* the whole description card sits on the blue; the hand-cut edge comes a little below it, the page's cream after */
     { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (Math.abs(want - HC) > 2) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; FULL = true; } }
     const cr = cv.getBoundingClientRect(), vTop = -cr.top;
     const blueNow = cr.top + ENDY > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
