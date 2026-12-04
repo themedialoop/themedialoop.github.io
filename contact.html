@@ -473,7 +473,33 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 <div id="octBg" aria-hidden="true"></div>
 <script src="assets/mlclock.js?v=1"></script>
 <script src="assets/mlhoney.js?v=92"></script>
-<script>addEventListener('DOMContentLoaded', () => { const b = document.getElementById('octBg'); if (b && window.mlHoney) mlHoney(b, { mode: 'mix', seed: 31, size: W => Math.max(87, Math.min(144, W / 10)) }); });   /* the octagon pattern behind the note, as on the home page */</script>
+<script>
+/* behind the note: the Corridors print, standing still. Cool diagonal wings (blue and purple) at 45°, warm straight corridors (gold, orange, pink)
+   across them, each a hand-cut strip that never pinches, and the rooms pinned where they cross, each in a colour that stands clear of its corridor */
+addEventListener('DOMContentLoaded', () => { const b = document.getElementById('octBg'); if (!b) return;
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; b.append(sv);
+  const draw = () => { const W = innerWidth, H = Math.max(innerHeight, screen.height || 0); let q = 911; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
+    const BL = '#2c5494', PU = '#9b6aa6', GD = '#e7aa4d', OR = '#e0773a', PK = '#d8708e', RD = '#e0503c', CR = '#f2eedd';
+    const strip = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, n = Math.max(4, Math.round(L / 16)), top = [], bot = []; let wob = 0, wv = 0;
+      for (let k = 0; k <= n; k++) { const t = k / n; wob = wob * .6 + (R() - .5) * wd * .07; wv = wv * .5 + (R() - .5) * .07; const hw = wd / 2 * (1 + wv), cx = x0 + ux * L * t + nx * wob, cy = y0 + uy * L * t + ny * wob; top.push([cx + nx * hw, cy + ny * hw]); bot.push([cx - nx * hw, cy - ny * hw]); }
+      return `<path d="M${top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c}"/>`; };
+    const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
+    const cut = pts => { const out = []; pts.forEach((a, i) => { const b2 = pts[(i + 1) % pts.length], L = Math.hypot(b2[0] - a[0], b2[1] - a[1]) || 1, ux = (b2[0] - a[0]) / L, uy = (b2[1] - a[1]) / L, n = Math.max(2, Math.round(L / 9)), bow = (R() - .5) * L * .06; let dr = 0;
+        for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 2 / L); dr = dr * .5 + (R() - .5) * Math.min(1.6, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
+      return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
+    const u = W < 700 ? .62 : 1, dx = 300 * u, dy = 230 * u, dw = 44 * u, hw = 50 * u; let o = `<rect width="${W}" height="${H}" fill="${CR}"/>`;
+    const DC = [BL, PU, BL, BL], HC = [GD, OR, GD, PK, GD, OR];
+    for (let i = 0, x0 = -H - 80; x0 < W + 80; i++, x0 += dx) o += strip(x0, -60, x0 + H + 120, H + 60, dw, DC[i % DC.length]);   /* the 45° wings */
+    const ys = []; for (let j = 0, y = dy * .45; y < H + dy; j++, y += dy) { ys.push(y); o += strip(-40, y, W + 40, y + (R() - .5) * 8, hw, HC[j % HC.length]); }   /* the corridors */
+    const clear = { [GD]: [BL, PU, RD], [OR]: [BL, PU], [PK]: [BL, PU] };
+    ys.forEach((y, j) => { const band = HC[j % HC.length]; let k = 0;   /* the rooms, pinned where a wing crosses a corridor (every other crossing, now and then skipped) */
+      for (let x0 = -H - 80; x0 < W + 80; x0 += dx) { const x = x0 + (y + 60) * (H + 120) / (H + 120); if (x < -60 || x > W + 60) continue; if ((k++ + j) % 2 || R() < .2) continue;
+        const r = (40 + R() * 8) * u, t = R(), c = clear[band][Math.floor(R() * clear[band].length)];
+        const pts = t < .62 ? ngon(x, y, r, 8, Math.PI / 8) : t < .82 ? ngon(x, y, r * 1.05, 4, Math.PI / 4 + (R() - .5) * .2) : ngon(x, y, r * .95, 6, R());
+        o += `<path d="${cut(pts)}" fill="${c}"/><path d="${cut(ngon(x, y, r * .3, 10, R()))}" fill="${band}"/>`; } });
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); sv.innerHTML = o; };
+  draw(); let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 30) { rw = innerWidth; draw(); } }); });   /* still: drawn once, redrawn only when the width changes */
+</script>
 <header class="top solid" id="top">
   <a href="index.html" aria-label="medialoop home"><svg class="mark" viewBox="0 0 4278 1185" role="img" aria-label="medialoop"><use href="#wm"/></svg></a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
