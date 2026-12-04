@@ -10,7 +10,7 @@
   const cv = document.createElement('canvas'); cv.className = 'mi-cv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv); const g = cv.getContext('2d');
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
-  const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || '';   /* preview options for how the routes show */
+  const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || 'c';   /* the routes as open circles */   /* preview options for how the routes show */
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
   let T0 = performance.now(); const seenStart = seen || still; const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
   let LC = [0, 0, 1, 1], W = 0, H = 0, D = [], TK = null, talks = [], nextTalk = 0, markShown = false, settled = false, done = false, vis = true, running = false, pos = 0, last = 0;
@@ -66,12 +66,13 @@
     const TD = [];   /* (the lines have no dots of their own: the field's dots that lie on a route carry its trains) */
     /* the rest of the page: slightly smaller dots, and open circles with the logo's i-dot in them */
     const inner = (x, y) => { const ax = hx - G * 1.5, ay = hy - G * 1.5, rc = Math.min(ax, ay) * .55, dx = Math.max(0, Math.abs(x - cx) - (ax - rc)), dy = Math.max(0, Math.abs(y - cy) - (ay - rc)); return Math.hypot(dx, dy) < rc; };
-    D = []; const F = Dd * 1.32 * 1.12;   /* about 8% fewer dots: room to breathe */ let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    D = []; const F = Dd * 1.32 * 1.12 * 1.026;   /* a little fewer again */   /* about 8% fewer dots: room to breathe */ let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     for (let y = F * .4, row = 0; y < H + F; y += F * .87, row++) for (let x = (row % 2) * F * .5 - F * .3; x < W + F; x += F) {
       const px = x + (rnd() - .5) * F * .3, py = y + (rnd() - .5) * F * .3, ring = rnd() < .07, rr = Dd * (ring ? .5 : .37) * (.85 + rnd() * .2);
       if (hit(px, py, rr)) continue; const d = { x: px, y: py, r: rr, r0: rr * (.6 + rnd() * .6), per: 2.8 + rnd() * 3.4, ph: rnd() * 6.283, pulse: 0, ring, hole: Math.floor(rnd() * 3), inner: inner(px, py), md: rnd() }; D.push(d); add(d); }
-    const proj = (x, y, P) => { let best = 1e9, at = 0, acc = 0; for (let k = 0; k < P.length - 1; k++) { const a = P[k], b = P[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)), q = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); if (q < best) { best = q; at = acc + u * L; } acc += L; } return [best, at]; };
-    for (const d of D) { for (let ti = 0; ti < tracks.length; ti++) { const [q, at] = proj(d.x, d.y, tracks[ti].p); if (q < F * .62 && (d.ti == null || q < d.tq)) { d.ti = ti; d.s = at; d.tq = q; } } }   /* the dots that happen to lie along a route */
+    const proj = (x, y, P) => { let best = 1e9, at = 0, acc = 0, nx = x, ny = y; for (let k = 0; k < P.length - 1; k++) { const a = P[k], b = P[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)), q = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); if (q < best) { best = q; at = acc + u * L; nx = a[0] + u * dx; ny = a[1] + u * dy; } acc += L; } return [best, at, nx, ny]; };
+    for (const d of D) { let mq = 1e9, mx = 0, my = 0; for (let ti = 0; ti < tracks.length; ti++) { const [q, at, px, py] = proj(d.x, d.y, tracks[ti].p); if (q < mq) { mq = q; mx = px; my = py; } if (q < F * .62 && (d.ti == null || q < d.tq)) { d.ti = ti; d.s = at; d.tq = q; } } }   /* the dots that happen to lie along a route */
+    for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
     for (const d of D) d.nb = D.map((q, i) => [Math.hypot(q.x - d.x, q.y - d.y), i]).filter(([q]) => q > 1 && q < F * 1.6).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i);
     LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; return true; };
   /* the wordmark, as points: its letters sampled on a fine grid, each point taken by the nearest dot of the field, which travels there */
@@ -133,11 +134,11 @@
         const pop = ease((gwOf(d) - .75) / .25); if (pop <= 0) { left++; continue; }
         let [x, y, a] = blow(d); if (a <= 0) continue; left++; if (!still) { const ow = t / (d.per * 1.3) * 6.283 * (d.md < .5 ? 1 : -1); x += Math.cos(ow + d.ph) * 1.8; y += Math.sin(ow + d.ph) * 1.8; }   /* every dot alive: drifting round a little circle */
         const tr = trainAt(d), r = d.r * pop * (1 - d.cl) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - tr) + .85 * tr); if (r < .3) continue;
-        if (d.oc == null) d.oc = !d.ring && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
+        if (d.oc == null) d.oc = !d.ring && d.ti == null && hsh(d.ph * 61.51) < .022 ? 1 : 0;   /* about one dot in twenty: Netsch's octagon with the i-dot in it */
         const spin = still ? 0 : (d.ph * 57 + t * (18 + d.md * 40) * (d.md < .5 ? 1 : -1)) % 360;   /* turning, each at its own pace, all the way round */
         const on2 = d.ti != null; g.globalAlpha = a * (LINES === 'b' && !on2 ? .75 : 1); g.fillStyle = LINES === 'a' && on2 ? '#2c5494' : LINES === 'd' ? (tr > .15 ? '#e0773a' : d.fc) : tr > .15 ? '#2c5494' : d.fc;   /* a passing train turns its dots blue */
         if (d.oc && HOLES) { const R8 = r * 1.85, p = new Path2D(), a0 = Math.PI / 8 + spin * Math.PI / 180; for (let k = 0; k < 8; k++) { const an = a0 + k * Math.PI / 4; k ? p.lineTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8) : p.moveTo(x + Math.cos(an) * R8, y + Math.sin(an) * R8); } p.closePath(); p.addPath(HOLES[d.hole], new DOMMatrix().translate(x, y).rotate(spin).scale(R8 * HS * .62)); g.fill(p, 'evenodd'); }
-        else if (d.ring && HOLES) ring(x, y, r, d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
+        else if (HOLES && (d.ring || (LINES === 'c' && on2))) ring(x, y, r * (LINES === 'c' && on2 ? 1.15 : 1), d.hole, spin); else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } }
       g.globalAlpha = 1; }
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
