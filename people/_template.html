@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="../assets/mlstable.js?v=2"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
 window.mlMarksOld = ((g, L, a, col, k = 1) => { if (!L.length || a < .02) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = .75 * k; g.lineJoin = g.lineCap = 'round'; g.beginPath();

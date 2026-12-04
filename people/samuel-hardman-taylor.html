@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="../assets/mlstable.js?v=2"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
 window.mlMarksOld = ((g, L, a, col, k = 1) => { if (!L.length || a < .02) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = .75 * k; g.lineJoin = g.lineCap = 'round'; g.beginPath();
@@ -1750,5 +1751,6 @@ html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding
   addEventListener('scroll', tick, { passive: true }); let rw = innerWidth, rh = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - rw) > 40 || Math.abs(bg.clientHeight - rh) > 40) { rw = innerWidth; rh = bg.clientHeight; build(); } }).observe(bg);
   build(); if (document.fonts) document.fonts.ready.then(build); })();
 </script>
+<script src="../assets/mlsquig.js?v=7"></script>
 </body>
 </html>

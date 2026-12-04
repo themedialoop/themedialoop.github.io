@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-opener="landing">
 <head>
+<script src="assets/mlstable.js?v=2"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
 window.mlMarksOld = ((g, L, a, col, k = 1) => { if (!L.length || a < .02) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = .75 * k; g.lineJoin = g.lineCap = 'round'; g.beginPath();
@@ -168,7 +169,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=82" as="script">
+<link rel="preload" href="assets/mlopen.js?v=83" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
@@ -928,7 +929,7 @@ html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margi
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mlopen.js?v=82"></script>
+<script src="assets/mlopen.js?v=83"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -3331,7 +3332,7 @@ document.querySelectorAll('.vvv').forEach(el => el.addEventListener('click', () 
    away before they reach a card, a heading, a line of text or a button. */
 (() => {
   const secs = [{ el: document.getElementById('contact'), kind: 'ct' }].filter(q => q.el);   /* (no longer behind the resource cards) */
-  if (!secs.length) return;
+  return;   /* (retired: nothing is drawn from this field any more, so its window-sized canvas is not made) */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = document.createElement('canvas'); C.id = 'pageDots'; C.setAttribute('aria-hidden', 'true'); window.mlBreezeOn && mlBreezeOn(C, secs[0].el);
   C.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';
@@ -4151,6 +4152,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     for (const d of D) { const r = d.r * (reduce ? 1 : .94 + .06 * Math.sin(t * .7 + d.x / W * 4 + d.ph * .4));
       const x = (((reduce ? d.x : d.x + t * 7) % span) + span) % span - M, y = d.y + (reduce ? 0 : Math.sin(t * .35 + d.ph) * 3);
       g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * y); g.rotate(d.rot + (reduce ? 0 : t * .02 * (d.ph > 3 ? 1 : -1))); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
+    g.restore();
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   if (window.mlBreezeOn) mlBreezeOn(cv, band);   /* blown in and out by the breeze, like the other dots */
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
@@ -4251,7 +4253,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 /* We'd Love to Help Out: a field of small colourful dots behind the resource cards. They stay in place, each turning slowly round.
    Only one screen's worth is ever drawn (the canvas sticks to the screen and shows the part of the field in view), so scrolling stays smooth */
 .res-band{position:absolute;left:50%;width:100vw;translate:-50% 0;z-index:0;pointer-events:none}
-.res-band canvas{position:sticky;top:0;width:100%;height:100vh;height:100lvh;max-height:100%;display:block}   /* (the tallest the screen gets, so no strip is ever left bare when a phone's bars slide away) */
+.res-band canvas{position:static;width:100%;height:100%;display:block}   /* (the tallest the screen gets, so no strip is ever left bare when a phone's bars slide away) */
 #resources .res{z-index:1}   /* (the cards keep their own sticky stacking) */
 </style>
 <script>
@@ -4271,7 +4273,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
     if (!row && band.parentNode !== host) host.prepend(band);
     band.style.top = ((row ? host.offsetTop : 0) - top) + 'px'; band.style.height = (host.offsetHeight + top + below) + 'px';
     if (nav) { nav.style.marginTop = ''; if (row) { const m0 = parseFloat(getComputedStyle(nav).marginTop) || 0, gap = (Y(band) + band.offsetHeight) - Y(nav) + (innerHeight < 700 ? 2 : 14); if (gap > 0) nav.style.marginTop = (m0 + gap) + 'px'; } }   /* the arrows sit just below the dots, clear of them */
-    W = band.offsetWidth; H = band.offsetHeight; VH = Math.min(cv.clientHeight || innerHeight, H); dpr = Math.min(1.5, devicePixelRatio || 1);   /* draw at the canvas's real size, so nothing is stretched or cut */
+    W = band.offsetWidth; H = band.offsetHeight; VH = H; dpr = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(9e6 / Math.max(1, W * H)));   /* the canvas is the whole band, in its own coordinates; kept under a size every phone can hold */   /* draw at the canvas's real size, so nothing is stretched or cut */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(VH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); }
     if (W === bw && Math.abs(H - bh) < 30 && D.length) return; bw = W; bh = H; D = [];
     if (window.mlBSBDots) { const u = innerWidth < 700 ? 130 : 170, F = mlBSBDots({ W, H, u, seed: 21, keep: .5, gap: 4, edge: 6 });   /* the BSB plan in small dots: hexagons, lines and field */
@@ -4284,14 +4286,15 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
       if (!ok) continue; const d = { x, y, r, c: pick(), p: SH[Math.floor(Math.random() * 14)], ring: r > S * .26 && Math.random() < .2, rot: Math.random() * 6.3, sp: (Math.random() < .5 ? -1 : 1) * (6.283 / (24 + Math.random() * 24)) };   /* one full turn every 24–48 s */
       D.push(d); (grid.get(K(gx, gy)) || grid.set(K(gx, gy), []).get(K(gx, gy))).push(d); }
     D.sort((a, b) => a.y - b.y); };
-  const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000, off = cv.getBoundingClientRect().top - band.getBoundingClientRect().top, sh = getComputedStyle(host).display === 'flex' && !reduce ? host.scrollLeft * 2 : 0;   /* the dots move twice as fast as the cards when the row slides */
+  const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000, vT = -band.getBoundingClientRect().top, ihh = Math.max(innerHeight, document.documentElement.clientHeight), ya = Math.max(0, vT - ihh * .5), yb = Math.min(H, vT + ihh * 1.5), off = 0, sh = getComputedStyle(host).display === 'flex' && !reduce ? host.scrollLeft * 2 : 0;   /* the dots move twice as fast as the cards when the row slides */
     const vv = sh - (draw.ls ?? sh); draw.ls = sh; draw.v = (draw.v || 0) * .9 + vv * .1; const gust = Math.min(1, Math.abs(draw.v) / 25);   /* how hard the breeze is pushing */
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    if (cv.clientHeight && Math.abs(cv.clientHeight - VH) > 2 && cv.clientHeight <= H) { VH = cv.clientHeight; cv.height = Math.round(VH * dpr); }
-    let lo = 0, hi = D.length; while (lo < hi) { const m = (lo + hi) >> 1; if (D[m].y < off - 20) lo = m + 1; else hi = m; }   /* only the dots on screen */
-    for (let i = lo; i < D.length; i++) { const d = D[i], y = d.y - off; if (y > VH + 20) break; if (d.y + d.r * 1.3 > H) continue;   /* nothing past the band's foot, so the arrows stay clear */
+    if (yb <= ya) { if (vis && !reduce) raf = requestAnimationFrame(draw); return; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.beginPath(); g.rect(0, Math.floor(ya * dpr), cv.width, Math.ceil((yb - ya) * dpr)); g.clip(); g.clearRect(0, Math.floor(ya * dpr), cv.width, Math.ceil((yb - ya) * dpr));   /* only the part near the screen is redrawn; the rest keeps its last picture */
+    let lo = 0, hi = D.length; while (lo < hi) { const m = (lo + hi) >> 1; if (D[m].y < ya - 20) lo = m + 1; else hi = m; }   /* only the dots near the screen */
+    for (let i = lo; i < D.length; i++) { const d = D[i], y = d.y; if (y > yb + 20) break; if (d.y + d.r * 1.3 > H) continue;   /* nothing past the band's foot, so the arrows stay clear */
       if (d.ph == null) d.ph = Math.random() * 6.283; const r = d.r * (reduce ? 1 : (.9 + .1 * Math.sin(t * 1.1 + d.ph)) * (1 + gust * (.1 + .06 * Math.sin(d.ph * 3)))), x = sh ? ((d.x - sh) % W + W) % W : d.x;   /* breathing, like every dot field; and drifting with the cards as they slide */
       g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * (y + gust * Math.sin(x / 90 + t * 2 + d.ph) * 6)); g.rotate(d.rot + t * d.sp + gust * .25 * Math.sign(draw.v || 0));   /* a gust lifts them in a soft wave and swells them a touch */ g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
+    g.restore();
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
   (window.mlLater || (f => f()))(() => { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); }); addEventListener('resize', go);
@@ -4626,7 +4629,7 @@ html body .ev .ev-when:not(#_){font-family:Fraunces,Georgia,serif !important;fon
 <script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=21'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
-<script src="assets/mlsquig.js?v=4"></script>
+<script src="assets/mlsquig.js?v=7"></script>
 <script src="assets/mlhover.js?v=3"></script>
 <style>
 /* the foot of the page: Oceania, the Sky, in pink and cream. Cream squares, diamonds, hexagons, octagons, dots and Netsch stars on pink,
