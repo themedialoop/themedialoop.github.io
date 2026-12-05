@@ -153,7 +153,8 @@
         case 8: { const len = F * 14, x = md(pos + d.ti * 97 - u, Math.max(L / 2, len * 1.5)); return [x < len ? 1.1 * (1 - x / len) ** 2 : 0, 0]; }   /* a comet: a big head and a tail that dwindles behind it */
         case 9: { const car = F * 7.5, g2 = Math.max(L / 3, 200), a = md(u - pos - d.ti * 97, g2), b = md(-u - pos - d.ti * 53, g2); return [Math.max(a < car ? Math.sin(Math.PI * a / car) ** .5 : 0, b < car ? Math.sin(Math.PI * b / car) ** .5 : 0) * 1.05, 0]; }   /* trains both ways */
         case 10: { const st = Math.round(u / F) % 7 === 0; return [st ? .4 + .45 * Math.sin(t * 2.2 + u * .01) : 0, 0]; }   /* stations: every seventh dot is a stop, and the stops pulse */
-        default: return [br * (1 - trn) + .18 * ripple(d) + 1.15 * trn, 0]; } };                                     /* (as it is now: short trains swelling along a rippling line) */
+        case 11: return [br * (1 - trn) + .18 * ripple(d) + 1.15 * trn, 0];                                          /* (as it was: short trains swelling along a rippling line) */
+        default: { const car = F * 16, x = md(u - pos * .7 - d.ti * 97, Math.max(L / 2, car * 1.4)); return [x < car ? .8 * Math.sin(Math.PI * x / car) ** .6 : 0, 0]; } } };   /* two long, slow trains on each route, one following the other */                                     /* (as it is now: short trains swelling along a rippling line) */
     const ripple = d => d.ti == null ? 0 : .5 + .5 * Math.sin(d.s / (TK.F * 2.6) - t * 3.2);   /* the whole line ripples softly in the direction of travel */
     const clr = d => { if (d.cl == null) { const ax = Math.min(LC[2] * 1.06, W * .47), ay = LC[3] * 1.32, x = (d.x - LC[0]) / ax, y = (d.y - LC[1]) / ay; let inside = false; for (let a = 0, b = LOOPSHAPE.length - 1; a < LOOPSHAPE.length; b = a++) { const [xa, ya] = LOOPSHAPE[a], [xb, yb] = LOOPSHAPE[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; } d.cl = inside || (d.x > TB[0] && d.x < TB[2] && d.y > TB[1] && d.y < TB[3]) ? 1 : 0; } return d.cl; };   /* the clearing is the Loop itself, its real outline, turned so the lake is up */
     const RT = TK.F * 1.18;
@@ -219,7 +220,3 @@
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();
-/* preview only (?train=N): a small chip to flip through the ways the routes can move */
-(() => { const m = location.search.match(/[?&]train=(\d+)/); if (!m) return; const n = +m[1], N = ['as it is now', 'still', 'marching lights', 'one long slow train', 'gold train', 'heartbeat', 'drawn on', 'quiet field', 'comet', 'trains both ways', 'stations'];
-  const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:14px;align-items:center;padding:9px 16px;border-radius:999px;background:#f2eedd;color:#2c5494;font:700 14px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 20px -8px rgba(0,0,0,.5);white-space:nowrap';
-  const a = (k, t) => `<a href="?train=${(k + 11) % 11}" style="color:#2c5494;text-decoration:none;font-size:20px;padding:0 6px">${t}</a>`; b.innerHTML = a(n - 1, '‹') + `<span>${n} · ${N[n] || ''}</span>` + a(n + 1, '›'); document.body.append(b); })();
