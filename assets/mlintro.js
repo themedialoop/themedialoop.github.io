@@ -10,6 +10,7 @@
   const cv = document.createElement('canvas'); cv.className = 'mi-cv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv); const g = cv.getContext('2d');
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
+  const TR = +((location.search.match(/[?&]train=(\d+)/) || [])[1] || 0);   /* preview: ten ways the routes can move (?train=1 to 10) */
   const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || 'c';   /* the routes as open circles */   /* preview options for how the routes show */
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
   let T0 = performance.now(); const seenStart = still;   /* every visit to home opens up close on the wordmark (only reduced motion starts zoomed out) */ const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
@@ -139,6 +140,19 @@
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
       for (let o = 0; o < L; o += gap) { const u = ((d.s - pos - o - d.ti * 97) % L + L) % L; if (u < car) v = Math.max(v, Math.sin(Math.PI * u / car) ** .5); } return v; };
+    const lineFx = (d, trn) => { const tr = TK.tracks[d.ti], L = tr.len, F = TK.F, u = d.s, br = .16 * Math.sin(t / d.per * 6.283 + d.ph), md = (a, b) => ((a % b) + b) % b;
+      switch (TR) {
+        case 1: return [0, 0];                                                                                         /* still: the routes simply stand, solid, while the field breathes */
+        case 2: return [.5 * Math.max(0, Math.sin(u / (F * 1.3) - t * 5.5)) ** 3, 0];                                  /* marching lights: each dot swells just after its neighbour */
+        case 3: { const car = F * 16, x = md(u - pos * .7 - d.ti * 97, L); return [x < car ? .8 * Math.sin(Math.PI * x / car) ** .6 : 0, 0]; }   /* one long, slow train on each route */
+        case 4: return [.3 * trn, trn > .25 ? 1 : 0];                                                                  /* the train is gold as it passes */
+        case 5: return [.5 * Math.max(0, Math.sin(t * 2.3 + d.ti * 1.3)) ** 6, 0];                                     /* a heartbeat: the whole route swells at once, each in its own time */
+        case 6: { const p = md(t / 6 + d.ti * .17, 1), k = p < .6 ? (u < p / .6 * L ? 0 : -.62) : p < .9 ? 0 : -.62 * (p - .9) / .1; return [k, 0]; }   /* drawn on from one end, held, then drawn again */
+        case 7: return [.14 * Math.sin(t * 1.5 + d.ti), 0];                                                           /* a quiet field (smaller, still): only the routes breathe */
+        case 8: { const len = F * 14, x = md(pos + d.ti * 97 - u, Math.max(L / 2, len * 1.5)); return [x < len ? 1.1 * (1 - x / len) ** 2 : 0, 0]; }   /* a comet: a big head and a tail that dwindles behind it */
+        case 9: { const car = F * 7.5, g2 = Math.max(L / 3, 200), a = md(u - pos - d.ti * 97, g2), b = md(-u - pos - d.ti * 53, g2); return [Math.max(a < car ? Math.sin(Math.PI * a / car) ** .5 : 0, b < car ? Math.sin(Math.PI * b / car) ** .5 : 0) * 1.05, 0]; }   /* trains both ways */
+        case 10: { const st = Math.round(u / F) % 7 === 0; return [st ? .4 + .45 * Math.sin(t * 2.2 + u * .01) : 0, 0]; }   /* stations: every seventh dot is a stop, and the stops pulse */
+        default: return [br * (1 - trn) + .18 * ripple(d) + 1.15 * trn, 0]; } };                                     /* (as it is now: short trains swelling along a rippling line) */
     const ripple = d => d.ti == null ? 0 : .5 + .5 * Math.sin(d.s / (TK.F * 2.6) - t * 3.2);   /* the whole line ripples softly in the direction of travel */
     const clr = d => { if (d.cl == null) { const ax = Math.min(LC[2] * 1.06, W * .47), ay = LC[3] * 1.32, x = (d.x - LC[0]) / ax, y = (d.y - LC[1]) / ay; let inside = false; for (let a = 0, b = LOOPSHAPE.length - 1; a < LOOPSHAPE.length; b = a++) { const [xa, ya] = LOOPSHAPE[a], [xb, yb] = LOOPSHAPE[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; } d.cl = inside || (d.x > TB[0] && d.x < TB[2] && d.y > TB[1] && d.y < TB[3]) ? 1 : 0; } return d.cl; };   /* the clearing is the Loop itself, its real outline, turned so the lake is up */
     const RT = TK.F * 1.18;
@@ -180,15 +194,16 @@
     for (const d of D) { if (clr(d)) continue;
       const [gx, gy, gs, ga] = gust(d); if (ga <= .01) continue; const lv = Math.min(LV5 - 1, Math.round(ga * (LV5 - 1))), cream = creamL[lv], gold = goldL[lv]; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
       const on = d.ti != null, trn = trainAt(d);
-      if (d.op == null) { const fld = !on && !d.ring && hsh(d.ph * 13.3) >= .05, u = hsh(d.ph * 91.37); d.bz = fld && u < .07 ? 1 + Math.floor(u / .014) : 0; d.op = fld && !d.bz && hsh(d.ph * 47.1) < .9 ? 1 : 0; }   /* the field: mostly open dots, some shapes from the Oceania and Bays prints, about one in seven a solid dot; the routes are the solid ones */
-      let r = d.r * (on ? 1.25 + .06 * LV : (d.op ? 1.12 : 1) - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, on ? d.room * 1.04 : d.room / (d.yr || d.ring || d.op ? 1.15 : 1));
+      if (d.op == null) { const fld = !on && !d.ring && hsh(d.ph * 13.3) >= .05, u = hsh(d.ph * 91.37); d.bz = fld && u < .34 ? 1 + Math.floor(u / .068) : 0; d.op = fld && !d.bz && hsh(d.ph * 47.1) < .28 ? 1 : 0; }   /* the field: a little under half solid dots, a quarter open dots, the rest shapes from the Oceania and Bays prints (squares, turned squares, hexagons, octagons, stars) */
+      const fx = on ? lineFx(d, trn) : null;   /* how the routes move */
+      let r = d.r * (on ? 1.1 : (d.op ? 1.12 : 1)) * (1 - .1 * LV) * (TR === 7 && !on ? .85 : 1) * (1 + (fx ? fx[0] : (TR === 7 ? 0 : .16 * Math.sin(t / d.per * 6.283 + d.ph))));   /* a route's dots: a tenth bigger than the field's */ r = Math.min(r, on ? d.room * 1.04 : d.room / (d.yr || d.ring || d.op ? 1.15 : 1));
       if (r < .3) continue; const R = r * S * gs;
       if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
             if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
         if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
         else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
       if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring || d.op) && SPR) { rings.push([sx, sy, R, d.hole, d.op ? null : ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg, ga]); continue; }   /* (the field's open dots are stamped straight, which is far quicker than turning each one) */
-      const P2 = d.yg ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
+      const P2 = d.yg || (fx && fx[1]) ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
     for (let l = 0; l < LV5; l++) { g.globalAlpha = l / (LV5 - 1); if (!g.globalAlpha) continue; g.fillStyle = '#f2eedd'; g.fill(creamL[l]); g.fillStyle = '#e7aa4d'; g.fill(goldL[l]); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     rings.sort((p, q) => (p[4] == null ? 0 : 1) - (q[4] == null ? 0 : 1)); let flat = false;
@@ -201,3 +216,7 @@
     if (vis) { running = true; requestAnimationFrame(frame); } };
   kick();
 })();
+/* preview only (?train=N): a small chip to flip through the ways the routes can move */
+(() => { const m = location.search.match(/[?&]train=(\d+)/); if (!m) return; const n = +m[1], N = ['as it is now', 'still', 'marching lights', 'one long slow train', 'gold train', 'heartbeat', 'drawn on', 'quiet field', 'comet', 'trains both ways', 'stations'];
+  const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:14px;align-items:center;padding:9px 16px;border-radius:999px;background:#f2eedd;color:#2c5494;font:700 14px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 20px -8px rgba(0,0,0,.5);white-space:nowrap';
+  const a = (k, t) => `<a href="?train=${(k + 11) % 11}" style="color:#2c5494;text-decoration:none;font-size:20px;padding:0 6px">${t}</a>`; b.innerHTML = a(n - 1, '‹') + `<span>${n} · ${N[n] || ''}</span>` + a(n + 1, '›'); document.body.append(b); })();
