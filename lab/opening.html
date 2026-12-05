@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>medialoop · opening studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+:root{--cream:#f2eedd;--blue:#2c5494;--gold:#e7aa4d;--orange:#e0773a;--pink:#d8708e;--purple:#9b6aa6;--red:#e0503c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-serif;font-weight:300;overflow-x:clip;-webkit-text-size-adjust:100%}
+.page{position:relative}
+.sky{position:relative;background:var(--blue)}
+.sky canvas{position:absolute;left:0;top:0;pointer-events:none;display:block}
+.stage{position:sticky;top:0;overflow:hidden}
+.brand{position:absolute;z-index:2;transform-origin:50% 50%;will-change:transform;pointer-events:none}
+.wm{width:100%;aspect-ratio:4278/1185;background:var(--cream);-webkit-mask:url(../assets/medialoop-wordmark.svg) center/contain no-repeat;mask:url(../assets/medialoop-wordmark.svg) center/contain no-repeat}
+.tag{margin:.35em 0 0 4%;color:var(--cream);font-size:clamp(9px,3.1cqw,14px);letter-spacing:.01em;opacity:.92;white-space:nowrap}
+.brand{container-type:inline-size}
+.tag i{font-family:Fraunces,serif;font-style:italic;font-weight:700;color:var(--gold)}
+.card{position:relative;z-index:3;background:var(--cream);border-radius:20px;box-shadow:0 0 0 10px var(--blue);padding:clamp(26px,5.2vw,46px) clamp(22px,5vw,48px) clamp(54px,9vw,76px);font-size:clamp(17px,2.05svh + .35vw,23px);line-height:1.42;overflow:hidden}
+.card p{margin:0 0 .9em}
+.card p:last-of-type{margin-bottom:0}
+.card em{font-family:Fraunces,serif;font-style:italic;font-weight:700}
+.card .slip{background:var(--pink);color:var(--cream);font-weight:700;padding:.06em .3em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.card .u{font-weight:700;background:linear-gradient(var(--gold),var(--gold)) 0 96%/100% .16em no-repeat}
+.card .vv{color:var(--red);display:inline-block;transform:rotate(-3deg)}
+.card .d{position:absolute;pointer-events:none}
+.d1{right:-14px;bottom:-18px;width:120px;height:86px;background:var(--orange);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.d2{left:-10px;bottom:-12px;width:96px;height:74px;background:var(--purple);clip-path:polygon(0 8%,18% 0,100% 100%,0 100%)}
+.d3{left:38%;bottom:18px;width:120px;height:26px;background:radial-gradient(circle,var(--pink) 6px,transparent 6.6px) 0 0/24px 26px}
+.d4{left:-16px;top:-16px;width:52px;height:52px;background:var(--gold);clip-path:polygon(50% 0,65% 18%,88% 12%,84% 36%,100% 50%,84% 64%,88% 88%,65% 82%,50% 100%,35% 82%,12% 88%,16% 64%,0 50%,16% 36%,12% 12%,35% 18%)}
+.next{position:relative;padding:clamp(56px,10vw,110px) clamp(22px,7vw,120px) 120px;max-width:1100px;margin:0 auto}
+.next h2{font-family:Figtree,Inter,sans-serif;font-weight:900;font-size:clamp(40px,9vw,84px);line-height:1;margin:0 0 .5em;color:var(--orange)}
+.next h2 span{color:var(--gold);display:block}
+.next p{font-size:clamp(17px,2.2vw,22px);line-height:1.5;max-width:34em;margin:0 0 1.1em}
+.next .blk{height:46svh;border-radius:22px;background:#e9e3cc;margin:38px 0}
+.chip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:999px;background:var(--cream);color:var(--blue);font:700 13px/1.2 Inter,system-ui,sans-serif;box-shadow:0 8px 24px -8px rgba(0,0,0,.55),0 0 0 2px var(--blue);white-space:nowrap;max-width:calc(100vw - 20px)}
+.chip a{color:var(--blue);text-decoration:none;font-size:20px;line-height:1;padding:4px 12px}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.rail{position:absolute;z-index:4;width:14px;pointer-events:none}
+.rail .dots{position:absolute;left:0;right:0;bottom:0;background:radial-gradient(circle,var(--blue) 4.2px,transparent 4.8px) 0 0/14px 15px}
+.rail .train{position:sticky;top:42svh;width:16px;height:46px;margin-left:-1px;border-radius:9px;background:var(--gold);box-shadow:0 0 0 3px var(--blue)}
+.stn{position:absolute;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 5px var(--blue), 0 0 0 8px var(--cream);pointer-events:none}
+.stn.c{box-shadow:0 0 0 5px var(--blue)}
+@media (prefers-reduced-motion:reduce){.brand{will-change:auto}}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(() => {
+  /* Five ways for the map and the card to meet. In every one of them the page scrolls exactly as a page should: nothing is held back, nothing is caught. */
+  const Q = new URLSearchParams(location.search), O = Math.min(5, Math.max(1, +Q.get('o') || 1));
+  const NAMES = ['', 'Live map, card below', 'Timed pull-back', 'Scroll-scrubbed (the Apple way)', 'The card is a station', 'Everything on one screen'];
+  const page = document.getElementById('page'), W = document.documentElement.clientWidth;
+  const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:100svh;width:0;visibility:hidden'; document.body.append(pr); const H = pr.offsetHeight || innerHeight; pr.remove();   /* one steady screen height (the browser's bars sliding does not change it) */
+  const DPR = Math.min(2, devicePixelRatio || 1), wide = W >= 900, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CREAM = '#f2eedd', GOLD = '#e7aa4d';
+  const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, md = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+
+  /* the CTA, drawn as a diagram, north up; the Loop is the rounded rectangle at 0,0 (one unit is half its width) */
+  const A = 1, B = 1.3;
+  const LINES = [
+    { n: 'brown', p: [[-1, -1.3], [-1, -2.5], [-1.05, -3.2], [-2.5, -4.5], [-3.7, -5.1]] },
+    { n: 'purple', p: [[-.7, -1.3], [-.7, -2.7], [-.3, -3.5], [.1, -4.6], [.12, -5.9]] },
+    { n: 'red', p: [[.46, -5.9], [.46, -3], [.4, -1.3], [.4, 1.3], [.45, 3], [.5, 5.7]] },
+    { n: 'blue', p: [[-4.5, -4.4], [-2.6, -2.9], [-1.5, -1.9], [-.34, -1.3], [-.34, 1.0], [-.6, 1.62], [-1.6, 1.72], [-4.5, 1.72]] },
+    { n: 'green w', p: [[-4.5, -1.3], [-1, -1.3]] },
+    { n: 'green s', p: [[1, 1.3], [1, 3.2], [1.05, 4.3], [1.9, 5.4]] },
+    { n: 'pink', p: [[-4.3, 2.8], [-2.5, 2.75], [-2.05, 2.25], [-2.0, -.7], [-1.7, -1.0], [-1, -1.0]] },
+    { n: 'orange', p: [[-3.7, 4.9], [-1.6, 3.4], [.3, 2.5], [.72, 1.9], [.72, 1.3]] }
+  ];
+  const chaikin = (p, n) => { for (let k = 0; k < n; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(p[p.length - 1]); p = o; } return p; };
+
+  function makeMap(Wc, Hc, u, Lx, Ly, g, extra) {
+    const P = q => [Lx + q[0] * u, Ly + q[1] * u], polys = [];
+    { const r = .34, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + k / 6 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
+      arc(A - r, -B + r, -Math.PI / 2); arc(A - r, B - r, 0); arc(-A + r, B - r, Math.PI / 2); arc(-A + r, -B + r, Math.PI); pts.push(pts[0]); polys.push({ p: pts.map(P), ring: true }); }
+    for (const l of LINES) polys.push({ p: chaikin(l.p.map(P), 2), sub: l.n === 'red' || l.n === 'blue' });
+    for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
+    const ld = [], grid = new Map(), key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
+    polys.forEach((pl, li) => { let s = 0, want = 0, ni = 0; const p = pl.p;
+      for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        while (want <= s + L) { const f = (want - s) / (L || 1), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+          const ins = Math.abs(x - Lx) < A * u - 2 && Math.abs(y - Ly) < B * u - 2; ld.push({ x, y, s: want, li, sub: pl.sub && ins ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }); ni++; want += g * 1.04 / 4; }   /* extra dots between the usual ones, which only show when the view is close in, so a line stays a line at any zoom */ s += L; } pl.len = s; });
+    for (const d of ld) { const k = key(d.x, d.y); (grid.get(k) || grid.set(k, []).get(k)).push(d); }
+    const near = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = grid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
+    const fd = []; let n = 0;
+    for (let y = g * .5, row = 0; y < Hc + g; y += g * 1.02, row++) for (let x = g * (row % 2 ? .5 : 1); x < Wc + g; x += g * 1.06) { n++; const jx = x + (hsh(n) - .5) * g * .46, jy = y + (hsh(n * 1.7) - .5) * g * .46;
+      if (Math.abs(jx - Lx) < A * u + g * .2 && Math.abs(jy - Ly) < B * u + g * .2) continue; if (near(jx, jy, g * .86)) continue; fd.push({ x: jx, y: jy, h: hsh(n * 3.7), h2: hsh(n * 9.1) }); }
+    return { ld, fd, polys, g, Lx, Ly, u };
+  }
+
+  function draw(ctx, M, cam, t, o) {
+    const { z, cx, cy } = cam, g = M.g, solid = new Path2D(), gold = new Path2D(), ring = new Path2D(), Wv = o.Wv, Hv = o.Hv;
+    const clr = (X, Y) => { let k = 1; for (const c of o.clear || []) { if (c.k <= 0) continue; const dx = Math.max(c.x0 - X, 0, X - c.x1), dy = Math.max(c.y0 - Y, 0, Y - c.y1), f = Math.min(1, Math.hypot(dx, dy) / (c.soft || 18)); k = Math.min(k, 1 - c.k * (1 - f)); } return k; };
+    const poly = (P2, X, Y, r, nn, rot) => { for (let q = 0; q < nn; q++) { const a = rot + q * 6.2832 / nn; q ? P2.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r) : P2.moveTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } P2.closePath(); };
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, Wv, Hv);
+    if (o.field) for (const d of M.fd) { const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < -40 || Y > Hv + 40) continue; const k = clr(X, Y); if (k < .06) continue;
+      const r = Math.min(8.5, g * .31 * z) * k * (.82 + .36 * d.h2), P2 = d.h2 > .955 ? gold : solid;
+      if (d.h < .45) { P2.moveTo(X + r, Y); P2.arc(X, Y, r, 0, 6.2832); }
+      else if (d.h < .7) { ring.moveTo(X + r * .78, Y); ring.arc(X, Y, r * .78, 0, 6.2832); }
+      else { const ty = Math.floor((d.h - .7) / .3 * 4), rot = d.h2 * 6; if (ty === 0) poly(P2, X, Y, r * 1.12, 4, rot); else if (ty === 1) poly(P2, X, Y, r * 1.08, 6, rot); else if (ty === 2) poly(P2, X, Y, r * 1.06, 8, rot); else { poly(P2, X, Y, r * 1.08, 4, rot); poly(P2, X, Y, r * 1.08, 4, rot + .7854); } } }
+    if (o.lines) for (const d of M.ld) { const lf = d.lv === 0 ? 1 : ease((z - (d.lv === 1 ? 1.55 : 3.0)) / (d.lv === 1 ? .6 : 1.1)); if (lf < .05) continue; const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < -40 || Y > Hv + 40) continue; const kc = clr(X, Y); if (kc < .06) continue;
+      const pl = M.polys[d.li], car = g * 5, per = pl.ring ? pl.len / 2 : Math.max(pl.len, car * 6), x = md(d.s - t * 40 - d.li * 61, per), k = still ? 0 : x < car ? Math.sin(Math.PI * x / car) ** .6 : 0, r = Math.min(11, g * .39 * z) * kc * lf * (1 + .62 * k);
+      if (d.sub) { ring.moveTo(X + r * .74, Y); ring.arc(X, Y, r * .74, 0, 6.2832); } else { solid.moveTo(X + r, Y); solid.arc(X, Y, r, 0, 6.2832); }   /* a line is never gold: a train shows as a swell passing along it */ }
+    ctx.fillStyle = CREAM; ctx.fill(solid); ctx.fillStyle = GOLD; ctx.fill(gold); ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1, Math.min(3, g * .11 * z)); ctx.stroke(ring);
+  }
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const canvas = (Wc, Hc) => { const c = mk('canvas'); c.width = Math.round(Wc * DPR); c.height = Math.round(Hc * DPR); c.style.width = Wc + 'px'; c.style.height = Hc + 'px'; return c; };
+  const card = () => mk('article', 'card', `<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <span class="slip">media, communication technology, and human behavior.</span></p><p>Our orientation says the most worthwhile research strives for <span class="u">validity and precision</span> without sacrificing <em>warmth, personality,</em> and <em class="vv">va-va-voom!</em></p><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><i class="d d4"></i>`);
+  const brand = () => mk('div', 'brand', `<div class="wm" role="img" aria-label="medialoop"></div><div class="tag">a <i>cozy</i> communication research collective</div>`);
+  const next = () => mk('section', 'next', `<h2><span>Get to</span>Know Us</h2><p>Our goal, quite unapologetically, is to create fresh scientific insights about communication technologies by bringing warmth, rigor, and playfulness to our research projects.</p><div class="blk"></div><h2><span>Our</span>interests</h2><p>(The rest of the page carries on from here as it does now.)</p><div class="blk"></div>`);
+  const cut = (el, h) => { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(h - 4 - hsh(i * 7.3) * 11)}px`); el.style.clipPath = `polygon(${pts.join(',')})`; };   /* the blue ends in a hand-cut edge */
+  const G = W < 700 ? 12.5 : 14.5;
+  /* where things sit once the whole map is showing */
+  const dockW = Math.round(Math.min(W * .6, 430)), dockH = dockW * 1185 / 4278, tagH = Math.max(14, dockW * .05), dockY = Math.max(66, Math.round(H * .082)), brandH = dockH + tagH + 6;
+  const loop = (fn) => { let t0 = performance.now(), last = 0; const f = now => { requestAnimationFrame(f); if (document.hidden || now - last < 30) return; last = now; fn((now - t0) / 1000); }; requestAnimationFrame(f); };
+
+  /* ---------- 1, 2, 4: the map fills the first screen; the card is simply the next thing on the page, its top already in sight ---------- */
+  function flowHero(o) {
+    const sky = mk('div', 'sky'), peek = Math.round(H * .845), railX = o.rail ? (W < 700 ? 19 : Math.max(30, (W - 760) / 2 - 58)) : 0;
+    const sp = mk('div'); sp.style.height = peek + 'px'; const c = card(); c.style.cssText = W < 700 ? `margin:0 16px 0 ${o.rail ? 44 : 16}px` : 'margin:0 auto;max-width:760px';
+    const b = brand(); b.style.cssText = `left:${(W - dockW) / 2}px;top:${dockY}px;width:${dockW}px`;
+    sky.append(sp, c, b); sky.style.paddingBottom = '74px'; page.append(sky, next());
+    const Hc = sky.offsetHeight; cut(sky, Hc);
+    const top = dockY + brandH + 26, avail = peek - 18 - top, u = Math.min(W / 9.7, avail / 11.7), Lx = W / 2 + .1 * u, Ly = top + 5.95 * u + (avail - 11.7 * u) / 2;
+    const extra = o.rail ? [[[Lx - A * u, Ly + B * u * .6], [Lx - 2.6 * u, Ly + 3.9 * u], [railX + 7, Math.max(Ly + 5.6 * u, peek - 90)], [railX + 7, peek + 40], [railX + 7, Hc + 20]]] : null;
+    const M = makeMap(W, Hc, u, Lx, Ly, G, extra), A1 = canvas(W, Hc), B1 = canvas(W, Hc); sky.prepend(A1, B1);
+    const ca = A1.getContext('2d'), cb = B1.getContext('2d'), dock = { x0: (W - dockW) / 2 - 12, y0: dockY - 12, x1: (W + dockW) / 2 + 12, y1: dockY + brandH + 8, k: 1 }, rest = { z: 1, cx: Lx, cy: Ly };
+    const ww0 = Math.min(W * .8, 640), z0 = ww0 * 1.14 / (2 * A * u), C0 = [W / 2, H * .47];
+    let p = o.timed && !still ? 0 : 1, fieldDone = false, T0 = 0;
+    const bclear = e => { const sc = Math.pow(ww0 / dockW, 1 - e), mx = lerp(C0[0], W / 2, e), my = lerp(C0[1], dockY + dockH / 2, e), hw = dockW * sc / 2 + 12, hh = dockH * sc / 2; return { x0: mx - hw, y0: my - hh - 12, x1: mx + hw, y1: my + hh + (tagH + 16) * sc, k: 1, soft: 22 }; };   /* the clearing travels with the wordmark */
+    const setBrand = e => { if (e >= 1) { b.style.transform = ''; return; } const s = Math.pow(ww0 / dockW, 1 - e), bx = (W - dockW) / 2 + dockW / 2, by = dockY + dockH / 2; b.style.transform = `translate(${lerp(C0[0] - bx, 0, e)}px,${lerp(C0[1] - by, 0, e)}px) scale(${s})`; };
+    if (o.timed && !still) { c.style.transition = 'none'; c.style.transform = 'translateY(90px)'; c.style.opacity = '0'; setBrand(0); addEventListener('scroll', () => { if (scrollY > 30 && p < 1) T0 = -1e9; }, { passive: true }); }   /* scrolling never waits for the intro: it simply finishes */
+    loop(t => {
+      if (p < 1) { if (!T0) T0 = t + .35; p = Math.min(1, Math.max(0, (t - T0) / 1.9)); const e = ease(p);
+        draw(cb, M, { z: Math.pow(z0, 1 - e), cx: lerp(C0[0], Lx, e), cy: lerp(C0[1], Ly, e) }, t, { field: true, lines: true, Wv: W, Hv: Hc, clear: [bclear(e)] }); setBrand(e);
+        if (p > .72 && c.style.opacity === '0') { c.style.transition = 'transform .9s cubic-bezier(.2,.9,.25,1), opacity .5s'; c.style.transform = ''; c.style.opacity = '1'; } return; }
+      if (!fieldDone) { fieldDone = true; setBrand(1); c.style.transform = ''; c.style.opacity = '1'; draw(ca, M, rest, 0, { field: true, Wv: W, Hv: Hc, clear: [dock] }); }
+      draw(cb, M, rest, t, { lines: true, Wv: W, Hv: Hc, clear: [dock] });
+    });
+    if (o.rail) { const pg = page, r = mk('div', 'rail'); const skyBottom = Hc - 14; r.style.cssText = `left:${railX}px;top:${peek + 30}px;bottom:0`; const dots = mk('div', 'dots'); dots.style.top = (skyBottom - (peek + 30)) + 'px'; r.append(mk('div', 'train'), dots); pg.append(r);
+      const st = (y, cls) => { const s = mk('div', 'stn ' + (cls || '')); s.style.left = (railX - 4) + 'px'; s.style.top = y + 'px'; pg.append(s); };
+      st(peek + 34, 'c'); document.querySelectorAll('.next h2').forEach(h => st(h.getBoundingClientRect().top + scrollY + 18)); if (W < 700) document.querySelector('.next').style.paddingLeft = '50px'; }
+  }
+
+  /* ---------- 3: the Apple way. The scene stays on the screen while the scroll itself plays it, one to one, backwards as well as forwards:
+     pull back from the wordmark to the whole map, the wordmark settling at the top; then the card, which is ordinary page content, slides up
+     over the map at exactly the speed of the finger and comes to rest under the wordmark, and from there everything moves on together. ---------- */
+  function scrub() {
+    const sky = mk('div', 'sky'), stage = mk('div', 'stage'); stage.style.height = H + 'px'; const cv = canvas(W, H), b = brand(); b.style.cssText = `left:${(W - dockW) / 2}px;top:${dockY}px;width:${dockW}px`; stage.append(cv, b);
+    const c = card(), cy1 = dockY + brandH + 30, PIN = Math.round(H * 1.25), rise = Math.round(H * .93 - cy1);
+    c.style.cssText = `position:absolute;left:${W < 700 ? 16 : Math.max(16, (W - 760) / 2)}px;width:${W < 700 ? W - 32 : Math.min(760, W - 32)}px;top:${PIN + rise + cy1}px`;
+    sky.append(stage, c); page.append(sky, next()); const tall = Math.max(PIN + rise + H, PIN + rise + cy1 + c.offsetHeight + 80); sky.style.height = tall + 'px'; cut(sky, tall);
+    const top = cy1, avail = H - 26 - top, u = Math.min(W / 9.7, avail / 11.7), Lx = W / 2 + .1 * u, Ly = top + 5.95 * u + (avail - 11.7 * u) / 2, M = makeMap(W, H, u, Lx, Ly, G), ctx = cv.getContext('2d');
+    const ww0 = Math.min(W * .8, 640), z0 = ww0 * 1.14 / (2 * A * u), C0 = [W / 2, H * .47], dock = { x0: (W - dockW) / 2 - 12, y0: dockY - 12, x1: (W + dockW) / 2 + 12, y1: dockY + brandH + 8 };
+    const bclear = e => { const sc = Math.pow(ww0 / dockW, 1 - e), mx = lerp(C0[0], W / 2, e), my = lerp(C0[1], dockY + dockH / 2, e), hw = dockW * sc / 2 + 12, hh = dockH * sc / 2; return { x0: mx - hw, y0: my - hh - 12, x1: mx + hw, y1: my + hh + (tagH + 16) * sc, k: 1, soft: 22 }; };
+    let ps = null;
+    loop(t => { const pt = still ? 1 : Math.min(1, Math.max(0, scrollY / PIN)); ps = ps == null ? pt : ps + (pt - ps) * .35; const p = Math.abs(pt - ps) < .001 ? pt : ps, e = ease(p);   /* (eased a touch after the scroll, so a notchy wheel still glides) */
+      const s = Math.pow(ww0 / dockW, 1 - e), bx = W / 2, by = dockY + dockH / 2; b.style.transform = e >= 1 ? '' : `translate(${lerp(C0[0] - bx, 0, e)}px,${lerp(C0[1] - by, 0, e)}px) scale(${s})`;
+      draw(ctx, M, { z: Math.pow(z0, 1 - e), cx: lerp(C0[0], Lx, e), cy: lerp(C0[1], Ly, e) }, t, { field: true, lines: true, Wv: W, Hv: H, clear: [bclear(e)] }); });
+  }
+
+  /* ---------- 5: nothing to reveal. Map, wordmark and the whole card are on the first screen together; the trains are the only thing that moves. ---------- */
+  function oneScreen() {
+    const sky = mk('div', 'sky'); sky.style.height = (H + 60) + 'px'; const b = brand(), c = card(); let Lx, Ly, u, dk;
+    if (wide) { const colW = W * .5, dw = Math.min(colW * .62, 430), dh = dw * 1185 / 4278; b.style.cssText = `left:${(colW - dw) / 2}px;top:${dockY}px;width:${dw}px`; dk = { x0: (colW - dw) / 2 - 12, y0: dockY - 12, x1: (colW + dw) / 2 + 12, y1: dockY + dh + dw * .05 + 16, k: 1 };
+      const top = dk.y1 + 20, avail = H - 30 - top; u = Math.min(colW / 9.7, avail / 11.7); Lx = colW / 2; Ly = top + 5.95 * u + (avail - 11.7 * u) / 2; c.style.cssText = `position:absolute;left:${colW + 20}px;width:${Math.min(560, W * .5 - 70)}px;top:50%;transform:translateY(-54%)`; }
+    else { const band = Math.round(H * .4), dw = Math.round(W * .56), dh = dw * 1185 / 4278; b.style.cssText = `left:${(W - dw) / 2}px;top:62px;width:${dw}px`; dk = { x0: (W - dw) / 2 - 10, y0: 52, x1: (W + dw) / 2 + 10, y1: 62 + dh + dw * .05 + 14, k: 1 };
+      u = W / 9.7; Ly = dk.y1 + 18 + (band - dk.y1 - 18) * .5 + u * .2; Lx = W / 2 + .1 * u; c.style.cssText = `position:absolute;left:16px;right:16px;top:${band}px;font-size:clamp(15px,2.15svh,20px);padding-bottom:58px`; }
+    sky.append(c, b); page.append(sky, next()); if (!wide) { const hh = Math.max(H + 60, c.offsetTop + c.offsetHeight + 70); sky.style.height = hh + 'px'; }
+    const Hc = sky.offsetHeight; cut(sky, Hc); const M = makeMap(W, Hc, u, Lx, Ly, G), A1 = canvas(W, Hc), B1 = canvas(W, Hc); sky.prepend(A1, B1);
+    draw(A1.getContext('2d'), M, { z: 1, cx: Lx, cy: Ly }, 0, { field: true, Wv: W, Hv: Hc, clear: [dk] }); const cb = B1.getContext('2d'); loop(t => draw(cb, M, { z: 1, cx: Lx, cy: Ly }, t, { lines: true, Wv: W, Hv: Hc, clear: [dk] }));
+  }
+
+  if (O === 1) flowHero({}); else if (O === 2) flowHero({ timed: true }); else if (O === 3) scrub(); else if (O === 4) flowHero({ rail: true }); else oneScreen();
+  const chip = mk('div', 'chip', `<a href="?o=${(O + 3) % 5 + 1}" aria-label="previous">‹</a><span>${O} · ${NAMES[O]}</span><a href="?o=${O % 5 + 1}" aria-label="next">›</a>`); document.body.append(chip);
+  let w0 = W; addEventListener('resize', () => { if (Math.abs(document.documentElement.clientWidth - w0) > 40) location.reload(); });
+})();
+</script>
+</body>
+</html>
