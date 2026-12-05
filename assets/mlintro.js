@@ -162,7 +162,7 @@
     /* the canvas is the field itself, top to the end of the blue (half way down the description card): its own coordinates, no scrolling inside it */
     const nt = stage.querySelector('.mo-note'), ih = Math.max(innerHeight, document.documentElement.clientHeight);
     const ENDY = nt ? nt.offsetTop + nt.offsetHeight + (W < 700 ? 44 : 72) - PIN : ih + 160;   /* the whole description card sits on the blue; the hand-cut edge comes a little below it, the page's cream after */
-    { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (Math.abs(want - HC) > 2) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; FULL = true; } }
+    { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (want > HC + 2 || want < HC - 240) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; FULL = true; } }
     const cr = cv.getBoundingClientRect(), vTop = -cr.top;
     const blueNow = cr.top + ENDY > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
     if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */

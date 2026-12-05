@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="../assets/mlstable.js?v=2"></script>
+<script src="../assets/mlstable.js?v=3"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
 window.mlMarksOld = ((g, L, a, col, k = 1) => { if (!L.length || a < .02) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = .75 * k; g.lineJoin = g.lineCap = 'round'; g.beginPath();
@@ -947,6 +947,8 @@ html body .mm-oc .mm-sub:not(#_){display:inline-block;margin-top:clamp(16px,2vw,
 html body .mm-oc .mm-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em}
 html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding:.02em .3em .06em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 </style>
+<style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
+html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1589,7 +1591,7 @@ window.mlFavPills = (box, all, logo) => {
   const home = location.pathname.includes('/people/') ? '../index.html' : 'index.html';
   const go = () => { document.body.style.transition = 'transform .35s cubic-bezier(.3,.7,.3,1), opacity .35s'; document.body.style.transform = 'translateX(40vw)'; document.body.style.opacity = '0';
     setTimeout(() => { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back(); else location.href = home; }, 260); };
-  let x0 = null, y0 = 0, t0 = 0;
+  let x0 = null, y0 = 0, t0 = 0, moved = false;
   addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   addEventListener('touchmove', e => { if (x0 === null) return; const t = e.touches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
     if (dx > 0 && dx > dy * 1.5 && !e.target.closest('.p-marq, .ml-loop')) document.body.style.transform = `translateX(${Math.min(dx * .35, 60)}px)`; }, { passive: true });
@@ -1715,7 +1717,7 @@ window.mlFavPills = (box, all, logo) => {
   if (window.mlBreezeOn) mlBreezeOn(cv, sec);
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }).observe(sec); })();
 </script>
-<script src="../assets/mlclock.js?v=1"></script>
+<script src="../assets/mlclock.js?v=2"></script>
 <script src="../assets/mlcut.js?v=23" defer></script>
 <script src="../assets/mlrule.js?v=6" defer></script>
 <script src="../assets/mlstrip.js?v=10" defer></script>

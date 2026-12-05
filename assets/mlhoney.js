@@ -207,7 +207,7 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
           for (let n = 0; n < 1; n++) { const h = halls[Math.floor(Math.random() * halls.length)], ban = [h.c, ...h.nb.map(o => o.c)], opts = WARM.filter(c => !ban.includes(c)); if (!opts.length) continue; h.c = opts[Math.floor(Math.random() * opts.length)]; h.g.style.fill = h.c; } } }
       lastY = scrollY;
     };
-    let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    let raf = 0; const onScroll = () => { if ((mode === 'mix' && opt.stay) || !band.isConnected || band.offsetLeft < -2000 || (band.offsetParent && band.offsetParent.offsetLeft < -2000)) return; if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
     addEventListener('scroll', onScroll, { passive: true }); let rt = 0; let et = 0; let built = false; new ResizeObserver(() => { if (!built) return; band._edge && band._edge(); clearTimeout(rt);   /* (the edge is redone once the band has finished growing or shrinking: no flicker on the way) */ rt = setTimeout(build, 140); }).observe(band);
     const first = () => { if (built) return; built = true; build(); };   /* built only as it nears the screen, so the page opens quickly */
     if (band.getBoundingClientRect().top < innerHeight * 2.2) first(); else { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); first(); } }, { rootMargin: '160% 0px' }); io.observe(band); }

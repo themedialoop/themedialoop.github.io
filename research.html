@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="assets/mlstable.js?v=2"></script>
+<script src="assets/mlstable.js?v=3"></script>
 <script>try{sessionStorage.setItem("ml-opener-seen","1")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1445,6 +1445,8 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
+<style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
+html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1822,12 +1824,12 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
   const home = location.pathname.includes('/people/') ? '../index.html' : 'index.html';
   const go = () => { document.body.style.transition = 'transform .35s cubic-bezier(.3,.7,.3,1), opacity .35s'; document.body.style.transform = 'translateX(40vw)'; document.body.style.opacity = '0';
     setTimeout(() => { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back(); else location.href = home; }, 260); };
-  let x0 = null, y0 = 0, t0 = 0;
+  let x0 = null, y0 = 0, t0 = 0, moved = false;
   addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   addEventListener('touchmove', e => { if (x0 === null) return; const t = e.touches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
-    if (dx > 0 && dx > dy * 1.5 && !e.target.closest('.p-marq')) document.body.style.transform = `translateX(${Math.min(dx * .35, 60)}px)`; }, { passive: true });
+    if (dx > 36 && dx > dy * 2.5 && !e.target.closest('.p-marq')) { moved = true; document.body.style.transform = `translateX(${Math.min((dx - 36) * .35, 60)}px)`; } }, { passive: true });
   addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
-    if (dx > 90 && dx > dy * 1.5 && Date.now() - t0 < 800 && !e.target.closest('.p-marq')) go(); else { document.body.style.transition = 'transform .3s'; document.body.style.transform = ''; } });
+    if (dx > 90 && dx > dy * 2.5 && Date.now() - t0 < 800 && !e.target.closest('.p-marq')) go(); else if (moved) { moved = false; document.body.style.transition = 'transform .3s'; document.body.style.transform = ''; setTimeout(() => { document.body.style.transition = ''; }, 320); } });
   let acc = 0, timer = 0;
   addEventListener('wheel', e => { if (e.target.closest('.p-marq') || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return;
     acc += -e.deltaX; clearTimeout(timer); timer = setTimeout(() => acc = 0, 250); if (acc > 160) { acc = 0; go(); } }, { passive: true });

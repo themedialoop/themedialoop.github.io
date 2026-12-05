@@ -17,3 +17,8 @@
   addEventListener('resize', () => { if (!armed) return; clearTimeout(t); t = setTimeout(() => { const w = de.clientWidth; if (Math.abs(w - w0) <= 40) return; w0 = w; if (!document.querySelector('#home .mo')) return;
       let last = 0; try { last = +sessionStorage.getItem('ml-relaid') || 0; } catch (e) {} if (Date.now() - last < 4000) return; try { sessionStorage.setItem('ml-relaid', Date.now()); } catch (e) {} location.reload(); }, 380); });
 })();
+/* is the page being scrolled right now? and a clock that stands still while it is, so a background that rests during a scroll carries on
+   afterwards exactly where it was */
+(() => { let on = false, t0 = 0, paused = 0, timer = 0;
+  addEventListener('scroll', () => { if (!on) { on = true; t0 = performance.now(); } clearTimeout(timer); timer = setTimeout(() => { on = false; paused += performance.now() - t0; }, 160); }, { passive: true, capture: true });
+  window.mlScrolling = () => on; window.mlVNow = now => now - paused - (on ? Math.max(0, now - t0) : 0); })();

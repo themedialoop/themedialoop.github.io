@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-opener="landing">
 <head>
-<script src="assets/mlstable.js?v=2"></script>
+<script src="assets/mlstable.js?v=3"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
 window.mlMarksOld = ((g, L, a, col, k = 1) => { if (!L.length || a < .02) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = .75 * k; g.lineJoin = g.lineCap = 'round'; g.beginPath();
@@ -799,11 +799,11 @@ html body .bz-h.tilt-h{rotate:-3deg !important;transform-origin:0 100%}
 @media (min-width:601px){html body .bz-h.tilt-h{font-size:clamp(96px,11vw,190px) !important}}
 html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-weight:300;letter-spacing:0;line-height:1.2;color:#2c5494;margin-top:.45em;white-space:normal}
 @media (max-width:600px){html body .bz-h.tilt-h{font-size:17vw !important}}   /* (its rows are longer: smaller on phones so each stays on one line) */</style>
-<script src="assets/mlclock.js?v=1"></script>
+<script src="assets/mlclock.js?v=2"></script>
 <script src="assets/mlhole.js?v=4"></script>
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
-<script src="assets/mlhoney.js?v=93"></script>
+<script src="assets/mlhoney.js?v=94"></script>
 <script src="assets/mlfield.js?v=39"></script>
 <script src="assets/mlcut.js?v=27" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
@@ -1642,6 +1642,8 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
 #mlOrb .orb-stage{z-index:1}
 @media (prefers-reduced-motion:reduce){#mlOrb > .ft-oc g{transform:none;opacity:1;transition:none}}
 </style>
+<style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
+html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1687,7 +1689,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
   const next = () => { const f = Q.shift(); if (!f) { ran = true; return; } try { f(); } catch (e) {} idle(next, { timeout: 400 }); };   /* one piece of set-up per quiet moment, never all at once */
   const flush = () => { if (done) return; done = true; idle(next, { timeout: 400 }); };
   window.mlLater = f => { if (done && ran) f(); else { Q.push(f); if (done && ran === true) next(); } }; window.mlIntroCalm = flush; setTimeout(flush, 6000); })();</script>
-<script src="assets/mlintro.js?v=67"></script>
+<script src="assets/mlintro.js?v=68"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
@@ -3035,7 +3037,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
   { const cards = [...document.querySelectorAll('.res')], rc = cards.map(c => c.querySelector('canvas'));
     const drawRes = time => { cards.forEach((card, n) => { const cv = rc[n], r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width ) return;
         const next = cards[n + 1], nr = next && next.getBoundingClientRect(), cover = nr ? Math.min(1, Math.max(0, (r.bottom - nr.top) / r.height)) : 0;
-        if (!reduce) { card.style.setProperty('--sc', (1 - .02 * cover).toFixed(4)); card.style.setProperty('--rot', '0deg'); card.style.filter = '';   /* (no darkening: only the palette's own colours) */ }
+        if (!reduce && !card._sc) { card._sc = 1; card.style.setProperty('--sc', '1'); card.style.setProperty('--rot', '0deg'); card.style.filter = '';   /* (no darkening: only the palette's own colours) */ }
         card.classList.toggle('covered', cover > .6);   // the small name appears once the next card has taken over most of this one
       }); };
     // only while the cards are near the screen: elsewhere this would measure them every frame for nothing
@@ -4374,7 +4376,7 @@ function orbitRiver(box) {
     /* the field follows Netsch's BSB plan (big hexagon dots, finer lines, a softer field round them), at a big, whimsical scale */
     const u = Math.max(180, W * .3), F = window.mlBSBDots ? mlBSBDots({ W: W + u, H, u, seed: 5, periodic: true, keep: .8 })   /* fuller: more, smaller dots */ : { dots: [], W: W + u }; FW = F.W; FM = (FW - W) / 2;
     D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: q.c, ring: q.r > 8 && (q.ring || Math.random() < .25),   /* about a quarter open circles, like every dot field */ p: (window.mlIsIDot && mlIsIDot()) ? mlIDot : SH[Math.floor(Math.random() * 14)], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })); };
-  const draw = now => { raf = 0; if (!reduce && now - (draw.lt || 0) < 28) { raf = requestAnimationFrame(draw); return; } draw.lt = now;   /* a slow drift: thirty pictures a second is plenty, at half the work */
+  const draw = now => { raf = 0; if (!reduce && now - (draw.lt || 0) < 28) { raf = requestAnimationFrame(draw); return; } draw.lt = now;   /* a slow drift: thirty pictures a second is plenty, at half the work (it keeps drawing while the page scrolls: the breeze that blows these dots in follows the scroll) */   /* a slow drift: thirty pictures a second is plenty, at half the work */
     const t = reduce ? 0 : now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     const M = FM, span = FW;   /* a very soft breeze: the dots float slowly to the right, bobbing a touch, and wrap round */
     for (const d of D) { const r = d.r * (reduce ? 1 : .94 + .06 * Math.sin(t * .7 + d.x / W * 4 + d.ph * .4));
@@ -4423,7 +4425,7 @@ function orbitRiver(box) {
     hs += ((hover ? .35 : 1) - hs) * Math.min(1, dt * 4);   /* a pointer in the river slows it to about a third, easing down and back up; it never stops */
     if (!reduce && !held) t += dt * hs * (window.mlBoost ? mlBoost() : 1);
     if (!held) { drag += dv; dv *= Math.pow(.92, dt * 60); if (Math.abs(dv) < .02) dv = 0; }
-    trs.forEach((tr, i) => { const half = tr.firstElementChild.offsetWidth || 1; let x = (-(t * SP[i]) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translateX(${x}px)`; });
+    trs.forEach((tr, i) => { const half = tr._hw || (tr._hw = tr.firstElementChild.offsetWidth) || 1; let x = (-(t * SP[i]) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translateX(${x}px)`; });
     if (vis) raf = requestAnimationFrame(frame); };
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px' }).observe(wrap);
   wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); wrap.addEventListener('pointerleave', () => hover = false);
@@ -4470,7 +4472,7 @@ function orbitRiver(box) {
     if (nav) { nav.style.marginTop = ''; if (row) { const m0 = parseFloat(getComputedStyle(nav).marginTop) || 0, gap = (Y(band) + band.offsetHeight) - Y(nav) + (innerHeight < 700 ? 2 : 14); if (gap > 0) nav.style.marginTop = (m0 + gap) + 'px'; } }   /* the arrows sit just below the dots, clear of them */
     W = band.offsetWidth; H = band.offsetHeight; VH = H; dpr = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(9e6 / Math.max(1, W * H)));   /* the canvas is the whole band, in its own coordinates; kept under a size every phone can hold */   /* draw at the canvas's real size, so nothing is stretched or cut */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(VH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr); }
-    if (W === bw && Math.abs(H - bh) < 30 && D.length) return; bw = W; bh = H; D = [];
+    if (W === bw && Math.abs(H - bh) < 30 && D.length) return; bw = W; bh = H; D = []; draw.r = null;
     if (window.mlBSBDots) { const u = innerWidth < 700 ? 130 : 170, F = mlBSBDots({ W, H, u, seed: 21, keep: .5, gap: 4, edge: 6 });   /* the BSB plan in small dots: hexagons, lines and field */
       D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: Math.random() < .12 ? '#2c5494' : q.c, p: SH[Math.floor(Math.random() * 14)], ring: q.ring && q.r > 6,   /* a light sprinkle of blue */ rot: Math.random() * 6.3, sp: (Math.random() < .5 ? -1 : 1) * (6.283 / (24 + Math.random() * 24)) }));
       D.sort((a, b) => a.y - b.y); return; }
@@ -4481,7 +4483,11 @@ function orbitRiver(box) {
       if (!ok) continue; const d = { x, y, r, c: pick(), p: SH[Math.floor(Math.random() * 14)], ring: r > S * .26 && Math.random() < .2, rot: Math.random() * 6.3, sp: (Math.random() < .5 ? -1 : 1) * (6.283 / (24 + Math.random() * 24)) };   /* one full turn every 24–48 s */
       D.push(d); (grid.get(K(gx, gy)) || grid.set(K(gx, gy), []).get(K(gx, gy))).push(d); }
     D.sort((a, b) => a.y - b.y); };
-  const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000, vT = -band.getBoundingClientRect().top, ihh = Math.max(innerHeight, document.documentElement.clientHeight), ya = Math.max(0, vT - ihh * .5), yb = Math.min(H, vT + ihh * 1.5), off = 0, sh = getComputedStyle(host).display === 'flex' && !reduce ? host.scrollLeft * 2 : 0;   /* the dots move twice as fast as the cards when the row slides */
+  const draw = now => { raf = 0;
+    if (!reduce && window.mlScrolling && mlScrolling() && draw.r) { const v0 = -band.getBoundingClientRect().top, ih0 = Math.max(innerHeight, document.documentElement.clientHeight);   /* while the page scrolls the dots rest: nothing is redrawn unless the screen is about to run past what is already painted */
+      if (v0 - ih0 * .15 >= draw.r[0] && v0 + ih0 * 1.15 <= draw.r[1]) { raf = requestAnimationFrame(draw); return; } }
+    if (window.mlVNow) now = mlVNow(now);
+    const t = reduce ? 0 : now / 1000, vT = -band.getBoundingClientRect().top, ihh = Math.max(innerHeight, document.documentElement.clientHeight), ya = Math.max(0, vT - ihh * .5), yb = Math.min(H, vT + ihh * 1.5), off = 0, sh = getComputedStyle(host).display === 'flex' && !reduce ? host.scrollLeft * 2 : 0;   /* the dots move twice as fast as the cards when the row slides */
     const vv = sh - (draw.ls ?? sh); draw.ls = sh; draw.v = (draw.v || 0) * .9 + vv * .1; const gust = Math.min(1, Math.abs(draw.v) / 25);   /* how hard the breeze is pushing */
     if (yb <= ya) { if (vis && !reduce) raf = requestAnimationFrame(draw); return; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.beginPath(); g.rect(0, Math.floor(ya * dpr), cv.width, Math.ceil((yb - ya) * dpr)); g.clip(); g.clearRect(0, Math.floor(ya * dpr), cv.width, Math.ceil((yb - ya) * dpr));   /* only the part near the screen is redrawn; the rest keeps its last picture */
@@ -4489,7 +4495,7 @@ function orbitRiver(box) {
     for (let i = lo; i < D.length; i++) { const d = D[i], y = d.y; if (y > yb + 20) break; if (d.y + d.r * 1.3 > H) continue;   /* nothing past the band's foot, so the arrows stay clear */
       if (d.ph == null) d.ph = Math.random() * 6.283; const r = d.r * (reduce ? 1 : (.9 + .1 * Math.sin(t * 1.1 + d.ph)) * (1 + gust * (.1 + .06 * Math.sin(d.ph * 3)))), x = sh ? ((d.x - sh) % W + W) % W : d.x;   /* breathing, like every dot field; and drifting with the cards as they slide */
       g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * (y + gust * Math.sin(x / 90 + t * 2 + d.ph) * 6)); g.rotate(d.rot + t * d.sp + gust * .25 * Math.sign(draw.v || 0));   /* a gust lifts them in a soft wave and swells them a touch */ g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
-    g.restore();
+    g.restore(); draw.r = [ya <= 0 ? -1e9 : ya, yb >= H ? 1e9 : yb];
     if (vis && !reduce) raf = requestAnimationFrame(draw); };
   const go = () => { build(); if (!raf) raf = requestAnimationFrame(draw); };
   (window.mlLater || (f => f()))(() => { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); new ResizeObserver(go).observe(host); }); addEventListener('resize', go);
@@ -4603,7 +4609,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
 </script>
 <script>
 /* sections are a little sticky: when you stop scrolling with a section's top near the top of the screen, it settles into place and fills the screen */
-(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+(() => { return;   /* (retired: the page never moves by itself after you stop scrolling; on a phone it fought the scroll's own glide) */
   const secs = [...document.querySelectorAll('#about, #people, #events, #publications, #resources, #contact')].filter(e => !e.hidden); if (!secs.length) return;
   let t = 0, busy = false, touching = false, input = 0, quiet = 0;
   ['wheel', 'touchmove', 'keydown'].forEach(e => addEventListener(e, () => input = performance.now(), { passive: true }));   /* only settle after the reader scrolled themselves, never after the page moved on its own */
