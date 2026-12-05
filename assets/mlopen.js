@@ -185,7 +185,8 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       let shown = false;
       const blowIn = () => { raf2 = 0; if (shown) return; const top = n.getBoundingClientRect().top - (n.dataset.wait && !shown ? innerHeight * 1.05 : 0);   /* where it will rest */
         const early = window.mlRouteDone && !mlRouteDone() && top > -n.offsetHeight * .4; if (early) setTimeout(tick, 250);   /* the trains get to run their route on the whole map first; the card comes after (unless you have already scrolled on past it) */
-        if (!still2 && (top >= innerHeight * .5 || early)) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = `translateY(${Math.round(innerHeight * 1.05)}px) rotate(-11deg)`; n.style.opacity = '1'; } return; }
+        const stuck = n._hold && n._hold.getBoundingClientRect().top <= n._T + 2;   /* held in its place on the screen */
+        if (!still2 && ((!stuck && top >= innerHeight * .5) || early)) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = `translateY(${Math.round(innerHeight * 1.05)}px) rotate(-11deg)`; n.style.opacity = '1'; } return; }
         shown = true; void n.offsetWidth; n.style.transition = 'transform 1.35s cubic-bezier(.16,1.22,.3,1)'; n.style.transform = 'none';   /* (transform, so the gentle float animation on translate and rotate keeps running underneath) */ };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
@@ -193,11 +194,16 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
       + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom!</span></p>';
     pg.append(n);
+    /* the card is held on the screen, under the wordmark, for the last stretch of the opening's pinned scroll: it flies in while the page is
+       still held, so a quick scroll does not carry you past it before you have seen it arrive. Held by the browser itself (sticky), like the wordmark. */
+    { const st0 = pg.closest('.stage'), PINH = window.mlPinH || 0, HL = Math.round(PINH * .3); if (st0 && PINH) { const nh = document.createElement('div'); nh.className = 'mo-nhold';
+        const sTop = st0.getBoundingClientRect().top + scrollY; nh.style.cssText = `position:absolute;left:0;width:100%;top:${CARD.y - HL}px;z-index:3;pointer-events:none`; st0.append(nh); nh.append(n);
+        n.style.position = 'sticky'; n.style.left = ''; n.style.marginLeft = CARD.x + 'px'; n.style.top = Math.round(CARD.y + sTop - PINH) + 'px'; n._hold = nh; n._HL = HL; n._T = Math.round(CARD.y + sTop - PINH); } }
     const soft = (P, rc) => { let d = ''; const C8 = [0, 2, 4, 6];
       for (let k = 0; k < P.length; k++) { const p = P[k]; if (C8.includes(k)) { const a = P[(k + P.length - 1) % P.length], b = P[(k + 1) % P.length], ua = Math.hypot(a[0] - p[0], a[1] - p[1]), ub = Math.hypot(b[0] - p[0], b[1] - p[1]);
           const p1 = [p[0] + (a[0] - p[0]) * rc / ua, p[1] + (a[1] - p[1]) * rc / ua], p2 = [p[0] + (b[0] - p[0]) * rc / ub, p[1] + (b[1] - p[1]) * rc / ub]; d += (k ? 'L' : 'M') + p1.map(v => v.toFixed(1)).join(' ') + 'Q' + p.map(v => v.toFixed(1)).join(' ') + ' ' + p2.map(v => v.toFixed(1)).join(' '); } else d += 'L' + p.map(v => v.toFixed(1)).join(' '); }
       return d + 'Z'; };
-    const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h;
+    const cut = () => { const w = n.offsetWidth, h = n.offsetHeight; CARD.h = h; if (n._hold) n._hold.style.height = (h + n._HL) + 'px';
       const P = [[-6, 10], [w * .55, 2], [w + 4, -8], [w + 10, h * .5], [w + 2, h + 2], [w * .45, h - 3], [-4, h + 6], [2, h * .5]];   /* top edge rising, right side bowing out, bottom tipping */
       const Q = [[FR - 3, FR + 7], [w * .48, FR + 1], [w - FR + 3, FR - 2], [w - FR + 7, h * .52], [w - FR + 1, h - FR + 1], [w * .5, h - FR - 4], [FR - 2, h - FR + 3], [FR + 3, h * .47]];   /* the sheet inside, cut on its own slant */
       const [pb, pc] = n.querySelectorAll('.mo-frame path'); pb.setAttribute('d', soft(P, 10)); pc.setAttribute('d', soft(Q, 14)); n.dataset.w = w; n.dataset.h = h; sides(n, w, h); n._blow && n._blow(); { const st = pg.closest('.stage'), need = CARD.y + h + 36; if (st) st.style.height = need > H ? need + 'px' : ''; }   /* a card taller than the screen: the opening grows to hold it, never cutting it off */ n.dataset.q = soft(Q, 14); n.dataset.p = soft(P, 10); n.dataset.m = soft(P.map((p, k) => [(p[0] + Q[k][0]) / 2, (p[1] + Q[k][1]) / 2]), 12); if (n.mlDeco) n.mlDeco(); };
