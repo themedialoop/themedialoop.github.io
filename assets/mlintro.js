@@ -148,7 +148,7 @@
     const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
     const Zt = PIN ? ease(sp / (PIN * .5)) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
     const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
-    if (ZT0 == null && Z > .97) { ZT0 = now; window.mlRouteWait = Math.round(Math.min(6000, TK.tracks[0].len / 52.5 * 1000)); } window.mlRouteDone = () => still || (ZT0 != null && performance.now() - ZT0 > (window.mlRouteWait || 0));   /* once the whole map shows, a train's trip round the Loop (six seconds at most) before the card may come */
+    if (ZT0 == null && Z > .97) { ZT0 = now; window.mlRouteWait = 1500; } window.mlRouteDone = () => still || (ZT0 != null && performance.now() - ZT0 > (window.mlRouteWait || 0));   /* the card comes by scroll; a quick flick still gives the whole map a second and a half first */
     const P = 0, wind = 0;
     { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
       if (ms) { if (ms.style.transform !== mf) ms.style.transform = mf; if (!ms._o) { ms._o = 1; ms.style.transformOrigin = '50% 55%'; } } }   /* the wordmark only zooms: its holder keeps it in place */
