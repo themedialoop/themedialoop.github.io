@@ -184,8 +184,8 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
      it opens close on the wordmark, framed by the Loop; pulling back, the Loop and the wordmark in it grow smaller together while the
      lines run on out to the ends of the system; then the card, ordinary page content, slides up beneath the Loop and everything moves on. ---------- */
   function scrubLoop() {
-    const rot = wide, sky = mk('div', 'sky'), stage = mk('div', 'stage'), c = card(), b = brand();
-    const uF = rot ? Math.min(W / 14.6, H / 9.4) : W * .15, hx = (rot ? B : A) * uF, hy = (rot ? A : B) * uF, Lx = W / 2, Ly = Math.round(H * (rot ? .36 : .42));
+    const rot = true, sky = mk('div', 'sky'), stage = mk('div', 'stage'), c = card(), b = brand();   /* the Loop lies on its side on every screen (the lake up), so it is wide like the wordmark it holds */
+    const uF = wide ? Math.min(W / 14.6, H / 9.4) : W * .19, hx = B * uF, hy = A * uF, Lx = W / 2, Ly = Math.round(H * (wide ? .36 : .33));
     const ww0 = Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = ww0 * 1.14 / (2 * hx), C0 = [W / 2, H * .47];
     b.style.cssText = `left:${C0[0] - ww0 / 2}px;top:${C0[1] - h0 / 2}px;width:${ww0}px`;
     const cy1 = Math.round(Ly + hy + 34), PIN = Math.round(H * 1.5), rise = Math.round(H * .97 - cy1), cw = W < 700 ? W - 32 : Math.min(760, W - 32);
