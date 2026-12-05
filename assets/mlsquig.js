@@ -3,7 +3,7 @@
    thickness or a rhythm of wave. */
 (() => {
   const SEL = '.wv, .st-wv, .sq, .ct-sq, .ct-no, .rl-c';
-  const ON_LIGHT = ['#e0773a', '#d8708e', '#9b6aa6', '#e0503c', '#e7aa4d'], ON_DARK = ['#e7aa4d', '#d8708e', '#e0773a'];   /* palette only; on a dark card, the colours that show */
+  const ON_LIGHT = ['#e0773a', '#d8708e', '#e7aa4d'], ON_DARK = ['#e7aa4d', '#d8708e', '#e0773a'];   /* palette only; on a dark card, the colours that show */
   /* five rhythms of wave: P maps the way along the line (0..1) to the way through the waves, E scales each hump */
   const KINDS = [
     { w: 3.4, amp: 2.1, n: 2.4, P: u => u, E: () => 1 },                                                              /* even, gentle */
@@ -23,11 +23,12 @@
   const paint = () => { document.querySelectorAll(SEL).forEach(el => { const rs = el.getClientRects(); let w = 0; for (const r of rs) w = Math.max(w, r.width); if (w < 8) return;
       if (!el._sq) { const par = el.closest('p') || el.parentElement, all = par ? [...par.querySelectorAll(SEL)] : [el], i = Math.max(0, all.indexOf(el)), base = par ? (par.textContent.length * 7) % 5 : 0;
         el._sq = { i, base, k: KINDS[(base + i) % KINDS.length], sd: 1 + i * 2.7 + base * 1.3 }; }
-      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16, pal = lum(cs.color) > .6 ? ON_DARK : ON_LIGHT, q = el._sq, col = pal[(q.base + q.i * 2) % pal.length], key = Math.round(w) + '|' + Math.round(fs) + '|' + col;
+      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16, rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), tc = rgb(cs.color), far = c => { const h2 = hex(c); return Math.hypot(h2[0] - tc[0], h2[1] - tc[1], h2[2] - tc[2]) > 90; },
+        pal0 = lum(cs.color) > .6 ? ON_DARK : ON_LIGHT, pal = pal0.filter(far).length ? pal0.filter(far) : pal0, q = el._sq, col = pal[(q.base + q.i) % pal.length],   /* never a line close in colour to the words standing on it */ key = Math.round(w) + '|' + Math.round(fs) + '|' + col;
       if (el._sqk === key) return; el._sqk = key;
       const h = fs * (.36 + q.k.w * .04);
       el.style.setProperty('background', `${wavy(q.k, col, w, h, fs, q.sd)} no-repeat 0 100% / ${f(w)}px ${f(h)}px`, 'important');   /* drawn at its true size: a phrase that wraps onto a second, shorter line shows the start of the same line there, never a squeezed copy */
-      el.style.setProperty('padding-bottom', '.07em');   /* tucked up under the words: the line runs behind the feet of the letters, the text in front of it */ el.style.setProperty('-webkit-box-decoration-break', 'clone'); el.style.setProperty('box-decoration-break', 'clone'); }); };
+      el.style.setProperty('padding-bottom', '.13em');   /* tucked up under the words: the line runs behind the feet of the letters, the text in front of it */ el.style.setProperty('-webkit-box-decoration-break', 'clone'); el.style.setProperty('box-decoration-break', 'clone'); }); };
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(paint, 80); };
   paint(); addEventListener('load', paint); addEventListener('resize', soon); if (document.fonts) document.fonts.ready.then(paint);
   new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });

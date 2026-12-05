@@ -1691,7 +1691,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   window.mlLater = f => { if (done && ran) f(); else { Q.push(f); if (done && ran === true) next(); } }; window.mlIntroCalm = flush; setTimeout(flush, 6000);
   const away = () => { if (!done && scrollY > innerHeight * .6) flush(); };   /* opened part-way down (a refresh, a back button): the opening is not on screen, so nothing waits for it */
   away(); addEventListener('DOMContentLoaded', away); addEventListener('load', away); addEventListener('pageshow', away); addEventListener('scroll', away, { passive: true }); })();</script>
-<script src="assets/mlintro.js?v=70"></script>
+<script src="assets/mlintro.js?v=71"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
@@ -4630,7 +4630,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
 <script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=22'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
-<script src="assets/mlsquig.js?v=12"></script>
+<script src="assets/mlsquig.js?v=13"></script>
 <script src="assets/mlhover.js?v=3"></script>
 <script>
 (() => { const ev = document.getElementById('mlOrb'); if (!ev || !window.mlOceania) return;   /* Oceania in pink at the foot of the page */

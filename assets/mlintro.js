@@ -85,7 +85,7 @@
     for (const d of D) { let mq = 1e9, mx = 0, my = 0; for (let ti = 0; ti < tracks.length; ti++) { const [q, at, px, py] = proj(d.x, d.y, tracks[ti].p); if (q < mq) { mq = q; mx = px; my = py; } if (q < F * .62 && (d.ti == null || q < d.tq)) { d.ti = ti; d.s = at; d.tq = q; } } }   /* the dots that happen to lie along a route */
     for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
     { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
-      for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .1; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
+      for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .8; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
     { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
     LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; msEl.style.transform = msTf;
     { let q = 5; const rr = () => (q = q * 16807 % 2147483647) / 2147483647; SJ = Array.from({ length: 64 }, () => rr() - .5); }   /* the cream card's scissor wobble */
@@ -180,19 +180,22 @@
     for (const d of D) { if (clr(d)) continue;
       const [gx, gy, gs, ga] = gust(d); if (ga <= .01) continue; const lv = Math.min(LV5 - 1, Math.round(ga * (LV5 - 1))), cream = creamL[lv], gold = goldL[lv]; const x = d.x + gx, y = d.y + gy, sy = oy + y * S; if (sy < yA || sy > yB) continue; const sx = ox + x * S; if (sx < -40 || sx > W + 40) continue;
       const on = d.ti != null, trn = trainAt(d);
-      let r = d.r * (on ? 1 + .06 * LV : 1 - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, d.room / (on || d.yr || d.ring ? 1.15 : 1));
+      if (d.op == null) { const fld = !on && !d.ring && hsh(d.ph * 13.3) >= .05, u = hsh(d.ph * 91.37); d.bz = fld && u < .07 ? 1 + Math.floor(u / .014) : 0; d.op = fld && !d.bz && hsh(d.ph * 47.1) < .9 ? 1 : 0; }   /* the field: mostly open dots, some shapes from the Oceania and Bays prints, about one in seven a solid dot; the routes are the solid ones */
+      let r = d.r * (on ? 1.25 + .06 * LV : (d.op ? 1.12 : 1) - .1 * LV) * (1 + .16 * Math.sin(t / d.per * 6.283 + d.ph) * (1 - trn) + .18 * ripple(d) + 1.15 * trn); r = Math.min(r, on ? d.room * 1.04 : d.room / (d.yr || d.ring || d.op ? 1.15 : 1));
       if (r < .3) continue; const R = r * S * gs;
       if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
-      if (d.bz == null) { const u = hsh(d.ph * 91.37); d.bz = !on && !d.ring && !d.yr && u < .025 ? 1 + Math.floor(u / .005) : 0; }   /* about one dot in forty: a shape from the Oceania and Bays prints */
-      if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
+            if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
         if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
         else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
-      if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring) && SPR) { rings.push([sx, sy, R, d.hole, ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg, ga]); continue; }
+      if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring || d.op) && SPR) { rings.push([sx, sy, R, d.hole, d.op ? null : ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg, ga]); continue; }   /* (the field's open dots are stamped straight, which is far quicker than turning each one) */
       const P2 = d.yg ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
     for (let l = 0; l < LV5; l++) { g.globalAlpha = l / (LV5 - 1); if (!g.globalAlpha) continue; g.fillStyle = '#f2eedd'; g.fill(creamL[l]); g.fillStyle = '#e7aa4d'; g.fill(goldL[l]); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    rings.sort((p, q) => (p[4] == null ? 0 : 1) - (q[4] == null ? 0 : 1)); let flat = false;
     for (const [x, y, R, h, a, yg, ga] of rings) { const set = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], need = R * DPR; let sp2 = set[set.length - 1]; for (const c2 of set) if (c2.R0 >= need) { sp2 = c2; break; }
-      const k = R / sp2.R0, c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.globalAlpha = ga; g.setTransform(c, s2, -s2, c, x * DPR, y * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
+      const k = R / sp2.R0; if (g.globalAlpha !== ga) g.globalAlpha = ga;
+      if (a == null) { const w = sp2.width * k * DPR; if (!flat) { g.setTransform(1, 0, 0, 1, 0, 0); flat = true; } g.drawImage(sp2, x * DPR - w / 2, y * DPR - w / 2, w, w); continue; } flat = false;
+      const c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.setTransform(c, s2, -s2, c, x * DPR, y * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
     g.globalAlpha = 1;
     g.restore();
     if (vis) { running = true; requestAnimationFrame(frame); } };
