@@ -169,7 +169,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=92" as="script">
+<link rel="preload" href="assets/mlopen.js?v=93" as="script">
 <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1593,6 +1593,7 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 /* every screen: the cards stack as you scroll. Each card's colour runs the full width of the page as a band with hand-cut top and bottom
    edges; the cream sheet sits in the middle of it. Each band slides up over the one before. */
 html body .oc-wrap{margin-top:clamp(20px,3vw,40px)}
+html body .oc{scroll-snap-align:none !important}
 html body .oc-track{display:block !important;overflow:visible !important;scroll-snap-type:none !important;padding:0 !important;cursor:auto !important;gap:0 !important}
 html body .oc-nav{display:none !important}
 html body .oc-wrap > .ab-stripes{display:none !important}
@@ -1667,7 +1668,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   <div class="mo" id="mo"></div>
 </section>
 <script src="assets/mloceania.js?v=2"></script>
-<script src="assets/mlopen.js?v=92"></script>
+<script src="assets/mlopen.js?v=93"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
