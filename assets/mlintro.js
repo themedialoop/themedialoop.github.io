@@ -31,7 +31,7 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, GEST = 0, GLAST = 0, SPR = null, SHP = null, RB = [0, 0, 0, 0, 0], ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, GEST = 0, GLAST = 0, PINA = -1, SPR = null, SHP = null, RB = [0, 0, 0, 0, 0], ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
   /* Safari scrolls the page on its own thread; anything a script moves to keep up arrives a frame late and shakes. So nothing is moved by script:
      the canvas and the wordmark each sit in a holder taller than themselves by the length of the hold, and stick (position: sticky) to the top of
      the screen for exactly that long. After it they scroll away with the page like anything else. */
@@ -150,15 +150,15 @@
     /* scroll drives it. While the blue page holds still (about a screen and a bit): the view zooms out from the wordmark, the Loop and
        the lines coming in to it showing more and more of the map, and the rest of the dots coming in at the edges. Then the wordmark's own
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
-    const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
-    const Zt = PIN ? .9 * ease(Math.min(1, sp / (PIN * .5))) + .1 * Math.max(0, Math.min(1, (sp - PIN * .5) / (PIN * .5))) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* most of the way out over the first half of the held scroll, then still easing out a little through the rest, while the trains run; the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
+    const P0 = seenStart ? 0 : (window.mlPinH || 0), PIN = P0 ? Math.max(P0 * .5, P0 + (window.mlPinX || 0)) : 0,   /* (the hold is lengthened or shortened once the card has come, so it always lasts a scroll longer) */ sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
+    const Zt = P0 ? .9 * ease(Math.min(1, sp / (P0 * .5))) + .1 * Math.max(0, Math.min(1, (sp - P0 * .5) / (P0 * .5))) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* most of the way out over the first half of the held scroll, then still easing out a little through the rest, while the trains run; the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
     const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
-    if (ZT0 == null && (!PIN || sp >= PIN * .47)) { ZT0 = now; GEST = 0; }   /* the whole map is showing */
+    if (ZT0 == null && (!P0 || sp >= P0 * .47)) { ZT0 = now; GEST = 0; }   /* the whole map is showing */
     window.mlRouteDone = () => still || (ZT0 != null && (GEST >= 2 || performance.now() - ZT0 > 4000));   /* the card comes two scrolls later, or after four seconds, whichever is first */
     const P = 0, wind = 0;
     { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
       if (ms) { if (ms.style.transform !== mf) ms.style.transform = mf; if (!ms._o) { ms._o = 1; ms.style.transformOrigin = '50% 55%'; } } }   /* the wordmark only zooms: its holder keeps it in place */
-    if (sp > PIN * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
+    if (sp > P0 * .9 && !settled) { settled = true; try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} }
     vel *= .94; pos += dt * (still ? 0 : 75 + 700 * vel);   /* the trains: a swell running along each route; quicker as you scroll */
     const trainAt = d => { if (d.ti == null) return 0; const tr = TK.tracks[d.ti], L = tr.len, gap = Math.max(L / 4, 200), car = TK.F * 7.5; let v = 0;   /* a train: a few dots in a row along the route, swelling together */
       for (let o = 0; o < L; o += gap) { const u = ((d.s - pos - o - d.ti * 97) % L + L) % L; if (u < car) v = Math.max(v, Math.sin(Math.PI * u / car) ** .5); } return v; };
@@ -203,7 +203,7 @@
     /* the canvas is the field itself, top to the end of the blue (half way down the description card): its own coordinates, no scrolling inside it */
     const nt = stage.querySelector('.mo-note'), ih = (window.mlVH ? mlVH() : Math.max(innerHeight, document.documentElement.clientHeight));
     const nb = nt && nt._hold ? nt._hold.offsetTop + nt._hold.offsetHeight : nt ? nt.offsetTop + nt.offsetHeight : 0, ENDY = nt ? nb + (W < 700 ? 44 : 72) - PIN : ih + 160;   /* the whole description card sits on the blue; the hand-cut edge comes a little below it, the page's cream after */
-    { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (want > HC + 2 || want < HC - 240) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; FULL = true; } }
+    { const want = Math.ceil(Math.max(ENDY + 40, ih + 120)); if (want > HC + 2 || want < HC - 240) { HC = want; cv.height = Math.round(HC * DPR); cv.style.height = HC + 'px'; PINA = -1; FULL = true; } if (PIN !== PINA) { PINA = PIN; HOLD.style.height = (HC + PIN) + 'px'; HOLDM.style.height = (HOLDI._h + PIN) + 'px'; } }
     const cr = cv.getBoundingClientRect(), vTop = -cr.top;
     const blueNow = cr.top + ENDY > 90; if (blueNow !== root.classList.contains('mi-blue')) root.classList.toggle('mi-blue', blueNow);   /* blue while the blue page is under the header */
     if (!root.classList.contains('mi-drawn')) root.classList.add('mi-drawn');   /* the canvas paints the blue, so the page under it can be cream */

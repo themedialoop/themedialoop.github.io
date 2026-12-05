@@ -169,7 +169,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="assets/medialoop-wordmark.svg?v=3" as="fetch" crossorigin>
-<link rel="preload" href="assets/mlopen.js?v=89" as="script">
+<link rel="preload" href="assets/mlopen.js?v=90" as="script">
 <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1667,7 +1667,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   <div class="mo" id="mo"></div>
 </section>
 <script src="assets/mloceania.js?v=2"></script>
-<script src="assets/mlopen.js?v=89"></script>
+<script src="assets/mlopen.js?v=90"></script>
 <script>
 /* the opening: on a first visit (no #section, at the top of the page) the blue landing plays first; otherwise the page is simply there */
 (() => { const el = document.getElementById('mo'); if (!el || !window.mlOpen) return; const root = document.documentElement;
@@ -1691,7 +1691,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   window.mlLater = f => { if (done && ran) f(); else { Q.push(f); if (done && ran === true) next(); } }; window.mlIntroCalm = flush; setTimeout(flush, 6000);
   const away = () => { if (!done && scrollY > innerHeight * .6) flush(); };   /* opened part-way down (a refresh, a back button): the opening is not on screen, so nothing waits for it */
   away(); addEventListener('DOMContentLoaded', away); addEventListener('load', away); addEventListener('pageshow', away); addEventListener('scroll', away, { passive: true }); })();</script>
-<script src="assets/mlintro.js?v=82"></script>
+<script src="assets/mlintro.js?v=83"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
