@@ -19,6 +19,21 @@
   root.classList.add('mi-on'); if (!still) root.classList.add('mi-blue');
   const kick = () => { if (!running && vis && !done) { running = true; requestAnimationFrame(frame); } };
   let lastY = scrollY, vel = 0;
+  /* The opening does not scroll the page. While it plays the page stays at the top and each swipe (or turn of the wheel, or arrow key) moves
+     the opening along instead: zooming out over the map, then bringing the description card in. Once the card has settled the page scrolls
+     as usual. A swipe's glide therefore cannot carry anyone past the card: there is nothing to glide through until it is there.
+     (Nothing is held back if the page opens already scrolled down, or is moved some other way: the opening is then simply complete.) */
+  const VIRT = !still, VPf = () => (window.mlVH ? mlVH() : innerHeight) * 1.5; let V = 0, LOCK = false, VIN = 0, CARDAT = 0;
+  const lock = on => { if (LOCK === on) return; LOCK = on; const R = document.documentElement, B = document.body; for (const e of [R, B]) if (e) { e.style.touchAction = on ? 'none' : ''; e.style.overscrollBehavior = on ? 'none' : ''; } if (!on) { V = VPf(); try { sessionStorage.setItem('ml-intro-seen', '1'); } catch (e) {} } };
+  if (VIRT) { let G0 = 0; const adv = d => { const n = performance.now(); if (n - VIN > 220) G0 = V; VIN = n; V = Math.max(0, Math.min(VPf(), G0 + VPf() * .4, V + d));   /* one swipe or one spin of the wheel moves the opening on by two fifths at most, however hard: the map zooms out on the first, the card comes on the second */ vel = Math.min(1.4, vel + Math.abs(d) / 90); kick(); };
+    addEventListener('wheel', e => { if (!LOCK) return; e.preventDefault(); adv(e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1)); }, { passive: false, capture: true });
+    let ty = null; addEventListener('touchstart', e => { ty = e.touches[0].clientY; G0 = V; VIN = performance.now(); }, { passive: true, capture: true });
+    addEventListener('touchmove', e => { if (!LOCK) return; if (e.target && e.target.closest && e.target.closest('#site-nav, nav, .menu, dialog')) return; if (e.cancelable) e.preventDefault(); const y = e.touches[0].clientY; if (ty != null) adv((ty - y) * 1.4); ty = y; }, { passive: false, capture: true });
+    addEventListener('keydown', e => { if (!LOCK || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; const k = e.key, d = k === 'ArrowDown' ? 140 : k === 'ArrowUp' ? -140 : k === 'PageDown' || k === ' ' || k === 'Spacebar' ? innerHeight * .7 : k === 'PageUp' ? -innerHeight * .7 : k === 'End' ? 1e6 : 0; if (d) { e.preventDefault(); adv(d); } }, true);
+    let HOMEAT = 0; document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href="#home"], a[href="#top"], [data-go="home"]'); if (a) HOMEAT = performance.now(); }, true);
+    const away = () => { if (scrollY > 6) { if (LOCK) lock(false); else V = VPf(); } else if (scrollY <= 2 && !LOCK && HOMEAT && performance.now() - HOMEAT < 6000) { HOMEAT = 0; V = 0; window.mlCardIn = 0; window.mlCardReset && mlCardReset(); lock(true); kick(); } };   /* going Home starts the opening again, up close on the wordmark */ addEventListener('scroll', away, { passive: true }); addEventListener('pageshow', away); addEventListener('load', away);
+    if (scrollY <= 6) lock(true); else V = 1e6; }
+  window.mlVirt = VIRT; window.mlCardGo = () => !VIRT || V >= VPf() * .76;
   addEventListener('scroll', () => { vel = Math.min(1.4, vel + Math.abs(scrollY - lastY) / 90); lastY = scrollY; kick(); }, { passive: true });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
 
@@ -151,10 +166,12 @@
        the lines coming in to it showing more and more of the map, and the rest of the dots coming in at the edges. Then the wordmark's own
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
     const P0 = seenStart ? 0 : (window.mlPinH || 0), PIN = P0 ? Math.max(P0 * .5, P0 + (window.mlPinX || 0)) : 0,   /* (the hold is lengthened or shortened once the card has come, so it always lasts a scroll longer) */ sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
-    const Zt = P0 ? ease(Math.min(1, sp / (P0 * 1.12))) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* one long, even zoom out: it runs the whole time the field is held on the screen (before the card comes, while it comes in, and after) and a little beyond, until the whole field of dots is showing. The camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
+    if (VIRT && LOCK && window.mlCardIn) { V = Math.min(VPf(), V + dt * VPf() * .22);   /* once the card is in, the last of the zoom plays itself out */
+      if (now - window.mlCardIn > 1150 && now - VIN > 170 && V >= VPf() - 1) lock(false); }   /* the card has settled and the swipe that brought it is over: the page scrolls from here */
+    const Zt = VIRT ? ease(Math.min(1, V / VPf())) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* one long, even zoom out: it runs the whole time the field is held on the screen (before the card comes, while it comes in, and after) and a little beyond, until the whole field of dots is showing. The camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
     const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
     if (ZT0 == null && (!P0 || sp >= P0 * .47)) { ZT0 = now; GEST = 0; }   /* the whole map is showing */
-    window.mlRouteDone = () => still || (ZT0 != null && (scrollY >= P0 * .64 || performance.now() - ZT0 > 4000));   /* the card comes a little more scrolling later (a swipe or two brings it in), or after four seconds, whichever is first */
+    window.mlRouteDone = () => true;   /* the card comes a little more scrolling later (a swipe or two brings it in), or after four seconds, whichever is first */
     const P = 0, wind = 0;
     { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
       if (ms) { if (ms.style.transform !== mf) ms.style.transform = mf; if (!ms._o) { ms._o = 1; ms.style.transformOrigin = '50% 55%'; } } }   /* the wordmark only zooms: its holder keeps it in place */
