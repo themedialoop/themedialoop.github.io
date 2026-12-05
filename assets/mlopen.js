@@ -184,7 +184,8 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       /* the card flies in: it waits well below, turned a little, and as its place comes into view it sweeps up into it with a small spring and straightens */
       let shown = false;
       const blowIn = () => { raf2 = 0; if (shown) return; const top = n.getBoundingClientRect().top - (n.dataset.wait && !shown ? innerHeight * 1.05 : 0);   /* where it will rest */
-        if (!still2 && top >= innerHeight * .5) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = `translateY(${Math.round(innerHeight * 1.05)}px) rotate(-11deg)`; n.style.opacity = '1'; } return; }
+        const early = window.mlRouteDone && !mlRouteDone() && top > -n.offsetHeight * .4; if (early) setTimeout(tick, 250);   /* the trains get to run their route on the whole map first; the card comes after (unless you have already scrolled on past it) */
+        if (!still2 && (top >= innerHeight * .5 || early)) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = `translateY(${Math.round(innerHeight * 1.05)}px) rotate(-11deg)`; n.style.opacity = '1'; } return; }
         shown = true; void n.offsetWidth; n.style.transition = 'transform 1.35s cubic-bezier(.16,1.22,.3,1)'; n.style.transform = 'none';   /* (transform, so the gentle float animation on translate and rotate keeps running underneath) */ };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
