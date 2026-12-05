@@ -70,7 +70,14 @@
         R([A(est - G, bot), A(est - G, bot + G * 2.5), P(.2, -1.2), P(-1.4, -2.3), P(-3.1, -4.1), P(-4, -6)])];                                      /* Orange: south, then south-west to Midway */
       const rot = q => [cx + (q[1] - cy), cy - (q[0] - cx)];   /* east to the top, north to the left */
       return L.map(P => P.map(rot)); })(hy, hx);   /* the Loop's sides swapped, since the map is turned */
-    const tracks = [{ p: rring(hx, hy) }, ...lines.map(p => ({ p }))];   /* one ring of dots for the Loop, no stronger than the lines */
+    { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
+    /* the Loop's own ring of dots runs round the clearing, just outside its edge: the clearing is the Loop's real outline, so the ring is that shape too (it used to be a rounded box hidden inside the clearing) */
+    const loopRing = () => { const ax = Math.min(hx * 1.06, W * .47), ay = hy * 1.32, F0 = Dd * 1.32 * 1.12 * 1.026, off = F0 * .78, kx = 1 + off / ax, ky = 1 + off / ay, pts = [];
+      const raw = LOOPSHAPE.map(q => [cx + q[0] * ax * kx, cy + q[1] * ay * ky]);
+      for (let i = 0; i < raw.length; i++) { const a = raw[i], b2 = raw[(i + 1) % raw.length], n = Math.max(1, Math.round(Math.hypot(b2[0] - a[0], b2[1] - a[1]) / (F0 * .8))); for (let k = 0; k < n; k++) pts.push([a[0] + (b2[0] - a[0]) * k / n, a[1] + (b2[1] - a[1]) * k / n]); }
+      const tb = TB; for (const q of pts) { if (q[0] > tb[0] - off && q[0] < tb[2] + off && q[1] > tb[1] - off && q[1] < tb[3] + off) { const dl = q[0] - (tb[0] - off), dr = (tb[2] + off) - q[0], dt2 = q[1] - (tb[1] - off), db = (tb[3] + off) - q[1], m = Math.min(dl, dr, dt2, db); if (m === dl) q[0] = tb[0] - off; else if (m === dr) q[0] = tb[2] + off; else if (m === dt2) q[1] = tb[1] - off; else q[1] = tb[3] + off; } }   /* and round the wordmark's box where that reaches further */
+      pts.push(pts[0]); return pts; };
+    const tracks = [{ p: loopRing() }, ...lines.map(p => ({ p }))];   /* one ring of dots for the Loop, no stronger than the lines */
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
     let sj = 3; const rj = () => (sj = sj * 16807 % 2147483647) / 2147483647;
     const cs = Dd * 2, HG = new Map(), hk = (x, y) => Math.floor(x / cs) * 65536 + Math.floor(y / cs);
@@ -88,7 +95,6 @@
     for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
     { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
       for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .8; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
-    { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
     /* the lines that run on the elevated Loop go round it: Brown, Purple, Pink and Orange each make the circuit of the ring and leave by their own line; Green comes in from the west, rides part of the ring and leaves to the south. Red and Blue pass straight through. */
     const RT = (() => { const ring = tracks[0], Lr = ring.len, j = {}, mdd = (a, b) => ((a % b) + b) % b; for (const i of [1, 2, 5, 6, 7, 8]) j[i] = proj(tracks[i].p[0][0], tracks[i].p[0][1], ring.p)[1];
       const D = mdd(j[7] - j[5], Lr), Lg = tracks[5].len + D + tracks[7].len;
