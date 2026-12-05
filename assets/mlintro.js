@@ -130,7 +130,7 @@
        the lines coming in to it showing more and more of the map, and the rest of the dots coming in at the edges. Then the wordmark's own
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
     const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
-    const Zt = PIN ? ease(sp / (PIN * .7)) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
+    const Zt = PIN ? ease(sp / (PIN * .5)) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
     const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
     const P = 0, wind = 0;
     { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
