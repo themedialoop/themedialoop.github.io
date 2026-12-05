@@ -184,7 +184,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
       /* the card flies in: it waits well below, turned a little, and as its place comes into view it sweeps up into it with a small spring and straightens */
       let shown = false;
       const blowIn = () => { raf2 = 0; if (shown) return; const top = n.getBoundingClientRect().top - (n.dataset.wait && !shown ? innerHeight * 1.05 : 0);   /* where it will rest */
-        const early = window.mlRouteDone && !mlRouteDone() && top > -n.offsetHeight * .4; if (early) setTimeout(tick, 250);   /* the trains get to run their route on the whole map first; the card comes after (unless you have already scrolled on past it) */
+        const held = n._hold && n._hold.getBoundingClientRect().top > n._T - n._HL + 2, early = window.mlRouteDone && !mlRouteDone() && (held || !n._hold && top > -n.offsetHeight * .4); if (early) setTimeout(tick, 120);   /* the whole map and its trains first: the card comes two scrolls later or after four seconds (at once if you have already scrolled on past the held part) */
         const stuck = n._hold && n._hold.getBoundingClientRect().top <= n._T + 2;   /* held in its place on the screen */
         if (!still2 && ((!stuck && top >= innerHeight * .5) || early)) { if (!n.dataset.wait) { n.dataset.wait = 1; n.style.transition = 'none'; n.style.transform = `translateY(${Math.round(innerHeight * 1.05)}px) rotate(-11deg)`; n.style.opacity = '1'; } return; }
         shown = true; void n.offsetWidth; n.style.transition = 'transform 1.35s cubic-bezier(.16,1.22,.3,1)'; n.style.transform = 'none';   /* (transform, so the gentle float animation on translate and rotate keeps running underneath) */ };
@@ -196,7 +196,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     pg.append(n);
     /* the card is held on the screen, under the wordmark, for the last stretch of the opening's pinned scroll: it flies in while the page is
        still held, so a quick scroll does not carry you past it before you have seen it arrive. Held by the browser itself (sticky), like the wordmark. */
-    { const st0 = pg.closest('.stage'), PINH = window.mlPinH || 0, HL = Math.round(PINH * .42);   /* in place a scroll or two after the map has finished zooming out (which is half way through the pinned scroll) */ if (st0 && PINH) { const nh = document.createElement('div'); nh.className = 'mo-nhold';
+    { const st0 = pg.closest('.stage'), PINH = window.mlPinH || 0, HL = Math.round(PINH * .5);   /* in place from the moment the whole map shows (half way through the pinned scroll), so it can fly in there whenever its time comes */ if (st0 && PINH) { const nh = document.createElement('div'); nh.className = 'mo-nhold';
         const sTop = st0.getBoundingClientRect().top + scrollY; nh.style.cssText = `position:absolute;left:0;width:100%;top:${CARD.y - HL}px;z-index:3;pointer-events:none`; st0.append(nh); nh.append(n);
         n.style.position = 'sticky'; n.style.left = ''; n.style.marginLeft = CARD.x + 'px'; n.style.top = Math.round(CARD.y + sTop - PINH) + 'px'; n._hold = nh; n._HL = HL; n._T = Math.round(CARD.y + sTop - PINH); } }
     const soft = (P, rc) => { let d = ''; const C8 = [0, 2, 4, 6];

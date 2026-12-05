@@ -31,10 +31,12 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null, SHP = null, RB = [0, 0, 0, 0, 0], ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, GEST = 0, GLAST = 0, SPR = null, SHP = null, RB = [0, 0, 0, 0, 0], ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
   /* Safari scrolls the page on its own thread; anything a script moves to keep up arrives a frame late and shakes. So nothing is moved by script:
      the canvas and the wordmark each sit in a holder taller than themselves by the length of the hold, and stick (position: sticky) to the top of
      the screen for exactly that long. After it they scroll away with the page like anything else. */
+  /* scrolls, counted one per gesture: a burst of wheel turns, a swipe, a key press */
+  { const g1 = () => { const n = performance.now(); if (n - GLAST > 220) GEST++; GLAST = n; }; addEventListener('wheel', g1, { passive: true }); addEventListener('touchmove', g1, { passive: true }); addEventListener('keydown', e => { if (/^(Arrow(Down|Up)|Page(Down|Up)| |Spacebar)$/.test(e.key)) g1(); }); addEventListener('touchend', () => { GLAST = 0; }, { passive: true }); }
   const mount = () => { if (HOLD) return; const ms = stage.querySelector('.mo-mast'); if (!ms) return;
     HOLD = document.createElement('div'); HOLD.className = 'mi-hold'; HOLD.setAttribute('aria-hidden', 'true'); HOLD.style.cssText = 'position:absolute;top:0;left:0;width:100%;z-index:0;pointer-events:none';
     stage.prepend(HOLD); HOLD.append(cv); cv.style.cssText = 'position:sticky;top:0;left:auto;right:auto;bottom:auto;display:block;width:100%;pointer-events:none;z-index:0';
@@ -149,9 +151,10 @@
        the lines coming in to it showing more and more of the map, and the rest of the dots coming in at the edges. Then the wordmark's own
        box opens out into a cream card, the wordmark turning blue on it, until the card is the whole page: the description arrives on it. */
     const PIN = seenStart ? 0 : (window.mlPinH || 0), sp = Math.max(0, scrollY), pin = Math.min(sp, PIN), WE = windEnd();
-    const Zt = PIN ? ease(sp / (PIN * .5)) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
+    const Zt = PIN ? .9 * ease(Math.min(1, sp / (PIN * .5))) + .1 * Math.max(0, Math.min(1, (sp - PIN * .5) / (PIN * .5))) : 1; ZS = ZS == null ? Zt : ZS + (Zt - ZS) * Math.min(1, dt * 12);   /* most of the way out over the first half of the held scroll, then still easing out a little through the rest, while the trains run; the camera eases after the scroll, so a coarse scroll (a wheel, a flick) still zooms smoothly */
     const Z = Math.abs(Zt - ZS) < .0005 ? Zt : ZS, S = 2.05 - 1.05 * Z, LV = Z;   /* 2× in on the Loop at the top, the whole map at the end */
-    if (ZT0 == null && Z > .97) { ZT0 = now; window.mlRouteWait = 600; } window.mlRouteDone = () => still || (ZT0 != null && performance.now() - ZT0 > (window.mlRouteWait || 0));   /* the card comes by scroll; a quick flick still gives the whole map a moment first */
+    if (ZT0 == null && (!PIN || sp >= PIN * .47)) { ZT0 = now; GEST = 0; }   /* the whole map is showing */
+    window.mlRouteDone = () => still || (ZT0 != null && (GEST >= 2 || performance.now() - ZT0 > 4000));   /* the card comes two scrolls later, or after four seconds, whichever is first */
     const P = 0, wind = 0;
     { const ms = stage.querySelector('.mo-mast'), mz = 1 + (W < 700 ? .08 : .42) * (1 - Z), mf = mz > 1.001 ? `scale(${mz.toFixed(4)})` : '';
       if (ms) { if (ms.style.transform !== mf) ms.style.transform = mf; if (!ms._o) { ms._o = 1; ms.style.transformOrigin = '50% 55%'; } } }   /* the wordmark only zooms: its holder keeps it in place */
