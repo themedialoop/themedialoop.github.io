@@ -89,7 +89,15 @@
     { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
       for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .8; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
     { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
-    LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd }; msEl.style.transform = msTf;
+    /* the lines that run on the elevated Loop go round it: Brown, Purple, Pink and Orange each make the circuit of the ring and leave by their own line; Green comes in from the west, rides part of the ring and leaves to the south. Red and Blue pass straight through. */
+    const RT = (() => { const ring = tracks[0], Lr = ring.len, j = {}, mdd = (a, b) => ((a % b) + b) % b; for (const i of [1, 2, 5, 6, 7, 8]) j[i] = proj(tracks[i].p[0][0], tracks[i].p[0][1], ring.p)[1];
+      const D = mdd(j[7] - j[5], Lr), Lg = tracks[5].len + D + tracks[7].len;
+      return d => { if (d.rt) return d.rt; const i = d.ti, L = tracks[i].len; let o;
+        if (i === 0) { o = [1, 2, 6, 8].map(c => [mdd(d.s - j[c], Lr), Lr + tracks[c].len, c * 97]); const g = mdd(d.s - j[5], Lr); if (g <= D) o.push([tracks[5].len + g, Lg, 485]); }
+        else if (i === 5) o = [[L - d.s, Lg, 485]]; else if (i === 7) o = [[tracks[5].len + D + d.s, Lg, 485]];
+        else if (i === 1 || i === 2 || i === 6 || i === 8) o = [[Lr + d.s, Lr + L, i * 97]]; else o = [[d.s, L, i * 97]];
+        return d.rt = o; }; })();
+    LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd, RT }; msEl.style.transform = msTf;
     { let q = 5; const rr = () => (q = q * 16807 % 2147483647) / 2147483647; SJ = Array.from({ length: 64 }, () => rr() - .5); }   /* the cream card's scissor wobble */
     return true; };
   /* the wordmark, as points: its letters sampled on a fine grid, each point taken by the nearest dot of the field, which travels there */
@@ -154,7 +162,7 @@
         case 9: { const car = F * 7.5, g2 = Math.max(L / 3, 200), a = md(u - pos - d.ti * 97, g2), b = md(-u - pos - d.ti * 53, g2); return [Math.max(a < car ? Math.sin(Math.PI * a / car) ** .5 : 0, b < car ? Math.sin(Math.PI * b / car) ** .5 : 0) * 1.05, 0]; }   /* trains both ways */
         case 10: { const st = Math.round(u / F) % 7 === 0; return [st ? .4 + .45 * Math.sin(t * 2.2 + u * .01) : 0, 0]; }   /* stations: every seventh dot is a stop, and the stops pulse */
         case 11: return [br * (1 - trn) + .18 * ripple(d) + 1.15 * trn, 0];                                          /* (as it was: short trains swelling along a rippling line) */
-        default: { const car = F * 16, x = md(u - pos * .7 - d.ti * 97, Math.max(L / 2, car * 1.4)); return [x < car ? .8 * Math.sin(Math.PI * x / car) ** .6 : 0, 0]; } } };   /* two long, slow trains on each route, one following the other */                                     /* (as it is now: short trains swelling along a rippling line) */
+        default: { const car = F * 16; let k = 0; for (const [v, Lv, ph] of TK.RT(d)) { const x = md(v - pos * .7 - ph, Math.max(Lv / 2, car * 1.4)); if (x < car) k = Math.max(k, .8 * Math.sin(Math.PI * x / car) ** .6); } return [k, 0]; } } };   /* two long, slow trains on each route, one following the other */                                     /* (as it is now: short trains swelling along a rippling line) */
     const ripple = d => d.ti == null ? 0 : .5 + .5 * Math.sin(d.s / (TK.F * 2.6) - t * 3.2);   /* the whole line ripples softly in the direction of travel */
     const clr = d => { if (d.cl == null) { const ax = Math.min(LC[2] * 1.06, W * .47), ay = LC[3] * 1.32, x = (d.x - LC[0]) / ax, y = (d.y - LC[1]) / ay; let inside = false; for (let a = 0, b = LOOPSHAPE.length - 1; a < LOOPSHAPE.length; b = a++) { const [xa, ya] = LOOPSHAPE[a], [xb, yb] = LOOPSHAPE[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; } d.cl = inside || (d.x > TB[0] && d.x < TB[2] && d.y > TB[1] && d.y < TB[3]) ? 1 : 0; } return d.cl; };   /* the clearing is the Loop itself, its real outline, turned so the lake is up */
     const RT = TK.F * 1.18;
