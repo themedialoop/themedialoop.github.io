@@ -196,7 +196,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
     pg.append(n);
     /* the card is held on the screen, under the wordmark, for the last stretch of the opening's pinned scroll: it flies in while the page is
        still held, so a quick scroll does not carry you past it before you have seen it arrive. Held by the browser itself (sticky), like the wordmark. */
-    { const st0 = pg.closest('.stage'), PINH = window.mlPinH || 0, HL = Math.round(PINH * .3); if (st0 && PINH) { const nh = document.createElement('div'); nh.className = 'mo-nhold';
+    { const st0 = pg.closest('.stage'), PINH = window.mlPinH || 0, HL = Math.round(PINH * .42);   /* in place a scroll or two after the map has finished zooming out (which is half way through the pinned scroll) */ if (st0 && PINH) { const nh = document.createElement('div'); nh.className = 'mo-nhold';
         const sTop = st0.getBoundingClientRect().top + scrollY; nh.style.cssText = `position:absolute;left:0;width:100%;top:${CARD.y - HL}px;z-index:3;pointer-events:none`; st0.append(nh); nh.append(n);
         n.style.position = 'sticky'; n.style.left = ''; n.style.marginLeft = CARD.x + 'px'; n.style.top = Math.round(CARD.y + sTop - PINH) + 'px'; n._hold = nh; n._HL = HL; n._T = Math.round(CARD.y + sTop - PINH); } }
     const soft = (P, rc) => { let d = ''; const C8 = [0, 2, 4, 6];
