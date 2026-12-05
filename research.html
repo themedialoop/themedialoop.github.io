@@ -945,6 +945,7 @@
 }
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:wght@300..900&display=swap">
@@ -1351,6 +1352,99 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <link rel="stylesheet" href="assets/mlhl.css?v=5">
+<style>
+/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
+/* the blue runs the full width of the window, side to side */
+.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
+.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
+.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
+.pubs a:not([href])::before{display:none}
+/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
+.r-list a::before{left:-24px}
+.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important}
+/* the highlighted paper slides over a touch without changing size, so nothing below it jumps */
+.r-list a > *{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.r-list a:hover > :not(.arrow),.r-list a:focus-visible > :not(.arrow){transform:translateX(14px)}
+.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
+.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
+.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
+.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
+.pubs a:not([href]):hover *{color:inherit !important}
+</style>
+<style>
+/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
+.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
+.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
+.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
+</style>
+<style>
+/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
+.top nav a .nt{background-size:0 0 !important}
+.top nav a::after{display:none !important}
+.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
+.top nav a.tapped,.top nav a:active{transform:none}
+.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
+.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
+@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
+</style>
+<style>
+/* publication and resource lists: on hover each row lights up in the next brand colour, in order down the page:
+   blue, gold, orange, pink, purple, then round again. Words turn cream on every colour except gold, where they stay blue. */
+.pubs a[style*="--hl"]::before,.r-list a[style*="--hl"]::before{background:var(--hl) !important}
+.pubs a.hl-gold:is(:hover,:focus-visible),.pubs a.hl-gold:is(:hover,:focus-visible) *,
+.r-list a.hl-gold:is(:hover,:focus-visible),.r-list a.hl-gold:is(:hover,:focus-visible) *{color:#2c5494 !important}
+.r-list a.hl-gold:is(:hover,:focus-visible) .r-type::before{background:#2c5494 !important}
+</style>
+<style>
+/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
+/* on blue, a blue highlight would vanish: there it is cream with blue text */
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+</style>
+<style>
+</style>
+<style>
+/* wherever a publication is listed: a highlighted row carries a big kaleidoscope of Netsch geometry (hexagons, squares, octagons and lines,
+   crossing), a shade darker than its band, a different one for each row. It fades in only past the words, never behind them */
+html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html body .pubs li > a:not([href])::before,html body .r-list li > a:not([href])::before{background-image:linear-gradient(to right,var(--hl,#2c5494) 0,var(--hl,#2c5494) calc(var(--te,70%) + 14px),transparent calc(var(--te,70%) + 90px)),var(--pat,none) !important;background-size:100% 100%,var(--ps,250px) auto !important;background-repeat:no-repeat,var(--pr,repeat) !important;background-position:0 0,var(--pp,100% 50%) !important;background-color:var(--hl,#2c5494) !important}
+</style>
+<style>
+/* More is More: little link cards, one in each medialoop colour; on hover each takes on another colour and tilts */
+.mm{padding-top:clamp(30px,5vw,70px);border-top:0 !important}   /* the last paper already draws the one line above */
+.mm-sub{margin:0 0 clamp(24px,3.4vw,44px);max-width:36ch;font-size:var(--step-1);font-weight:300;line-height:1.3}
+.mm-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+@media (max-width:900px){.mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-row li:last-child{grid-column:1 / -1}}
+.mm-c{--bg:#2c5494;--fg:#f2eedd;--hb:#e7aa4d;--hf:#2c5494;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;min-height:clamp(150px,13vw,200px);height:100%;box-sizing:border-box;
+  padding:clamp(16px,1.6vw,22px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;
+  transition:background-color .3s,color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.mm-gold{--bg:#e7aa4d;--fg:#2c5494;--hb:#2c5494;--hf:#f2eedd}
+.mm-orange{--bg:#e0773a;--fg:#f2eedd;--hb:#9b6aa6;--hf:#f2eedd}   /* blue and gold, over and over; each swaps to the other on hover */
+.mm-row li:nth-child(odd) .mm-c{--tilt:-3deg}.mm-row li:nth-child(even) .mm-c{--tilt:2.5deg}
+.mm-c:hover,.mm-c:focus-visible{background:var(--hb);color:var(--hf);transform:translateY(-6px) rotate(var(--tilt));outline:none}
+.mm-c:focus-visible{box-shadow:0 0 0 4px var(--cream,#f2eedd),0 0 0 7px var(--blue,#2c5494)}
+.mm-t{position:relative;max-width:80%;font-weight:700;font-size:clamp(20px,1.7vw,26px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.mm-a{position:absolute;right:clamp(14px,1.4vw,20px);bottom:clamp(12px,1.2vw,18px);font-size:0;width:30px;height:30px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;line-height:1;transition:transform .35s}   /* the hand-drawn arrow */
+.mm-c:hover .mm-a,.mm-c:focus-visible .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.mm-c,.mm-a{transition:background-color .3s,color .3s}.mm-c:hover,.mm-c:focus-visible{transform:none}}
+</style>
+<style>
+/* Want to Keep Clicking?: the research page's way onward, set like the profile's More is More */
+.kc-h{margin:0 0 clamp(16px,2.4vw,30px);font-weight:900;font-size:clamp(46px,6.4vw,96px);line-height:1.02;letter-spacing:-.01em}
+.kc-h span{display:block}.kc-a{color:#e7aa4d}.kc-b{color:#e0773a}
+.mm{margin-top:clamp(50px,8vw,110px)}
+@media (max-width:560px){.mm-t{font-size:17px;hyphens:auto}}   /* long names fit their cards on phones */
+
+html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
+</style>
+<style>
+/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1722,31 +1816,6 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
   })();
 })();
 </script>
-<style>
-/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
-/* the blue runs the full width of the window, side to side */
-.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
-.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
-.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
-.pubs a:not([href])::before{display:none}
-/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
-.r-list a::before{left:-24px}
-.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important}
-/* the highlighted paper slides over a touch without changing size, so nothing below it jumps */
-.r-list a > *{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.r-list a:hover > :not(.arrow),.r-list a:focus-visible > :not(.arrow){transform:translateX(14px)}
-.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
-.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
-.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
-.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
-.pubs a:not([href]):hover *{color:inherit !important}
-</style>
-<style>
-/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
-.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
-.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
-.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
-</style>
 <script>
 /* subpages: swipe right (or two-finger swipe right on a trackpad) to slide back to the home page */
 (() => {
@@ -1764,45 +1833,12 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
     acc += -e.deltaX; clearTimeout(timer); timer = setTimeout(() => acc = 0, 250); if (acc > 160) { acc = 0; go(); } }, { passive: true });
 })();
 </script>
-<style>
-/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
-.top nav a .nt{background-size:0 0 !important}
-.top nav a::after{display:none !important}
-.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
-.top nav a.tapped,.top nav a:active{transform:none}
-.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
-.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
-@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
-</style>
-<style>
-/* publication and resource lists: on hover each row lights up in the next brand colour, in order down the page:
-   blue, gold, orange, pink, purple, then round again. Words turn cream on every colour except gold, where they stay blue. */
-.pubs a[style*="--hl"]::before,.r-list a[style*="--hl"]::before{background:var(--hl) !important}
-.pubs a.hl-gold:is(:hover,:focus-visible),.pubs a.hl-gold:is(:hover,:focus-visible) *,
-.r-list a.hl-gold:is(:hover,:focus-visible),.r-list a.hl-gold:is(:hover,:focus-visible) *{color:#2c5494 !important}
-.r-list a.hl-gold:is(:hover,:focus-visible) .r-type::before{background:#2c5494 !important}
-</style>
 <script>
 (() => { const P = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'];
   [...document.querySelectorAll('.pubs li > a[href], .r-list li > a[href]')].forEach((a, i) => { const c = P[i % P.length];
     a.style.setProperty('--hl', c); if (c === '#e7aa4d') a.classList.add('hl-gold'); }); })();
 </script>
-<style>
-/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
-  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
-/* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
-</style>
-<style>
-</style>
 
-<style>
-/* wherever a publication is listed: a highlighted row carries a big kaleidoscope of Netsch geometry (hexagons, squares, octagons and lines,
-   crossing), a shade darker than its band, a different one for each row. It fades in only past the words, never behind them */
-html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html body .pubs li > a:not([href])::before,html body .r-list li > a:not([href])::before{background-image:linear-gradient(to right,var(--hl,#2c5494) 0,var(--hl,#2c5494) calc(var(--te,70%) + 14px),transparent calc(var(--te,70%) + 90px)),var(--pat,none) !important;background-size:100% 100%,var(--ps,250px) auto !important;background-repeat:no-repeat,var(--pr,repeat) !important;background-position:0 0,var(--pp,100% 50%) !important;background-color:var(--hl,#2c5494) !important}
-</style>
 <script>
 /* where each listed paper's words end, so its pattern fades in just past them and never sits behind the text */
 (() => { const rows = [...document.querySelectorAll('.r-list li > a, .pubs li > a')]; if (!rows.length) return;
@@ -1811,41 +1847,6 @@ html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html
     a.style.setProperty('--te', (mx - ar.left - bl).toFixed(0) + 'px'); });
   place(); addEventListener('load', place); document.fonts && document.fonts.ready.then(place); let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(place, 150); }); })();
 </script>
-<style>
-/* More is More: little link cards, one in each medialoop colour; on hover each takes on another colour and tilts */
-.mm{padding-top:clamp(30px,5vw,70px);border-top:0 !important}   /* the last paper already draws the one line above */
-.mm-sub{margin:0 0 clamp(24px,3.4vw,44px);max-width:36ch;font-size:var(--step-1);font-weight:300;line-height:1.3}
-.mm-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
-@media (max-width:900px){.mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-row li:last-child{grid-column:1 / -1}}
-.mm-c{--bg:#2c5494;--fg:#f2eedd;--hb:#e7aa4d;--hf:#2c5494;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;min-height:clamp(150px,13vw,200px);height:100%;box-sizing:border-box;
-  padding:clamp(16px,1.6vw,22px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;
-  transition:background-color .3s,color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
-.mm-gold{--bg:#e7aa4d;--fg:#2c5494;--hb:#2c5494;--hf:#f2eedd}
-.mm-orange{--bg:#e0773a;--fg:#f2eedd;--hb:#9b6aa6;--hf:#f2eedd}   /* blue and gold, over and over; each swaps to the other on hover */
-.mm-row li:nth-child(odd) .mm-c{--tilt:-3deg}.mm-row li:nth-child(even) .mm-c{--tilt:2.5deg}
-.mm-c:hover,.mm-c:focus-visible{background:var(--hb);color:var(--hf);transform:translateY(-6px) rotate(var(--tilt));outline:none}
-.mm-c:focus-visible{box-shadow:0 0 0 4px var(--cream,#f2eedd),0 0 0 7px var(--blue,#2c5494)}
-.mm-t{position:relative;max-width:80%;font-weight:700;font-size:clamp(20px,1.7vw,26px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
-.mm-a{position:absolute;right:clamp(14px,1.4vw,20px);bottom:clamp(12px,1.2vw,18px);font-size:0;width:30px;height:30px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;line-height:1;transition:transform .35s}   /* the hand-drawn arrow */
-.mm-c:hover .mm-a,.mm-c:focus-visible .mm-a{transform:translate(3px,-3px)}
-@media (prefers-reduced-motion:reduce){.mm-c,.mm-a{transition:background-color .3s,color .3s}.mm-c:hover,.mm-c:focus-visible{transform:none}}
-</style>
-<style>
-/* Want to Keep Clicking?: the research page's way onward, set like the profile's More is More */
-.kc-h{margin:0 0 clamp(16px,2.4vw,30px);font-weight:900;font-size:clamp(46px,6.4vw,96px);line-height:1.02;letter-spacing:-.01em}
-.kc-h span{display:block}.kc-a{color:#e7aa4d}.kc-b{color:#e0773a}
-.mm{margin-top:clamp(50px,8vw,110px)}
-@media (max-width:560px){.mm-t{font-size:17px;hyphens:auto}}   /* long names fit their cards on phones */
-
-html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
-</style>
-<style>
-/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
-html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
-</style>
 <script src="assets/mlcut.js?v=23" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=10" defer></script>

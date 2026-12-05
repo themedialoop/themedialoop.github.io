@@ -130,9 +130,10 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
 }
 </script>
 <link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Crete+Round:ital@0;1&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
 <style>
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
@@ -618,6 +619,334 @@ html body .ph-text .role .rl-a:not(#_){font-family:Fraunces,Georgia,serif;font-s
 html body .ph-text .role .rl-c:not(#_){font-weight:650;padding-bottom:.18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q8 2.5 14.5 8.5 T27 8.8 T40 8 T53 9 T66 8.3 T78 8.6' stroke='%23d8708e' stroke-width='4.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% .32em no-repeat}
 html body .ph-text .role mark.rl-u:not(#_){display:inline-block;margin-top:.35em;color:#2c5494;font-weight:650;padding:.06em .4em .12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.2deg}
 </style>
+<style>
+.drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
+.drift canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+<style>
+/* research interests as two slow rows of coloured tags drifting past each other; the drift follows the page scroll */
+.p-topics{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* kept as plain text for screen readers and search engines; the river shows them */
+.p-marq{display:grid;gap:16px;overflow:hidden;margin-inline:calc(-1 * clamp(16px,3vw,40px));padding:6px 0 10px;}
+.p-marq .row{display:flex;width:max-content;will-change:transform}
+.p-marq .row{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.p-marq .row.grabbing{cursor:grabbing}
+.p-marq .row{align-items:center}
+.p-marq .pill{flex:none;white-space:nowrap;margin-right:14px;padding:.72em 1.2em;border-radius:26px;font-weight:700;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.01em;line-height:1.1;box-shadow:none;transform-origin:50% 60%}
+.p-marq .pill.it{font-style:italic}
+.p-marq .gdot{flex:none;width:clamp(11px,1vw,15px);height:clamp(11px,1vw,15px);margin:0 18px 0 4px;background:var(--gold);border-radius:52% 46% 50% 48%/50% 54% 46% 50%}
+.p-marq .gmark{flex:none;height:clamp(22px,2.3vw,32px);width:auto;margin:0 20px 0 0;pointer-events:none;-webkit-user-drag:none}
+/* same as the home page: a little wiggle when the cursor passes over a pill */
+/* each pill wiggles its own way: a tilt, a hop or a jelly squish, with its own strength and speed (set per pill in the script) */
+@keyframes wgTilt{0%{rotate:0deg;scale:1}20%{rotate:calc(var(--a,4) * -1deg);scale:1.05}40%{rotate:calc(var(--a,4) * .75deg)}60%{rotate:calc(var(--a,4) * -.5deg)}80%{rotate:calc(var(--a,4) * .25deg)}100%{rotate:0deg;scale:1.03}}
+@keyframes wgHop{0%{translate:0 0}25%{translate:0 calc(var(--a,4) * -1.6px);rotate:calc(var(--a,4) * .4deg)}50%{translate:0 0}70%{translate:0 calc(var(--a,4) * -.6px);rotate:calc(var(--a,4) * -.3deg)}100%{translate:0 0;rotate:0deg}}
+@keyframes wgJelly{0%{scale:1 1}25%{scale:calc(1 + var(--a,4) * .02) calc(1 - var(--a,4) * .018)}50%{scale:calc(1 - var(--a,4) * .012) calc(1 + var(--a,4) * .014)}75%{scale:calc(1 + var(--a,4) * .006) calc(1 - var(--a,4) * .005)}100%{scale:1.02 1.02}}
+.p-marq .pill:hover{animation:var(--wn,wgTilt) var(--wd,.55s) cubic-bezier(.3,1.4,.5,1)}
+@keyframes pWiggle{0%{rotate:0deg;scale:1}20%{rotate:-4deg;scale:1.05}40%{rotate:3deg}60%{rotate:-2deg}80%{rotate:1deg}100%{rotate:0deg;scale:1.03}}
+@media (prefers-reduced-motion:reduce){.p-marq .pill:hover{animation:none}}
+.p-marq .c-blue{background:#2c5494;color:var(--cream)}
+.p-marq .c-gold{background:#e7aa4d;color:var(--blue)}
+.p-marq .c-deep{background:#2c5494;color:var(--cream)}
+.p-marq .c-cream{background:#f2eedd;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
+.p-marq .c-lav{background:#d8708e;color:var(--cream)}
+.p-marq .c-sage{background:#9b6aa6;color:var(--cream)}
+.p-marq .c-plum{background:#9b6aa6;color:var(--cream)}
+.p-marq .pill.t-gold{color:var(--gold)}
+.p-marq .pill.t-plum{color:var(--blue)}
+.p-marq .pill.t-sage{color:var(--gold)}
+/* used very sparingly: mist blue (the blue, lightened) and mauve (the plum, lifted), as rare pills and now and then as words on the darker pills */
+.p-marq .c-mist{background:#e0773a;color:var(--cream)}
+.p-marq .c-mauve{background:#9b6aa6;color:var(--cream)}
+.p-marq .pill.t-mist{color:var(--gold)}
+.p-marq .pill.t-mauve{color:var(--gold)}
+/* now and then a word in another face: Cormorant Garamond (an elegant old-style serif, set bigger because it runs small) or Figtree (a friendly sans);
+   each word gets its own weight from what that face offers (Cormorant 300-700, Figtree 300-900), sometimes in italic */
+.p-marq .pill.f-corm{font-family:'Cormorant Garamond',serif;font-weight:var(--fw) !important;letter-spacing:0;font-size:calc(clamp(17px,1.7vw,24px) * 1.28);line-height:1;padding:.5em 1em .54em}
+.p-marq .pill.f-fig{font-family:'Figtree',sans-serif;font-weight:var(--fw) !important;letter-spacing:-.01em}
+.p-marq .f-w300{--fw:300}.p-marq .f-w400{--fw:400}.p-marq .f-w500{--fw:500}.p-marq .f-w600{--fw:600}.p-marq .f-w700{--fw:700}.p-marq .f-w800{--fw:800}.p-marq .f-w900{--fw:900}
+.p-marq .pill.f-crete,.p-marq .pill.f-crete-it{font-family:'Crete Round',serif;font-weight:400 !important;letter-spacing:-.01em;font-size:calc(clamp(17px,1.7vw,24px) * 1.02)}   /* a soft slab serif, one weight */
+.p-marq .pill.f-crete{font-style:normal}
+.p-marq .pill.f-crete-it{font-style:italic}
+</style>
+<style>
+/* research interests: a simple river of dots drifting left to right, some carrying research terms (bold) or playful
+   words (light italic). It drifts slowly on its own and speeds up while you scroll, like the pills it replaces. Every dot
+   moves together, with a gentle bob shared by its neighbours, so they never touch. */
+.p-river{display:block;padding:clamp(30px,5vw,60px) 0;overflow-x:clip}
+.river{position:relative;height:clamp(400px,40vw,560px);overflow:hidden;width:112%;margin-left:-6%;rotate:-3.5deg}   /* four rows of the net */   /* tilted a little; wider than the screen so its ends never show */
+.river .track{position:absolute;left:0;top:0;height:100%;display:flex}
+.river .tile{position:relative;flex:none;height:100%}   /* (not clipped: a dot over a tile's edge simply overhangs into the next one, whole) */
+.river:not(.run) .track{content-visibility:hidden}   /* and none of it while the river is off screen */
+.river .rd.sm,.river .rd.sm .rb::before{animation:none}   /* the small dots sit still: hundreds of little moving parts were the main cost on a phone */
+.river:not(.run) .rd,.river:not(.run) .rb::before{animation-play-state:paused}   /* and nothing moves while the river is off screen */
+.river .rd{position:absolute;animation:var(--mv,rvBob) var(--md,6s) ease-in-out var(--bp,0s) infinite alternate}   /* each bubble has its own little motion: a bob, a sway, a small loop, a rock or a squish */
+@keyframes rvSway{0%{translate:-2px 0}100%{translate:2px 0}}
+@keyframes rvLoop{0%{translate:0 -2px}25%{translate:2px 0}50%{translate:0 2px}75%{translate:-2px 0}100%{translate:0 -2px}}
+@keyframes rvRock{0%{rotate:-10deg}100%{rotate:10deg}}
+@keyframes rvSquish{0%{scale:1.03 .97}100%{scale:.97 1.03}}
+@keyframes rvDrift{0%{translate:-1.5px 1.5px}100%{translate:1.5px -1.5px}}
+.river .rs{width:100%;height:100%;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1) var(--in,0s)}
+.river.on .rs{transform:none}
+.river{view-timeline:--rv block}
+@supports (animation-timeline: view()){   /* as the river rises off the top, each dot sways, spins and heads off the screen; it runs backwards when you scroll back
+     up. The browser drives it straight from the scroll position, so it stays smooth even with hundreds of dots */
+  .river.on .rd.sm .rs{animation:rvFade linear both;animation-timeline:--rv;animation-range:exit 40% exit 85%}
+  @keyframes rvFade{to{scale:0}}
+  .river.on .rd:not(.sm) .rs{animation:rvDance linear both;animation-timeline:--rv;animation-range:exit 40% exit 95%}
+  @keyframes rvDance{0%{translate:0 0;rotate:0deg;scale:1}
+    35%{translate:calc(var(--dx) * .25 + var(--sw)) calc(var(--dy) * .25);rotate:calc(var(--sr) * .3)}
+    70%{translate:calc(var(--dx) * .65 - var(--sw)) calc(var(--dy) * .65);rotate:calc(var(--sr) * .7);scale:.85}
+    100%{translate:var(--dx) var(--dy);rotate:var(--sr);scale:0}}
+}
+@media (prefers-reduced-motion:reduce){.river.on .rs{animation:none}}
+.river .track{transform-origin:50% 50%}
+
+.river .rb{box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;isolation:isolate;color:var(--tc);border-radius:var(--br)}
+.river .rb::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--c);animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate}   /* each bubble grows and shrinks at its own pace: only its colour does, so the words are never scaled (scaled type turns grainy) */
+.river .rb.ring::before{background:var(--c);box-shadow:none;-webkit-mask:var(--hole) center/100% 100% no-repeat;mask:var(--hole) center/100% 100% no-repeat}.river .rb.ring:nth-child(3n+0)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.159%200.559%20Q%20-0.138%200.555%20-0.117%200.551%20Q%20-0.097%200.546%20-0.076%200.540%20Q%20-0.056%200.535%20-0.036%200.527%20Q%20-0.016%200.520%200.003%200.512%20Q%200.023%200.503%200.041%200.493%20Q%200.060%200.483%200.078%200.471%20Q%200.098%200.461%200.115%200.448%20Q%200.133%200.438%200.151%200.424%20Q%200.168%200.412%200.185%200.399%20Q%200.201%200.385%200.217%200.371%20Q%200.233%200.358%200.251%200.344%20Q%200.267%200.329%200.282%200.314%20Q%200.298%200.300%200.312%200.284%20Q%200.327%200.269%200.342%200.253%20Q%200.355%200.237%200.369%200.221%20Q%200.383%200.205%200.396%200.187%20Q%200.409%200.170%200.422%200.153%20Q%200.435%200.136%200.446%200.117%20Q%200.458%200.100%200.469%200.082%20Q%200.481%200.063%200.491%200.045%20Q%200.501%200.025%200.511%200.006%20Q%200.520%20-0.013%200.529%20-0.033%20Q%200.537%20-0.053%200.544%20-0.072%20Q%200.551%20-0.093%200.557%20-0.114%20Q%200.562%20-0.135%200.566%20-0.155%20Q%200.570%20-0.176%200.573%20-0.197%20Q%200.575%20-0.217%200.575%20-0.239%20Q%200.575%20-0.260%200.573%20-0.282%20Q%200.572%20-0.302%200.567%20-0.323%20Q%200.562%20-0.344%200.555%20-0.363%20Q%200.549%20-0.383%200.539%20-0.402%20Q%200.530%20-0.421%200.517%20-0.438%20Q%200.506%20-0.455%200.492%20-0.470%20Q%200.477%20-0.485%200.461%20-0.498%20Q%200.445%20-0.512%200.427%20-0.522%20Q%200.408%20-0.532%200.390%20-0.540%20Q%200.370%20-0.549%200.350%20-0.553%20Q%200.329%20-0.559%200.308%20-0.561%20Q%200.287%20-0.564%200.266%20-0.565%20Q%200.245%20-0.565%200.224%20-0.562%20Q%200.202%20-0.560%200.182%20-0.557%20Q%200.161%20-0.553%200.140%20-0.546%20Q%200.120%20-0.542%200.100%20-0.534%20Q%200.079%20-0.527%200.060%20-0.519%20Q%200.040%20-0.509%200.021%20-0.500%20Q%200.001%20-0.491%20-0.017%20-0.481%20Q%20-0.037%20-0.470%20-0.054%20-0.459%20Q%20-0.072%20-0.447%20-0.091%20-0.436%20Q%20-0.108%20-0.424%20-0.127%20-0.412%20Q%20-0.144%20-0.399%20-0.161%20-0.386%20Q%20-0.178%20-0.374%20-0.194%20-0.361%20Q%20-0.212%20-0.347%20-0.228%20-0.333%20Q%20-0.245%20-0.320%20-0.261%20-0.306%20Q%20-0.276%20-0.291%20-0.292%20-0.276%20Q%20-0.307%20-0.262%20-0.322%20-0.246%20Q%20-0.338%20-0.232%20-0.352%20-0.216%20Q%20-0.368%20-0.201%20-0.382%20-0.185%20Q%20-0.397%20-0.169%20-0.411%20-0.153%20Q%20-0.424%20-0.137%20-0.438%20-0.120%20Q%20-0.451%20-0.102%20-0.463%20-0.085%20Q%20-0.476%20-0.068%20-0.488%20-0.049%20Q%20-0.498%20-0.031%20-0.508%20-0.013%20Q%20-0.519%200.006%20-0.528%200.025%20Q%20-0.536%200.045%20-0.544%200.064%20Q%20-0.551%200.085%20-0.557%200.106%20Q%20-0.562%200.125%20-0.567%200.146%20Q%20-0.570%200.167%20-0.573%200.189%20Q%20-0.575%200.210%20-0.575%200.231%20Q%20-0.575%200.253%20-0.574%200.274%20Q%20-0.572%200.294%20-0.567%200.315%20Q%20-0.564%200.336%20-0.555%200.355%20Q%20-0.549%200.375%20-0.538%200.393%20Q%20-0.529%200.411%20-0.516%200.428%20Q%20-0.504%200.445%20-0.489%200.459%20Q%20-0.474%200.475%20-0.458%200.488%20Q%20-0.440%200.500%20-0.423%200.511%20Q%20-0.405%200.521%20-0.385%200.529%20Q%20-0.366%200.538%20-0.346%200.545%20Q%20-0.325%200.551%20-0.305%200.555%20Q%20-0.284%200.559%20-0.263%200.562%20Q%20-0.243%200.565%20-0.222%200.564%20Q%20-0.200%200.564%20-0.190%200.562%20Q%20-0.179%200.562%20-0.159%200.559%20Z%22%2F%3E%3C%2Fsvg%3E")}.river .rb.ring:nth-child(3n+1)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.231%200.565%20Q%20-0.208%200.558%20-0.185%200.550%20Q%20-0.162%200.542%20-0.140%200.531%20Q%20-0.117%200.521%20-0.097%200.509%20Q%20-0.075%200.498%20-0.054%200.484%20Q%20-0.032%200.471%20-0.011%200.458%20Q%200.008%200.444%200.028%200.429%20Q%200.047%200.414%200.067%200.399%20Q%200.086%200.383%200.105%200.367%20Q%200.123%200.351%200.140%200.335%20Q%200.159%200.317%200.176%200.299%20Q%200.192%200.281%200.208%200.262%20Q%200.224%200.244%200.239%200.225%20Q%200.255%200.206%200.270%200.187%20Q%200.286%200.168%200.301%200.148%20Q%200.316%200.129%200.330%200.108%20Q%200.344%200.089%200.358%200.068%20Q%200.371%200.048%200.384%200.026%20Q%200.397%200.006%200.408%20-0.015%20Q%200.421%20-0.037%200.432%20-0.059%20Q%200.443%20-0.081%200.454%20-0.102%20Q%200.465%20-0.124%200.475%20-0.147%20Q%200.485%20-0.169%200.494%20-0.192%20Q%200.505%20-0.214%200.513%20-0.237%20Q%200.521%20-0.261%200.528%20-0.284%20Q%200.535%20-0.307%200.539%20-0.331%20Q%200.544%20-0.354%200.546%20-0.378%20Q%200.547%20-0.402%200.546%20-0.425%20Q%200.544%20-0.448%200.537%20-0.470%20Q%200.530%20-0.492%200.519%20-0.511%20Q%200.506%20-0.528%200.489%20-0.542%20Q%200.471%20-0.554%200.450%20-0.562%20Q%200.429%20-0.570%200.406%20-0.573%20Q%200.382%20-0.575%200.359%20-0.573%20Q%200.335%20-0.572%200.310%20-0.567%20Q%200.287%20-0.562%200.263%20-0.555%20Q%200.240%20-0.549%200.217%20-0.539%20Q%200.194%20-0.531%200.171%20-0.522%20Q%200.149%20-0.512%200.128%20-0.501%20Q%200.105%20-0.491%200.083%20-0.480%20Q%200.060%20-0.468%200.039%20-0.455%20Q%200.017%20-0.443%20-0.003%20-0.430%20Q%20-0.024%20-0.416%20-0.044%20-0.402%20Q%20-0.064%20-0.389%20-0.084%20-0.374%20Q%20-0.103%20-0.359%20-0.123%20-0.344%20Q%20-0.141%20-0.328%20-0.161%20-0.313%20Q%20-0.179%20-0.297%20-0.198%20-0.281%20Q%20-0.217%20-0.265%20-0.235%20-0.247%20Q%20-0.252%20-0.230%20-0.269%20-0.212%20Q%20-0.285%20-0.194%20-0.301%20-0.175%20Q%20-0.317%20-0.156%20-0.333%20-0.137%20Q%20-0.348%20-0.117%20-0.363%20-0.099%20Q%20-0.378%20-0.079%20-0.392%20-0.059%20Q%20-0.406%20-0.039%20-0.420%20-0.018%20Q%20-0.432%200.002%20-0.444%200.024%20Q%20-0.457%200.046%20-0.468%200.067%20Q%20-0.480%200.089%20-0.489%200.112%20Q%20-0.499%200.133%20-0.507%200.156%20Q%20-0.516%200.179%20-0.523%200.202%20Q%20-0.530%200.225%20-0.536%200.250%20Q%20-0.542%200.273%20-0.545%200.296%20Q%20-0.547%200.320%20-0.547%200.343%20Q%20-0.546%200.367%20-0.542%200.390%20Q%20-0.537%200.413%20-0.528%200.435%20Q%20-0.519%200.457%20-0.506%200.476%20Q%20-0.492%200.496%20-0.475%200.512%20Q%20-0.458%200.528%20-0.438%200.539%20Q%20-0.417%200.552%20-0.396%200.560%20Q%20-0.374%200.568%20-0.351%200.572%20Q%20-0.327%200.575%20-0.302%200.574%20Q%20-0.279%200.574%20-0.267%200.572%20Q%20-0.255%200.570%20-0.231%200.565%20Z%22%2F%3E%3C%2Fsvg%3E")}.river .rb.ring:nth-child(3n+2)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.194%200.546%20Q%20-0.172%200.543%20-0.152%200.537%20Q%20-0.130%200.531%20-0.110%200.524%20Q%20-0.089%200.519%20-0.069%200.511%20Q%20-0.048%200.503%20-0.028%200.494%20Q%20-0.007%200.485%200.013%200.475%20Q%200.032%200.465%200.052%200.454%20Q%200.070%200.444%200.090%200.432%20Q%200.108%200.421%200.128%200.408%20Q%200.146%200.397%200.163%200.384%20Q%200.182%200.371%200.199%200.358%20Q%200.216%200.344%200.232%200.330%20Q%200.250%200.315%200.266%200.300%20Q%200.282%200.285%200.297%200.270%20Q%200.314%200.254%200.329%200.239%20Q%200.344%200.223%200.359%200.207%20Q%200.374%200.191%200.389%200.175%20Q%200.402%200.158%200.416%200.140%20Q%200.430%200.123%200.444%200.106%20Q%200.457%200.089%200.468%200.070%20Q%200.481%200.052%200.492%200.032%20Q%200.503%200.013%200.513%20-0.007%20Q%200.522%20-0.026%200.530%20-0.047%20Q%200.539%20-0.068%200.546%20-0.089%20Q%200.553%20-0.109%200.559%20-0.130%20Q%200.565%20-0.152%200.568%20-0.172%20Q%200.573%20-0.194%200.574%20-0.216%20Q%200.575%20-0.238%200.575%20-0.259%20Q%200.574%20-0.281%200.569%20-0.301%20Q%200.566%20-0.323%200.559%20-0.344%20Q%200.553%20-0.365%200.544%20-0.384%20Q%200.536%20-0.404%200.523%20-0.422%20Q%200.512%20-0.440%200.497%20-0.455%20Q%200.482%20-0.471%200.466%20-0.485%20Q%200.448%20-0.499%200.430%20-0.509%20Q%200.412%20-0.520%200.391%20-0.528%20Q%200.371%20-0.537%200.351%20-0.542%20Q%200.330%20-0.547%200.308%20-0.551%20Q%200.286%20-0.554%200.265%20-0.555%20Q%200.243%20-0.555%200.222%20-0.554%20Q%200.200%20-0.553%200.178%20-0.550%20Q%200.156%20-0.546%200.136%20-0.540%20Q%200.114%20-0.536%200.094%20-0.528%20Q%200.074%20-0.521%200.054%20-0.513%20Q%200.033%20-0.504%200.014%20-0.494%20Q%20-0.006%20-0.484%20-0.025%20-0.474%20Q%20-0.044%20-0.463%20-0.062%20-0.452%20Q%20-0.082%20-0.440%20-0.100%20-0.428%20Q%20-0.118%20-0.415%20-0.136%20-0.402%20Q%20-0.154%20-0.390%20-0.171%20-0.376%20Q%20-0.187%20-0.362%20-0.205%20-0.347%20Q%20-0.222%20-0.332%20-0.238%20-0.317%20Q%20-0.253%20-0.301%20-0.269%20-0.286%20Q%20-0.285%20-0.270%20-0.300%20-0.254%20Q%20-0.316%20-0.239%20-0.331%20-0.222%20Q%20-0.346%20-0.206%20-0.361%20-0.190%20Q%20-0.376%20-0.172%20-0.390%20-0.155%20Q%20-0.404%20-0.139%20-0.417%20-0.121%20Q%20-0.430%20-0.103%20-0.444%20-0.086%20Q%20-0.457%20-0.068%20-0.468%20-0.049%20Q%20-0.480%20-0.031%20-0.491%20-0.011%20Q%20-0.501%200.008%20-0.512%200.028%20Q%20-0.521%200.047%20-0.530%200.067%20Q%20-0.538%200.087%20-0.545%200.108%20Q%20-0.553%200.129%20-0.558%200.149%20Q%20-0.564%200.170%20-0.568%200.191%20Q%20-0.572%200.213%20-0.574%200.233%20Q%20-0.575%200.255%20-0.574%200.276%20Q%20-0.573%200.297%20-0.569%200.317%20Q%20-0.565%200.338%20-0.558%200.359%20Q%20-0.552%200.378%20-0.543%200.398%20Q%20-0.534%200.417%20-0.521%200.435%20Q%20-0.509%200.453%20-0.494%200.468%20Q%20-0.480%200.483%20-0.462%200.497%20Q%20-0.445%200.509%20-0.427%200.520%20Q%20-0.407%200.529%20-0.386%200.537%20Q%20-0.366%200.543%20-0.345%200.547%20Q%20-0.323%200.552%20-0.301%200.554%20Q%20-0.281%200.555%20-0.259%200.554%20Q%20-0.237%200.553%20-0.227%200.552%20Q%20-0.215%200.551%20-0.194%200.546%20Z%22%2F%3E%3C%2Fsvg%3E")}   /* an open circle */
+.river .rb.idot{border-radius:0;-webkit-mask:url(../assets/idot.svg?v=3) center/contain no-repeat;mask:url(../assets/idot.svg?v=3) center/contain no-repeat}   /* the logo's own i-dot */
+.river .rb.logo{border-radius:0;background:url(../assets/medialoop-wordmark.svg?v=3) center/contain no-repeat;rotate:var(--lr,0deg)}   /* (no colour behind it) */
+.river .rb.logo::before{display:none}   /* the medialoop logo, on its own */
+.river{cursor:grab;touch-action:pan-y}.river.drag{cursor:grabbing}
+@keyframes rvGrow{0%{transform:scale(var(--g0,.94))}100%{transform:scale(var(--g1,1.07))}}
+.river .rd.hv .rs{animation:var(--hv,rvHop) .9s cubic-bezier(.3,1.4,.5,1)}   /* touch or hover a bubble: each has its own reaction */
+@keyframes rvJelly{0%{scale:1 1}20%{scale:1.05 .9}40%{scale:.92 1.05}60%{scale:1.03 .96}80%{scale:.99 1.01}100%{scale:1 1}}
+@keyframes rvPulse{0%{scale:1}35%{scale:1.05}65%{scale:.94}100%{scale:1}}
+@keyframes rvShake{0%,100%{translate:0 0}15%{translate:-4px 0}30%{translate:3.5px 0}45%{translate:-2.5px 0}60%{translate:2px 0}75%{translate:-1px 0}}
+@keyframes rvDip{0%{translate:0 0}30%{translate:0 4px;scale:1.03 .93}60%{translate:0 -2px;scale:.97 1.02}100%{translate:0 0;scale:1}}
+@keyframes rvTwirl{0%{rotate:0deg;scale:1}50%{rotate:-22deg;scale:1.03}75%{rotate:10deg}100%{rotate:0deg;scale:1}}
+@keyframes rvHop{0%{translate:0 0;rotate:0deg}25%{translate:0 -4px;rotate:-8deg}50%{translate:0 1px;rotate:6deg}70%{translate:0 -2px;rotate:-3deg}100%{translate:0 0;rotate:0deg}}
+.river .w{display:block;-webkit-font-smoothing:antialiased;padding:0 4%;font-size:var(--fs);font-weight:700;line-height:1.08;letter-spacing:-.01em}
+.river .w.fun{font-weight:300;font-style:italic;letter-spacing:-.01em}
+.river .w span{display:block}
+.river-words{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.river .rd.pp .rb::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,rvPop var(--pd,11s) ease-in-out var(--pdd,0s) infinite}   /* a few little dots pop out and back now and then */
+@keyframes rvPop{0%,80%{scale:1}85%,90%{scale:0}96%{scale:1.18}100%{scale:1}}
+@keyframes rvBob{0%{translate:0 var(--ay)}100%{translate:0 calc(var(--ay) * -1)}}   /* every motion stays well inside the cream line around each dot */
+@media (prefers-reduced-motion:reduce){.river .rd,.river .rb::before,.river .rd.pp .rb::before{animation:none}.river{rotate:-3.5deg}.river .rs{transition:none}}
+@keyframes bubSwell{0%{transform:scale(1)}100%{transform:scale(1.05)}}
+</style>
+<style>
+/* Our Favorite Things: four rows of pills sliding slowly, each row the other way, at the river's slant */
+.fav-pills{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;gap:clamp(14px,1.68vw,22px);width:112vw;margin:clamp(18px,3vw,40px) 0 0 calc(50% - 56vw);rotate:-3.5deg;padding:clamp(16px,2vw,28px) 0}
+.fav-row{overflow:hidden;padding:25px 0;margin:-25px 0}   /* room for a pill to tip on hover without being clipped */
+.fav-half{display:flex;align-items:center;gap:clamp(11px,1.26vw,17px);padding-right:clamp(11px,1.26vw,17px)}   /* each copy carries its own trailing gap, so the loop joins seamlessly */
+.fav-tr{display:flex;width:max-content;will-change:transform}
+@keyframes favMove{to{transform:translateX(-50%)}}
+.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.fav-p.fun{font-style:italic;font-weight:400}
+.fav-p.fr{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* a sprinkle of Fraunces in the river */
+.fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
+.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-tr{align-items:center}
+.fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
+.fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
+.fav-pills.drag{cursor:grabbing}.fav-pills img{-webkit-user-drag:none;pointer-events:none}
+</style>
+<style>
+/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
+/* the blue runs the full width of the window, side to side */
+.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
+.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
+.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
+.pubs a:not([href])::before{display:none}
+.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
+.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
+.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
+.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
+.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
+.pubs a:not([href]):hover *{color:inherit !important}
+</style>
+<style>
+/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
+.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
+.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
+.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
+</style>
+<style>
+/* research interests: three rows running edge to edge of the cream area (from the sidebar to the window's right edge) */
+@media (min-width:901px){.p-marq{margin-left:-100vw !important;margin-right:-100vw !important;padding-left:calc(100vw - 20px)}}
+@media (max-width:900px){.p-marq{width:100vw;margin-left:calc(50% - 50vw) !important;margin-right:0 !important}}   /* phones: right to both edges of the screen */
+/* desktop: a highlighted paper reads as an extension of the blue sidebar, in the sidebar's own colours */
+@media (min-width:901px){
+  .pubs a::before{left:-100vw;right:-100vw;background:#2c5494 fixed}
+}
+/* profile publications: gold band with blue text on hover */
+.pubs a::before{background:#e7aa4d !important}
+.pubs a:hover,.pubs a:focus-visible,.pubs a:hover *,.pubs a:focus-visible *{color:var(--blue) !important}
+.pubs a:hover .arrow,.pubs a:focus-visible .arrow{color:var(--blue) !important}
+.pubs a:not([href]):hover,.pubs a:not([href]):hover *{color:inherit !important}
+</style>
+<style>
+/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
+.top nav a .nt{background-size:0 0 !important}
+.top nav a::after{display:none !important}
+.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
+.top nav a.tapped,.top nav a:active{transform:none}
+.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
+.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
+@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
+</style>
+<style>
+/* profile links as pills: gold with blue text on the blue side panel, cream on hover; no underline */
+.p-side .p-links{gap:10px;margin-top:clamp(18px,2.6vh,28px)}
+.p-side .p-links a{padding:.5em 1.05em .55em;border-radius:999px;background:var(--gold);color:var(--blue) !important;font-weight:500;line-height:1;letter-spacing:-.005em;transition:background-color 0s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.p-side .p-links a:hover,.p-side .p-links a:focus-visible{background:var(--cream);transform:translateY(-2px);outline:none}
+.p-side .p-links .glink{background-image:none !important;color:inherit;padding:0}
+.p-side .p-links a{padding:.52em 1.05em .5em}
+</style>
+<style>
+/* profile pills: a few palette colours, lighter type */
+.p-side .p-links a{font-weight:400}
+.p-side .p-links li:nth-child(4n+2) a{background:var(--cream)}
+.p-side .p-links li:nth-child(4n+3) a{background:var(--gold)}
+.p-side .p-links li:nth-child(4n+4) a{background:var(--cream)}
+.p-side .p-links a:hover,.p-side .p-links a:focus-visible{background:var(--cream)}
+.p-side .p-links li:nth-child(4n+2) a:hover,.p-side .p-links li:nth-child(4n+2) a:focus-visible{background:var(--gold)}
+.p-side .p-links li:nth-child(4n+3) a:hover,.p-side .p-links li:nth-child(4n+3) a:focus-visible{background:var(--cream)}   /* every link swaps colour on hover, CV included */
+.p-side .p-links li:nth-child(4n+4) a:hover,.p-side .p-links li:nth-child(4n+4) a:focus-visible{background:var(--gold)}
+/* inline link in the bio */
+.p-bio a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.p-bio a.inl:hover{background:var(--gold);color:var(--blue)}
+</style>
+<style>
+.p-role a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.p-role a.inl:hover{color:var(--gold)}
+</style>
+<style>
+/* pill hover: every pill changes colour (gold ones to cream, the rest to gold) */
+.p-side .p-links li a:hover,.p-side .p-links li a:focus-visible{background:var(--gold) !important}
+.p-side .p-links li:is(:nth-child(4n+1),:nth-child(4n+3)) a:is(:hover,:focus-visible){background:var(--cream) !important}
+</style>
+<style>
+/* publications: on hover each row lights up in the next brand colour, in order down the page:
+   blue, gold, orange, pink, purple, then round again. Words turn cream on every colour except gold, where they stay blue. */
+.pubs a[style*="--hl"]::before{background:var(--hl) !important}
+.pubs a[href]:is(:hover,:focus-visible)::before{opacity:1}
+.pubs a[href]:is(:hover,:focus-visible),.pubs a[href]:is(:hover,:focus-visible) *{color:#f2eedd !important}
+.pubs a[href]:is(:hover,:focus-visible) .ttl-main{background-size:0 0 !important}
+.pubs a.hl-gold[href]:is(:hover,:focus-visible),.pubs a.hl-gold[href]:is(:hover,:focus-visible) *{color:#2c5494 !important}
+
+/* ---------- the blue header across the top (replaces the tall side column on wide screens too) ----------
+   Photo beside the name on wide screens, stacked on phones; its bottom edge bows down in one gentle, slightly uneven curve. */
+.p-side{position:relative !important;width:auto !important;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))) !important;margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))) !important}
+.side-in{height:auto !important}
+.person{margin-left:0 !important}
+.top.solid:not(.open){background:var(--cream) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.menu-btn{color:var(--blue)}
+.top.over-side:not(.open){background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.top.over-side.lift:not(.open){background:#2c5494 !important}   /* once the page moves, the bar turns solid blue so the name and photo slide under it cleanly */
+.top.over-side:not(.open) .menu-btn{color:var(--cream)}
+.top.over-side:not(.open) .mark{filter:brightness(0) invert(94%) sepia(9%) saturate(390%) hue-rotate(10deg)}
+.top .mark,.top{transition:background .35s, filter .35s}
+@media (min-width:901px){
+  .side-in{padding:clamp(110px,13vh,150px) clamp(48px,7vw,130px) clamp(150px,19vh,200px) !important}   /* a band below the text for the dots */
+  .p-side .p-hero{flex-direction:row !important;align-items:center !important;gap:clamp(36px,4.5vw,80px) !important}
+  .p-side .p-photo-shadow{width:clamp(220px,19vw,300px) !important;flex:none}
+  .p-side .p-intro h1{font-size:clamp(40px,6.4vw,96px) !important;max-width:12ch}
+  .person{padding-inline:clamp(48px,7vw,130px) !important;padding-top:clamp(50px,7vh,90px) !important}
+}
+@media (max-width:900px){.side-in{padding-bottom:clamp(110px,28vw,140px) !important}}   /* a band below the text for the dots */   /* the edge is straight now: less room needed under the text */
+</style>
+<style>
+/* More is More: little link cards, one in each medialoop colour; on hover each takes on another colour and tilts */
+.mm{padding-top:clamp(30px,5vw,70px);border-top:0 !important}   /* the last paper already draws the one line above */
+.mm-sub{margin:0 0 clamp(24px,3.4vw,44px);max-width:36ch;font-size:var(--step-1);font-weight:300;line-height:1.3}
+.mm-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+@media (max-width:900px){.mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-row li:last-child{grid-column:1 / -1}}
+.mm-c{--bg:#2c5494;--fg:#f2eedd;--hb:#e7aa4d;--hf:#2c5494;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;min-height:clamp(150px,13vw,200px);height:100%;box-sizing:border-box;
+  padding:clamp(16px,1.6vw,22px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;
+  transition:background-color .3s,color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.mm-gold{--bg:#e7aa4d;--fg:#2c5494;--hb:#2c5494;--hf:#f2eedd}
+.mm-orange{--bg:#e0773a;--fg:#f2eedd;--hb:#9b6aa6;--hf:#f2eedd}   /* blue and gold, over and over; each swaps to the other on hover */
+.mm-row li:nth-child(odd) .mm-c{--tilt:-3deg}.mm-row li:nth-child(even) .mm-c{--tilt:2.5deg}
+.mm-c:hover,.mm-c:focus-visible{background:var(--hb);color:var(--hf);transform:translateY(-6px) rotate(var(--tilt));outline:none}
+.mm-c:focus-visible{box-shadow:0 0 0 4px var(--cream,#f2eedd),0 0 0 7px var(--blue,#2c5494)}
+.mm-t{position:relative;max-width:80%;font-weight:700;font-size:clamp(20px,1.7vw,26px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.mm-a{position:absolute;right:clamp(14px,1.4vw,20px);bottom:clamp(12px,1.2vw,18px);font-size:0;width:30px;height:30px;background:currentColor;-webkit-mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;line-height:1;transition:transform .35s}   /* the hand-drawn arrow */
+.mm-c:hover .mm-a,.mm-c:focus-visible .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.mm-c,.mm-a{transition:background-color .3s,color .3s}.mm-c:hover,.mm-c:focus-visible{transform:none}}
+</style>
+<style>
+/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
+/* on blue, a blue highlight would vanish: there it is cream with blue text */
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+</style>
+<style>
+/* wherever a publication is listed: a highlighted row carries a big kaleidoscope of Netsch geometry (hexagons, squares, octagons and lines,
+   crossing), a shade darker than its band, a different one for each row. It fades in only past the words, never behind them */
+html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html body .pubs li > a:not([href])::before,html body .r-list li > a:not([href])::before{background-image:linear-gradient(to right,var(--hl,#2c5494) 0,var(--hl,#2c5494) calc(var(--te,70%) + 14px),transparent calc(var(--te,70%) + 90px)),var(--pat,none) !important;background-size:100% 100%,var(--ps,250px) auto !important;background-repeat:no-repeat,var(--pr,repeat) !important;background-position:0 0,var(--pp,100% 50%) !important;background-color:var(--hl,#2c5494) !important}
+</style>
+<style>
+/* open circles drawn in CSS/SVG rock ever so slightly too */
+@keyframes mlHoleRock{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+@media (prefers-reduced-motion:no-preference){
+  .river .rd:not(.sm) .rb.ring::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,mlHoleRock 13s ease-in-out infinite}
+  .river .rd.pp .rb.ring::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,rvPop var(--pd,11s) ease-in-out var(--pdd,0s) infinite,mlHoleRock 13s ease-in-out infinite}
+  .ev-lat .ring{transform-box:fill-box;transform-origin:center;animation:mlHoleRock 15s ease-in-out infinite}
+}
+</style>
+<style>
+.mm-top{margin-top:0;padding-top:clamp(64px,7vw,100px) !important}   /* room for the few dots that spill out of the header */
+.mm-top .mm-row{margin-top:0}
+</style>
+<style>
+/* the dot river keeps its own proportions and is simply drawn larger, so it fills about 80% of the screen's height */
+.river.lf{scale:var(--rvs,1);margin-block:var(--rvm,0px)}
+.bsb-band{height:80vh !important;height:80svh !important}
+</style>
+<style>.mm-top{border-bottom:0 !important;margin-bottom:0}.mm-top + section,.mm-top ~ section:first-of-type{border-top:0 !important}.mm-top::after,.mm-top::before{display:none !important}</style>
+<style>
+html body main section.mm.mm-top{padding-top:clamp(28px,3.5vw,48px) !important;padding-bottom:clamp(8px,1.5vw,20px) !important;margin-top:0 !important}
+html body main.person:has(> .mm-top){padding-top:0 !important}
+/* the name heavy like the other titles (spaced so no two letters touch); the title light */
+html body .ph-d h1{font-weight:900 !important;letter-spacing:-.01em !important;line-height:.92 !important}   /* the name in the same weight as the page's other titles */
+html body .ph-d .role{font-weight:300 !important}   /* the academic title in Inter Light */
+</style>
+<style>
+/* back to Inter Black for every title */
+html body h2.bz-h,html body h2.ev-h,html body h2.bz-h *,html body h2.ev-h *,html body .about-grid .ab-pill h3{font-family:Inter,system-ui,sans-serif !important;font-weight:900 !important;-webkit-text-stroke:0 !important}
+html body h2.bz-h,html body h2.ev-h{letter-spacing:-.01em !important}   /* the heaviest Inter needs a little air: no letters touch */
+html body .about-grid .ab-pill h3{letter-spacing:-.01em !important}
+html body h2.bz-h .tilt-sub{font-weight:200 !important;letter-spacing:-.01em !important}
+
+html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
+</style>
+<style>
+/* the profile header: a cream page of big colourful dots, and Sam's details on a big blue card floating above them */
+html body .ph-d{background:#f2eedd !important}
+html body .ph-d .ph-field{display:none !important}
+html body .top{z-index:20 !important}
+html body .ph-d{padding-top:clamp(210px,30vh,320px) !important;padding-bottom:clamp(110px,14vh,170px) !important}   /* room for dots above the card as well as below */
+html body .top:not(.lift) .menu-btn{color:#2c5494 !important}html body .top:not(.lift) .mark{filter:none !important}   /* the header sits on cream now: blue menu and logo */
+.ph-d .ph-big{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+html body .ph-d .ph-in{position:relative;z-index:1;box-sizing:border-box;max-width:1080px;margin:0 auto;background:#2c5494;color:#f2eedd;padding:clamp(24px,4vw,56px) clamp(22px,4.5vw,64px) clamp(30px,4.5vw,64px);
+  border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
+</style>
+<style>
+/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
+</style>
+<style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
+<style>
+@font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+/* More is More: a purple Oceania behind it, edge to edge and a little more zoomed out than the others; the words stand out on it */
+html body section.mm.mm-oc:not(#_){position:relative;isolation:isolate;padding:clamp(70px,9vw,130px) 0 clamp(90px,11vw,150px) !important;margin-bottom:0 !important}
+.mm-oc > .mm-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;z-index:-1;background:#9b6aa6;overflow:hidden;pointer-events:none}
+.mm-oc > .mm-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mm-oc > .mm-bg g{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-25deg);opacity:0;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s linear}
+.mm-oc > .mm-bg g.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.mm-oc > .mm-bg g{transform:none;opacity:1;transition:none}}
+html body .mm-oc .sec-h:not(#_){display:inline-block;padding:.12em .3em .18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2eedd' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.5deg}
+html body .mm-oc .mm-sub:not(#_){display:inline-block;margin-top:clamp(16px,2vw,24px);padding:.3em .7em .4em;color:#f2eedd;font-weight:500;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:1deg;max-width:none}
+html body .mm-oc .mm-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em}
+html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding:.02em .3em .06em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -725,10 +1054,6 @@ html body .ph-text .role mark.rl-u:not(#_){display:inline-block;margin-top:.35em
 </main>
 
 
-<style>
-.drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
-.drift canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-</style>
 <script src="../assets/net-holes.js"></script>
 <script>
 (() => {
@@ -1035,125 +1360,6 @@ html body .ph-text .role mark.rl-u:not(#_){display:inline-block;margin-top:.35em
 })();
 </script>
 
-<style>
-/* research interests as two slow rows of coloured tags drifting past each other; the drift follows the page scroll */
-.p-topics{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* kept as plain text for screen readers and search engines; the river shows them */
-.p-marq{display:grid;gap:16px;overflow:hidden;margin-inline:calc(-1 * clamp(16px,3vw,40px));padding:6px 0 10px;}
-.p-marq .row{display:flex;width:max-content;will-change:transform}
-.p-marq .row{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.p-marq .row.grabbing{cursor:grabbing}
-.p-marq .row{align-items:center}
-.p-marq .pill{flex:none;white-space:nowrap;margin-right:14px;padding:.72em 1.2em;border-radius:26px;font-weight:700;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.01em;line-height:1.1;box-shadow:none;transform-origin:50% 60%}
-.p-marq .pill.it{font-style:italic}
-.p-marq .gdot{flex:none;width:clamp(11px,1vw,15px);height:clamp(11px,1vw,15px);margin:0 18px 0 4px;background:var(--gold);border-radius:52% 46% 50% 48%/50% 54% 46% 50%}
-.p-marq .gmark{flex:none;height:clamp(22px,2.3vw,32px);width:auto;margin:0 20px 0 0;pointer-events:none;-webkit-user-drag:none}
-/* same as the home page: a little wiggle when the cursor passes over a pill */
-/* each pill wiggles its own way: a tilt, a hop or a jelly squish, with its own strength and speed (set per pill in the script) */
-@keyframes wgTilt{0%{rotate:0deg;scale:1}20%{rotate:calc(var(--a,4) * -1deg);scale:1.05}40%{rotate:calc(var(--a,4) * .75deg)}60%{rotate:calc(var(--a,4) * -.5deg)}80%{rotate:calc(var(--a,4) * .25deg)}100%{rotate:0deg;scale:1.03}}
-@keyframes wgHop{0%{translate:0 0}25%{translate:0 calc(var(--a,4) * -1.6px);rotate:calc(var(--a,4) * .4deg)}50%{translate:0 0}70%{translate:0 calc(var(--a,4) * -.6px);rotate:calc(var(--a,4) * -.3deg)}100%{translate:0 0;rotate:0deg}}
-@keyframes wgJelly{0%{scale:1 1}25%{scale:calc(1 + var(--a,4) * .02) calc(1 - var(--a,4) * .018)}50%{scale:calc(1 - var(--a,4) * .012) calc(1 + var(--a,4) * .014)}75%{scale:calc(1 + var(--a,4) * .006) calc(1 - var(--a,4) * .005)}100%{scale:1.02 1.02}}
-.p-marq .pill:hover{animation:var(--wn,wgTilt) var(--wd,.55s) cubic-bezier(.3,1.4,.5,1)}
-@keyframes pWiggle{0%{rotate:0deg;scale:1}20%{rotate:-4deg;scale:1.05}40%{rotate:3deg}60%{rotate:-2deg}80%{rotate:1deg}100%{rotate:0deg;scale:1.03}}
-@media (prefers-reduced-motion:reduce){.p-marq .pill:hover{animation:none}}
-.p-marq .c-blue{background:#2c5494;color:var(--cream)}
-.p-marq .c-gold{background:#e7aa4d;color:var(--blue)}
-.p-marq .c-deep{background:#2c5494;color:var(--cream)}
-.p-marq .c-cream{background:#f2eedd;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
-.p-marq .c-lav{background:#d8708e;color:var(--cream)}
-.p-marq .c-sage{background:#9b6aa6;color:var(--cream)}
-.p-marq .c-plum{background:#9b6aa6;color:var(--cream)}
-.p-marq .pill.t-gold{color:var(--gold)}
-.p-marq .pill.t-plum{color:var(--blue)}
-.p-marq .pill.t-sage{color:var(--gold)}
-/* used very sparingly: mist blue (the blue, lightened) and mauve (the plum, lifted), as rare pills and now and then as words on the darker pills */
-.p-marq .c-mist{background:#e0773a;color:var(--cream)}
-.p-marq .c-mauve{background:#9b6aa6;color:var(--cream)}
-.p-marq .pill.t-mist{color:var(--gold)}
-.p-marq .pill.t-mauve{color:var(--gold)}
-/* now and then a word in another face: Cormorant Garamond (an elegant old-style serif, set bigger because it runs small) or Figtree (a friendly sans);
-   each word gets its own weight from what that face offers (Cormorant 300-700, Figtree 300-900), sometimes in italic */
-.p-marq .pill.f-corm{font-family:'Cormorant Garamond',serif;font-weight:var(--fw) !important;letter-spacing:0;font-size:calc(clamp(17px,1.7vw,24px) * 1.28);line-height:1;padding:.5em 1em .54em}
-.p-marq .pill.f-fig{font-family:'Figtree',sans-serif;font-weight:var(--fw) !important;letter-spacing:-.01em}
-.p-marq .f-w300{--fw:300}.p-marq .f-w400{--fw:400}.p-marq .f-w500{--fw:500}.p-marq .f-w600{--fw:600}.p-marq .f-w700{--fw:700}.p-marq .f-w800{--fw:800}.p-marq .f-w900{--fw:900}
-.p-marq .pill.f-crete,.p-marq .pill.f-crete-it{font-family:'Crete Round',serif;font-weight:400 !important;letter-spacing:-.01em;font-size:calc(clamp(17px,1.7vw,24px) * 1.02)}   /* a soft slab serif, one weight */
-.p-marq .pill.f-crete{font-style:normal}
-.p-marq .pill.f-crete-it{font-style:italic}
-</style>
-<style>
-/* research interests: a simple river of dots drifting left to right, some carrying research terms (bold) or playful
-   words (light italic). It drifts slowly on its own and speeds up while you scroll, like the pills it replaces. Every dot
-   moves together, with a gentle bob shared by its neighbours, so they never touch. */
-.p-river{display:block;padding:clamp(30px,5vw,60px) 0;overflow-x:clip}
-.river{position:relative;height:clamp(400px,40vw,560px);overflow:hidden;width:112%;margin-left:-6%;rotate:-3.5deg}   /* four rows of the net */   /* tilted a little; wider than the screen so its ends never show */
-.river .track{position:absolute;left:0;top:0;height:100%;display:flex}
-.river .tile{position:relative;flex:none;height:100%}   /* (not clipped: a dot over a tile's edge simply overhangs into the next one, whole) */
-.river:not(.run) .track{content-visibility:hidden}   /* and none of it while the river is off screen */
-.river .rd.sm,.river .rd.sm .rb::before{animation:none}   /* the small dots sit still: hundreds of little moving parts were the main cost on a phone */
-.river:not(.run) .rd,.river:not(.run) .rb::before{animation-play-state:paused}   /* and nothing moves while the river is off screen */
-.river .rd{position:absolute;animation:var(--mv,rvBob) var(--md,6s) ease-in-out var(--bp,0s) infinite alternate}   /* each bubble has its own little motion: a bob, a sway, a small loop, a rock or a squish */
-@keyframes rvSway{0%{translate:-2px 0}100%{translate:2px 0}}
-@keyframes rvLoop{0%{translate:0 -2px}25%{translate:2px 0}50%{translate:0 2px}75%{translate:-2px 0}100%{translate:0 -2px}}
-@keyframes rvRock{0%{rotate:-10deg}100%{rotate:10deg}}
-@keyframes rvSquish{0%{scale:1.03 .97}100%{scale:.97 1.03}}
-@keyframes rvDrift{0%{translate:-1.5px 1.5px}100%{translate:1.5px -1.5px}}
-.river .rs{width:100%;height:100%;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1) var(--in,0s)}
-.river.on .rs{transform:none}
-.river{view-timeline:--rv block}
-@supports (animation-timeline: view()){   /* as the river rises off the top, each dot sways, spins and heads off the screen; it runs backwards when you scroll back
-     up. The browser drives it straight from the scroll position, so it stays smooth even with hundreds of dots */
-  .river.on .rd.sm .rs{animation:rvFade linear both;animation-timeline:--rv;animation-range:exit 40% exit 85%}
-  @keyframes rvFade{to{scale:0}}
-  .river.on .rd:not(.sm) .rs{animation:rvDance linear both;animation-timeline:--rv;animation-range:exit 40% exit 95%}
-  @keyframes rvDance{0%{translate:0 0;rotate:0deg;scale:1}
-    35%{translate:calc(var(--dx) * .25 + var(--sw)) calc(var(--dy) * .25);rotate:calc(var(--sr) * .3)}
-    70%{translate:calc(var(--dx) * .65 - var(--sw)) calc(var(--dy) * .65);rotate:calc(var(--sr) * .7);scale:.85}
-    100%{translate:var(--dx) var(--dy);rotate:var(--sr);scale:0}}
-}
-@media (prefers-reduced-motion:reduce){.river.on .rs{animation:none}}
-.river .track{transform-origin:50% 50%}
-
-.river .rb{box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;isolation:isolate;color:var(--tc);border-radius:var(--br)}
-.river .rb::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--c);animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate}   /* each bubble grows and shrinks at its own pace: only its colour does, so the words are never scaled (scaled type turns grainy) */
-.river .rb.ring::before{background:var(--c);box-shadow:none;-webkit-mask:var(--hole) center/100% 100% no-repeat;mask:var(--hole) center/100% 100% no-repeat}.river .rb.ring:nth-child(3n+0)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.159%200.559%20Q%20-0.138%200.555%20-0.117%200.551%20Q%20-0.097%200.546%20-0.076%200.540%20Q%20-0.056%200.535%20-0.036%200.527%20Q%20-0.016%200.520%200.003%200.512%20Q%200.023%200.503%200.041%200.493%20Q%200.060%200.483%200.078%200.471%20Q%200.098%200.461%200.115%200.448%20Q%200.133%200.438%200.151%200.424%20Q%200.168%200.412%200.185%200.399%20Q%200.201%200.385%200.217%200.371%20Q%200.233%200.358%200.251%200.344%20Q%200.267%200.329%200.282%200.314%20Q%200.298%200.300%200.312%200.284%20Q%200.327%200.269%200.342%200.253%20Q%200.355%200.237%200.369%200.221%20Q%200.383%200.205%200.396%200.187%20Q%200.409%200.170%200.422%200.153%20Q%200.435%200.136%200.446%200.117%20Q%200.458%200.100%200.469%200.082%20Q%200.481%200.063%200.491%200.045%20Q%200.501%200.025%200.511%200.006%20Q%200.520%20-0.013%200.529%20-0.033%20Q%200.537%20-0.053%200.544%20-0.072%20Q%200.551%20-0.093%200.557%20-0.114%20Q%200.562%20-0.135%200.566%20-0.155%20Q%200.570%20-0.176%200.573%20-0.197%20Q%200.575%20-0.217%200.575%20-0.239%20Q%200.575%20-0.260%200.573%20-0.282%20Q%200.572%20-0.302%200.567%20-0.323%20Q%200.562%20-0.344%200.555%20-0.363%20Q%200.549%20-0.383%200.539%20-0.402%20Q%200.530%20-0.421%200.517%20-0.438%20Q%200.506%20-0.455%200.492%20-0.470%20Q%200.477%20-0.485%200.461%20-0.498%20Q%200.445%20-0.512%200.427%20-0.522%20Q%200.408%20-0.532%200.390%20-0.540%20Q%200.370%20-0.549%200.350%20-0.553%20Q%200.329%20-0.559%200.308%20-0.561%20Q%200.287%20-0.564%200.266%20-0.565%20Q%200.245%20-0.565%200.224%20-0.562%20Q%200.202%20-0.560%200.182%20-0.557%20Q%200.161%20-0.553%200.140%20-0.546%20Q%200.120%20-0.542%200.100%20-0.534%20Q%200.079%20-0.527%200.060%20-0.519%20Q%200.040%20-0.509%200.021%20-0.500%20Q%200.001%20-0.491%20-0.017%20-0.481%20Q%20-0.037%20-0.470%20-0.054%20-0.459%20Q%20-0.072%20-0.447%20-0.091%20-0.436%20Q%20-0.108%20-0.424%20-0.127%20-0.412%20Q%20-0.144%20-0.399%20-0.161%20-0.386%20Q%20-0.178%20-0.374%20-0.194%20-0.361%20Q%20-0.212%20-0.347%20-0.228%20-0.333%20Q%20-0.245%20-0.320%20-0.261%20-0.306%20Q%20-0.276%20-0.291%20-0.292%20-0.276%20Q%20-0.307%20-0.262%20-0.322%20-0.246%20Q%20-0.338%20-0.232%20-0.352%20-0.216%20Q%20-0.368%20-0.201%20-0.382%20-0.185%20Q%20-0.397%20-0.169%20-0.411%20-0.153%20Q%20-0.424%20-0.137%20-0.438%20-0.120%20Q%20-0.451%20-0.102%20-0.463%20-0.085%20Q%20-0.476%20-0.068%20-0.488%20-0.049%20Q%20-0.498%20-0.031%20-0.508%20-0.013%20Q%20-0.519%200.006%20-0.528%200.025%20Q%20-0.536%200.045%20-0.544%200.064%20Q%20-0.551%200.085%20-0.557%200.106%20Q%20-0.562%200.125%20-0.567%200.146%20Q%20-0.570%200.167%20-0.573%200.189%20Q%20-0.575%200.210%20-0.575%200.231%20Q%20-0.575%200.253%20-0.574%200.274%20Q%20-0.572%200.294%20-0.567%200.315%20Q%20-0.564%200.336%20-0.555%200.355%20Q%20-0.549%200.375%20-0.538%200.393%20Q%20-0.529%200.411%20-0.516%200.428%20Q%20-0.504%200.445%20-0.489%200.459%20Q%20-0.474%200.475%20-0.458%200.488%20Q%20-0.440%200.500%20-0.423%200.511%20Q%20-0.405%200.521%20-0.385%200.529%20Q%20-0.366%200.538%20-0.346%200.545%20Q%20-0.325%200.551%20-0.305%200.555%20Q%20-0.284%200.559%20-0.263%200.562%20Q%20-0.243%200.565%20-0.222%200.564%20Q%20-0.200%200.564%20-0.190%200.562%20Q%20-0.179%200.562%20-0.159%200.559%20Z%22%2F%3E%3C%2Fsvg%3E")}.river .rb.ring:nth-child(3n+1)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.231%200.565%20Q%20-0.208%200.558%20-0.185%200.550%20Q%20-0.162%200.542%20-0.140%200.531%20Q%20-0.117%200.521%20-0.097%200.509%20Q%20-0.075%200.498%20-0.054%200.484%20Q%20-0.032%200.471%20-0.011%200.458%20Q%200.008%200.444%200.028%200.429%20Q%200.047%200.414%200.067%200.399%20Q%200.086%200.383%200.105%200.367%20Q%200.123%200.351%200.140%200.335%20Q%200.159%200.317%200.176%200.299%20Q%200.192%200.281%200.208%200.262%20Q%200.224%200.244%200.239%200.225%20Q%200.255%200.206%200.270%200.187%20Q%200.286%200.168%200.301%200.148%20Q%200.316%200.129%200.330%200.108%20Q%200.344%200.089%200.358%200.068%20Q%200.371%200.048%200.384%200.026%20Q%200.397%200.006%200.408%20-0.015%20Q%200.421%20-0.037%200.432%20-0.059%20Q%200.443%20-0.081%200.454%20-0.102%20Q%200.465%20-0.124%200.475%20-0.147%20Q%200.485%20-0.169%200.494%20-0.192%20Q%200.505%20-0.214%200.513%20-0.237%20Q%200.521%20-0.261%200.528%20-0.284%20Q%200.535%20-0.307%200.539%20-0.331%20Q%200.544%20-0.354%200.546%20-0.378%20Q%200.547%20-0.402%200.546%20-0.425%20Q%200.544%20-0.448%200.537%20-0.470%20Q%200.530%20-0.492%200.519%20-0.511%20Q%200.506%20-0.528%200.489%20-0.542%20Q%200.471%20-0.554%200.450%20-0.562%20Q%200.429%20-0.570%200.406%20-0.573%20Q%200.382%20-0.575%200.359%20-0.573%20Q%200.335%20-0.572%200.310%20-0.567%20Q%200.287%20-0.562%200.263%20-0.555%20Q%200.240%20-0.549%200.217%20-0.539%20Q%200.194%20-0.531%200.171%20-0.522%20Q%200.149%20-0.512%200.128%20-0.501%20Q%200.105%20-0.491%200.083%20-0.480%20Q%200.060%20-0.468%200.039%20-0.455%20Q%200.017%20-0.443%20-0.003%20-0.430%20Q%20-0.024%20-0.416%20-0.044%20-0.402%20Q%20-0.064%20-0.389%20-0.084%20-0.374%20Q%20-0.103%20-0.359%20-0.123%20-0.344%20Q%20-0.141%20-0.328%20-0.161%20-0.313%20Q%20-0.179%20-0.297%20-0.198%20-0.281%20Q%20-0.217%20-0.265%20-0.235%20-0.247%20Q%20-0.252%20-0.230%20-0.269%20-0.212%20Q%20-0.285%20-0.194%20-0.301%20-0.175%20Q%20-0.317%20-0.156%20-0.333%20-0.137%20Q%20-0.348%20-0.117%20-0.363%20-0.099%20Q%20-0.378%20-0.079%20-0.392%20-0.059%20Q%20-0.406%20-0.039%20-0.420%20-0.018%20Q%20-0.432%200.002%20-0.444%200.024%20Q%20-0.457%200.046%20-0.468%200.067%20Q%20-0.480%200.089%20-0.489%200.112%20Q%20-0.499%200.133%20-0.507%200.156%20Q%20-0.516%200.179%20-0.523%200.202%20Q%20-0.530%200.225%20-0.536%200.250%20Q%20-0.542%200.273%20-0.545%200.296%20Q%20-0.547%200.320%20-0.547%200.343%20Q%20-0.546%200.367%20-0.542%200.390%20Q%20-0.537%200.413%20-0.528%200.435%20Q%20-0.519%200.457%20-0.506%200.476%20Q%20-0.492%200.496%20-0.475%200.512%20Q%20-0.458%200.528%20-0.438%200.539%20Q%20-0.417%200.552%20-0.396%200.560%20Q%20-0.374%200.568%20-0.351%200.572%20Q%20-0.327%200.575%20-0.302%200.574%20Q%20-0.279%200.574%20-0.267%200.572%20Q%20-0.255%200.570%20-0.231%200.565%20Z%22%2F%3E%3C%2Fsvg%3E")}.river .rb.ring:nth-child(3n+2)::before{--hole:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%202%202%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M-1%20-1H1V1H-1Z%20M%20-0.194%200.546%20Q%20-0.172%200.543%20-0.152%200.537%20Q%20-0.130%200.531%20-0.110%200.524%20Q%20-0.089%200.519%20-0.069%200.511%20Q%20-0.048%200.503%20-0.028%200.494%20Q%20-0.007%200.485%200.013%200.475%20Q%200.032%200.465%200.052%200.454%20Q%200.070%200.444%200.090%200.432%20Q%200.108%200.421%200.128%200.408%20Q%200.146%200.397%200.163%200.384%20Q%200.182%200.371%200.199%200.358%20Q%200.216%200.344%200.232%200.330%20Q%200.250%200.315%200.266%200.300%20Q%200.282%200.285%200.297%200.270%20Q%200.314%200.254%200.329%200.239%20Q%200.344%200.223%200.359%200.207%20Q%200.374%200.191%200.389%200.175%20Q%200.402%200.158%200.416%200.140%20Q%200.430%200.123%200.444%200.106%20Q%200.457%200.089%200.468%200.070%20Q%200.481%200.052%200.492%200.032%20Q%200.503%200.013%200.513%20-0.007%20Q%200.522%20-0.026%200.530%20-0.047%20Q%200.539%20-0.068%200.546%20-0.089%20Q%200.553%20-0.109%200.559%20-0.130%20Q%200.565%20-0.152%200.568%20-0.172%20Q%200.573%20-0.194%200.574%20-0.216%20Q%200.575%20-0.238%200.575%20-0.259%20Q%200.574%20-0.281%200.569%20-0.301%20Q%200.566%20-0.323%200.559%20-0.344%20Q%200.553%20-0.365%200.544%20-0.384%20Q%200.536%20-0.404%200.523%20-0.422%20Q%200.512%20-0.440%200.497%20-0.455%20Q%200.482%20-0.471%200.466%20-0.485%20Q%200.448%20-0.499%200.430%20-0.509%20Q%200.412%20-0.520%200.391%20-0.528%20Q%200.371%20-0.537%200.351%20-0.542%20Q%200.330%20-0.547%200.308%20-0.551%20Q%200.286%20-0.554%200.265%20-0.555%20Q%200.243%20-0.555%200.222%20-0.554%20Q%200.200%20-0.553%200.178%20-0.550%20Q%200.156%20-0.546%200.136%20-0.540%20Q%200.114%20-0.536%200.094%20-0.528%20Q%200.074%20-0.521%200.054%20-0.513%20Q%200.033%20-0.504%200.014%20-0.494%20Q%20-0.006%20-0.484%20-0.025%20-0.474%20Q%20-0.044%20-0.463%20-0.062%20-0.452%20Q%20-0.082%20-0.440%20-0.100%20-0.428%20Q%20-0.118%20-0.415%20-0.136%20-0.402%20Q%20-0.154%20-0.390%20-0.171%20-0.376%20Q%20-0.187%20-0.362%20-0.205%20-0.347%20Q%20-0.222%20-0.332%20-0.238%20-0.317%20Q%20-0.253%20-0.301%20-0.269%20-0.286%20Q%20-0.285%20-0.270%20-0.300%20-0.254%20Q%20-0.316%20-0.239%20-0.331%20-0.222%20Q%20-0.346%20-0.206%20-0.361%20-0.190%20Q%20-0.376%20-0.172%20-0.390%20-0.155%20Q%20-0.404%20-0.139%20-0.417%20-0.121%20Q%20-0.430%20-0.103%20-0.444%20-0.086%20Q%20-0.457%20-0.068%20-0.468%20-0.049%20Q%20-0.480%20-0.031%20-0.491%20-0.011%20Q%20-0.501%200.008%20-0.512%200.028%20Q%20-0.521%200.047%20-0.530%200.067%20Q%20-0.538%200.087%20-0.545%200.108%20Q%20-0.553%200.129%20-0.558%200.149%20Q%20-0.564%200.170%20-0.568%200.191%20Q%20-0.572%200.213%20-0.574%200.233%20Q%20-0.575%200.255%20-0.574%200.276%20Q%20-0.573%200.297%20-0.569%200.317%20Q%20-0.565%200.338%20-0.558%200.359%20Q%20-0.552%200.378%20-0.543%200.398%20Q%20-0.534%200.417%20-0.521%200.435%20Q%20-0.509%200.453%20-0.494%200.468%20Q%20-0.480%200.483%20-0.462%200.497%20Q%20-0.445%200.509%20-0.427%200.520%20Q%20-0.407%200.529%20-0.386%200.537%20Q%20-0.366%200.543%20-0.345%200.547%20Q%20-0.323%200.552%20-0.301%200.554%20Q%20-0.281%200.555%20-0.259%200.554%20Q%20-0.237%200.553%20-0.227%200.552%20Q%20-0.215%200.551%20-0.194%200.546%20Z%22%2F%3E%3C%2Fsvg%3E")}   /* an open circle */
-.river .rb.idot{border-radius:0;-webkit-mask:url(../assets/idot.svg?v=3) center/contain no-repeat;mask:url(../assets/idot.svg?v=3) center/contain no-repeat}   /* the logo's own i-dot */
-.river .rb.logo{border-radius:0;background:url(../assets/medialoop-wordmark.svg?v=3) center/contain no-repeat;rotate:var(--lr,0deg)}   /* (no colour behind it) */
-.river .rb.logo::before{display:none}   /* the medialoop logo, on its own */
-.river{cursor:grab;touch-action:pan-y}.river.drag{cursor:grabbing}
-@keyframes rvGrow{0%{transform:scale(var(--g0,.94))}100%{transform:scale(var(--g1,1.07))}}
-.river .rd.hv .rs{animation:var(--hv,rvHop) .9s cubic-bezier(.3,1.4,.5,1)}   /* touch or hover a bubble: each has its own reaction */
-@keyframes rvJelly{0%{scale:1 1}20%{scale:1.05 .9}40%{scale:.92 1.05}60%{scale:1.03 .96}80%{scale:.99 1.01}100%{scale:1 1}}
-@keyframes rvPulse{0%{scale:1}35%{scale:1.05}65%{scale:.94}100%{scale:1}}
-@keyframes rvShake{0%,100%{translate:0 0}15%{translate:-4px 0}30%{translate:3.5px 0}45%{translate:-2.5px 0}60%{translate:2px 0}75%{translate:-1px 0}}
-@keyframes rvDip{0%{translate:0 0}30%{translate:0 4px;scale:1.03 .93}60%{translate:0 -2px;scale:.97 1.02}100%{translate:0 0;scale:1}}
-@keyframes rvTwirl{0%{rotate:0deg;scale:1}50%{rotate:-22deg;scale:1.03}75%{rotate:10deg}100%{rotate:0deg;scale:1}}
-@keyframes rvHop{0%{translate:0 0;rotate:0deg}25%{translate:0 -4px;rotate:-8deg}50%{translate:0 1px;rotate:6deg}70%{translate:0 -2px;rotate:-3deg}100%{translate:0 0;rotate:0deg}}
-.river .w{display:block;-webkit-font-smoothing:antialiased;padding:0 4%;font-size:var(--fs);font-weight:700;line-height:1.08;letter-spacing:-.01em}
-.river .w.fun{font-weight:300;font-style:italic;letter-spacing:-.01em}
-.river .w span{display:block}
-.river-words{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.river .rd.pp .rb::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,rvPop var(--pd,11s) ease-in-out var(--pdd,0s) infinite}   /* a few little dots pop out and back now and then */
-@keyframes rvPop{0%,80%{scale:1}85%,90%{scale:0}96%{scale:1.18}100%{scale:1}}
-@keyframes rvBob{0%{translate:0 var(--ay)}100%{translate:0 calc(var(--ay) * -1)}}   /* every motion stays well inside the cream line around each dot */
-@media (prefers-reduced-motion:reduce){.river .rd,.river .rb::before,.river .rd.pp .rb::before{animation:none}.river{rotate:-3.5deg}.river .rs{transition:none}}
-@keyframes bubSwell{0%{transform:scale(1)}100%{transform:scale(1.05)}}
-</style>
-<style>
-/* Our Favorite Things: four rows of pills sliding slowly, each row the other way, at the river's slant */
-.fav-pills{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;gap:clamp(14px,1.68vw,22px);width:112vw;margin:clamp(18px,3vw,40px) 0 0 calc(50% - 56vw);rotate:-3.5deg;padding:clamp(16px,2vw,28px) 0}
-.fav-row{overflow:hidden;padding:25px 0;margin:-25px 0}   /* room for a pill to tip on hover without being clipped */
-.fav-half{display:flex;align-items:center;gap:clamp(11px,1.26vw,17px);padding-right:clamp(11px,1.26vw,17px)}   /* each copy carries its own trailing gap, so the loop joins seamlessly */
-.fav-tr{display:flex;width:max-content;will-change:transform}
-@keyframes favMove{to{transform:translateX(-50%)}}
-.fav-p{display:inline-flex;align-items:center;white-space:nowrap;font:700 clamp(21px,1.89vw,26.6px)/1 Inter,system-ui,sans-serif;padding:.95em 1.25em;border-radius:9px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
-.fav-p.fun{font-style:italic;font-weight:400}
-.fav-p.fr{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* a sprinkle of Fraunces in the river */
-.fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
-.fav-tr{align-items:center}
-.fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
-.fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
-.fav-pills.drag{cursor:grabbing}.fav-pills img{-webkit-user-drag:none;pointer-events:none}
-</style>
 <script>
 /* Favorite Things as four rows of pills (the same as the home page): mostly blue, a dot every few pills (some open circles), now and then the
    medialoop logo; the rows drift in alternating directions, and can be dragged or slid with the arrows */
@@ -1377,40 +1583,6 @@ window.mlFavPills = (box, all, logo) => {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); if (visible) requestAnimationFrame(frame); });
 })();
 </script>
-<style>
-/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
-/* the blue runs the full width of the window, side to side */
-.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
-.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
-.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
-.pubs a:not([href])::before{display:none}
-.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
-.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
-.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
-.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
-.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
-.pubs a:not([href]):hover *{color:inherit !important}
-</style>
-<style>
-/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
-.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
-.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
-.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
-</style>
-<style>
-/* research interests: three rows running edge to edge of the cream area (from the sidebar to the window's right edge) */
-@media (min-width:901px){.p-marq{margin-left:-100vw !important;margin-right:-100vw !important;padding-left:calc(100vw - 20px)}}
-@media (max-width:900px){.p-marq{width:100vw;margin-left:calc(50% - 50vw) !important;margin-right:0 !important}}   /* phones: right to both edges of the screen */
-/* desktop: a highlighted paper reads as an extension of the blue sidebar, in the sidebar's own colours */
-@media (min-width:901px){
-  .pubs a::before{left:-100vw;right:-100vw;background:#2c5494 fixed}
-}
-/* profile publications: gold band with blue text on hover */
-.pubs a::before{background:#e7aa4d !important}
-.pubs a:hover,.pubs a:focus-visible,.pubs a:hover *,.pubs a:focus-visible *{color:var(--blue) !important}
-.pubs a:hover .arrow,.pubs a:focus-visible .arrow{color:var(--blue) !important}
-.pubs a:not([href]):hover,.pubs a:not([href]):hover *{color:inherit !important}
-</style>
 <script>
 /* subpages: swipe right (or two-finger swipe right on a trackpad) to slide back to the home page */
 (() => {
@@ -1428,77 +1600,6 @@ window.mlFavPills = (box, all, logo) => {
     acc += -e.deltaX; clearTimeout(timer); timer = setTimeout(() => acc = 0, 250); if (acc > 160) { acc = 0; go(); } }, { passive: true });
 })();
 </script>
-<style>
-/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
-.top nav a .nt{background-size:0 0 !important}
-.top nav a::after{display:none !important}
-.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
-.top nav a.tapped,.top nav a:active{transform:none}
-.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
-.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
-@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
-</style>
-<style>
-/* profile links as pills: gold with blue text on the blue side panel, cream on hover; no underline */
-.p-side .p-links{gap:10px;margin-top:clamp(18px,2.6vh,28px)}
-.p-side .p-links a{padding:.5em 1.05em .55em;border-radius:999px;background:var(--gold);color:var(--blue) !important;font-weight:500;line-height:1;letter-spacing:-.005em;transition:background-color 0s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-.p-side .p-links a:hover,.p-side .p-links a:focus-visible{background:var(--cream);transform:translateY(-2px);outline:none}
-.p-side .p-links .glink{background-image:none !important;color:inherit;padding:0}
-.p-side .p-links a{padding:.52em 1.05em .5em}
-</style>
-<style>
-/* profile pills: a few palette colours, lighter type */
-.p-side .p-links a{font-weight:400}
-.p-side .p-links li:nth-child(4n+2) a{background:var(--cream)}
-.p-side .p-links li:nth-child(4n+3) a{background:var(--gold)}
-.p-side .p-links li:nth-child(4n+4) a{background:var(--cream)}
-.p-side .p-links a:hover,.p-side .p-links a:focus-visible{background:var(--cream)}
-.p-side .p-links li:nth-child(4n+2) a:hover,.p-side .p-links li:nth-child(4n+2) a:focus-visible{background:var(--gold)}
-.p-side .p-links li:nth-child(4n+3) a:hover,.p-side .p-links li:nth-child(4n+3) a:focus-visible{background:var(--cream)}   /* every link swaps colour on hover, CV included */
-.p-side .p-links li:nth-child(4n+4) a:hover,.p-side .p-links li:nth-child(4n+4) a:focus-visible{background:var(--gold)}
-/* inline link in the bio */
-.p-bio a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
-.p-bio a.inl:hover{background:var(--gold);color:var(--blue)}
-</style>
-<style>
-.p-role a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1.5px;text-underline-offset:3px}
-.p-role a.inl:hover{color:var(--gold)}
-</style>
-<style>
-/* pill hover: every pill changes colour (gold ones to cream, the rest to gold) */
-.p-side .p-links li a:hover,.p-side .p-links li a:focus-visible{background:var(--gold) !important}
-.p-side .p-links li:is(:nth-child(4n+1),:nth-child(4n+3)) a:is(:hover,:focus-visible){background:var(--cream) !important}
-</style>
-<style>
-/* publications: on hover each row lights up in the next brand colour, in order down the page:
-   blue, gold, orange, pink, purple, then round again. Words turn cream on every colour except gold, where they stay blue. */
-.pubs a[style*="--hl"]::before{background:var(--hl) !important}
-.pubs a[href]:is(:hover,:focus-visible)::before{opacity:1}
-.pubs a[href]:is(:hover,:focus-visible),.pubs a[href]:is(:hover,:focus-visible) *{color:#f2eedd !important}
-.pubs a[href]:is(:hover,:focus-visible) .ttl-main{background-size:0 0 !important}
-.pubs a.hl-gold[href]:is(:hover,:focus-visible),.pubs a.hl-gold[href]:is(:hover,:focus-visible) *{color:#2c5494 !important}
-
-/* ---------- the blue header across the top (replaces the tall side column on wide screens too) ----------
-   Photo beside the name on wide screens, stacked on phones; its bottom edge bows down in one gentle, slightly uneven curve. */
-.p-side{position:relative !important;width:auto !important;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))) !important;margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))) !important}
-.side-in{height:auto !important}
-.person{margin-left:0 !important}
-.top.solid:not(.open){background:var(--cream) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.menu-btn{color:var(--blue)}
-.top.over-side:not(.open){background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-.top.over-side.lift:not(.open){background:#2c5494 !important}   /* once the page moves, the bar turns solid blue so the name and photo slide under it cleanly */
-.top.over-side:not(.open) .menu-btn{color:var(--cream)}
-.top.over-side:not(.open) .mark{filter:brightness(0) invert(94%) sepia(9%) saturate(390%) hue-rotate(10deg)}
-.top .mark,.top{transition:background .35s, filter .35s}
-@media (min-width:901px){
-  .side-in{padding:clamp(110px,13vh,150px) clamp(48px,7vw,130px) clamp(150px,19vh,200px) !important}   /* a band below the text for the dots */
-  .p-side .p-hero{flex-direction:row !important;align-items:center !important;gap:clamp(36px,4.5vw,80px) !important}
-  .p-side .p-photo-shadow{width:clamp(220px,19vw,300px) !important;flex:none}
-  .p-side .p-intro h1{font-size:clamp(40px,6.4vw,96px) !important;max-width:12ch}
-  .person{padding-inline:clamp(48px,7vw,130px) !important;padding-top:clamp(50px,7vh,90px) !important}
-}
-@media (max-width:900px){.side-in{padding-bottom:clamp(110px,28vw,140px) !important}}   /* a band below the text for the dots */   /* the edge is straight now: less room needed under the text */
-</style>
 <script>
 (() => { const P = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'];
   [...document.querySelectorAll('.pubs li > a[href]')].forEach((a, i) => { const c = P[i % P.length];
@@ -1509,25 +1610,6 @@ window.mlFavPills = (box, all, logo) => {
 (() => { const on = a => { if (!a.dataset.m) return; a.href = 'mailto:' + a.dataset.m.split('').reverse().join('').replace('|', '@'); };
   ['pointerdown', 'touchstart', 'focusin', 'click'].forEach(t => addEventListener(t, e => { const a = e.target.closest && e.target.closest('a[data-m]'); if (a) on(a); }, { capture: true, passive: true })); })();
 </script>
-<style>
-/* More is More: little link cards, one in each medialoop colour; on hover each takes on another colour and tilts */
-.mm{padding-top:clamp(30px,5vw,70px);border-top:0 !important}   /* the last paper already draws the one line above */
-.mm-sub{margin:0 0 clamp(24px,3.4vw,44px);max-width:36ch;font-size:var(--step-1);font-weight:300;line-height:1.3}
-.mm-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
-@media (max-width:900px){.mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-row li:last-child{grid-column:1 / -1}}
-.mm-c{--bg:#2c5494;--fg:#f2eedd;--hb:#e7aa4d;--hf:#2c5494;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;min-height:clamp(150px,13vw,200px);height:100%;box-sizing:border-box;
-  padding:clamp(16px,1.6vw,22px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;
-  transition:background-color .3s,color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
-.mm-gold{--bg:#e7aa4d;--fg:#2c5494;--hb:#2c5494;--hf:#f2eedd}
-.mm-orange{--bg:#e0773a;--fg:#f2eedd;--hb:#9b6aa6;--hf:#f2eedd}   /* blue and gold, over and over; each swaps to the other on hover */
-.mm-row li:nth-child(odd) .mm-c{--tilt:-3deg}.mm-row li:nth-child(even) .mm-c{--tilt:2.5deg}
-.mm-c:hover,.mm-c:focus-visible{background:var(--hb);color:var(--hf);transform:translateY(-6px) rotate(var(--tilt));outline:none}
-.mm-c:focus-visible{box-shadow:0 0 0 4px var(--cream,#f2eedd),0 0 0 7px var(--blue,#2c5494)}
-.mm-t{position:relative;max-width:80%;font-weight:700;font-size:clamp(20px,1.7vw,26px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
-.mm-a{position:absolute;right:clamp(14px,1.4vw,20px);bottom:clamp(12px,1.2vw,18px);font-size:0;width:30px;height:30px;background:currentColor;-webkit-mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;line-height:1;transition:transform .35s}   /* the hand-drawn arrow */
-.mm-c:hover .mm-a,.mm-c:focus-visible .mm-a{transform:translate(3px,-3px)}
-@media (prefers-reduced-motion:reduce){.mm-c,.mm-a{transition:background-color .3s,color .3s}.mm-c:hover,.mm-c:focus-visible{transform:none}}
-</style>
 <script>
 /* a light scatter of dots floating along the bottom of the page, on the same turned Netsch grid as the rest of the site.
    Each drifts a little on its own; room for the drift is left, so they never touch and never run off the edge */
@@ -1558,19 +1640,6 @@ window.mlFavPills = (box, all, logo) => {
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box); else addEventListener('resize', fit);
 })();
 </script>
-<style>
-/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
-  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
-/* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
-</style>
-<style>
-/* wherever a publication is listed: a highlighted row carries a big kaleidoscope of Netsch geometry (hexagons, squares, octagons and lines,
-   crossing), a shade darker than its band, a different one for each row. It fades in only past the words, never behind them */
-html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html body .pubs li > a:not([href])::before,html body .r-list li > a:not([href])::before{background-image:linear-gradient(to right,var(--hl,#2c5494) 0,var(--hl,#2c5494) calc(var(--te,70%) + 14px),transparent calc(var(--te,70%) + 90px)),var(--pat,none) !important;background-size:100% 100%,var(--ps,250px) auto !important;background-repeat:no-repeat,var(--pr,repeat) !important;background-position:0 0,var(--pp,100% 50%) !important;background-color:var(--hl,#2c5494) !important}
-</style>
 <script>
 /* where each listed paper's words end, so its pattern fades in just past them and never sits behind the text */
 (() => { const rows = [...document.querySelectorAll('.r-list li > a, .pubs li > a')]; if (!rows.length) return;
@@ -1579,24 +1648,6 @@ html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html
     a.style.setProperty('--te', (mx - ar.left - bl).toFixed(0) + 'px'); });
   place(); addEventListener('load', place); document.fonts && document.fonts.ready.then(place); let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(place, 150); }); })();
 </script>
-<style>
-/* open circles drawn in CSS/SVG rock ever so slightly too */
-@keyframes mlHoleRock{0%,100%{rotate:-6deg}50%{rotate:6deg}}
-@media (prefers-reduced-motion:no-preference){
-  .river .rd:not(.sm) .rb.ring::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,mlHoleRock 13s ease-in-out infinite}
-  .river .rd.pp .rb.ring::before{animation:rvGrow var(--gd,4s) ease-in-out var(--bd,0s) infinite alternate,rvPop var(--pd,11s) ease-in-out var(--pdd,0s) infinite,mlHoleRock 13s ease-in-out infinite}
-  .ev-lat .ring{transform-box:fill-box;transform-origin:center;animation:mlHoleRock 15s ease-in-out infinite}
-}
-</style>
-<style>
-.mm-top{margin-top:0;padding-top:clamp(64px,7vw,100px) !important}   /* room for the few dots that spill out of the header */
-.mm-top .mm-row{margin-top:0}
-</style>
-<style>
-/* the dot river keeps its own proportions and is simply drawn larger, so it fills about 80% of the screen's height */
-.river.lf{scale:var(--rvs,1);margin-block:var(--rvm,0px)}
-.bsb-band{height:80vh !important;height:80svh !important}
-</style>
 <script>
 (() => { const fit = () => document.querySelectorAll('.river.lf').forEach(el => { el.style.removeProperty('--rvs'); el.style.removeProperty('--rvm');
     const h = el.offsetHeight, k = Math.max(1, innerHeight * .8 / (h || 1)); el.style.setProperty('--rvs', k.toFixed(3)); el.style.setProperty('--rvm', ((k - 1) * h / 2).toFixed(1) + 'px'); });
@@ -1636,34 +1687,6 @@ html body .pubs li > a[href]::before,html body .r-list li > a[href]::before,html
     if (!still) requestAnimationFrame(draw); };
   build(); addEventListener('resize', build); document.fonts && document.fonts.ready.then(build); requestAnimationFrame(draw); })();
 </script>
-<style>.mm-top{border-bottom:0 !important;margin-bottom:0}.mm-top + section,.mm-top ~ section:first-of-type{border-top:0 !important}.mm-top::after,.mm-top::before{display:none !important}</style>
-<style>
-html body main section.mm.mm-top{padding-top:clamp(28px,3.5vw,48px) !important;padding-bottom:clamp(8px,1.5vw,20px) !important;margin-top:0 !important}
-html body main.person:has(> .mm-top){padding-top:0 !important}
-/* the name heavy like the other titles (spaced so no two letters touch); the title light */
-html body .ph-d h1{font-weight:900 !important;letter-spacing:-.01em !important;line-height:.92 !important}   /* the name in the same weight as the page's other titles */
-html body .ph-d .role{font-weight:300 !important}   /* the academic title in Inter Light */
-</style>
-<style>
-/* back to Inter Black for every title */
-html body h2.bz-h,html body h2.ev-h,html body h2.bz-h *,html body h2.ev-h *,html body .about-grid .ab-pill h3{font-family:Inter,system-ui,sans-serif !important;font-weight:900 !important;-webkit-text-stroke:0 !important}
-html body h2.bz-h,html body h2.ev-h{letter-spacing:-.01em !important}   /* the heaviest Inter needs a little air: no letters touch */
-html body .about-grid .ab-pill h3{letter-spacing:-.01em !important}
-html body h2.bz-h .tilt-sub{font-weight:200 !important;letter-spacing:-.01em !important}
-
-html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
-</style>
-<style>
-/* the profile header: a cream page of big colourful dots, and Sam's details on a big blue card floating above them */
-html body .ph-d{background:#f2eedd !important}
-html body .ph-d .ph-field{display:none !important}
-html body .top{z-index:20 !important}
-html body .ph-d{padding-top:clamp(210px,30vh,320px) !important;padding-bottom:clamp(110px,14vh,170px) !important}   /* room for dots above the card as well as below */
-html body .top:not(.lift) .menu-btn{color:#2c5494 !important}html body .top:not(.lift) .mark{filter:none !important}   /* the header sits on cream now: blue menu and logo */
-.ph-d .ph-big{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
-html body .ph-d .ph-in{position:relative;z-index:1;box-sizing:border-box;max-width:1080px;margin:0 auto;background:#2c5494;color:#f2eedd;padding:clamp(24px,4vw,56px) clamp(22px,4.5vw,64px) clamp(30px,4.5vw,64px);
-  border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
-</style>
 <script>
 (() => { const sec = document.querySelector('.ph-d'); if (!sec) return; const cv = document.createElement('canvas'); cv.className = 'ph-big'; cv.setAttribute('aria-hidden', 'true'); sec.prepend(cv); const g = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1692,13 +1715,6 @@ html body .ph-d .ph-in{position:relative;z-index:1;box-sizing:border-box;max-wid
   if (window.mlBreezeOn) mlBreezeOn(cv, sec);
   new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }).observe(sec); })();
 </script>
-<style>
-/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
-html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
-</style>
 <script src="../assets/mlclock.js?v=1"></script>
 <script src="../assets/mlcut.js?v=23" defer></script>
 <script src="../assets/mlrule.js?v=6" defer></script>
@@ -1709,47 +1725,12 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
   for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283, k = 1 + .0175 * Math.sin(2 * t + q[0]) + .01125 * Math.sin(3 * t + q[1]) + .005 * Math.sin(5 * t + q[2]); pts.push(`${(50 + 46 * Math.cos(t) * k).toFixed(1)}% ${(50 + 46 * Math.sin(t) * k).toFixed(1)}%`); }
   b.style.borderRadius = '0'; b.style.clipPath = `polygon(${pts.join(',')})`; }); })();
 </script>
-<style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
 <script src="../assets/mlnoflash.js?v=3"></script>
 <script src="../assets/mlhover.js?v=3"></script>
-<style>
-@font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
-/* More is More: a purple Oceania behind it, edge to edge and a little more zoomed out than the others; the words stand out on it */
-html body section.mm.mm-oc:not(#_){position:relative;isolation:isolate;padding:clamp(70px,9vw,130px) 0 clamp(90px,11vw,150px) !important;margin-bottom:0 !important}
-.mm-oc > .mm-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;z-index:-1;background:#9b6aa6;overflow:hidden;pointer-events:none}
-.mm-oc > .mm-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mm-oc > .mm-bg g{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-25deg);opacity:0;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s linear}
-.mm-oc > .mm-bg g.on{transform:none;opacity:1}
-@media (prefers-reduced-motion:reduce){.mm-oc > .mm-bg g{transform:none;opacity:1;transition:none}}
-html body .mm-oc .sec-h:not(#_){display:inline-block;padding:.12em .3em .18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2eedd' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.5deg}
-html body .mm-oc .mm-sub:not(#_){display:inline-block;margin-top:clamp(16px,2vw,24px);padding:.3em .7em .4em;color:#f2eedd;font-weight:500;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:1deg;max-width:none}
-html body .mm-oc .mm-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em}
-html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#2c5494;font-weight:700;padding:.02em .3em .06em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e7aa4d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-</style>
+<script src="../assets/mloceania.js?v=1"></script>
 <script>
-(() => { const sec = document.querySelector('section.mm.mm-oc'); if (!sec) return;
-  const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.setAttribute('aria-hidden', 'true'); sec.prepend(bg);
-  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); bg.append(sv);
-  let q = 23; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
-  const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
-  const cut = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 8)), bow = (R() - .5) * L * .07; let dr = 0;
-      for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 2 / L); dr = dr * .5 + (R() - .5) * Math.min(1.4, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
-    return 'M' + out.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; };
-  const KINDS = 'DSHCOSDOHCSO'; let gs = [];
-  const build = () => { const W = bg.clientWidth, H = bg.clientHeight; if (!W || !H) return; const sx = W < 700 ? 72 : 104, sy = sx * .85, r0 = sx * .22; q = 23;   /* smaller pieces, more of them: zoomed out */
-    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); let html = '';
-    for (let j = 0, m0 = r0 * 1.6 + 8, rows = Math.max(1, Math.round((H - 2 * m0) / sy) + 1), stp = rows > 1 ? (H - 2 * m0) / (rows - 1) : 0, y = rows > 1 ? m0 : H / 2; j < rows; j++, y = m0 + j * stp)   /* rows spread evenly from top to bottom: no empty strip at either edge */ for (let i = 0, x = (j % 2 ? sx / 2 : 0) - sx * .3; x < W + sx; i++, x += sx) {
-      const cx = x + (R() - .5) * 8, r = r0 * (.9 + R() * .2), cy = Math.max(r * 1.35 + 8, Math.min(H - r * 1.35 - 8, y + (R() - .5) * 8)), t = KINDS[(i * 5 + j * 7) % KINDS.length]; let d; const whole = (px, py, rr) => py - rr > 6 && py + rr < H - 6;   /* edge to edge left to right; a piece near the top or bottom is nudged in so it stays whole, never dropped (no gaps) */
-      if (y - sy * .5 > H) continue;
-      if (t === 'S' && (i + j) % 2 === 0) { const a = (R() - .5) * .3; d = cut(ngon(cx, cy, r * 1.3, 4, a)) + cut(ngon(cx, cy, r * 1.3, 4, a + Math.PI / 4)); }
-      else d = cut(t === 'D' ? ngon(cx, cy, r * 1.15, 4, (R() - .5) * .2) : t === 'S' ? ngon(cx, cy, r, 4, Math.PI / 4 + (R() - .5) * .4) : t === 'H' ? ngon(cx, cy, r, 6, R()) : t === 'C' ? ngon(cx, cy, r * .5, 14, 0) : ngon(cx, cy, r * 1.02, 8, Math.PI / 8 + (R() - .5) * .2));
-      html += `<g data-y="${cy.toFixed(0)}" style="transition-delay:${(R() * .18).toFixed(2)}s"><path d="${d}" fill="#f2eedd"/></g>`;
-      for (const [ox, oy] of [[.5, .02], [.25, .5]]) if (R() < .75) { const dx = cx + sx * ox + (R() - .5) * sx * .18, dy = cy + sy * oy + (R() - .5) * sy * .18, rr = r0 * (.14 + R() * .14); if (!whole(dx, dy, rr + 2)) continue;
-        html += `<g data-y="${dy.toFixed(0)}" style="transition-delay:${(R() * .25).toFixed(2)}s"><path d="${cut(ngon(dx, dy, rr, 10, R()))}" fill="#f2eedd"/></g>`; } }
-    sv.innerHTML = html; gs = [...sv.children]; tick(); };
-  const tick = () => { if (!gs.length) return; const top = bg.getBoundingClientRect().top, line = innerHeight * .95; for (const g of gs) if (!g.classList.contains('on') && top + +g.dataset.y < line) g.classList.add('on'); };
-  addEventListener('scroll', tick, { passive: true }); let rw = innerWidth, rh = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - rw) > 40 || Math.abs(bg.clientHeight - rh) > 40) { rw = innerWidth; rh = bg.clientHeight; build(); } }).observe(bg);
-  build(); if (document.fonts) document.fonts.ready.then(build); })();
+(() => { const sec = document.querySelector('section.mm.mm-oc'); if (!sec || !window.mlOceania) return;   /* Oceania in purple, a little more zoomed out */
+  const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.setAttribute('aria-hidden', 'true'); sec.prepend(bg); mlOceania(bg, { seed: 23, cell: [72, 104] }); })();
 </script>
 <script src="../assets/mlsquig.js?v=12"></script>
 </body>

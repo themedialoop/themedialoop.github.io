@@ -34,6 +34,7 @@
 }
 </script>
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:wght@300..900&display=swap">
@@ -473,6 +474,104 @@ html body .r-sub mark.ct-k:not(#_){white-space:nowrap;color:#2c5494;font-weight:
 html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q8 2.5 14.5 8.5 T27 8.8 T40 8 T53 9 T66 8.3 T78 8.6' stroke='%23d8708e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% .3em repeat-x;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
 <style>@font-face{font-family:Fraunces;src:url(assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}</style>
+<style>
+/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
+/* the blue runs the full width of the window, side to side */
+.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
+.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
+.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
+.pubs a:not([href])::before{display:none}
+/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
+.r-list a::before{left:-24px}
+.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
+.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
+.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
+.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
+.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
+.pubs a:not([href]):hover *{color:inherit !important}
+</style>
+<style>
+/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
+.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
+.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
+.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
+</style>
+<style>
+.r-h.al-h{font-size:clamp(56px,9vw,150px) !important;white-space:normal}
+/* alumni: names and titles in organic blots */
+.al-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:clamp(40px,6vw,80px)}
+@media (max-width:1000px){.al-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.al-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.al{margin:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12%;
+  border-radius:52% 48% 46% 54%/50% 54% 46% 50%;box-shadow:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),border-radius .6s}
+.al:nth-child(2){border-radius:46% 54% 55% 45%/55% 45% 52% 48%}.al:nth-child(3){border-radius:55% 45% 48% 52%/46% 56% 44% 54%}.al:nth-child(4){border-radius:48% 52% 54% 46%/52% 46% 54% 48%}.al:nth-child(5){border-radius:56% 44% 50% 50%/48% 55% 45% 52%}
+.al:hover{transform:scale(1.04) rotate(-2deg)}
+.al b{font-weight:700;font-size:clamp(16px,1.6vw,24px);letter-spacing:-.01em;line-height:1.05}
+.al span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.al-blue{background:#2c5494;color:var(--cream)}
+.al-gold{background:#e7aa4d;color:var(--ink)}
+.al-deep{background:#2c5494;color:var(--cream)}
+/* photo blots: black and white on cream; hover shows the name in the blot's colour */
+.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
+.al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+.al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
+.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
+.al.al-ph:hover figcaption,.al.al-ph:focus-within figcaption{opacity:1}
+@media (hover:none){.al.al-ph figcaption{opacity:1;background:linear-gradient(transparent 50%,#1d3866d9) !important;color:var(--cream) !important;justify-content:flex-end;padding-bottom:14%}}
+.al-lav{background:#d8708e;color:#2c5494}
+</style>
+<style>
+/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
+.top nav a .nt{background-size:0 0 !important}
+.top nav a::after{display:none !important}
+.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
+.top nav a.tapped,.top nav a:active{transform:none}
+.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
+.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
+@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
+</style>
+<style>
+/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
+/* on blue, a blue highlight would vanish: there it is cream with blue text */
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+
+/* the contact page: a cream page covered in colourful dots, and the note itself on a blue card floating above it */
+#octBg{position:fixed !important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+#main.research{position:relative;z-index:2;box-sizing:border-box;width:min(920px,calc(100% - 28px));margin:clamp(96px,14vh,150px) auto clamp(60px,10vh,120px);padding:clamp(26px,5vw,64px) clamp(22px,5vw,64px) clamp(10px,2vw,24px);
+  background:#2c5494;color:#f2eedd;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
+.sea{display:none}   /* (the dots now fill the whole page) */
+.ct-title,.r-h{color:#f2eedd !important}
+html body .ct-title .w2{color:#e7aa4d !important}
+html body .ct-title{letter-spacing:-.01em !important}   /* no letters touching */
+.ct-more{margin:.25em 0 clamp(18px,2.4vw,30px);font-size:clamp(26px,3.4vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.01em;color:#f2eedd}
+.r-sub{color:#f2eedd !important;max-width:40ch}
+.back,.back .arr{color:#f2eedd !important}
+.back:hover .arr{color:#e7aa4d !important}
+.cf label{color:#f2eedd}
+.cf .req{color:#e7aa4d !important}
+.cf input,.cf textarea{background:#f2eedd !important;color:#2c5494 !important;box-shadow:inset 0 0 0 3px #e7aa4d !important;caret-color:#2c5494;display:block}   /* a thin even gold edge under the hand-drawn line, so no cream ever peeks out */
+.fld svg path{fill:#e7aa4d !important;stroke:none}   /* the hand-drawn trace round each box, in gold */
+.cf button{background:#e7aa4d !important;color:#2c5494 !important}
+.cf button:hover,.cf button:focus-visible{box-shadow:0 0 0 4px #f2eedd !important}
+.cf button:disabled{opacity:.7;cursor:progress}
+.cf-note{color:#e7aa4d;font-size:clamp(18px,1.5vw,22px) !important;font-weight:400 !important;line-height:1.4}
+.cf-alt,.cf-alt a{color:#f2eedd !important}
+.cf-alt a{text-decoration-color:#e7aa4d}
+
+
+html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
+</style>
+<style>
+/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
+</style>
+<style>html body .cf button{border-radius:9px !important}   /* cut like the Favorite Things pills, not pointed ends */</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -481,7 +580,7 @@ html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:
 
 <div id="octBg" aria-hidden="true"></div>
 <script src="assets/mlclock.js?v=1"></script>
-<script src="assets/mlhoney.js?v=92"></script>
+<script src="assets/mlhoney.js?v=93"></script>
 <script>
 /* behind the note: the Corridors print, standing still. Cool diagonal wings (blue and purple) at 45°, warm straight corridors (gold, orange, pink)
    across them, each a hand-cut strip that never pinches, and the rooms pinned where they cross, each in a colour that stands clear of its corridor */
@@ -791,52 +890,6 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
   })();
 })();
 </script>
-<style>
-/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
-/* the blue runs the full width of the window, side to side */
-.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
-.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
-.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
-.pubs a:not([href])::before{display:none}
-/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
-.r-list a::before{left:-24px}
-.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
-.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
-.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
-.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
-.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
-.pubs a:not([href]):hover *{color:inherit !important}
-</style>
-<style>
-/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
-.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
-.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
-.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
-</style>
-<style>
-.r-h.al-h{font-size:clamp(56px,9vw,150px) !important;white-space:normal}
-/* alumni: names and titles in organic blots */
-.al-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:clamp(40px,6vw,80px)}
-@media (max-width:1000px){.al-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:620px){.al-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.al{margin:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12%;
-  border-radius:52% 48% 46% 54%/50% 54% 46% 50%;box-shadow:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),border-radius .6s}
-.al:nth-child(2){border-radius:46% 54% 55% 45%/55% 45% 52% 48%}.al:nth-child(3){border-radius:55% 45% 48% 52%/46% 56% 44% 54%}.al:nth-child(4){border-radius:48% 52% 54% 46%/52% 46% 54% 48%}.al:nth-child(5){border-radius:56% 44% 50% 50%/48% 55% 45% 52%}
-.al:hover{transform:scale(1.04) rotate(-2deg)}
-.al b{font-weight:700;font-size:clamp(16px,1.6vw,24px);letter-spacing:-.01em;line-height:1.05}
-.al span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.al-blue{background:#2c5494;color:var(--cream)}
-.al-gold{background:#e7aa4d;color:var(--ink)}
-.al-deep{background:#2c5494;color:var(--cream)}
-/* photo blots: black and white on cream; hover shows the name in the blot's colour */
-.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
-.al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
-.al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
-.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
-.al.al-ph:hover figcaption,.al.al-ph:focus-within figcaption{opacity:1}
-@media (hover:none){.al.al-ph figcaption{opacity:1;background:linear-gradient(transparent 50%,#1d3866d9) !important;color:var(--cream) !important;justify-content:flex-end;padding-bottom:14%}}
-.al-lav{background:#d8708e;color:#2c5494}
-</style>
 <script>
 /* subpages: swipe right (or two-finger swipe right on a trackpad) to slide back to the home page */
 (() => {
@@ -854,16 +907,6 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
     acc += -e.deltaX; clearTimeout(timer); timer = setTimeout(() => acc = 0, 250); if (acc > 160) { acc = 0; go(); } }, { passive: true });
 })();
 </script>
-<style>
-/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
-.top nav a .nt{background-size:0 0 !important}
-.top nav a::after{display:none !important}
-.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
-.top nav a.tapped,.top nav a:active{transform:none}
-.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
-.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
-@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
-</style>
 <script>
 /* the contact form: notes go straight to Sam's inbox through Formspree; no email address appears anywhere on the site */
 (() => { const ENDPOINT = 'https://formspree.io/f/mnpdoyrb';
@@ -936,49 +979,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
   let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) < 2) return; lw = innerWidth; build(); draw(performance.now() / 1000); });
 })();
 </script>
-<style>
-/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
-  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
-/* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
-
-/* the contact page: a cream page covered in colourful dots, and the note itself on a blue card floating above it */
-#octBg{position:fixed !important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
-#main.research{position:relative;z-index:2;box-sizing:border-box;width:min(920px,calc(100% - 28px));margin:clamp(96px,14vh,150px) auto clamp(60px,10vh,120px);padding:clamp(26px,5vw,64px) clamp(22px,5vw,64px) clamp(10px,2vw,24px);
-  background:#2c5494;color:#f2eedd;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
-.sea{display:none}   /* (the dots now fill the whole page) */
-.ct-title,.r-h{color:#f2eedd !important}
-html body .ct-title .w2{color:#e7aa4d !important}
-html body .ct-title{letter-spacing:-.01em !important}   /* no letters touching */
-.ct-more{margin:.25em 0 clamp(18px,2.4vw,30px);font-size:clamp(26px,3.4vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.01em;color:#f2eedd}
-.r-sub{color:#f2eedd !important;max-width:40ch}
-.back,.back .arr{color:#f2eedd !important}
-.back:hover .arr{color:#e7aa4d !important}
-.cf label{color:#f2eedd}
-.cf .req{color:#e7aa4d !important}
-.cf input,.cf textarea{background:#f2eedd !important;color:#2c5494 !important;box-shadow:inset 0 0 0 3px #e7aa4d !important;caret-color:#2c5494;display:block}   /* a thin even gold edge under the hand-drawn line, so no cream ever peeks out */
-.fld svg path{fill:#e7aa4d !important;stroke:none}   /* the hand-drawn trace round each box, in gold */
-.cf button{background:#e7aa4d !important;color:#2c5494 !important}
-.cf button:hover,.cf button:focus-visible{box-shadow:0 0 0 4px #f2eedd !important}
-.cf button:disabled{opacity:.7;cursor:progress}
-.cf-note{color:#e7aa4d;font-size:clamp(18px,1.5vw,22px) !important;font-weight:400 !important;line-height:1.4}
-.cf-alt,.cf-alt a{color:#f2eedd !important}
-.cf-alt a{text-decoration-color:#e7aa4d}
-
-
-html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
-</style>
-<style>
-/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
-html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
-</style>
 <script src="assets/mlcut.js?v=23" defer></script>
-<style>html body .cf button{border-radius:9px !important}   /* cut like the Favorite Things pills, not pointed ends */</style>
 <script src="assets/mlhover.js?v=3"></script>
 <script src="assets/mlsquig.js?v=12"></script>
 </body>

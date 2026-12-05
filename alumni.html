@@ -489,6 +489,100 @@ html body .top nav a:is(:hover,:focus-visible,.tapped){background:var(--nh) !imp
 html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--nt) !important;transform:none !important}
 </style>
 <link rel="stylesheet" href="assets/mlhl.css?v=5">
+<style>
+/* the alumni and peers float over a river of floor-plan rooms, each with medialoop's i-dot cut out, in every colour of the site, drifting left to right */
+.al-river{position:relative;margin-top:clamp(40px,6vw,80px);padding:clamp(56px,7vw,110px) 0}
+.al-band{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;overflow:hidden;z-index:0}
+html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
+/* the way on: the same Home, People, Contact and Research cards as at the foot of the home page */
+.way-on{margin:clamp(60px,8vw,120px) 0 clamp(50px,7vw,100px)}
+.way-on .orb-row{list-style:none;margin:0 auto;padding:0;width:min(880px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+@media (max-width:700px){.way-on .orb-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.way-on li{animation:orbBob 7s ease-in-out infinite alternate}.way-on li:nth-child(2){animation-delay:-2s;animation-duration:8s}.way-on li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.way-on li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
+@keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}
+.way-on .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.way-on .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.way-on .mm-orange{--bg:#e0773a;--fg:#f2eedd}
+.way-on li:nth-child(odd) .mm-c{--tilt:-3deg}.way-on li:nth-child(even) .mm-c{--tilt:2.5deg}
+.way-on .mm-c:hover,.way-on .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}
+.way-on .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
+.way-on .mm-t{font:700 clamp(20px,1.9vw,28px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.way-on .mm-a{position:absolute;right:clamp(12px,1.3vw,18px);bottom:clamp(10px,1.1vw,16px);width:26px;height:26px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;transition:transform .35s}
+.way-on .mm-c:hover .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.way-on li{animation:none}.way-on .mm-c{transition:none}.way-on .mm-c:hover{transform:none}}
+</style>
+<style>
+/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
+/* the blue runs the full width of the window, side to side */
+.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
+.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
+.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
+.pubs a:not([href])::before{display:none}
+/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
+.r-list a::before{left:-24px}
+.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
+.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
+.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
+.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
+.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
+.pubs a:not([href]):hover *{color:inherit !important}
+</style>
+<style>
+/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
+.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
+.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
+.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
+</style>
+<style>
+.r-h.al-h{font-size:clamp(56px,9vw,150px) !important;white-space:normal}
+/* alumni: names and titles in organic blots */
+.al-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:clamp(40px,6vw,80px)}
+@media (max-width:1000px){.al-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.al-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.al{margin:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12%;
+  border-radius:52% 48% 46% 54%/50% 54% 46% 50%;box-shadow:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),border-radius .6s}
+.al:nth-child(2){border-radius:46% 54% 55% 45%/55% 45% 52% 48%}.al:nth-child(3){border-radius:55% 45% 48% 52%/46% 56% 44% 54%}.al:nth-child(4){border-radius:48% 52% 54% 46%/52% 46% 54% 48%}.al:nth-child(5){border-radius:56% 44% 50% 50%/48% 55% 45% 52%}
+.al:hover{transform:scale(1.04) rotate(-2deg)}
+.al b{font-weight:700;font-size:clamp(16px,1.6vw,24px);letter-spacing:-.01em;line-height:1.05}
+.al span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.al-blue{background:#2c5494;color:var(--cream)}
+.al-gold{background:#e7aa4d;color:var(--ink)}
+.al-deep{background:#2c5494;color:var(--cream)}
+/* photo blots: black and white on cream; hover shows the name in the blot's colour */
+.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
+.al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
+.al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
+.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
+.al.al-ph:hover figcaption,.al.al-ph:focus-within figcaption{opacity:1}
+@media (hover:none){.al.al-ph figcaption{opacity:1;background:linear-gradient(transparent 50%,#1d3866d9) !important;color:var(--cream) !important;justify-content:flex-end;padding-bottom:14%}}
+.al-lav{background:#d8708e;color:#2c5494}
+</style>
+<style>
+/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
+.top nav a .nt{background-size:0 0 !important}
+.top nav a::after{display:none !important}
+.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
+.top nav a.tapped,.top nav a:active{transform:none}
+.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
+.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
+@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
+</style>
+<style>
+/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
+/* on blue, a blue highlight would vanish: there it is cream with blue text */
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+
+html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
+</style>
+<style>
+/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -530,27 +624,6 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
     </ul>
   </nav>
 </main>
-<style>
-/* the alumni and peers float over a river of floor-plan rooms, each with medialoop's i-dot cut out, in every colour of the site, drifting left to right */
-.al-river{position:relative;margin-top:clamp(40px,6vw,80px);padding:clamp(56px,7vw,110px) 0}
-.al-band{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;overflow:hidden;z-index:0}
-html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
-/* the way on: the same Home, People, Contact and Research cards as at the foot of the home page */
-.way-on{margin:clamp(60px,8vw,120px) 0 clamp(50px,7vw,100px)}
-.way-on .orb-row{list-style:none;margin:0 auto;padding:0;width:min(880px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
-@media (max-width:700px){.way-on .orb-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.way-on li{animation:orbBob 7s ease-in-out infinite alternate}.way-on li:nth-child(2){animation-delay:-2s;animation-duration:8s}.way-on li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.way-on li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
-@keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}
-.way-on .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.way-on .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.way-on .mm-orange{--bg:#e0773a;--fg:#f2eedd}
-.way-on li:nth-child(odd) .mm-c{--tilt:-3deg}.way-on li:nth-child(even) .mm-c{--tilt:2.5deg}
-.way-on .mm-c:hover,.way-on .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}
-.way-on .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
-.way-on .mm-t{font:700 clamp(20px,1.9vw,28px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.01em}
-.way-on .mm-a{position:absolute;right:clamp(12px,1.3vw,18px);bottom:clamp(10px,1.1vw,16px);width:26px;height:26px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;transition:transform .35s}
-.way-on .mm-c:hover .mm-a{transform:translate(3px,-3px)}
-@media (prefers-reduced-motion:reduce){.way-on li{animation:none}.way-on .mm-c{transition:none}.way-on .mm-c:hover{transform:none}}
-</style>
 <script src="assets/mlclock.js?v=1"></script>
 <script src="assets/mlhole.js?v=4"></script>
 <script src="assets/bsbfield.js?v=4"></script>
@@ -825,52 +898,6 @@ html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
   })();
 })();
 </script>
-<style>
-/* publications: hovering a paper inverts the row to blue with cream type (in place of the underline) */
-/* the blue runs the full width of the window, side to side */
-.pubs a,.r-list a{position:relative;isolation:isolate;transition:padding .35s ease,color .3s}
-.pubs a::before,.r-list a::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:#2c5494;opacity:0;transition:opacity .3s}
-.pubs a:hover::before,.pubs a:focus-visible::before,.r-list a:hover::before,.r-list a:focus-visible::before{opacity:1}
-.pubs a:not([href])::before{display:none}
-/* on the Research page the year sits to the left, so the band starts just before the paper and runs to the right edge */
-.r-list a::before{left:-24px}
-.pubs a:hover,.pubs a:focus-visible,.r-list a:hover,.r-list a:focus-visible{color:var(--cream) !important;padding-left:14px}
-.pubs a:hover *,.pubs a:focus-visible *,.r-list a:hover *,.r-list a:focus-visible *{color:var(--cream) !important}
-.pubs a:hover .ttl-main,.pubs a:focus-visible .ttl-main{background-size:0 0 !important}
-.r-list a:hover .r-tm,.r-list a:focus-visible .r-tm{background-size:0 0 !important}
-.pubs a:not([href]):hover{color:inherit !important;padding-left:0}
-.pubs a:not([href]):hover *{color:inherit !important}
-</style>
-<style>
-/* hide the dividing lines touching a highlighted paper, so no thin line shows through the blue */
-.pubs li:has(> a:hover),.pubs li:has(> a:focus-visible),.pubs li:has(+ li > a:hover),.pubs li:has(+ li > a:focus-visible),
-.r-list li:has(> a:hover),.r-list li:has(> a:focus-visible),.r-list li:has(+ li > a:hover),.r-list li:has(+ li > a:focus-visible){border-bottom-color:transparent}
-.pubs:has(> li:first-child > a:hover){border-top-color:transparent}
-</style>
-<style>
-.r-h.al-h{font-size:clamp(56px,9vw,150px) !important;white-space:normal}
-/* alumni: names and titles in organic blots */
-.al-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:clamp(40px,6vw,80px)}
-@media (max-width:1000px){.al-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:620px){.al-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.al{margin:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12%;
-  border-radius:52% 48% 46% 54%/50% 54% 46% 50%;box-shadow:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),border-radius .6s}
-.al:nth-child(2){border-radius:46% 54% 55% 45%/55% 45% 52% 48%}.al:nth-child(3){border-radius:55% 45% 48% 52%/46% 56% 44% 54%}.al:nth-child(4){border-radius:48% 52% 54% 46%/52% 46% 54% 48%}.al:nth-child(5){border-radius:56% 44% 50% 50%/48% 55% 45% 52%}
-.al:hover{transform:scale(1.04) rotate(-2deg)}
-.al b{font-weight:700;font-size:clamp(16px,1.6vw,24px);letter-spacing:-.01em;line-height:1.05}
-.al span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.al-blue{background:#2c5494;color:var(--cream)}
-.al-gold{background:#e7aa4d;color:var(--ink)}
-.al-deep{background:#2c5494;color:var(--cream)}
-/* photo blots: black and white on cream; hover shows the name in the blot's colour */
-.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
-.al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
-.al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
-.al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
-.al.al-ph:hover figcaption,.al.al-ph:focus-within figcaption{opacity:1}
-@media (hover:none){.al.al-ph figcaption{opacity:1;background:linear-gradient(transparent 50%,#1d3866d9) !important;color:var(--cream) !important;justify-content:flex-end;padding-bottom:14%}}
-.al-lav{background:#d8708e;color:#2c5494}
-</style>
 <script>
 /* subpages: swipe right (or two-finger swipe right on a trackpad) to slide back to the home page */
 (() => {
@@ -888,33 +915,6 @@ html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
     acc += -e.deltaX; clearTimeout(timer); timer = setTimeout(() => acc = 0, 250); if (acc > 160) { acc = 0; go(); } }, { passive: true });
 })();
 </script>
-<style>
-/* navigation: a plain gold band from edge to edge of the menu, blue text; shown on hover, keyboard focus and tap only */
-.top nav a .nt{background-size:0 0 !important}
-.top nav a::after{display:none !important}
-.top nav a{margin-inline:-40px;padding-inline:40px;border-radius:0;background:transparent;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s}
-.top nav a.tapped,.top nav a:active{transform:none}
-.top nav a:hover,.top nav a:focus-visible,.top nav a.tapped{background:var(--gold);color:var(--blue) !important;outline:none}
-.top nav a:hover::before,.top nav a:focus-visible::before,.top nav a.tapped::before{background:var(--blue);transform:none}
-@media (max-width:760px){.top nav a{margin-inline:-40px;padding-inline:40px}}
-</style>
-<style>
-/* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
-  padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
-/* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
-
-html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
-</style>
-<style>
-/* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
-html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
-</style>
 <script src="assets/mlcut.js?v=23" defer></script>
 <script src="assets/mlhover.js?v=3"></script>
 </body>
