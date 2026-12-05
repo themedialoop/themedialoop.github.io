@@ -11,6 +11,7 @@
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const BLUE = [44, 84, 148], CREAM = [242, 238, 221];
   const TR = +((location.search.match(/[?&]train=(\d+)/) || [])[1] || 0);   /* preview: ten ways the routes can move (?train=1 to 10) */
+  const SHM = [0, 1.1, 1.05, 1, 1, .95];
   const LINES = (location.search.match(/[?&]lines=([a-d])/) || [])[1] || 'c';   /* the routes as open circles */   /* preview options for how the routes show */
   const BLUEMIX = !/[?&]dots=gold/.test(location.search);   /* blue the main colour of the field (?dots=gold for the gold one) */
   let T0 = performance.now(); const seenStart = still;   /* every visit to home opens up close on the wordmark (only reduced motion starts zoomed out) */ const T0x = () => { T0 = Math.min(T0, performance.now() - 1500); };   /* scrolling skips straight to the page */
@@ -30,7 +31,7 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, SPR = null, SHP = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
   /* Safari scrolls the page on its own thread; anything a script moves to keep up arrives a frame late and shakes. So nothing is moved by script:
      the canvas and the wordmark each sit in a holder taller than themselves by the length of the hold, and stick (position: sticky) to the top of
      the screen for exactly that long. After it they scroll away with the page like anything else. */
@@ -171,6 +172,10 @@
       const e = ease3(u), k = 1 - e, sw = Math.sin(u * Math.PI * 1.5 + d.ph) * k;   /* the sway dies away as it lands */
       return [-k * (38 + d.md * 26) + sw * 4, -k * (12 + d.md * 8) + sw * 3, .6 + .4 * e, smooth(Math.min(1, u * 1.7))]; };
     const gd = (now - T0) / 1000;
+    if (!SHP) { SHP = [null]; for (let k = 1; k <= 5; k++) SHP.push([0, 1, 2, 3].map(v => [6, 9, 13, 19, 28, 40, 56].map(R0 => { const c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), m = R0 + 2, a0 = v * .41 + k, P2 = new Path2D();
+        const pg = (n, rot) => { for (let q = 0; q < n; q++) { const A = rot + q * 6.283 / n; q ? P2.lineTo(m + Math.cos(A) * R0, m + Math.sin(A) * R0) : P2.moveTo(m + Math.cos(A) * R0, m + Math.sin(A) * R0); } P2.closePath(); };
+        if (k === 1) pg(4, a0); else if (k === 2) { pg(4, a0); pg(4, a0 + Math.PI / 4); } else if (k === 3) pg(6, a0); else if (k === 4) pg(8, a0); else pg(4, Math.PI / 4 + (v - 1.5) * .12);
+        x.fillStyle = '#f2eedd'; x.fill(P2); c.R0 = R0; return c; }))); }   /* the print shapes (square, Netsch star, hexagon, octagon, diamond), each at four turns and several sizes */
     /* ring sprites (an open circle with the i-dot hole), drawn once per colour and hole, then stamped: far quicker than building each path */
     if (!SPR && HOLES) { SPR = {}; for (const col of ['#f2eedd', '#e7aa4d']) SPR[col] = [0, 1, 2].map(h => [6, 9, 13, 19, 28, 40, 56].map(R0 => { const c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 4; const x = c.getContext('2d'), p = new Path2D(); p.arc(R0 + 2, R0 + 2, R0, 0, 6.283); p.addPath(HOLES[h], new DOMMatrix().translate(R0 + 2, R0 + 2).scale(R0 * HS)); x.fillStyle = col; x.fill(p, 'evenodd'); c.R0 = R0; return c; })); }   /* ring sprites at several sizes: each ring is stamped from the one nearest its size on screen, so it stays crisp and never shimmers */
     /* the canvas is the field itself, top to the end of the blue (half way down the description card): its own coordinates, no scrolling inside it */
@@ -199,15 +204,13 @@
       let r = d.r * (on ? 1.1 : (d.op ? 1.12 : 1)) * (1 - .1 * LV) * (TR === 7 && !on ? .85 : 1) * (1 + (fx ? fx[0] : (TR === 7 ? 0 : .16 * Math.sin(t / d.per * 6.283 + d.ph))));   /* a route's dots: a tenth bigger than the field's */ r = Math.min(r, on ? d.room * 1.04 : d.room / (d.yr || d.ring || d.op ? 1.15 : 1));
       if (r < .3) continue; const R = r * S * gs;
       if (d.yg == null) { d.yg = !on && hsh(d.ph * 13.3) < .05 ? 1 : 0; d.yr = d.yg && hsh(d.ph * 3.7) < .45 ? 1 : 0; }   /* a few gold dots on the blue, some of them open */
-            if (d.bz) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs, a0 = d.ph + t * (.15 + d.md * .25) * (d.md < .5 ? 1 : -1);
-        if (k === 1) polyP(cream, sx, sy, 4, rr * 1.1, a0 * .2); else if (k === 2) { polyP(cream, sx, sy, 4, rr * 1.05, a0); polyP(cream, sx, sy, 4, rr * 1.05, a0 + Math.PI / 4); }
-        else if (k === 3) polyP(cream, sx, sy, 6, rr, a0); else if (k === 4) polyP(cream, sx, sy, 8, rr, a0 + Math.PI / 8); else polyP(cream, sx, sy, 4, rr * .95, a0 + Math.PI / 4); continue; }
+            if (d.bz && SHP) { const k = d.bz, rr = Math.min(r * 1.55, d.room * 1.2) * S * gs * SHM[k]; rings.push([sx, sy, rr, 0, null, 0, ga, SHP[k][Math.floor(d.md * 4) % 4]]); continue; }   /* a shape from the prints, stamped from a ready-made picture (thousands of them drawn as outlines every frame was slow) */
       if (((LINES === 'c' && on && !d.solid) || d.yr || d.ring || d.op) && SPR) { rings.push([sx, sy, R, d.hole, d.op ? null : ((d.ph * 57 + t * 30) % 360) * Math.PI / 180, d.yg, ga]); continue; }   /* (the field's open dots are stamped straight, which is far quicker than turning each one) */
       const P2 = d.yg || (fx && fx[1]) ? gold : cream; P2.moveTo(sx + R, sy); P2.arc(sx, sy, R, 0, 6.283); }
     for (let l = 0; l < LV5; l++) { g.globalAlpha = l / (LV5 - 1); if (!g.globalAlpha) continue; g.fillStyle = '#f2eedd'; g.fill(creamL[l]); g.fillStyle = '#e7aa4d'; g.fill(goldL[l]); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     rings.sort((p, q) => (p[4] == null ? 0 : 1) - (q[4] == null ? 0 : 1)); let flat = false;
-    for (const [x, y, R, h, a, yg, ga] of rings) { const set = SPR[yg ? '#e7aa4d' : '#f2eedd'][h], need = R * DPR; let sp2 = set[set.length - 1]; for (const c2 of set) if (c2.R0 >= need) { sp2 = c2; break; }
+    for (const [x, y, R, h, a, yg, ga, shp] of rings) { const set = shp || SPR[yg ? '#e7aa4d' : '#f2eedd'][h], need = R * DPR; let sp2 = set[set.length - 1]; for (const c2 of set) if (c2.R0 >= need) { sp2 = c2; break; }
       const k = R / sp2.R0; if (g.globalAlpha !== ga) g.globalAlpha = ga;
       if (a == null) { const w = sp2.width * k * DPR; if (!flat) { g.setTransform(1, 0, 0, 1, 0, 0); flat = true; } g.drawImage(sp2, x * DPR - w / 2, y * DPR - w / 2, w, w); continue; } flat = false;
       const c = Math.cos(a) * k * DPR, s2 = Math.sin(a) * k * DPR; g.setTransform(c, s2, -s2, c, x * DPR, y * DPR); g.drawImage(sp2, -sp2.R0 - 2, -sp2.R0 - 2); }
