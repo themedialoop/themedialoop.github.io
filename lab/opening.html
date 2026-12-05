@@ -55,8 +55,8 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
 <script>
 (() => {
   /* Five ways for the map and the card to meet. In every one of them the page scrolls exactly as a page should: nothing is held back, nothing is caught. */
-  const Q = new URLSearchParams(location.search), O = Math.min(5, Math.max(1, +Q.get('o') || 1));
-  const NAMES = ['', 'Live map, card below', 'Timed pull-back', 'Scroll-scrubbed (the Apple way)', 'The card is a station', 'Everything on one screen'];
+  const Q = new URLSearchParams(location.search), O = Math.min(6, Math.max(1, +Q.get('o') || 6));
+  const NAMES = ['', 'Live map, card below', 'Timed pull-back', 'Scroll-scrubbed (the Apple way)', 'The card is a station', 'Everything on one screen', 'Scrubbed · medialoop in the Loop · greater Chicago'];
   const page = document.getElementById('page'), W = document.documentElement.clientWidth;
   const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:100svh;width:0;visibility:hidden'; document.body.append(pr); const H = pr.offsetHeight || innerHeight; pr.remove();   /* one steady screen height (the browser's bars sliding does not change it) */
   const DPR = Math.min(2, devicePixelRatio || 1), wide = W >= 900, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,24 +75,37 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
     { n: 'pink', p: [[-4.3, 2.8], [-2.5, 2.75], [-2.05, 2.25], [-2.0, -.7], [-1.7, -1.0], [-1, -1.0]] },
     { n: 'orange', p: [[-3.7, 4.9], [-1.6, 3.4], [.3, 2.5], [.72, 1.9], [.72, 1.3]] }
   ];
+  /* the whole system, out to the ends of the lines (a diagram, not a survey: the Loop is drawn large, as transit maps do) */
+  const GREATER = [
+    { n: 'red', p: [[.92, -6.7], [.9, -5.2], [.62, -3.5], [.4, -2.3], [.4, -1.3], [.4, 1.3], [.4, 2.7], [.2, 4.3], [.2, 7.8]] },
+    { n: 'purple', p: [[.8, -8.6], [.72, -6.7], [.7, -5.2], [.4, -3.6], [-.1, -2.9], [-.7, -2.4], [-.7, -1.3]] },
+    { n: 'yellow', p: [[.86, -6.7], [-.5, -7.0], [-1.7, -7.5]] },
+    { n: 'brown', p: [[-1, -1.3], [-1, -2.5], [-.5, -3.1], [.14, -3.7], [.2, -4.4], [-.8, -4.8], [-2.7, -4.9]] },
+    { n: 'blue', p: [[-5.6, -6.6], [-3.5, -4.7], [-2.2, -3.1], [-1.4, -1.9], [-.34, -1.3], [-.34, 1.0], [-.7, 1.62], [-1.8, 1.76], [-5.6, 1.76]] },
+    { n: 'green w', p: [[-5.6, -1.3], [-1, -1.3]] },
+    { n: 'green s', p: [[1, 1.3], [1, 2.5], [.76, 4.1], [.76, 5.7], [2.0, 6.1]] },
+    { n: 'green a', p: [[.76, 5.7], [-.9, 6.0]] },
+    { n: 'pink', p: [[-5.4, 3.15], [-2.95, 3.1], [-2.3, 2.5], [-2.25, -.6], [-1.9, -1.0], [-1, -1.0]] },
+    { n: 'orange', p: [[-4.6, 6.4], [-2.6, 4.7], [-.9, 3.45], [.5, 2.6], [.72, 2.0], [.72, 1.3]] }
+  ];
   const chaikin = (p, n) => { for (let k = 0; k < n; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(p[p.length - 1]); p = o; } return p; };
 
-  function makeMap(Wc, Hc, u, Lx, Ly, g, extra) {
-    const P = q => [Lx + q[0] * u, Ly + q[1] * u], polys = [];
+  function makeMap(Wc, Hc, u, Lx, Ly, g, extra, opt) {
+    const rot = opt && opt.rot, P = rot ? q => [Lx + q[1] * u, Ly - q[0] * u] : q => [Lx + q[0] * u, Ly + q[1] * u], polys = [], hx = (rot ? B : A) * u, hy = (rot ? A : B) * u;   /* (on a wide screen the map is turned so the lake is up and the long north-south lines run across) */
     { const r = .34, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + k / 6 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
       arc(A - r, -B + r, -Math.PI / 2); arc(A - r, B - r, 0); arc(-A + r, B - r, Math.PI / 2); arc(-A + r, -B + r, Math.PI); pts.push(pts[0]); polys.push({ p: pts.map(P), ring: true }); }
-    for (const l of LINES) polys.push({ p: chaikin(l.p.map(P), 2), sub: l.n === 'red' || l.n === 'blue' });
+    for (const l of (opt && opt.lines) || LINES) polys.push({ p: chaikin(l.p.map(P), 2), sub: l.n === 'red' || l.n === 'blue' });
     for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
     const ld = [], grid = new Map(), key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
     polys.forEach((pl, li) => { let s = 0, want = 0, ni = 0; const p = pl.p;
       for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         while (want <= s + L) { const f = (want - s) / (L || 1), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
-          const ins = Math.abs(x - Lx) < A * u - 2 && Math.abs(y - Ly) < B * u - 2; ld.push({ x, y, s: want, li, sub: pl.sub && ins ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }); ni++; want += g * 1.04 / 4; }   /* extra dots between the usual ones, which only show when the view is close in, so a line stays a line at any zoom */ s += L; } pl.len = s; });
+          const ins = Math.abs(x - Lx) < hx - 2 && Math.abs(y - Ly) < hy - 2; ld.push({ x, y, s: want, li, sub: pl.sub && ins ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }); ni++; want += g * 1.04 / 4; }   /* extra dots between the usual ones, which only show when the view is close in, so a line stays a line at any zoom */ s += L; } pl.len = s; });
     for (const d of ld) { const k = key(d.x, d.y); (grid.get(k) || grid.set(k, []).get(k)).push(d); }
     const near = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = grid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
     const fd = []; let n = 0;
     for (let y = g * .5, row = 0; y < Hc + g; y += g * 1.02, row++) for (let x = g * (row % 2 ? .5 : 1); x < Wc + g; x += g * 1.06) { n++; const jx = x + (hsh(n) - .5) * g * .46, jy = y + (hsh(n * 1.7) - .5) * g * .46;
-      if (Math.abs(jx - Lx) < A * u + g * .2 && Math.abs(jy - Ly) < B * u + g * .2) continue; if (near(jx, jy, g * .86)) continue; fd.push({ x: jx, y: jy, h: hsh(n * 3.7), h2: hsh(n * 9.1) }); }
+      if (Math.abs(jx - Lx) < hx + g * .2 && Math.abs(jy - Ly) < hy + g * .2) continue; if (near(jx, jy, g * .86)) continue; fd.push({ x: jx, y: jy, h: hsh(n * 3.7), h2: hsh(n * 9.1) }); }
     return { ld, fd, polys, g, Lx, Ly, u };
   }
 
@@ -106,7 +119,7 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
       if (d.h < .45) { P2.moveTo(X + r, Y); P2.arc(X, Y, r, 0, 6.2832); }
       else if (d.h < .7) { ring.moveTo(X + r * .78, Y); ring.arc(X, Y, r * .78, 0, 6.2832); }
       else { const ty = Math.floor((d.h - .7) / .3 * 4), rot = d.h2 * 6; if (ty === 0) poly(P2, X, Y, r * 1.12, 4, rot); else if (ty === 1) poly(P2, X, Y, r * 1.08, 6, rot); else if (ty === 2) poly(P2, X, Y, r * 1.06, 8, rot); else { poly(P2, X, Y, r * 1.08, 4, rot); poly(P2, X, Y, r * 1.08, 4, rot + .7854); } } }
-    if (o.lines) for (const d of M.ld) { const lf = d.lv === 0 ? 1 : ease((z - (d.lv === 1 ? 1.55 : 3.0)) / (d.lv === 1 ? .6 : 1.1)); if (lf < .05) continue; const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < -40 || Y > Hv + 40) continue; const kc = clr(X, Y); if (kc < .06) continue;
+    if (o.lines) for (const d of M.ld) { const lf = d.lv === 0 ? 1 : ease((z - (d.lv === 1 ? 3.3 : 6.8)) / (d.lv === 1 ? .9 : 1.4)); if (lf < .05) continue; const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < -40 || Y > Hv + 40) continue; const kc = clr(X, Y); if (kc < .06) continue;
       const pl = M.polys[d.li], car = g * 5, per = pl.ring ? pl.len / 2 : Math.max(pl.len, car * 6), x = md(d.s - t * 40 - d.li * 61, per), k = still ? 0 : x < car ? Math.sin(Math.PI * x / car) ** .6 : 0, r = Math.min(11, g * .39 * z) * kc * lf * (1 + .62 * k);
       if (d.sub) { ring.moveTo(X + r * .74, Y); ring.arc(X, Y, r * .74, 0, 6.2832); } else { solid.moveTo(X + r, Y); solid.arc(X, Y, r, 0, 6.2832); }   /* a line is never gold: a train shows as a swell passing along it */ }
     ctx.fillStyle = CREAM; ctx.fill(solid); ctx.fillStyle = GOLD; ctx.fill(gold); ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1, Math.min(3, g * .11 * z)); ctx.stroke(ring);
@@ -167,6 +180,26 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
       draw(ctx, M, { z: Math.pow(z0, 1 - e), cx: lerp(C0[0], Lx, e), cy: lerp(C0[1], Ly, e) }, t, { field: true, lines: true, Wv: W, Hv: H, clear: [bclear(e)] }); });
   }
 
+  /* ---------- 6: the Apple way again, with medialoop in the middle of the Loop the whole time. The scroll plays it one to one, both ways:
+     it opens close on the wordmark, framed by the Loop; pulling back, the Loop and the wordmark in it grow smaller together while the
+     lines run on out to the ends of the system; then the card, ordinary page content, slides up beneath the Loop and everything moves on. ---------- */
+  function scrubLoop() {
+    const rot = wide, sky = mk('div', 'sky'), stage = mk('div', 'stage'), c = card(), b = brand();
+    const uF = rot ? Math.min(W / 14.6, H / 9.4) : W * .15, hx = (rot ? B : A) * uF, hy = (rot ? A : B) * uF, Lx = W / 2, Ly = Math.round(H * (rot ? .36 : .42));
+    const ww0 = Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = ww0 * 1.14 / (2 * hx), C0 = [W / 2, H * .47];
+    b.style.cssText = `left:${C0[0] - ww0 / 2}px;top:${C0[1] - h0 / 2}px;width:${ww0}px`;
+    const cy1 = Math.round(Ly + hy + 34), PIN = Math.round(H * 1.5), rise = Math.round(H * .97 - cy1), cw = W < 700 ? W - 32 : Math.min(760, W - 32);
+    c.style.cssText = `position:absolute;left:${(W - cw) / 2}px;width:${cw}px;top:${PIN + rise + cy1}px`; sky.append(stage, c); page.append(sky, next());
+    const Hs = Math.max(H, cy1 + c.offsetHeight + 96), tall = PIN + rise + Hs; stage.style.height = Hs + 'px'; sky.style.height = tall + 'px'; cut(sky, tall);
+    const cv = canvas(W, Hs); stage.append(cv, b); const M = makeMap(W, Hs, uF, Lx, Ly, G, null, { rot, lines: GREATER }), ctx = cv.getContext('2d'), tag = b.querySelector('.tag');
+    let ps = null;
+    loop(t => { const pt = still ? 1 : Math.min(1, Math.max(0, scrollY / PIN)); ps = ps == null ? pt : ps + (pt - ps) * .35; const p = Math.abs(pt - ps) < .001 ? pt : ps, e = p;
+      const z = Math.pow(z0, 1 - e), cx = lerp(C0[0], Lx, ease(e)), cy = lerp(C0[1], Ly, ease(e)), ww = 2 * hx * z / 1.14, sc = ww / ww0;   /* the wordmark is always the Loop's width, at the Loop's centre */
+      b.style.transform = `translate(${cx - C0[0]}px,${cy - C0[1]}px) scale(${sc})`; const to = Math.max(0, Math.min(1, (ww - 150) / 110)); if (tag._o !== to) { tag._o = to; tag.style.opacity = to * .92; }
+      const hw = ww / 2 + 8, hh = ww * .1385;
+      draw(ctx, M, { z, cx, cy }, t, { field: true, lines: true, Wv: W, Hv: scrollY < PIN + rise - 4 ? H + 40 : Hs, clear: [{ x0: cx - hw, y0: cy - hh - 8, x1: cx + hw, y1: cy + hh + (to > 0 ? ww * .09 : 6), k: 1, soft: 14 }] }); });
+  }
+
   /* ---------- 5: nothing to reveal. Map, wordmark and the whole card are on the first screen together; the trains are the only thing that moves. ---------- */
   function oneScreen() {
     const sky = mk('div', 'sky'); sky.style.height = (H + 60) + 'px'; const b = brand(), c = card(); let Lx, Ly, u, dk;
@@ -179,8 +212,8 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
     draw(A1.getContext('2d'), M, { z: 1, cx: Lx, cy: Ly }, 0, { field: true, Wv: W, Hv: Hc, clear: [dk] }); const cb = B1.getContext('2d'); loop(t => draw(cb, M, { z: 1, cx: Lx, cy: Ly }, t, { lines: true, Wv: W, Hv: Hc, clear: [dk] }));
   }
 
-  if (O === 1) flowHero({}); else if (O === 2) flowHero({ timed: true }); else if (O === 3) scrub(); else if (O === 4) flowHero({ rail: true }); else oneScreen();
-  const chip = mk('div', 'chip', `<a href="?o=${(O + 3) % 5 + 1}" aria-label="previous">‹</a><span>${O} · ${NAMES[O]}</span><a href="?o=${O % 5 + 1}" aria-label="next">›</a>`); document.body.append(chip);
+  if (O === 1) flowHero({}); else if (O === 2) flowHero({ timed: true }); else if (O === 3) scrub(); else if (O === 4) flowHero({ rail: true }); else if (O === 5) oneScreen(); else scrubLoop();
+  const chip = mk('div', 'chip', `<a href="?o=${(O + 4) % 6 + 1}" aria-label="previous">‹</a><span>${O} · ${NAMES[O]}</span><a href="?o=${O % 6 + 1}" aria-label="next">›</a>`); document.body.append(chip);
   let w0 = W; addEventListener('resize', () => { if (Math.abs(document.documentElement.clientWidth - w0) > 40) location.reload(); });
 })();
 </script>
