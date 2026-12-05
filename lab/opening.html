@@ -98,25 +98,29 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
     for (const l of (opt && opt.lines) || LINES) polys.push({ p: chaikin(l.p.map(P), 2), sub: l.n === 'red' || l.n === 'blue' });
     for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
     const ld = [], grid = new Map(), key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
-    polys.forEach((pl, li) => { let s = 0, want = 0, ni = 0; const p = pl.p;
-      for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        while (want <= s + L) { const f = (want - s) / (L || 1), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
-          const ins = Math.abs(x - Lx) < hx - 2 && Math.abs(y - Ly) < hy - 2; let taken = false; for (let i2 = -1; i2 <= 1 && !taken; i2++) for (let j2 = -1; j2 <= 1 && !taken; j2++) { const c2 = grid.get(key(x + i2 * g, y + j2 * g)); if (c2) for (const d2 of c2) if (d2.li !== li && Math.hypot(d2.x - x, d2.y - y) < g * .86) { taken = true; break; } }
-          if (!taken && !(pl.sub && ins)) { const d = { x, y, s: want, li, sub: pl.sub && ins ? 1 : 0, op: hsh(li * 31.7 + ni * 2.31) < .05 ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }; ld.push(d); const k2 = key(x, y); (grid.get(k2) || grid.set(k2, []).get(k2)).push(d); }   /* only where two lines truly cross or merge is a dot left out, so none sit on top of each other; lines running side by side each keep their own row */
-          ni++; want += g * 1.04 / 4; }   /* extra dots between the usual ones, which only show when the view is close in, so a line stays a line at any zoom */ s += L; } pl.len = s; });
+    polys.forEach((pl, li) => { const p = pl.p, seg = []; let tot = 0; for (let i = 0; i < p.length - 1; i++) { const L = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(L); tot += L; } pl.len = tot;
+      const n = Math.max(1, Math.round(tot / (g * 1.04))), sp = tot / n / 4, cnt = pl.ring ? n * 4 : n * 4 + 1; let si = 0, acc = 0;   /* evenly spaced from end to end (all the way round, for the Loop), with three more between each pair that only show close in */
+      for (let ni = 0; ni < cnt; ni++) { const want = ni * sp; while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
+        const ins = Math.abs(x - Lx) < hx - 2 && Math.abs(y - Ly) < hy - 2; let taken = false;
+        for (let i2 = -1; i2 <= 1 && !taken; i2++) for (let j2 = -1; j2 <= 1 && !taken; j2++) { const c2 = grid.get(key(x + i2 * g, y + j2 * g)); if (c2) for (const d2 of c2) if (d2.li !== li && Math.hypot(d2.x - x, d2.y - y) < g * .86) { taken = true; break; } }
+        if (!taken && !(pl.sub && ins)) { const d = { x, y, s: want, li, sub: 0, op: hsh(li * 31.7 + ni * 2.31) < .05 ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }; ld.push(d); const k2 = key(x, y); (grid.get(k2) || grid.set(k2, []).get(k2)).push(d); } } });   /* only where two lines truly cross or merge is a dot left out; lines running side by side each keep their own row */
     const near = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = grid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
-    const fd = []; let n = 0;
-    for (let y = g * .5, row = 0; y < Hc + g; y += g * 1.02, row++) for (let x = g * (row % 2 ? .5 : 1); x < Wc + g; x += g * 1.06) { n++; const jx = x + (hsh(n) - .5) * g * .46, jy = y + (hsh(n * 1.7) - .5) * g * .46;
-      if (Math.abs(jx - Lx) < hx + TR * u + g * .1 && Math.abs(jy - Ly) < hy + TR * u + g * .1) continue; if (near(jx, jy, g * .74)) continue;   /* the field comes in close to the tracks */ fd.push({ x: jx, y: jy, h: hsh(n * 3.7), h2: hsh(n * 9.1) }); }
-    /* closer in, smaller dots sit between the big ones (half the size, then a quarter), so the field is as full up close as it is far out.
-       They are part of the map, only too small to see from far away. They are made just for the stretch of map the close views show. */
-    const SF = [1, 1, 1]; for (const fz of (opt && opt.fine) || []) { const L = fz.k, zv = L === 1 ? 1.85 : 3.5, ZQ = Math.pow(zv, .12) / zv * 1.2,   /* (how close two dots may sit, judged at the zoom where the smaller one first shows) */ gs = g / Math.pow(2, L), fg = new Map(), fkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
+    /* The field is scattered, not ranked: every dot keeps its distance from the others but no two fall into a row, so the only rows on the
+       page are the tracks. (Poisson-disc sampling. Places that must stay empty are still visited, unseen, so the scatter carries on past them.) */
+    let seed = 20261206; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const scatter = (x0, y0, x1, y1, rm, ok) => { const cs = rm / Math.SQRT2, gw = Math.ceil((x1 - x0) / cs) + 1, gh = Math.ceil((y1 - y0) / cs) + 1, cells = new Int32Array(gw * gh).fill(-1), pts = [], act = [], out = [];
+      const put = (x, y) => { const i = pts.length; pts.push([x, y]); act.push(i); cells[Math.floor((y - y0) / cs) * gw + Math.floor((x - x0) / cs)] = i; if (ok(x, y)) out.push([x, y]); };
+      const free = (x, y) => { const cx2 = Math.floor((x - x0) / cs), cy2 = Math.floor((y - y0) / cs); for (let j = Math.max(0, cy2 - 2); j <= Math.min(gh - 1, cy2 + 2); j++) for (let i = Math.max(0, cx2 - 2); i <= Math.min(gw - 1, cx2 + 2); i++) { const q = cells[j * gw + i]; if (q >= 0 && Math.hypot(pts[q][0] - x, pts[q][1] - y) < rm) return false; } return true; };
+      put(x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5);
+      while (act.length) { const ai = Math.floor(rnd() * act.length), p0 = pts[act[ai]]; let found = false; for (let k = 0; k < 14; k++) { const a = rnd() * 6.2832, r = rm * (1 + rnd() * .55), x = p0[0] + Math.cos(a) * r, y = p0[1] + Math.sin(a) * r; if (x < x0 || x >= x1 || y < y0 || y >= y1 || !free(x, y)) continue; put(x, y); found = true; break; } if (!found) { act[ai] = act[act.length - 1]; act.pop(); } }
+      return out; };
+    const inLoop = (x, y, m) => Math.abs(x - Lx) < hx + TR * u + m && Math.abs(y - Ly) < hy + TR * u + m;
+    const fd = scatter(-g, -g, Wc + g, Hc + g, g * .98, (x, y) => !inLoop(x, y, g * .1) && !near(x, y, g * .74)).map(q => ({ x: q[0], y: q[1], h: rnd(), h2: rnd() }));
+    /* closer in, more dots come into view between these, so the field is as full up close as it is far out. They are made just for the stretch of map the close views show. */
+    for (const fz of (opt && opt.fine) || []) { const L = fz.k, zv = L === 1 ? 1.85 : 3.5, ZQ = Math.pow(zv, .12) / zv * 1.2, fg = new Map(), fkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);   /* (how close two dots may sit, judged at the zoom where the newer one first shows) */
       for (const d of fd) { const k = fkey(d.x, d.y); (fg.get(k) || fg.set(k, []).get(k)).push(d); }
-      const hit = (x, y) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .31 * (SF[d.L || 0] + SF[L]) * ZQ) return true; } return false; };
-      const add = []; let m = 0;
-      for (let y = fz.y0, row = 0; y < fz.y1; y += gs * 1.02, row++) for (let x = fz.x0 + (row % 2 ? gs * .5 : 0); x < fz.x1; x += gs * 1.06) { m++; const jx = x + (hsh(m * 1.31 + L * 77) - .5) * gs * .5, jy = y + (hsh(m * 2.17 + L * 31) - .5) * gs * .5;
-        if (Math.abs(jx - Lx) < hx + TR * u + gs * .3 && Math.abs(jy - Ly) < hy + TR * u + gs * .3) continue; if (near(jx, jy, g * (.326 + .31 * SF[L]) * ZQ + 1) || hit(jx, jy)) continue; add.push({ x: jx, y: jy, h: hsh(m * 3.7 + L), h2: hsh(m * 9.1 + L), L }); }
-      for (const d of add) fd.push(d); }
+      const hit = (x, y) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .62 * ZQ) return true; } return false; };
+      const add = scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .98 / Math.pow(2, L), (x, y) => !inLoop(x, y, g * .1 / Math.pow(2, L)) && !near(x, y, g * .636 * ZQ + 1) && !hit(x, y)); for (const q of add) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L }); }
     return { ld, fd, polys, g, Lx, Ly, u, P };
   }
 
@@ -124,15 +128,15 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
     const { z, cx, cy } = cam, g = M.g, solid = new Path2D(), gold = new Path2D(), ring = new Path2D(), Wv = o.Wv, Hv = o.Hv;
     const clr = (X, Y) => { let k = 1; for (const c of o.clear || []) { if (c.k <= 0) continue; const dx = Math.max(c.x0 - X, 0, X - c.x1), dy = Math.max(c.y0 - Y, 0, Y - c.y1), f = Math.min(1, Math.hypot(dx, dy) / (c.soft || 18)); k = Math.min(k, 1 - c.k * (1 - f)); } return k; };
     const poly = (P2, X, Y, r, nn, rot) => { for (let q = 0; q < nn; q++) { const a = rot + q * 6.2832 / nn; q ? P2.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r) : P2.moveTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } P2.closePath(); };
-    /* every dot is a little alive: it breathes and drifts a touch, each in its own time. And the dots arrive: a ring of them blooms outward from the
-       Loop, each popping up a shade too big and settling, the lines running out just ahead of the field. */
-    const live = !still && o.live, arr = o.arr == null || still ? 9 : o.arr, back = a => { const c = 1.9; return a <= 0 ? 0 : a >= 1 ? 1 : 1 + (c + 1) * Math.pow(a - 1, 3) + c * Math.pow(a - 1, 2); };
-    const come = (X, Y, h, lead) => arr > 3.2 ? 1 : back((arr - Math.hypot(X - cx, Y - cy) / (lead ? 1250 : 980) - h * .16) / .5);
+    /* every dot is a little alive: it breathes and drifts a touch, each in its own time. And the dots arrive: they come up softly in a ring that widens from the
+       Loop, the lines running out just ahead of the field. */
+    const live = !still && o.live, arr = o.arr == null || still ? 9 : o.arr, back = a => a <= 0 ? 0 : a >= 1 ? 1 : 1 - Math.pow(1 - a, 3);   /* (eases in to its size and stops: no bounce) */
+    const come = (X, Y, h, lead) => arr > 4 ? 1 : back((arr - Math.hypot(X - cx, Y - cy) / (lead ? 900 : 700) - h * .22) / .8);
     const zr = Math.pow(z, .12);   /* dots keep very nearly the same size on the screen at every zoom: closing in spreads them apart and brings more of them into view between, it does not blow them up */
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, Wv, Hv);
     if (o.field) for (const d of M.fd) { let lvf = 1; if (d.L) { lvf = ease((z - (d.L === 1 ? 1.7 : 3.2)) / (d.L === 1 ? .5 : .8)); if (lvf < .04) continue; } let X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < -40 || Y > Hv + 40) continue; const k = clr(X, Y) * come(X, Y, d.h2, 0); if (k < .06) continue;
-      let r = g * .31 * zr * lvf * k * (.82 + .36 * d.h2); if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .08 * Math.sin(t * (1 + d.h2 * .8) + ph); X += Math.sin(t * .6 + ph) * g * .05 * z; Y += Math.cos(t * .5 + ph * 1.3) * g * .05 * z; }
-      const P2 = d.h2 > .955 ? gold : solid;
+      let r = g * .31 * zr * lvf * k * (.82 + .36 * d.h2); if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .05 * Math.sin(t * (.8 + d.h2 * .6) + ph); X += Math.sin(t * .45 + ph) * g * .035; Y += Math.cos(t * .38 + ph * 1.3) * g * .035; }
+      const P2 = d.h2 > .975 ? gold : solid;
       if (d.h < .45) { P2.moveTo(X + r, Y); P2.arc(X, Y, r, 0, 6.2832); }
       else if (d.h < .7) { if (d.L) { P2.moveTo(X + r, Y); P2.arc(X, Y, r, 0, 6.2832); P2.moveTo(X + r * .5, Y); P2.arc(X, Y, r * .5, 0, 6.2832, true); } else { ring.moveTo(X + r * .78, Y); ring.arc(X, Y, r * .78, 0, 6.2832); } }
       else { const ty = Math.floor((d.h - .7) / .3 * 4), rot = d.h2 * 6; if (ty === 0) poly(P2, X, Y, r * 1.12, 4, rot); else if (ty === 1) poly(P2, X, Y, r * 1.08, 6, rot); else if (ty === 2) poly(P2, X, Y, r * 1.06, 8, rot); else { poly(P2, X, Y, r * 1.08, 4, rot); poly(P2, X, Y, r * 1.08, 4, rot + .7854); } } }
