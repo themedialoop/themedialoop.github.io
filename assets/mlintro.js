@@ -31,7 +31,7 @@
   const chaikin = (P, k = 3) => { let q = P; for (let it = 0; it < k; it++) { const o = [q[0]]; for (let m = 0; m < q.length - 1; m++) { const a = q[m], b = q[m + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(q[q.length - 1]); q = o; } return q; };
   /* the dot pattern is the L map: the Loop round the wordmark (two tracks, as it runs), and the lines leaving it the way they really go,
      north up and the lake to the east, from the centre of the Loop in miles; between them, slightly smaller dots and open circles */
-  let DPR = 1, SJ = [], VH = 0, SPR = null, SHP = null, ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
+  let DPR = 1, SJ = [], VH = 0, SPR = null, SHP = null, RB = [0, 0, 0, 0, 0], ZT0 = null, G0 = null, CF0 = 0, CALM = 0, HC = 0, FULL = true, ZS = null, HOLD = null, HOLDM = null, HOLDI = null; const W0 = () => stage.clientWidth;
   /* Safari scrolls the page on its own thread; anything a script moves to keep up arrives a frame late and shakes. So nothing is moved by script:
      the canvas and the wordmark each sit in a holder taller than themselves by the length of the hold, and stick (position: sticky) to the top of
      the screen for exactly that long. After it they scroll away with the page like anything else. */
@@ -71,11 +71,12 @@
       const rot = q => [cx + (q[1] - cy), cy - (q[0] - cx)];   /* east to the top, north to the left */
       return L.map(P => P.map(rot)); })(hy, hx);   /* the Loop's sides swapped, since the map is turned */
     { const tg = stage.querySelector('.mo-tag'), rs = [r, tg ? tg.getBoundingClientRect() : r], pd = Dd * 1.4; TB = [Math.min(...rs.map(q => q.left)) - sr.left - pd, Math.min(...rs.map(q => q.top)) - sr.top - pd, Math.max(...rs.map(q => q.right)) - sr.left + pd, Math.max(...rs.map(q => q.bottom)) - sr.top + pd]; }   /* the wordmark and tag line always keep clear of dots */
-    /* the Loop's own ring of dots runs round the clearing, just outside its edge: the clearing is the Loop's real outline, so the ring is that shape too (it used to be a rounded box hidden inside the clearing) */
-    const loopRing = () => { const ax = Math.min(hx * 1.06, W * .47), ay = hy * 1.32, F0 = Dd * 1.32 * 1.12 * 1.026, off = F0 * .78, kx = 1 + off / ax, ky = 1 + off / ay, pts = [];
-      const raw = LOOPSHAPE.map(q => [cx + q[0] * ax * kx, cy + q[1] * ay * ky]);
-      for (let i = 0; i < raw.length; i++) { const a = raw[i], b2 = raw[(i + 1) % raw.length], n = Math.max(1, Math.round(Math.hypot(b2[0] - a[0], b2[1] - a[1]) / (F0 * .8))); for (let k = 0; k < n; k++) pts.push([a[0] + (b2[0] - a[0]) * k / n, a[1] + (b2[1] - a[1]) * k / n]); }
-      const tb = TB; for (const q of pts) { if (q[0] > tb[0] - off && q[0] < tb[2] + off && q[1] > tb[1] - off && q[1] < tb[3] + off) { const dl = q[0] - (tb[0] - off), dr = (tb[2] + off) - q[0], dt2 = q[1] - (tb[1] - off), db = (tb[3] + off) - q[1], m = Math.min(dl, dr, dt2, db); if (m === dl) q[0] = tb[0] - off; else if (m === dr) q[0] = tb[2] + off; else if (m === dt2) q[1] = tb[1] - off; else q[1] = tb[3] + off; } }   /* and round the wordmark's box where that reaches further */
+    /* the clearing round the wordmark is the elevated Loop itself: a rounded rectangle (Lake, Wabash, Van Buren, Wells), and the ring of dots runs round it just outside its edge, clockwise from the top left */
+    const loopRing = () => { const ax = Math.min(hx * 1.06, W * .47), ay = hy * 1.32, F0 = Dd * 1.32 * 1.12 * 1.026, off = F0 * .78;
+      const x0 = Math.min(cx - ax, TB[0]), x1 = Math.max(cx + ax, TB[2]), y0 = Math.min(cy - ay, TB[1]), y1 = Math.max(cy + ay, TB[3]), rc = Math.min(x1 - x0, y1 - y0) * .2; RB = [x0, y0, x1, y1, rc];
+      const X0 = x0 - off, X1 = x1 + off, Y0 = y0 - off, Y1 = y1 + off, r2 = rc + off, pts = [], line = (a, b) => { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (F0 * .8))); for (let k = 0; k < n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); },
+        arc = (ox, oy, a0) => { for (let k = 0; k < 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r2, oy + Math.sin(a) * r2]); } };
+      line([X0 + r2, Y0], [X1 - r2, Y0]); arc(X1 - r2, Y0 + r2, -Math.PI / 2); line([X1, Y0 + r2], [X1, Y1 - r2]); arc(X1 - r2, Y1 - r2, 0); line([X1 - r2, Y1], [X0 + r2, Y1]); arc(X0 + r2, Y1 - r2, Math.PI / 2); line([X0, Y1 - r2], [X0, Y0 + r2]); arc(X0 + r2, Y0 + r2, Math.PI);
       pts.push(pts[0]); return pts; };
     const tracks = [{ p: loopRing() }, ...lines.map(p => ({ p }))];   /* one ring of dots for the Loop, no stronger than the lines */
     for (const t of tracks) { t.len = plen(t.p); t.n = Math.max(2, Math.round(t.len / sp)); }
@@ -95,13 +96,15 @@
     for (const d of D) { if (d.ti != null) continue; let mq = 1e9, mx = 0, my = 0; for (const tr of tracks) { const [q, , px, py] = proj(d.x, d.y, tr.p); if (q < mq) { mq = q; mx = px; my = py; } } if (mq < F * 1.05 && mq > 0) { const k = (F * 1.05 - mq) * .55 + F * .05; d.x += (d.x - mx) / mq * k; d.y += (d.y - my) / mq * k; } }   /* the lines get a little more room than the field round them */
     { const cs2 = F * 1.6, G2 = new Map(), k2 = (x, y) => Math.floor(x / cs2) * 65536 + Math.floor(y / cs2); for (const d of D) { const q = k2(d.x, d.y); (G2.get(q) || G2.set(q, []).get(q)).push(d); }
       for (const d of D) { let m = 1e9; const gx = Math.floor(d.x / cs2), gy = Math.floor(d.y / cs2); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G2.get((gx + a) * 65536 + gy + b); if (L) for (const q of L) if (q !== d) m = Math.min(m, Math.hypot(q.x - d.x, q.y - d.y)); } d.room = Math.max(1.5, m / 2 - Dd * .1); d.solid = hsh(d.ph * 29.3) < .8; } }   /* one in ten of the line dots left solid */   /* how big a dot may swell before it would touch its nearest neighbour */
-    /* the lines that run on the elevated Loop go round it: Brown, Purple, Pink and Orange each make the circuit of the ring and leave by their own line; Green comes in from the west, rides part of the ring and leaves to the south. Red and Blue pass straight through. */
+    /* the trains keep to their real paths. Each Loop line comes in on its own line, goes round the ring and leaves the way it came: Brown
+       anticlockwise; Purple, Pink and Orange clockwise. Green runs through: in from the west along Lake, down Wabash, out to the south.
+       Red (State St subway) and Blue (Dearborn subway) go underground: they run straight on beneath the wordmark and come up the other side. */
     const RT = (() => { const ring = tracks[0], Lr = ring.len, j = {}, mdd = (a, b) => ((a % b) + b) % b; for (const i of [1, 2, 5, 6, 7, 8]) j[i] = proj(tracks[i].p[0][0], tracks[i].p[0][1], ring.p)[1];
-      const D = mdd(j[7] - j[5], Lr), Lg = tracks[5].len + D + tracks[7].len;
+      const D = mdd(j[7] - j[5], Lr), Lg = tracks[5].len + D + tracks[7].len, CIRC = [1, 2, 6, 8], around = (c, s2) => c === 1 ? mdd(j[c] - s2, Lr) : mdd(s2 - j[c], Lr);
       return d => { if (d.rt) return d.rt; const i = d.ti, L = tracks[i].len; let o;
-        if (i === 0) { o = [1, 2, 6, 8].map(c => [mdd(d.s - j[c], Lr), Lr + tracks[c].len, c * 97]); const g = mdd(d.s - j[5], Lr); if (g <= D) o.push([tracks[5].len + g, Lg, 485]); }
+        if (i === 0) { o = CIRC.map(c => [tracks[c].len + around(c, d.s), 2 * tracks[c].len + Lr, c * 97]); const g = mdd(d.s - j[5], Lr); if (g <= D) o.push([tracks[5].len + g, Lg, 485]); }
         else if (i === 5) o = [[L - d.s, Lg, 485]]; else if (i === 7) o = [[tracks[5].len + D + d.s, Lg, 485]];
-        else if (i === 1 || i === 2 || i === 6 || i === 8) o = [[Lr + d.s, Lr + L, i * 97]]; else o = [[d.s, L, i * 97]];
+        else if (CIRC.includes(i)) o = [[L - d.s, 2 * L + Lr, i * 97], [L + Lr + d.s, 2 * L + Lr, i * 97]]; else o = [[d.s, L, i * 97]];
         return d.rt = o; }; })();
     LC = [cx, cy, hx, hy]; TK = { tracks, TD, sp, F, Dd, RT }; msEl.style.transform = msTf;
     { let q = 5; const rr = () => (q = q * 16807 % 2147483647) / 2147483647; SJ = Array.from({ length: 64 }, () => rr() - .5); }   /* the cream card's scissor wobble */
@@ -171,7 +174,7 @@
         case 11: return [br * (1 - trn) + .18 * ripple(d) + 1.15 * trn, 0];                                          /* (as it was: short trains swelling along a rippling line) */
         default: { const car = F * 16; let k = 0; for (const [v, Lv, ph] of TK.RT(d)) { const x = md(v - pos * .7 - ph, Math.max(Lv / 2, car * 1.4)); if (x < car) k = Math.max(k, .8 * Math.sin(Math.PI * x / car) ** .6); } return [k, 0]; } } };   /* two long, slow trains on each route, one following the other */                                     /* (as it is now: short trains swelling along a rippling line) */
     const ripple = d => d.ti == null ? 0 : .5 + .5 * Math.sin(d.s / (TK.F * 2.6) - t * 3.2);   /* the whole line ripples softly in the direction of travel */
-    const clr = d => { if (d.cl == null) { const ax = Math.min(LC[2] * 1.06, W * .47), ay = LC[3] * 1.32, x = (d.x - LC[0]) / ax, y = (d.y - LC[1]) / ay; let inside = false; for (let a = 0, b = LOOPSHAPE.length - 1; a < LOOPSHAPE.length; b = a++) { const [xa, ya] = LOOPSHAPE[a], [xb, yb] = LOOPSHAPE[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside; } d.cl = inside || (d.x > TB[0] && d.x < TB[2] && d.y > TB[1] && d.y < TB[3]) ? 1 : 0; } return d.cl; };   /* the clearing is the Loop itself, its real outline, turned so the lake is up */
+    const clr = d => { if (d.cl == null) { const [x0, y0, x1, y1, rc] = RB, dx = Math.max(x0 + rc - d.x, 0, d.x - (x1 - rc)), dy = Math.max(y0 + rc - d.y, 0, d.y - (y1 - rc)); d.cl = d.x > x0 && d.x < x1 && d.y > y0 && d.y < y1 && Math.hypot(dx, dy) < rc ? 1 : 0; } return d.cl; };   /* the clearing: the Loop's rounded rectangle, holding the wordmark and tag line */
     const RT = TK.F * 1.18;
     const blow = d => { if (!wind) return [d.x, d.y, 1]; const k = ease(wind) * (.75 + d.md * .5), ox = d.x - LC[0], oy = d.y - LC[1], oL = Math.hypot(ox, oy) || 1, f = k * k * (W * .55 + oL * .6); return [d.x + ox / oL * f + k * k * W * .12, d.y + oy / oL * f - k * 30 + Math.sin(d.ph + k * 6) * 12 * k, 1 - ease((wind - .2 - d.md * .35) / .45)]; };   /* blown out and away from the wordmark, a little to the east: never across the words */
     const ring = (x, y, r, hole, rot = 0) => { const p = new Path2D(); p.arc(x, y, r, 0, 6.283); p.addPath(HOLES[hole], new DOMMatrix().translate(x, y).rotate(rot).scale(r * HS)); g.fill(p, 'evenodd'); };
