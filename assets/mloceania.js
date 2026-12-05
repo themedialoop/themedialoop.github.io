@@ -34,6 +34,6 @@ window.mlOceania = (host, opt) => { opt = opt || {};
     if (busy) raf = requestAnimationFrame(paint); };
   const tick = () => { if (!built || next >= S.length) return; const top = host.getBoundingClientRect().top, line = innerHeight * .95, now = performance.now() / 1000; let any = false;
     while (next < S.length && top + S[next].y < line) { S[next++].t0 = now; any = true; } if (any && !raf) raf = requestAnimationFrame(paint); };
-  addEventListener('scroll', tick, { passive: true });
+  addEventListener('scroll', tick, { passive: true }); addEventListener('pageshow', tick); addEventListener('load', tick); [300, 1200, 3000].forEach(t => setTimeout(tick, t));   /* a page opened already scrolled down (a refresh) pops what is on screen without waiting for a scroll */
   let rw = 0, rh = 0; new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (Math.abs(w - rw) > 30 || Math.abs(h - rh) > 30) { rw = w; rh = h; build(); } }).observe(host);
   return { build }; };

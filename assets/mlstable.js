@@ -6,12 +6,15 @@
 (() => { const de = document.documentElement, touch = matchMedia('(pointer: coarse)').matches && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   let w0 = de.clientWidth || innerWidth, sh = 0;
   if (touch) { try {
-      const dH = Object.getOwnPropertyDescriptor(window, 'innerHeight'), dW = Object.getOwnPropertyDescriptor(window, 'innerWidth'), oH = () => dH && dH.get ? dH.get.call(window) : 0, oW = () => dW && dW.get ? dW.get.call(window) : 0;
+      const find = k => { for (let o = window; o; o = Object.getPrototypeOf(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d) return d; } return null; };   /* (wherever the browser keeps it: on the window itself or further up) */
+      const dH = find('innerHeight'), dW = find('innerWidth'), oH = () => dH && dH.get ? dH.get.call(window) : 0, oW = () => dW && dW.get ? dW.get.call(window) : 0;
       const probe = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'; (document.body || de).appendChild(d); const v = d.offsetHeight; d.remove(); if (v > 100) sh = v; };
-      if (dH && dH.get && dW && dW.get) { probe(); document.addEventListener('DOMContentLoaded', probe);
-        Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => sh || oH() }); Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => de.clientWidth || oW() });
+      { probe(); document.addEventListener('DOMContentLoaded', probe);
+        Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => sh || oH() || de.clientHeight }); Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => de.clientWidth || oW() });
         let wl = de.clientWidth; addEventListener('resize', e => { const w = de.clientWidth; if (Math.abs(w - wl) < 2) e.stopImmediatePropagation(); else { wl = w; probe(); } }, true); }   /* (first in line: a height-only resize goes no further) */
     } catch (e) {} }
+  /* the height of the screen, the same number whether the browser's bars are showing or tucked away (on a phone the live height flips as they slide) */
+  window.mlVH = () => touch && sh ? sh : Math.max(innerHeight, de.clientHeight);
   /* armed only once the page has settled at its real width (never during loading, and never twice in a row) */
   let t = 0, armed = false; const arm = () => setTimeout(() => { w0 = de.clientWidth; armed = true; }, 1200); if (document.readyState === 'complete') arm(); else addEventListener('load', arm);
   addEventListener('resize', () => { if (!armed) return; clearTimeout(t); t = setTimeout(() => { const w = de.clientWidth; if (Math.abs(w - w0) <= 40) return; w0 = w; if (!document.querySelector('#home .mo')) return;
