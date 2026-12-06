@@ -128,7 +128,7 @@
       if (hb.bottom < -40) return;   /* scrolled past: nothing to draw */
       const sy = -hb.top, pt = PIN ? Math.min(1, Math.max(0, sy / PIN)) : 1; ps = ps == null ? pt : ps + (pt - ps) * (1 - Math.exp(-dt * 16)); const e = Math.abs(pt - ps) < .0004 ? pt : ps;   /* (the camera follows the scroll closely but never snaps: it eases toward it by the clock, so it moves the same on any screen) */
       const z = Math.pow(z0, 1 - e), cx = lerp(C0[0], Lx, ease(e)), cy = lerp(C0[1], Ly, ease(e)), ww = 2 * hx * z / 1.24, sc = ww / ww0;   /* the wordmark is always the Loop's width, at the Loop's centre */
-      mast.style.transform = `translate(${cx - C0[0]}px,${cy - C0[1]}px) scale(${sc})`; if (tag) { const to = Math.max(0, Math.min(1, (ww - 150) / 110)); if (tag._o !== to) { tag._o = to; tag.style.opacity = to; } }
+      mast.style.transform = `translate(${cx - C0[0]}px,${cy - C0[1]}px) scale(${sc})`; if (tag) { const to = Math.round(Math.max(0, 1 - e / .09) * 100) / 100; if (tag._o !== to) { tag._o = to; tag.style.opacity = to; tag.style.visibility = to ? '' : 'hidden'; } }   /* the tag line is there on arrival and gone, completely, with the first push of the scroll */
       const v0 = Math.max(0, sy - (PIN + rise)); draw(ctx, M, { z, cx, cy }, t, { field: true, lines: true, Wv: W, Hv: Hs, y0: v0, y1: v0 + H, live: true, arr: t - .2 });
       if (!drawn) { drawn = true; R.classList.add('mi-drawn'); }
       if (Math.abs(note.offsetHeight - nh) > 10) { nh = note.offsetHeight; setTimeout(setup, 0); } };   /* (the card changed height, as when its type arrives: lay the scene out again) */
