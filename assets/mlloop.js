@@ -62,7 +62,7 @@
        field instead of in a cleared lane of its own */
     { const bg = new Map(), bkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g); for (const d of fd) { const k = bkey(d.x, d.y); (bg.get(k) || bg.set(k, []).get(k)).push(d); }
       const hitB = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = bg.get(bkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
-      for (const q of scatter(-g, -g, Wc + g, Hc + g, g * .46, (x, y) => near(x, y, g * 1.22) && !near(x, y, g * .55) && !hitB(x, y, g * .54) && !inLoop(x, y, -TRpx + g * .5))) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); }
+      for (const q of scatter(-g, -g, Wc + g, Hc + g, g * .38, (x, y) => near(x, y, g * 1.9) && !near(x, y, g * .5) && !hitB(x, y, g * .46) && !inLoop(x, y, -TRpx + g * .5))) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); }
     /* closer in, more dots come into view between these, so the field is as full up close as it is far out. They are made just for the stretch of map the close views show. */
     for (const fz of (opt && opt.fine) || []) { const L = fz.k, zv = L === 1 ? 1.85 : 3.5, ZQ = Math.pow(zv, .12) / zv * 1.2, fg = new Map(), fkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);   /* (how close two dots may sit, judged at the zoom where the newer one first shows) */
       for (const d of fd) { const k = fkey(d.x, d.y); (fg.get(k) || fg.set(k, []).get(k)).push(d); }
@@ -70,7 +70,7 @@
       const add = scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .98 / Math.pow(2, L), (x, y) => !inLoop(x, y, g * .1 / Math.pow(2, L)) && !near(x, y, g * .636 * ZQ + 1) && !hit(x, y)); for (const q of add) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L });
       if (L === 1) { for (const d of add) { const k = fkey(d[0], d[1]); (fg.get(k) || fg.set(k, []).get(k)).push({ x: d[0], y: d[1] }); }
         /* close in, more small dots and small cut-outs crowd round the tracks, smaller than the tracks' own dots, so the lines sit in the field */
-        for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .4, (x, y) => near(x, y, g * 1.7) && !near(x, y, g * .44) && !inLoop(x, y, -TRpx + g * .4) && !(() => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .36) return true; } return false; })())) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L: 1, N: 1 }); } }
+        for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .34, (x, y) => near(x, y, g * 2.1) && !near(x, y, g * .42) && !inLoop(x, y, -TRpx + g * .4) && !(() => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .36) return true; } return false; })())) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); } }   /* (shown at every zoom) */
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx };
   }
 
