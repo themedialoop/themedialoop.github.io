@@ -22,7 +22,7 @@
     return `<g fill="${fill}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${k.toFixed(4)}) translate(${-(b.x + b.width / 2)} ${-(b.y + b.height / 2)})">${svg}</g>`; };
   const room = (k, x, y, r, fill, rot = 0) => { const q = S.rooms[k % Math.max(1, S.rooms.length)]; return q ? at(q.d, x, y, r, fill, rot, true) : at(S.ring[k % 3], x, y, r * .8, fill, rot, true); };
   const scatter = (x0, y0, cols, rows, dx, dy, r0, r1, fill, seed) => { let s = seed; const rr = () => (s = s * 16807 % 2147483647) / 2147483647; let o = '';
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) o += at(S.dots[(i + j * cols + seed) % S.dots.length], x0 + i * dx + (j % 2) * dx / 2 + (rr() - .5) * dx * .25, y0 + j * dy + (rr() - .5) * dy * .25, r0 + rr() * (r1 - r0), fill, rr() * 360); return o; };
+    for (let j = 0; j < rows; j++) { const oi = (seed + j * 3) % cols; for (let i = 0; i < cols; i++) o += i === oi ? at(S.ring[(i + j) % 3], x0 + i * dx + (j % 2) * dx / 2, y0 + j * dy, (r0 + r1) / 2 * 1.15, fill, rr() * 360, true) : at(S.dots[(i + j * cols + seed) % S.dots.length], x0 + i * dx + (j % 2) * dx / 2 + (rr() - .5) * dx * .25, y0 + j * dy + (rr() - .5) * dy * .25, r0 + rr() * (r1 - r0), fill, rr() * 360); } return o; };   /* (every row has one open circle in it) */
 
   /* each card's own shapes, placed in its margins; w, h the sheet's inner size, s a scale for small screens */
   /* details lifted from the three prints (Bays, Corridors, Oceania), cut by hand: every edge in short scissor snips */
@@ -91,6 +91,13 @@
     const [pf, pc] = c.querySelectorAll('.oc-frame path'); pf.setAttribute('d', pd); pc.setAttribute('d', qd);
     dsd = 501 + n * 7919;     const dv = c.querySelector('.oc-deco'), id = 'occlip' + n; dv.setAttribute('viewBox', `0 0 ${w} ${h}`);
     dv.innerHTML = `<defs><clipPath id="${id}"><path d="${cutRect(x0, y0, sw, sh, 977 + n * 131, 8)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)})">${RECIPE[n % 3](sw, sh, s)}</g></g><path d="${pd} ${qd}" fill-rule="evenodd" style="fill:var(--fr)"/>`;   /* the band laid over the shapes' edges, so no cream hairline shows */
+    /* nothing drawn on a card may touch its words: a shape that would come within a small margin of any line of text is left out */
+    { const cr = c.getBoundingClientRect(), pad = 12, rs = []; c.querySelectorAll('h3, p').forEach(el => { const rg = document.createRange(); rg.selectNodeContents(el);
+        for (const q of rg.getClientRects()) if (q.width > 1) rs.push([q.left - cr.left - pad, q.top - cr.top - pad, q.right - cr.left + pad, q.bottom - cr.top + pad]); });
+      const gIn = dv.querySelector('g[clip-path] > g'), hit = b => rs.some(([l, t, r, btm]) => b.x < r && b.x + b.width > l && b.y < btm && b.y + b.height > t); let cut = false;
+      if (gIn) [...gIn.children].forEach(e => { const q = e.getBoundingClientRect(), bb = { x: q.left - cr.left, y: q.top - cr.top, width: q.width, height: q.height }; if (!hit(bb)) return;
+        e.remove(); });
+      if (cut && rs.length) { const mid = id + 'm'; dv.querySelector('defs').insertAdjacentHTML('beforeend', `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${rs.map(([l, t, r, btm]) => `<rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${(r - l).toFixed(1)}" height="${(btm - t).toFixed(1)}" rx="10" fill="#000"/>`).join('')}</mask>`); gIn.parentNode.setAttribute('mask', `url(#${mid})`); } }
     dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
   const SMALL = matchMedia('(max-width:700px)');
