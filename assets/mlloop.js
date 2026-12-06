@@ -94,7 +94,7 @@
     const live = !still && o.live, arr = o.arr == null || still ? 9 : o.arr, back = a => a <= 0 ? 0 : a >= 1 ? 1 : 1 - Math.pow(1 - a, 3);   /* (eases in to its size and stops: no bounce) */
     const come = (X, Y, h, lead) => arr > 4 ? 1 : back((arr - Math.hypot(X - cx, Y - cy) / (lead ? 900 : 700) - h * .22) / .8);
     const zr = Math.pow(z, .12);   /* dots keep very nearly the same size on the screen at every zoom: closing in spreads them apart and brings more of them into view between, it does not blow them up */
-    const Y0 = o.y0 || 0, Y1 = o.y1 == null ? Hv : o.y1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, Y0 - 70, Wv, Y1 - Y0 + 140);   /* only the band of the scene that is on the screen is drawn */
+    const Y0 = o.y0 || 0, Y1 = o.y1 == null ? Hv : o.y1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, Wv, Hv);   /* only the band of the scene that is on the screen is drawn */
     if (o.field) for (const d of M.fd) { let lvf = 1; if (d.L) { lvf = ease((z - (d.L === 1 ? 1.3 : 3.2)) / (d.L === 1 ? .7 : .8)); if (lvf < .04) continue; } let X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const k = clr(X, Y) * come(X, Y, d.h2, 0); if (k < .06) continue;
       let r = g * .31 * zr * lvf * k * (d.N ? .46 + .2 * d.h2 : .78 + .44 * d.h2); if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .05 * Math.sin(t * (.8 + d.h2 * .6) + ph); X += Math.sin(t * .45 + ph) * g * .035; Y += Math.cos(t * .38 + ph * 1.3) * g * .035; }
       const set = d.h2 > .975 && !d.N ? SP.gold : SP.cream, v = Math.floor(d.h2 * 997), a = d.N ? .5 : .45, b = d.N ? .66 : .7;   /* the field: a little under half dots, a quarter open circles, the rest cut-outs; the ones nestled by the tracks are smaller */
@@ -110,16 +110,16 @@
     const my = ++run, W = R.clientWidth, H = window.mlVH ? mlVH() : innerHeight, wide = W >= 900, G = W < 700 ? 12.5 : 14.5;
     const loopW = wide ? Math.min(W * .27, 370) : W * .5, kIn = loopW / (2 * B), hx = B * kIn, hy = A * kIn, Ly = Math.round(H * (wide ? .36 : .3)), Lx = W / 2, kOut = wide ? Math.min((W / 2 - hx) / (8.8 - B), (H - Ly - hy - 20) / (5.7 - A)) : (W / 2 - hx - 4) / (5.2 - B);
     const ww0 = parseFloat(mast.style.width) || mast.offsetWidth || Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = Math.max(1.05, ww0 * 1.24 / (2 * hx)), C0 = [W / 2, H * .47];
-    const cy1 = Math.round(Ly + hy + G + 30), PIN = still ? 0 : Math.round(H * 1.5), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
-    note.style.top = top + 'px'; const Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
+    const cy1 = Math.round(Ly + hy + G + 30), PIN = still ? 0 : Math.round(H * 1.1), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
+    note.style.top = top + 'px'; const HC = Math.max(H + 200, cy1 + Math.max(note.offsetHeight, 560) + 260); let Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
     home.style.minHeight = tall + 'px'; home.style.background = '#2c5494';
-    { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(tall - 4 - hsh(i * 7.3) * 11)}px`); home.style.clipPath = `polygon(${pts.join(',')})`; }   /* the blue ends in a hand-cut edge */
+    const cutEdge = tl => { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(tl - 4 - hsh(i * 7.3) * 11)}px`); home.style.clipPath = `polygon(${pts.join(',')})`; }; cutEdge(tall);   /* the blue ends in a hand-cut edge */
     if (stage) { stage.remove(); } stage = document.createElement('div'); stage.className = 'lp-stage'; stage.style.cssText = `position:sticky;top:0;height:${Hs}px;overflow:hidden;z-index:0;pointer-events:none`;
-    const cv = document.createElement('canvas'); cv.width = Math.round(W * DPR); cv.height = Math.round(Hs * DPR); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hs}px;display:block`;
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * DPR); cv.height = Math.round(HC * DPR); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${HC}px;display:block`;
     mast.style.left = (C0[0] - ww0 / 2) + 'px'; mast.style.top = (C0[1] - h0 / 2) + 'px'; mast.style.transformOrigin = '50% 50%'; mast.style.zIndex = '2'; mast.style.willChange = 'transform';
     stage.append(cv, mast); home.prepend(stage);
     const fine = [1].map(k => { const zmin = 1.4; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i <= 40; i++) { const e = i / 40, z = Math.pow(z0, 1 - e); if (z < zmin) continue; const cx = lerp(C0[0], Lx, ease(e)), cy = lerp(C0[1], Ly, ease(e)); x0 = Math.min(x0, Lx - cx / z - 30); x1 = Math.max(x1, Lx + (W - cx) / z + 30); y0 = Math.min(y0, Ly - cy / z - 30); y1 = Math.max(y1, Ly + (H - cy) / z + 30); } return { k, x0, y0, x1, y1 }; }).filter(f => f.x1 > f.x0);
-    const M = makeMap(W, Hs, kOut, Lx, Ly, G, null, { rot: true, fine, warp: { kIn, kOut } }), ctx = cv.getContext('2d'), tag = mast.querySelector('.mo-tag');
+    const M = makeMap(W, HC, kOut, Lx, Ly, G, null, { rot: true, fine, warp: { kIn, kOut } }), ctx = cv.getContext('2d'), tag = mast.querySelector('.mo-tag');
     let ps = null, lastTop = 0, t0 = performance.now(), last = 0, blue = null, drawn = false, calm = false, nh = note.offsetHeight;
     const frame = now => { if (my !== run) return; requestAnimationFrame(frame); if (document.hidden) return; const t = (now - t0) / 1000, hb0 = home.getBoundingClientRect(), pt0 = PIN ? Math.min(1, Math.max(0, -hb0.top / PIN)) : 1, moving = t < 4.6 || ps == null || Math.abs(pt0 - ps) > .0004 || Math.abs(hb0.top - lastTop) > .5;
       if (!moving && now - last < 30) return; const dt = Math.min(.05, (now - last) / 1000); last = now; lastTop = hb0.top;   /* drawn on every frame the screen shows while anything is moving (the scroll, the arrival), so the zoom is as smooth as the scroll itself; at rest, every other frame is enough for the trains */
@@ -129,10 +129,10 @@
       const sy = -hb.top, pt = PIN ? Math.min(1, Math.max(0, sy / PIN)) : 1; ps = ps == null ? pt : ps + (pt - ps) * (1 - Math.exp(-dt * 16)); const e = Math.abs(pt - ps) < .0004 ? pt : ps;   /* (the camera follows the scroll closely but never snaps: it eases toward it by the clock, so it moves the same on any screen) */
       const z = Math.pow(z0, 1 - e), cx = lerp(C0[0], Lx, ease(e)), cy = lerp(C0[1], Ly, ease(e)), ww = 2 * hx * z / 1.24, sc = ww / ww0;   /* the wordmark is always the Loop's width, at the Loop's centre */
       mast.style.transform = `translate(${cx - C0[0]}px,${cy - C0[1]}px) scale(${sc})`; if (tag) { const to = Math.round(Math.max(0, 1 - e / .09) * 100) / 100; if (tag._o !== to) { tag._o = to; tag.style.opacity = to; tag.style.visibility = to ? '' : 'hidden'; } }   /* the tag line is there on arrival and gone, completely, with the first push of the scroll */
-      const v0 = Math.max(0, sy - (PIN + rise)); draw(ctx, M, { z, cx, cy }, t, { field: true, lines: true, Wv: W, Hv: Hs, y0: v0, y1: v0 + H, live: true, arr: t - .2 });
+      const v0 = Math.max(0, sy - (PIN + rise)); draw(ctx, M, { z, cx, cy }, t, { field: true, lines: true, Wv: W, Hv: HC, y0: v0 - 30, y1: v0 + Math.max(H, innerHeight, (screen && screen.height) || 0) + 160, live: true, arr: t - .2 });
       if (!drawn) { drawn = true; R.classList.add('mi-drawn'); }
-      if (Math.abs(note.offsetHeight - nh) > 10) { nh = note.offsetHeight; setTimeout(setup, 0); } };   /* (the card changed height, as when its type arrives: lay the scene out again) */
+      if (Math.abs(note.offsetHeight - nh) > 4) { nh = note.offsetHeight; Hs = Math.max(H, cy1 + nh + 96); tall = PIN + rise + Hs; stage.style.height = Hs + 'px'; home.style.minHeight = tall + 'px'; cutEdge(tall); } };   /* (the card changed height, as when its type arrives: only the section's height follows it; nothing is rebuilt, so nothing flickers) */
     requestAnimationFrame(frame); };
-  setup();
+  { let go = false; const once = () => { if (!go) { go = true; setup(); } }; if (document.fonts && document.fonts.ready) document.fonts.ready.then(once); setTimeout(once, 1200); }
   let rw = R.clientWidth, rt = 0; addEventListener('resize', () => { if (Math.abs(R.clientWidth - rw) > 40) { rw = R.clientWidth; clearTimeout(rt); rt = setTimeout(setup, 520); } });   /* a new width: the opening is built again (after the card has been) */
 })();
