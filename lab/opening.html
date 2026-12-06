@@ -7,6 +7,7 @@
 <title>medialoop · opening studies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="../assets/mlhole.js"></script>
 <style>
 @font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
 :root{--cream:#f2eedd;--blue:#2c5494;--gold:#e7aa4d;--orange:#e0773a;--pink:#d8708e;--purple:#9b6aa6;--red:#e0503c}
@@ -142,7 +143,7 @@ body{background:var(--cream);color:var(--blue);font-family:Inter,system-ui,sans-
       x.beginPath(); for (let k = 0; k < n; k++) { const p0 = pts[k], p1 = pts[(k + 1) % n], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2; k ? x.quadraticCurveTo(p0[0], p0[1], mx, my) : x.moveTo(mx, my); } const p0 = pts[0], p1 = pts[1]; x.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); x.closePath(); };
     const ngon = (x, R, n, rot) => { x.beginPath(); for (let k = 0; k < n; k++) { const a = rot + (k + (rn() - .5) * .16) / n * 6.2832, r = R * (1 + (rn() - .5) * .14); k ? x.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r) : x.moveTo(C + Math.cos(a) * r, C + Math.sin(a) * r); } x.closePath(); };
     const make = (col, fn, cnt) => Array.from({ length: cnt }, () => { const c = cv(), x = c.getContext('2d'); x.fillStyle = col; fn(x); return c; });
-    const dot = x => { blob(x, R0, .2, 9); x.fill(); }, open = x => { blob(x, R0, .16, 9); x.fill(); x.globalCompositeOperation = 'destination-out'; x.translate((rn() - .5) * R0 * .2, (rn() - .5) * R0 * .2); blob(x, R0 * (.46 + rn() * .14), .2, 8); x.fill(); };
+    const dot = x => { blob(x, R0, .2, 9); x.fill(); }, open = x => { blob(x, R0, .16, 9); x.fill(); x.globalCompositeOperation = 'destination-out'; if (window.mlIHole) { x.translate(C + (rn() - .5) * R0 * .1, C + (rn() - .5) * R0 * .1); x.scale(R0 * 1.15, R0 * 1.15); x.fill(mlIHole(Math.floor(rn() * 3))); } else { blob(x, R0 * .5, .2, 8); x.fill(); } };   /* an open circle is a hand-cut dot with the hole every open circle on the site has: the dot over the i in the medialoop logo, turned its own way */
     const set = col => ({ dot: make(col, dot, 14), open: make(col, open, 10), sq: make(col, x => { ngon(x, R0 * 1.1, 4, rn() * 6); x.fill(); }, 5), hex: make(col, x => { ngon(x, R0 * 1.06, 6, rn() * 6); x.fill(); }, 4), oct: make(col, x => { ngon(x, R0 * 1.04, 8, rn() * 6); x.fill(); }, 4), star: make(col, x => { const r = rn() * 6; ngon(x, R0 * 1.06, 4, r); x.fill(); ngon(x, R0 * 1.06, 4, r + .7854); x.fill(); }, 4) });
     return { S, R0, cream: set(CREAM), gold: set(GOLD) }; })();
   const stamp = (ctx, im, X, Y, r) => { const w = r / SP.R0 * SP.S; ctx.drawImage(im, X - w / 2, Y - w / 2, w, w); };
