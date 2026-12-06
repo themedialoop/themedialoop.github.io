@@ -74,6 +74,7 @@
       if (L === 1) { for (const d of add) { const k = fkey(d[0], d[1]); (fg.get(k) || fg.set(k, []).get(k)).push({ x: d[0], y: d[1] }); }
         /* close in, more small dots and small cut-outs crowd round the tracks, smaller than the tracks' own dots, so the lines sit in the field */
         for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .28, (x, y) => nearRing(x, y, g * 2.2) && !near(x, y, g * .36) && !inLoop(x, y, -TRpx + g * .3) && !(() => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .36) return true; } return false; })())) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L: 1, N: 1 }); } }   /* (these fill in as the view closes in on the wordmark) */
+    for (let i = fd.length - 1; i >= 0; i--) if (fd[i].N) fd.splice(i, 1);   /* no small dots tucked in beside the tracks: the field alone, as it first was */
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx };
   }
 
