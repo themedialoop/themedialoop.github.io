@@ -932,13 +932,13 @@ html body .pubs a:not(#_){grid-template-columns:5.5rem minmax(0,1fr) auto}}   /*
 html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of the page: it lifted the orbit and showed a strip of bare cream below */
 .ml-orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .ml-orb canvas:active{cursor:grabbing}
-.orb-row{position:absolute;inset:0;margin:auto;height:max-content;width:min(880px,86vw);list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
-@media (max-width:700px){.orb-row{grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,84vw)}}
+.orb-row{position:absolute;inset:0;margin:auto;height:max-content;width:min(1080px,90vw);list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);z-index:2}
+@media (max-width:700px){.orb-row{grid-template-columns:repeat(2,minmax(0,1fr));width:min(420px,84vw)}.orb-row li:last-child{grid-column:1 / -1;justify-self:center;width:calc(50% - clamp(6px,.8vw,11px))}}   /* five cards: on a phone the fifth sits centred under the two pairs */
 .orb-row{pointer-events:none}.orb-row li{pointer-events:auto;opacity:min(1,calc(var(--o,0) * 3));translate:0 calc((1 - var(--o,0)) * 60px);scale:calc(.82 + var(--o,0) * .18);animation:orbBob 7s ease-in-out infinite alternate}
 .orb-row li:nth-child(2){animation-delay:-2s;animation-duration:8s}.orb-row li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.orb-row li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
 @keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}   /* the cards float, each to its own beat */
 .ml-orb .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.ml-orb .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.ml-orb .mm-orange{--bg:#e0773a;--fg:#f2eedd}
+.ml-orb .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.ml-orb .mm-orange{--bg:#e0773a;--fg:#f2eedd}.ml-orb .mm-purple{--bg:#9b6aa6;--fg:#f2eedd}
 .orb-row li:nth-child(odd) .mm-c{--tilt:-3deg}.orb-row li:nth-child(even) .mm-c{--tilt:2.5deg}
 .ml-orb .mm-c:hover,.ml-orb .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}   /* the tilt only: no colour change */
 .ml-orb .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
@@ -1833,6 +1833,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   <div class="orb-stage"><canvas aria-hidden="true"></canvas>
   <ul class="orb-row">
     <li><a class="mm-c mm-blue" href="#top" data-go="home"><span class="mm-t">Home</span><span class="mm-a" aria-hidden="true"></span></a></li>
+    <li><a class="mm-c mm-purple" href="#about" data-go="about"><span class="mm-t">About</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-gold" href="#people" data-go="people"><span class="mm-t">People</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-blue" href="contact.html"><span class="mm-t">Contact</span><span class="mm-a" aria-hidden="true"></span></a></li>
     <li><a class="mm-c mm-gold" href="research.html"><span class="mm-t">Research</span><span class="mm-a" aria-hidden="true"></span></a></li>
