@@ -34,7 +34,7 @@
     /* the Loop is drawn at one scale and everything outside it at a smaller one, the way transit maps enlarge downtown: it is what lets the
        wordmark inside the Loop stay a readable size while the lines still reach the far ends of the system on the same screen */
     const wf = (v, lim) => Math.abs(v) <= lim ? v * kI : Math.sign(v) * (lim * kI + (Math.abs(v) - lim) * kO);
-    const P = rot ? q => [Lx + wf(q[1], B), Ly - wf(q[0], A)] : q => [Lx + wf(q[0], A), Ly + wf(q[1], B)], hx = (rot ? B : A) * kI, hy = (rot ? A : B) * kI, TRpx = g * 1.02;   /* (two rings, close: only a thin line of blue between them) */
+    const P = rot ? q => [Lx + wf(q[1], B), Ly - wf(q[0], A)] : q => [Lx + wf(q[0], A), Ly + wf(q[1], B)], hx = (rot ? B : A) * kI, hy = (rot ? A : B) * kI, TRpx = g * .82;   /* (three rings, fitted tight: the space between two is barely more than a swollen dot) */
     let seed = 20261206; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const dense = (p, st) => { const o = [p[0]]; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / st)); for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; };
     /* home-sewn: every line wanders a little off true, the way a hand-stitched line does; the rings too, a little less */
@@ -42,13 +42,14 @@
       const c1 = closed ? Math.max(1, Math.round(tot / (g * 8))) : tot / (g * 8), c2 = closed ? Math.max(2, Math.round(tot / (g * 3.1))) : tot / (g * 3.1), f1 = rnd() * 6.283, f2 = rnd() * 6.283;
       return p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, s = S[i] / (tot || 1) * 6.283, w = amp * (.62 * Math.sin(c1 * s + f1) + .38 * Math.sin(c2 * s + f2)) * (closed ? 1 : Math.min(1, S[i] / (g * 3)));
         return [q[0] - dy / l * w, q[1] + dx / l * w]; }); };
-    for (const off of [0, TRpx]) { const ex = hx + off, ey = hy + off, r = Math.min(hx, hy) * .34 + off, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
+    for (const off of [0, TRpx, TRpx * 2]) { const ex = hx + off, ey = hy + off, r = Math.min(hx, hy) * .34 + off, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
       arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
-      const sw = sew(dense(pts, g * .4), g * .09, true); sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true }); }   /* the Loop: two rings of track, round the wordmark */
+      const sw = sew(dense(pts, g * .4), g * .09, true); sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true, spd: off > TRpx ? .58 : 1 }); }   /* the Loop: three rings of track, round the wordmark; the outer one's trains run slower */
     for (const l of GREATER) polys.push({ p: l.n === 'red' ? chaikin(l.p.map(P), 2) : sew(dense(chaikin(l.p.map(P), 2), g * .4), g * .3, false), red: l.n === 'red' });   /* (the Red Line is drawn across the Loop, over the wordmark) */
     for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
     const clear = (x, y) => Math.abs(x - Lx) < hx - g * .45 && Math.abs(y - Ly) < hy - g * .45;   /* inside the Loop's inner ring: the wordmark's */
     const key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
+    const rc = Math.min(hx, hy) * .34, band = (x, y) => { const qx = Math.max(Math.abs(x - Lx) - (hx - rc), 0), qy = Math.max(Math.abs(y - Ly) - (hy - rc), 0); return Math.hypot(qx, qy) - rc < TRpx * 2 + g * .2; };   /* the Loop's rings and everything inside them: no field dots in there */
     /* the tracks first: a dot every step along each line, each cut a different size (some a good deal bigger, some smaller, as in the Loop map
        that sat at the foot of the page), set a touch off the line by hand, about one in six an open circle. No two touch. */
     const ld = [], lgrid = new Map(), addL = d => { ld.push(d); const k = key(d.x, d.y); (lgrid.get(k) || lgrid.set(k, []).get(k)).push(d); };
@@ -76,7 +77,7 @@
       const px = x + (rnd() - .5) * fs * .6, py = y + (rnd() - .5) * fs * .6, sz = 1.7 + rnd() * .7, R = g * .31 * sz; if (clear(px, py) || Math.abs(px - Lx) < hx + TRpx + R && Math.abs(py - Ly) < hy + TRpx + R) continue;
       if (room(px, py, R, 0) < R + g * .2) continue; addF({ x: px, y: py, h: rnd(), h2: rnd(), R, sz, pc: 1 + Math.floor(rnd() * 4) }); } }
     const field = (st, L, x0, y0, x1, y1) => { for (let y = y0, row = 0; y < y1; y += st * .87, row++) for (let x = x0 + (row % 2) * st * .5; x < x1; x += st) {
-      const px = x + (rnd() - .5) * st * .42, py = y + (rnd() - .5) * st * .42, h2 = rnd(), sz = .84 + .3 * h2, R = g * .31 * sz; if (clear(px, py)) continue;
+      const px = x + (rnd() - .5) * st * .42, py = y + (rnd() - .5) * st * .42, h2 = rnd(), sz = .84 + .3 * h2, R = g * .31 * sz; if (band(px, py)) continue;
       const sc = L ? .55 : 1; if (room(px, py, R, L ? 9 : 0, sc) < R * sc + g * (L ? .08 : .16)) continue; if (roomF(px, py, L, sc) < R * sc + st * (L ? .3 : .2)) continue;
       addF({ x: px, y: py, h: rnd(), h2, R, sz, L }); } };
     field(g * 1.24, 0, -g, -g, Wc + g, Hc + g);
@@ -114,7 +115,7 @@
       const kind = d.pc ? cut[d.pc - 1] : d.h < .72 ? set.dot : d.h < .88 ? set.open : cut[Math.floor((d.h - .88) / .12 * 4) % 4]; stamp(ctx, kind[v % kind.length], X, Y, r); }
     ctx.globalAlpha = 1;
     const f1 = ease((z - 1.3) / .7), f2 = ease((z - 3.0) / .9); if (o.lines) for (const d of M.ld) { const lf = (d.lv === 0 ? 1 : d.lv === 1 ? f1 : f2) * (d.rd ? (o.rdk || 0) * (d.rd === 2 ? .52 : 1) : 1) ; if (lf < .05) continue;   /* the Red Line over the wordmark shows only up close, and is gone with the first bit of zooming out */ const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const kc = clr(X, Y) * come(X, Y, 0, 1) * (live ? 1 + .04 * Math.sin(t * 1.4 + d.s * .05) : 1); if (kc < .06) continue;
-      const pl = M.polys[d.li], car = g * 16, per = Math.max(pl.len / 2, car * 1.4), x = md(d.s - t * 44 - d.li * 97, per), k = still ? 0 : Math.exp(-(((x - car * .5) / (g * 1.05)) ** 2));   /* only the front of each train swells: one dot, with a dot either side just growing into it */
+      const pl = M.polys[d.li], car = g * 16, per = Math.max(pl.len / 2, car * 1.4), x = md(d.s - t * 44 * (pl.spd || 1) - d.li * 97, per), k = still ? 0 : Math.exp(-(((x - car * .5) / (g * 1.05)) ** 2));   /* only the front of each train swells: one dot, with a dot either side just growing into it */
       const sw = .35 + .75 * ease(z - 1), r = Math.min(g * .326 * zr * d.sz * (1 + sw * k), g * 1.04 * z / (1 + f1) * (.38 + .07 * sw / 1.1 * k * k * k))   /* (zoomed out, a train swells only gently, to about a third bigger; close in, as boldly as before) */   /* (a train swells boldly at every zoom, its middle dot just touching its neighbours: the lines sit quietly in the field, and it is the trains passing along them that show where they run) */ * kc * (d.rd === 2 ? .52 : 1) * (d.lv && !d.rd ? .6 + .4 * Math.min(1, lf) : 1); ctx.globalAlpha = Math.min(1, lf / (d.rd === 2 ? .52 : 1));   /* two long, slow trains on each line, one following the other: a swell that passes along it. A track's dots are about a twentieth bigger than the field's (the Loop's second track smaller), each a shade different, and they never touch. Close in, a dot appears between each pair so a track still reads as a track. */
       const SET = SP.cream, kind = d.op ? SET.open : SET.dot; stamp(ctx, kind[Math.floor(d.hv * 991) % kind.length], X, Y, r); }
     ctx.globalAlpha = 1;   /* about a fifth of a track's dots are open circles; a line is never gold */
