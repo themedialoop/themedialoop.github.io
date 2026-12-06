@@ -33,7 +33,8 @@
     band._cf = [W, H]; };
 
   const go = () => { for (const [sel, K, so, own] of BANDS) { let band = document.querySelector(sel); if (!band) continue;
-      if (own) { const h = document.createElement('div'); h.className = 'cf-host'; h.setAttribute('aria-hidden', 'true'); h.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0'; band.prepend(h); band = h; }   /* (a layer of its own, behind everything else in the section) */
+      if (own) { const h = document.createElement('div'); h.className = 'cf-host'; h.setAttribute('aria-hidden', 'true'); const hd = document.querySelector('header.top, .top'), clear = hd ? Math.round(hd.getBoundingClientRect().bottom + 18) : 0;   /* the pattern starts below the header, so no dot touches the menu or the logo */
+        h.style.cssText = `position:absolute;left:0;right:0;bottom:0;top:${clear}px;overflow:hidden;pointer-events:none;z-index:0`; band.prepend(h); band = h; }   /* (a layer of its own, behind everything else in the section) */
       build(band, K, so);
       let t = 0; new ResizeObserver(() => { const w = band.clientWidth, h = band.clientHeight, o = band._cf || [0, 0]; if (Math.abs(w - o[0]) < 40 && Math.abs(h - o[1]) < 3) return; clearTimeout(t); t = setTimeout(() => build(band, K, so), 200); }).observe(band); } };
   fetch(BASE + 'loop-confetti.json?v=1').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
