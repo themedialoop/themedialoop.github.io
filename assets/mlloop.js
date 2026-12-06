@@ -34,55 +34,53 @@
     /* the Loop is drawn at one scale and everything outside it at a smaller one, the way transit maps enlarge downtown: it is what lets the
        wordmark inside the Loop stay a readable size while the lines still reach the far ends of the system on the same screen */
     const wf = (v, lim) => Math.abs(v) <= lim ? v * kI : Math.sign(v) * (lim * kI + (Math.abs(v) - lim) * kO);
-    const P = rot ? q => [Lx + wf(q[1], B), Ly - wf(q[0], A)] : q => [Lx + wf(q[0], A), Ly + wf(q[1], B)], hx = (rot ? B : A) * kI, hy = (rot ? A : B) * kI, TRpx = g * 1.42;   /* (the three rings sit close: only a thin line of blue between them) */   /* (turned so the lake is up and the long north-south lines run across) */
-    for (const off of [0, TRpx / 2, TRpx]) { const ex = hx + off, ey = hy + off, r = Math.min(hx, hy) * .34 + off, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
-      arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]); polys.push({ p: pts, ring: true, still: off === TRpx / 2 }); }   /* three rings of dots round the Loop, all the same size; trains run on the inner and outer, the middle one is still */
-    for (const l of GREATER) polys.push({ p: chaikin(l.p.map(P), 2), sub: l.n === 'blue', red: l.n === 'red' });   /* (the Blue Line runs under the Loop unseen; the Red Line is drawn across it, over the wordmark) */
-    for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
+    const P = rot ? q => [Lx + wf(q[1], B), Ly - wf(q[0], A)] : q => [Lx + wf(q[0], A), Ly + wf(q[1], B)], hx = (rot ? B : A) * kI, hy = (rot ? A : B) * kI, TRpx = g * 1.02;   /* (two rings, close: only a thin line of blue between them) */
     let seed = 20261206; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    const scatter = (x0, y0, x1, y1, rm, ok) => { const cs = rm / Math.SQRT2, gw = Math.ceil((x1 - x0) / cs) + 1, gh = Math.ceil((y1 - y0) / cs) + 1, cells = new Int32Array(gw * gh).fill(-1), pts = [], act = [], out = [];
-      const put = (x, y) => { const i = pts.length; pts.push([x, y]); act.push(i); cells[Math.floor((y - y0) / cs) * gw + Math.floor((x - x0) / cs)] = i; if (ok(x, y)) out.push([x, y]); };
-      const free = (x, y) => { const cx2 = Math.floor((x - x0) / cs), cy2 = Math.floor((y - y0) / cs); for (let j = Math.max(0, cy2 - 2); j <= Math.min(gh - 1, cy2 + 2); j++) for (let i = Math.max(0, cx2 - 2); i <= Math.min(gw - 1, cx2 + 2); i++) { const q = cells[j * gw + i]; if (q >= 0 && Math.hypot(pts[q][0] - x, pts[q][1] - y) < rm) return false; } return true; };
-      put(x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5);
-      while (act.length) { const ai = Math.floor(rnd() * act.length), p0 = pts[act[ai]]; let found = false; for (let k = 0; k < 14; k++) { const a = rnd() * 6.2832, r = rm * (1 + rnd() * .55), x = p0[0] + Math.cos(a) * r, y = p0[1] + Math.sin(a) * r; if (x < x0 || x >= x1 || y < y0 || y >= y1 || !free(x, y)) continue; put(x, y); found = true; break; } if (!found) { act[ai] = act[act.length - 1]; act.pop(); } }
-      return out; };
-    /* ONE field. The dots are scattered evenly over the whole map, with nothing cleared round the lines: the lines are made of the field's own dots.
-       Along every line the nearest dot of the field is picked up and set down on the line (a little off it, as by hand), so a line is a thread
-       running through the field, not a row laid on top of it. Where the field has no dot close enough (the Loop's close rings) one is added, and
-       a field dot that would crowd a line's is taken away. So the density is the same everywhere; what shows the lines is that their dots line
-       up, and the trains that pass along them. Only the inside of the Loop is clear, for the wordmark. */
-    const inLoop = (x, y, m) => Math.abs(x - Lx) < hx + TRpx + m && Math.abs(y - Ly) < hy + TRpx + m;
-    const clear = (x, y) => Math.abs(x - Lx) < hx - g * .45 && Math.abs(y - Ly) < hy - g * .45;   /* inside the Loop's inner ring */
+    const dense = (p, st) => { const o = [p[0]]; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / st)); for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; };
+    /* home-sewn: every line wanders a little off true, the way a hand-stitched line does; the rings too, a little less */
+    const sew = (p, amp, closed) => { let tot = 0; const S = [0]; for (let i = 1; i < p.length; i++) { tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); S.push(tot); }
+      const c1 = closed ? Math.max(1, Math.round(tot / (g * 8))) : tot / (g * 8), c2 = closed ? Math.max(2, Math.round(tot / (g * 3.1))) : tot / (g * 3.1), f1 = rnd() * 6.283, f2 = rnd() * 6.283;
+      return p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, s = S[i] / (tot || 1) * 6.283, w = amp * (.62 * Math.sin(c1 * s + f1) + .38 * Math.sin(c2 * s + f2)) * (closed ? 1 : Math.min(1, S[i] / (g * 3)));
+        return [q[0] - dy / l * w, q[1] + dx / l * w]; }); };
+    for (const off of [0, TRpx]) { const ex = hx + off, ey = hy + off, r = Math.min(hx, hy) * .34 + off, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
+      arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
+      const sw = sew(dense(pts, g * .4), g * .09, true); sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true }); }   /* the Loop: two rings of track, round the wordmark */
+    for (const l of GREATER) polys.push({ p: l.n === 'red' ? chaikin(l.p.map(P), 2) : sew(dense(chaikin(l.p.map(P), 2), g * .4), g * .3, false), red: l.n === 'red' });   /* (the Red Line is drawn across the Loop, over the wordmark) */
+    for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
+    const clear = (x, y) => Math.abs(x - Lx) < hx - g * .45 && Math.abs(y - Ly) < hy - g * .45;   /* inside the Loop's inner ring: the wordmark's */
     const key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
-    const fd = scatter(-g, -g, Wc + g, Hc + g, g * .98, (x, y) => !clear(x, y)).map(q => ({ x: q[0], y: q[1], h: rnd(), h2: rnd() }));
-    /* closer in, more dots come into view between these, so the field is as full up close as it is far out (made only for the stretch of map the close views show) */
-    for (const fz of (opt && opt.fine) || []) { const L = fz.k, zv = L === 1 ? 1.85 : 3.5, ZQ = Math.pow(zv, .12) / zv * 1.2, fg = new Map();
-      for (const d of fd) { const k = key(d.x, d.y); (fg.get(k) || fg.set(k, []).get(k)).push(d); }
-      const hit = (x, y) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .62 * ZQ) return true; } return false; };
-      for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .98 / Math.pow(2, L), (x, y) => !clear(x, y) && !hit(x, y))) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L }); }
-    const fgrid = new Map(); fd.forEach((d, i) => { d.i = i; const k = key(d.x, d.y); (fgrid.get(k) || fgrid.set(k, []).get(k)).push(d); });
-    const nearest = (x, y, r, L) => { let best = null, bd = r; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) { if (d.gone || (d.L || 0) !== L) continue; const dd = Math.hypot(d.x - x, d.y - y); if (dd < bd) { bd = dd; best = d; } } } return best; };
+    /* the tracks first: a dot every step along each line, each cut a different size (some a good deal bigger, some smaller, as in the Loop map
+       that sat at the foot of the page), set a touch off the line by hand, about one in six an open circle. No two touch. */
     const ld = [], lgrid = new Map(), addL = d => { ld.push(d); const k = key(d.x, d.y); (lgrid.get(k) || lgrid.set(k, []).get(k)).push(d); };
-    const nearL = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = lgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
+    const room = (x, y, R, lv, sc = 1) => { let m = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = lgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (d.lv <= lv) m = Math.min(m, Math.hypot(d.x - x, d.y - y) - d.R * sc); } return m; };   /* (sc: the dots' size in the map at the zoom where they are seen; close in they take up less of it) */
     polys.forEach((pl, li) => { const p = pl.p, seg = []; let tot = 0; for (let i = 0; i < p.length - 1; i++) { const L = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(L); tot += L; } pl.len = tot;
-      const n = Math.max(1, Math.round(tot / (g * 1.04))), sp = tot / n / 2, cnt = pl.ring ? n * 2 : n * 2 + 1; let si = 0, acc = 0;
-      for (let ni = 0; ni < cnt; ni++) { const want = ni * sp; while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
+      const n = Math.max(1, Math.round(tot / (g * .98))), sp = tot / n / 2, cnt = pl.ring ? n * 2 : n * 2 + 1; let si = 0, acc = 0;
+      for (const pass of [0, 1]) { si = 0; acc = 0; for (let ni = pass; ni < cnt; ni += 2) { const want = ni * sp; while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
         if (x < -g * 2 || x > Wc + g * 2 || y < -g * 2 || y > Hc + g * 2) continue;
-        if (clear(x, y)) continue;   /* (under the wordmark: the Blue and Red Lines pass beneath the Loop; the Red Line's own row is laid out below) */
-        const lv = ni % 2 ? 1 : 0, gap = lv ? .34 : .66; if (nearL(x, y, g * (pl.ring ? .44 : gap))) continue;
-        const fdot = nearest(x, y, g * (lv ? .36 : .62), lv), jx = (hsh(ni * 5.1 + li) - .5) * g * .1, jy = (hsh(ni * 7.7 + li * 3) - .5) * g * .1;
-        let X = x + jx, Y = y + jy; if (fdot) { fdot.gone = 1; X = fdot.x + (x - fdot.x) * .82 + jx; Y = fdot.y + (y - fdot.y) * .82 + jy; }   /* a field dot, picked up and set down on the line */
-        addL({ x: X, y: Y, s: want, li, sub: 0, mn: 0, rd: 0, hv: hsh(ni * 1.93 + li * 11), op: hsh(li * 31.7 + ni * 2.31) < .22 ? 1 : 0, lv }); } });
-    /* a field dot that now crowds a line's dot gives way */
-    for (const d of fd) { if (d.gone) continue; const L = d.L || 0; for (let i = -1; i <= 1 && !d.gone; i++) for (let j = -1; j <= 1 && !d.gone; j++) { const c = lgrid.get(key(d.x + i * g, d.y + j * g)); if (c) for (const t of c) if ((L ? t.lv >= 0 : t.lv === 0) && Math.hypot(t.x - d.x, t.y - d.y) < g * (L ? .4 : .66)) { d.gone = 1; break; } } }
-    for (let i = fd.length - 1; i >= 0; i--) if (fd[i].gone) fd.splice(i, 1);
+        if (clear(x, y)) continue;   /* (under the wordmark: the Red Line's own row is laid out below) */
+        const lv = pass, X = x + (rnd() - .5) * g * .14, Y = y + (rnd() - .5) * g * .14, u0 = rnd(), sz = lv ? .82 + rnd() * .22 : u0 < .2 ? .72 + rnd() * .14 : u0 > .82 ? 1.22 + rnd() * .2 : .92 + rnd() * .2;
+        let R = g * .326 * sz; const sc = lv ? .55 : 1, m = (room(X, Y, R, lv, sc) - g * (lv ? .05 : .12)) / sc; if (m < g * .19) continue; if (R > m) R = m;
+        addL({ x: X, y: Y, s: want, li, rd: 0, hv: rnd(), op: rnd() < .17 ? 1 : 0, lv, R, sz: R / (g * .326) }); } } });
     /* the Red Line across the Loop, laid out on its own so it meets the ring cleanly: one row of dots the same size and spacing as the ring's,
        running from the ring on one side to the ring on the other, evenly spaced, its first and last dots one step in from the ring's own */
-    { const ri = polys.findIndex(pl => pl.red); if (ri >= 0) { for (let i = ld.length - 1; i >= 0; i--) if (ld[i].rd) ld.splice(i, 1);
+    { const ri = polys.findIndex(pl => pl.red); if (ri >= 0) { for (let i = ld.length - 1; i >= 0; i--) if (ld[i].li === ri && clear(ld[i].x, ld[i].y)) ld.splice(i, 1);
       const pr = polys[ri].p; let yR = null; for (let i = 0; i < pr.length - 1; i++) { const a = pr[i], b = pr[i + 1]; if ((a[0] - Lx) * (b[0] - Lx) <= 0 && a[0] !== b[0]) { yR = a[1] + (b[1] - a[1]) * (Lx - a[0]) / (b[0] - a[0]); break; } }
       if (yR != null) { const xL = Lx - hx, xR = Lx + hx, n = Math.max(2, Math.round((xR - xL) / (g * 1.04))), sp = (xR - xL) / n;
-        for (let i = 1; i < n * 4; i++) { const x = xL + i * sp / 4; ld.push({ x, y: yR, s: x - xL, li: ri, sub: 0, mn: 0, rd: 1, hv: hsh(i * 1.93 + 7), op: hsh(i * 31.7 + 3) < .2 ? 1 : 0, lv: i % 4 === 0 ? 0 : i % 2 === 0 ? 1 : 2 }); }   /* (with the same in-between dots as the ring, so close in it keeps the ring's spacing exactly) */
-        for (let i = 1; i < n * 2 - 1; i++) for (const sd of [-1, 1]) { const x = xL + (i + .5) * sp / 2; ld.push({ x, y: yR + sd * g * .62, s: x - xL, li: ri, sub: 0, mn: 0, rd: 2, hv: hsh(i * 5.3 + sd), op: hsh(i * 3.3 + sd) < .3 ? 1 : 0, lv: 1 }); } } } }   /* and a row of small dots either side, each set in a gap of the line's, on the same even step */
+        for (let i = 1; i < n * 4; i++) { const x = xL + i * sp / 4; ld.push({ x, y: yR, s: x - xL, li: ri, rd: 1, hv: hsh(i * 1.93 + 7), op: hsh(i * 31.7 + 3) < .2 ? 1 : 0, lv: i % 4 === 0 ? 0 : i % 2 === 0 ? 1 : 2, R: g * .326, sz: 1 }); }   /* (with the same in-between dots as the ring, so close in it keeps the ring's spacing exactly) */
+        for (let i = 1; i < n * 2 - 1; i++) for (const sd of [-1, 1]) { const x = xL + (i + .5) * sp / 2; ld.push({ x, y: yR + sd * g * .62, s: x - xL, li: ri, rd: 2, hv: hsh(i * 5.3 + sd), op: hsh(i * 3.3 + sd) < .3 ? 1 : 0, lv: 1, R: g * .326, sz: 1 }); } } } }   /* and a row of small dots either side, each set in a gap of the line's */
+    /* then the field, round the tracks, with only a thin line of blue left between a track and its neighbours: first a scatter of the bigger
+       cut-outs (octagons, squares, hexagons, stars), then an even, slightly shaken grid of dots between everything. */
+    const fd = [], fgrid = new Map(), addF = d => { fd.push(d); const k = key(d.x, d.y); (fgrid.get(k) || fgrid.set(k, []).get(k)).push(d); };
+    const roomF = (x, y, L, sc = 1) => { let m = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = fgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if ((d.L || 0) <= L) m = Math.min(m, Math.hypot(d.x - x, d.y - y) - d.R * sc); } return m; };
+    { const fs = g * 5.6; for (let y = -fs * .5, row = 0; y < Hc + fs; y += fs * .87, row++) for (let x = -fs * .5 + (row % 2) * fs * .5; x < Wc + fs; x += fs) { if (rnd() > .5) continue;
+      const px = x + (rnd() - .5) * fs * .6, py = y + (rnd() - .5) * fs * .6, sz = 1.7 + rnd() * .7, R = g * .31 * sz; if (clear(px, py) || Math.abs(px - Lx) < hx + TRpx + R && Math.abs(py - Ly) < hy + TRpx + R) continue;
+      if (room(px, py, R, 0) < R + g * .2) continue; addF({ x: px, y: py, h: rnd(), h2: rnd(), R, sz, pc: 1 + Math.floor(rnd() * 4) }); } }
+    const field = (st, L, x0, y0, x1, y1) => { for (let y = y0, row = 0; y < y1; y += st * .87, row++) for (let x = x0 + (row % 2) * st * .5; x < x1; x += st) {
+      const px = x + (rnd() - .5) * st * .42, py = y + (rnd() - .5) * st * .42, h2 = rnd(), sz = .84 + .3 * h2, R = g * .31 * sz; if (clear(px, py)) continue;
+      const sc = L ? .55 : 1; if (room(px, py, R, L ? 9 : 0, sc) < R * sc + g * (L ? .08 : .16)) continue; if (roomF(px, py, L, sc) < R * sc + st * (L ? .3 : .2)) continue;
+      addF({ x: px, y: py, h: rnd(), h2, R, sz, L }); } };
+    field(g * 1.24, 0, -g, -g, Wc + g, Hc + g);
+    for (const fz of (opt && opt.fine) || []) field(g * .62, 1, fz.x0, fz.y0, fz.x1, fz.y1);   /* closer in, more dots come into view between these, so the field is as full up close as it is far out */
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx };
   }
 
@@ -111,13 +109,15 @@
     const zr = Math.pow(z, .12);   /* dots keep very nearly the same size on the screen at every zoom: closing in spreads them apart and brings more of them into view between, it does not blow them up */
     const Y0 = o.y0 || 0, Y1 = o.y1 == null ? Hv : o.y1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, Wv, Hv);   /* only the band of the scene that is on the screen is drawn */
     if (o.field) for (const d of M.fd) { let lvf = 1; if (d.L) { lvf = ease((z - (d.L === 1 ? 1.3 : 3.2)) / (d.L === 1 ? .7 : .8)); if (lvf < .04) continue; } let X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const k = clr(X, Y) * come(X, Y, d.h2, 0); if (k < .06) continue;
-      let r = g * .31 * zr * lvf * k * (d.N ? .44 + .3 * d.h2 : .78 + .44 * d.h2); if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .14 * Math.sin(t * (.9 + d.h2 * .7) + ph); X += Math.sin(t * .55 + ph) * g * .11; Y += Math.cos(t * .47 + ph * 1.3) * g * .11; }   /* (each dot breathes and wanders enough to be seen) */
-      const set = d.h2 > .975 && !d.N ? SP.gold : SP.cream, v = Math.floor(d.h2 * 997), a = d.N ? .5 : .45, b = d.N ? .66 : .7;   /* the field: a little under half dots, a quarter open circles, the rest cut-outs; the ones nestled by the tracks are smaller */
-      const kind = d.h < a ? set.dot : d.h < b ? set.open : [set.sq, set.hex, set.oct, set.star][Math.floor((d.h - b) / (1 - b) * 4) % 4]; stamp(ctx, kind[v % kind.length], X, Y, r); }
-    const f1 = ease((z - 1.3) / .7), f2 = ease((z - 3.0) / .9); if (o.lines) for (const d of M.ld) { const lf = (d.lv === 0 ? 1 : d.lv === 1 ? f1 : f2) * (d.rd ? (o.rdk || 0) * (d.rd === 2 ? .52 : 1) : 1) * (M.polys[d.li].still ? ease((z - 1.15) / .45) : 1);   /* (the Loop's middle ring shows only close in, and fades away as the view pulls back) */ if (lf < .05) continue;   /* the Red Line over the wordmark shows only up close, and is gone with the first bit of zooming out */ const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const kc = clr(X, Y) * come(X, Y, 0, 1) * (live ? 1 + .04 * Math.sin(t * 1.4 + d.s * .05) : 1); if (kc < .06) continue;
-      const pl = M.polys[d.li], car = g * 16, per = Math.max(pl.len / 2, car * 1.4), x = md(d.s - t * 44 - d.li * 97, per), k = still || pl.still ? 0 : x < car ? Math.sin(Math.PI * x / car) ** .6 : 0;
-      const r = Math.min(g * .326 * zr * (d.mn ? .7 : .93 + .14 * d.hv) * (1 + 1.1 * k), g * 1.04 * z / (1 + f1) * (.42 + .085 * k * k * k))   /* (a train swells boldly at every zoom, its middle dot just touching its neighbours: the lines sit quietly in the field, and it is the trains passing along them that show where they run) */ * kc * lf;   /* two long, slow trains on each line, one following the other: a swell that passes along it. A track's dots are about a twentieth bigger than the field's (the Loop's second track smaller), each a shade different, and they never touch. Close in, a dot appears between each pair so a track still reads as a track. */
-      const SET = SP.cream, kind = d.op ? SET.open : SET.dot; stamp(ctx, kind[Math.floor(d.hv * 991) % kind.length], X, Y, r); }   /* about a fifth of a track's dots are open circles; a line is never gold */
+      let r = g * .31 * zr * k * d.sz * (.6 + .4 * lvf); ctx.globalAlpha = lvf;   /* (the dots that come in close fade in; they never show as specks) */ if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .14 * Math.sin(t * (.9 + d.h2 * .7) + ph); X += Math.sin(t * .55 + ph) * g * .11; Y += Math.cos(t * .47 + ph * 1.3) * g * .11; }   /* (each dot breathes and wanders enough to be seen) */
+      const set = d.h2 > .975 ? SP.gold : SP.cream, v = Math.floor(d.h * 997), cut = [set.sq, set.hex, set.oct, set.star];   /* the field: mostly dots, about one in six open, the odd small cut-out; and, scattered through it, the bigger cut-outs */
+      const kind = d.pc ? cut[d.pc - 1] : d.h < .72 ? set.dot : d.h < .88 ? set.open : cut[Math.floor((d.h - .88) / .12 * 4) % 4]; stamp(ctx, kind[v % kind.length], X, Y, r); }
+    ctx.globalAlpha = 1;
+    const f1 = ease((z - 1.3) / .7), f2 = ease((z - 3.0) / .9); if (o.lines) for (const d of M.ld) { const lf = (d.lv === 0 ? 1 : d.lv === 1 ? f1 : f2) * (d.rd ? (o.rdk || 0) * (d.rd === 2 ? .52 : 1) : 1) ; if (lf < .05) continue;   /* the Red Line over the wordmark shows only up close, and is gone with the first bit of zooming out */ const X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const kc = clr(X, Y) * come(X, Y, 0, 1) * (live ? 1 + .04 * Math.sin(t * 1.4 + d.s * .05) : 1); if (kc < .06) continue;
+      const pl = M.polys[d.li], car = g * 16, per = Math.max(pl.len / 2, car * 1.4), x = md(d.s - t * 44 - d.li * 97, per), k = still ? 0 : x < car ? Math.sin(Math.PI * x / car) ** .6 : 0;
+      const r = Math.min(g * .326 * zr * d.sz * (1 + 1.1 * k), g * 1.04 * z / (1 + f1) * (.42 + .085 * k * k * k))   /* (a train swells boldly at every zoom, its middle dot just touching its neighbours: the lines sit quietly in the field, and it is the trains passing along them that show where they run) */ * kc * (d.rd === 2 ? .52 : 1) * (d.lv && !d.rd ? .6 + .4 * Math.min(1, lf) : 1); ctx.globalAlpha = Math.min(1, lf / (d.rd === 2 ? .52 : 1));   /* two long, slow trains on each line, one following the other: a swell that passes along it. A track's dots are about a twentieth bigger than the field's (the Loop's second track smaller), each a shade different, and they never touch. Close in, a dot appears between each pair so a track still reads as a track. */
+      const SET = SP.cream, kind = d.op ? SET.open : SET.dot; stamp(ctx, kind[Math.floor(d.hv * 991) % kind.length], X, Y, r); }
+    ctx.globalAlpha = 1;   /* about a fifth of a track's dots are open circles; a line is never gold */
   }
 
   let run = 0, stage = null;
