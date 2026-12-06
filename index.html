@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-opener="landing">
 <head>
+<style>html:not(.mi-drawn),html:not(.mi-drawn) body{background:#2c5494}#home .mo-sky{display:none !important}#home .mo{background:transparent !important}</style>
 <script src="assets/mlstable.js?v=4"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
@@ -910,6 +911,7 @@ html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margi
 <style>html body p.contact em.ct-mg i:not(#_){font-style:inherit;font-weight:inherit}   /* "magical": thick, every letter its own colour, all dark enough to read on cream (no gold) */</style>
 <style>
 /* the four-movement opening: its dots are drawn on .mi-cv behind the logo; the old flying field is not shown */
+#home{background:#2c5494}html:not(.mi-drawn) #home .mo-note,html:not(.mi-drawn) #home .mo-mast{visibility:hidden}   /* blue from the very first paint, and nothing of the opening shown until it is drawn in place: no cream flash, no jump */
 html.mi-on #home .mo{background:transparent !important}html.mi-on #home .mo-sky{display:none !important}
 #home .mi-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}   /* the map thins away at the foot of the first screen, never cut off by a straight edge */#home .mo{z-index:1}
 html.mi-on .mo-mast{transition:opacity .45s ease}html.mi-on.mi-nomark .mo-mast{opacity:0 !important}
@@ -1653,6 +1655,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
 </style>
 <style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
 html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('mi-drawn')},5000)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1702,7 +1705,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const away = () => { if (!done && scrollY > innerHeight * .6) flush(); };   /* opened part-way down (a refresh, a back button): the opening is not on screen, so nothing waits for it */
   away(); addEventListener('DOMContentLoaded', away); addEventListener('load', away); addEventListener('pageshow', away); addEventListener('scroll', away, { passive: true }); })();</script>
 <script src="assets/mlconfetti.js?v=4" defer></script>
-<script src="assets/mlloop.js?v=54"></script>
+<script src="assets/mlloop.js?v=55"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
