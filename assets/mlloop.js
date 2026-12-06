@@ -65,7 +65,7 @@
        running from the ring on one side to the ring on the other, evenly spaced, its first and last dots one step in from the ring's own */
     { const ri = polys.findIndex(pl => pl.red); if (ri >= 0) { for (let i = ld.length - 1; i >= 0; i--) if (ld[i].li === ri && clear(ld[i].x, ld[i].y)) ld.splice(i, 1);
       const pr = polys[ri].p; let yR = null; for (let i = 0; i < pr.length - 1; i++) { const a = pr[i], b = pr[i + 1]; if ((a[0] - Lx) * (b[0] - Lx) <= 0 && a[0] !== b[0]) { yR = a[1] + (b[1] - a[1]) * (Lx - a[0]) / (b[0] - a[0]); break; } }
-      if (yR != null) { const xL = Lx - hx, xR = Lx + hx, n = Math.max(2, Math.round((xR - xL) / (g * 1.04))), sp = (xR - xL) / n;
+      if (yR != null && false) { const xL = Lx - hx, xR = Lx + hx, n = Math.max(2, Math.round((xR - xL) / (g * 1.04))), sp = (xR - xL) / n;
         for (let i = 1; i < n * 4; i++) { const x = xL + i * sp / 4; ld.push({ x, y: yR, s: x - xL, li: ri, rd: 1, hv: hsh(i * 1.93 + 7), op: hsh(i * 31.7 + 3) < .2 ? 1 : 0, lv: i % 4 === 0 ? 0 : i % 2 === 0 ? 1 : 2, R: g * .326, sz: 1 }); }   /* (with the same in-between dots as the ring, so close in it keeps the ring's spacing exactly) */
         for (let i = 1; i < n * 2 - 1; i++) for (const sd of [-1, 1]) { const x = xL + (i + .5) * sp / 2; ld.push({ x, y: yR + sd * g * .62, s: x - xL, li: ri, rd: 2, hv: hsh(i * 5.3 + sd), op: hsh(i * 3.3 + sd) < .3 ? 1 : 0, lv: 1, R: g * .326, sz: 1 }); } } } }   /* and a row of small dots either side, each set in a gap of the line's */
     /* then the field, round the tracks, with only a thin line of blue left between a track and its neighbours: first a scatter of the bigger
