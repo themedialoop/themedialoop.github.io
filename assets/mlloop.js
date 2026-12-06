@@ -58,7 +58,7 @@
       for (const pass of [0, 1]) { si = 0; acc = 0; for (let ni = pass; ni < cnt; ni += 2) { const want = ni * sp; while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
         if (x < -g * 2 || x > Wc + g * 2 || y < -g * 2 || y > Hc + g * 2) continue;
         if (clear(x, y)) continue;   /* (under the wordmark: the Red Line's own row is laid out below) */
-        const lv = pass, X = x + (rnd() - .5) * g * .14, Y = y + (rnd() - .5) * g * .14, u0 = rnd(), sz = lv ? .82 + rnd() * .22 : u0 < .2 ? .72 + rnd() * .14 : u0 > .82 ? 1.22 + rnd() * .2 : .92 + rnd() * .2;
+        const lv = pass, X = x + (rnd() - .5) * g * .14, Y = y + (rnd() - .5) * g * .14, u0 = rnd(), sz = (.307 * 1.15 / .326) * (.94 + .12 * u0);   /* (a track's dots average 15% bigger than the field's, each a shade different) */
         let R = g * .326 * sz; const sc = lv ? .55 : 1, m = (room(X, Y, R, lv, sc) - g * (lv ? .05 : .12)) / sc; if (m < g * .19) continue; if (R > m) R = m;
         addL({ x: X, y: Y, s: want, li, rd: 0, hv: rnd(), op: rnd() < .17 ? 1 : 0, lv, R, sz: R / (g * .326) }); } } });
     /* the Red Line across the Loop, laid out on its own so it meets the ring cleanly: one row of dots the same size and spacing as the ring's,
