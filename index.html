@@ -1415,6 +1415,13 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 .people .card .dotline{display:none !important}   /* no dot lines on the people cards: a band of big dots sits behind them instead */
 .pp-band{position:absolute;left:50%;width:100vw;translate:-50% 0;z-index:0;pointer-events:none}
 .pp-band canvas{width:100%;height:100%;display:block}
+/* behind the people cards and the resource cards: the Loop pattern in confetti colours, seen close, drifting slowly sideways (one 2000px tile repeated; the drift is a GPU-moved layer, so it costs nothing to the scroll) */
+html body .pp-band canvas:not(#_),html body .res-band canvas:not(#_){display:none !important}
+.pp-band,.res-band{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent)}
+.pp-band::before,.res-band::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(100% + 2000px);background:url(assets/loop-confetti.webp?v=1) 0 0/2000px 2000px repeat;animation:loopDrift 160s linear infinite;will-change:transform}
+.res-band::before{background-position:-700px -400px;animation-duration:190s}
+@keyframes loopDrift{to{transform:translate3d(-2000px,0,0)}}
+@media (prefers-reduced-motion:reduce){.pp-band::before,.res-band::before{animation:none}}
 .people .card{z-index:2}
 #people .more{position:relative;z-index:2}   /* the Alumni &amp; Peers button sits above the dots */
 </style>
