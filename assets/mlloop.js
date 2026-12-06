@@ -26,7 +26,7 @@
     { n: 'blue o', p: [[-.3, -.15], [-.9, -.6], [-1.9, -1.5], [-2.4, -2.1], [-3.4, -2.9], [-3.9, -3.25], [-5.1, -4.9], [-6.7, -6], [-8.8, -7.2], [-10.5, -7.4], [-14, -7.6]] },
     { n: 'blue f', p: [[-.3, .3], [-.6, .6], [-1, .6], [-4, .6], [-6, .6], [-9.5, .6]] },
     { n: 'green w', p: [[-.3, -.25], [-.6, -.25], [-2.1, -.25], [-4, -.2], [-6, -.2], [-9, -.2]] },
-    { n: 'pink', p: [[-2.1, -.25], [-2.1, .5], [-2.15, 1.8], [-2.5, 2.75], [-4, 2.75], [-5, 2.75], [-6.75, 2.75]] },
+    { n: 'pink', p: [[-.3, -.1], [-.6, -.1], [-1.95, -.1], [-2.1, .1], [-2.1, .5], [-2.15, 1.8], [-2.5, 2.75], [-4, 2.75], [-5, 2.75], [-6.75, 2.75]] },
     { n: 'orange', p: [[.1, .3], [.1, 1.5], [-.5, 1.9], [-1, 2.3], [-2.1, 2.9], [-2.75, 4.4], [-3, 4.6], [-4, 5.2], [-5, 6], [-6, 7.4]] },
     { n: 'green s', p: [[.3, .3], [.25, 1.5], [.25, 2.75], [.1, 4.4], [.1, 6.9], [.6, 7.85], [1, 7.9]] },
     { n: 'green a', p: [[.1, 6.9], [-.3, 7.85], [-1.9, 7.9]] }
@@ -98,15 +98,15 @@
         side = rnd() < .7 ? -side : side; const nx = -(b[1] - a[1]) / (L || 1), ny = (b[0] - a[0]) / (L || 1), off = g * (.86 + rnd() * .3), x = b[0] + nx * off * side, y = b[1] + ny * off * side;
         if (x < -g || x > Wc + g || y < -g || y > Hc + g || band(x, y)) continue; const u1 = rnd(), sz = u1 < .3 ? .95 + rnd() * .25 : .84 + rnd() * .26, R = g * .31 * sz;
         if (room(x, y, R, 0) < R + g * .12 || roomF(x, y, 0) < R + g * .14) continue; addF({ x, y, h: rnd() * .88, h2: rnd() * .97, R, sz, L: 0, pc: u1 < .38 ? 1 + Math.floor(rnd() * 4) : 0 }); } });
-    { const fs = g * 5.6; for (let y = -fs * .5, row = 0; y < Hc + fs; y += fs * .87, row++) for (let x = -fs * .5 + (row % 2) * fs * .5; x < Wc + fs; x += fs) { if (rnd() > .5) continue;
+    { const fs = g * 5.6; for (let y = -fs * .5, row = 0; y < Hc + fs; y += fs * .87, row++) for (let x = -fs * .5 + (row % 2) * fs * .5; x < Wc + fs; x += fs) { if (rnd() > .3) continue;
       const px = x + (rnd() - .5) * fs * .6, py = y + (rnd() - .5) * fs * .6, sz = 1.7 + rnd() * .7, R = g * .31 * sz; if (clear(px, py) || Math.abs(px - Lx) < hx + TRpx + R && Math.abs(py - Ly) < hy + TRpx + R) continue;
       if (room(px, py, R, 0) < R + g * .2) continue; addF({ x: px, y: py, h: rnd(), h2: rnd(), R, sz, pc: 1 + Math.floor(rnd() * 4) }); } }
     const field = (st, L, x0, y0, x1, y1) => { for (let y = y0, row = 0; y < y1; y += st * .87, row++) for (let x = x0 + (row % 2) * st * .5; x < x1; x += st) {
       const px = x + (rnd() - .5) * st * .42, py = y + (rnd() - .5) * st * .42, h2 = rnd(), sz = .84 + .3 * h2, R = g * .31 * sz; if (band(px, py)) continue;
       const sc = L ? .55 : 1; if (room(px, py, R, L ? 9 : 0, sc, 0) < R * sc + g * (L ? .08 : .16)) continue; if (roomF(px, py, L, sc) < R * sc + st * (L ? .3 : .2)) continue;
       addF({ x: px, y: py, h: rnd(), h2, R, sz, L }); } };
-    field(g * 1.24, 0, -g, -g, Wc + g, Hc + g);
-    for (const fz of (opt && opt.fine) || []) field(g * .62, 1, fz.x0, fz.y0, fz.x1, fz.y1);   /* closer in, more dots come into view between these, so the field is as full up close as it is far out */
+    field(g * 1.42, 0, -g, -g, Wc + g, Hc + g);   /* (spaced a little more openly: the whole map, zoomed out, should breathe) */
+    for (const fz of (opt && opt.fine) || []) field(g * .71, 1, fz.x0, fz.y0, fz.x1, fz.y1);   /* closer in, more dots come into view between these, so the field is as full up close as it is far out */
     /* close in, the Loop has not quite formed: its rings and the rows round them are loose, the dots a little astray and about a third of them
        not there yet; as the view pulls back they drift into place and the missing ones arrive, so the Loop takes shape as you scroll */
     const Mx = opt && opt.zmax || 2.6;
@@ -160,7 +160,7 @@
     if (o.field) for (const d of M.fd) { let lvf = 1; if (d.L) { lvf = ease((z - (d.L === 1 ? 1.75 + .2 * d.h : 3.2)) / .07); if (lvf < .04) continue; } let X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (d.m != null) { const w = wd(d.m); X += d.nx * w; Y += d.ny * w; } if (d.fx) { if (d.hz && z > d.hz + .07) continue; X += d.fx * Fm; Y += d.fy * Fm; } if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const pb = blow(X, d.h2, 0); if (pb < 1) { const [gx, gy] = gust(pb, d.h); X += gx; Y += gy; } const k = clr(X, Y) * (.55 + .45 * pb), pa = pb; if (k < .06) continue;
       let r = g * .31 * zr * k * d.sz * (.6 + .4 * lvf); ctx.globalAlpha = pa * lvf * (d.n2 ? 1 - ease((z - 1.2 - .4 * d.h) / .07) : 1); if (ctx.globalAlpha < .03) continue;   /* (the dots that come in close fade in; they never show as specks) */ if (live) { const ph = d.h * 40 + d.h2 * 17; r *= 1 + .14 * Math.sin(t * (.9 + d.h2 * .7) + ph); X += Math.sin(t * .55 + ph) * g * .11; Y += Math.cos(t * .47 + ph * 1.3) * g * .11; }   /* (each dot breathes and wanders enough to be seen) */
       const set = d.h2 > .975 ? SP.gold : SP.cream, v = Math.floor(d.h * 997), cut = [set.sq, set.hex, set.oct, set.star];   /* the field: mostly dots, about one in six open, the odd small cut-out; and, scattered through it, the bigger cut-outs */
-      const kind = d.pc ? cut[d.pc - 1] : d.h < .72 ? set.dot : d.h < .88 ? set.open : cut[Math.floor((d.h - .88) / .12 * 4) % 4]; stamp(ctx, kind[v % kind.length], X, Y, r); }
+      const kind = d.pc ? cut[d.pc - 1] : d.h < .76 ? set.dot : d.h < .94 ? set.open : cut[Math.floor((d.h - .94) / .06 * 4) % 4]; stamp(ctx, kind[v % kind.length], X, Y, r); }
     ctx.globalAlpha = 1;
     const f1 = ease((z - 1.75) / .25), f2 = ease((z - 3.0) / .9); if (o.lines) for (const d of M.ld) { const lf = 1 * (d.lv === 0 ? 1 : d.lv === 1 ? ease((z - 1.75 - .2 * d.hv) / .07) : f2) * (d.rd ? (o.rdk || 0) * (d.rd === 2 ? .52 : 1) : 1) ; if (lf < .05) continue;   /* the Red Line over the wordmark shows only up close, and is gone with the first bit of zooming out */ let X = cx + (d.x - M.Lx) * z, Y = cy + (d.y - M.Ly) * z; if (d.m != null) { const w = wd(d.m); X += d.nx * w; Y += d.ny * w; } if (d.fx) { if (d.hz && z > d.hz + .07) continue; X += d.fx * Fm; Y += d.fy * Fm; } if (X < -40 || X > Wv + 40 || Y < Y0 - 40 || Y > Y1 + 40) continue; const pb = blow(X, d.hv * .5, 1); if (pb < 1) { const [gx, gy] = gust(pb, d.hv); X += gx; Y += gy; } const pa = pb, kc = clr(X, Y) * (.55 + .45 * pb) * (live ? 1 + .04 * Math.sin(t * 1.4 + d.s * .05) : 1); if (kc < .06) continue;
       const pl = M.polys[d.li], car = g * 16, per = pl.ring ? Math.max(pl.len / 2, car * 1.4) : pl.len / Math.max(1, Math.round(pl.len / (car * 1.7)))   /* (trains all the way along every line: one every so often, so wherever a line is on the screen, a train is coming down it) */, x = md(d.s - t * 44 * (pl.spd || 1) - d.li * 97, per), k = still ? 0 : .5 + .5 * Math.sin(d.s / (g * 5) - t * 1.6 + d.li * 1.3);   /* the breathing line: a slow, gentle wave of size runs along every line and round the Loop, all the time */   /* (the outer ring's train runs close in only; zoomed out it is a still row) */   /* only the front of each train swells: one dot, with a dot either side just growing into it */
