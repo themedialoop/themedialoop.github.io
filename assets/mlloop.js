@@ -172,7 +172,7 @@
   let run = 0, stage = null;
   const setup = () => { const note = pg.querySelector('.mo-note'), mast = home.querySelector('.mo-mast'); if (!note || !mast) { setTimeout(setup, 80); return; }
     const my = ++run, W = R.clientWidth, H = window.mlVH ? mlVH() : innerHeight, wide = W >= 900, G = W < 700 ? 12.5 : 14.5;
-    const loopW = wide ? Math.min(W * .27, 370) : W * .4, kIn = loopW / (2 * B), hx = B * kIn, hy = A * kIn, Ly = Math.round(H * (wide ? .36 : .3)), Lx = W / 2, kX = (W / 2 - hx - (wide ? 12 : 8)) / SQ(12.2), kY = wide ? Math.min(kX, (H - Ly - hy - 24) / SQ(13.7)) : kX * 1.6, kOut = kX;   /* (north and south reach the screen's sides; on a phone, west is drawn a little longer than true, but never the long fall it was) */
+    const loopW = wide ? Math.min(W * .27, 370) : W * .4, kIn = loopW / (2 * B), hx = B * kIn, hy = A * kIn, Ly = Math.round(H * (wide ? .36 : .3)), Lx = W / 2, kX = wide ? Math.min(W, H) * .12 : W * .15, kY = kX, kOut = kX;   /* (the same scale both ways, and big enough that the lines run out past the screen's edges: the Loop is still drawn larger, but no longer a giant among tiny lines) */
     const ww0 = parseFloat(mast.style.width) || mast.offsetWidth || Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = Math.max(1.05, ww0 * 1.24 / (2 * hx)), C0 = [W / 2, H * .47];
     const cy1 = Math.round(Ly + hy + G + 30), PIN = still ? 0 : Math.round(H * 1.9), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
     note.style.top = top + 'px'; const HC = Math.max(H + 200, cy1 + Math.max(note.offsetHeight, 560) + 260); let Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
