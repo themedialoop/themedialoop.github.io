@@ -4,7 +4,8 @@
    The band is drawn once, a full tile wider than the screen, and the drift is the browser moving that one picture (no redrawing). */
 (() => {
   const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BANDS = [['.pp-band', 2.4, 0], ['.res-band', 1.45, 333]];   /* (how close the pattern is seen: the resource cards' dots are smaller) */
+  const BANDS = [['.pp-band', 2.4, 0], ['.res-band', 1.45, 333], ['.ph-d', 3.6, 171, true]];   /* (how close the pattern is seen: the resource cards' dots are smaller, the profile page's the biggest) */
+  const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');   /* (works from any page: the data sits next to this script) */
   const SPEED = 12;   /* px a second */
   let data = null;
   /* the shapes, cut by hand at unit size: several of each, never two quite alike */
@@ -31,7 +32,9 @@
       svg.innerHTML = (k === 0 ? `<defs>${html}</defs>` : '') + out.filter(o => o[0] >= s0 && o[0] < s0 + SH).map(o => o[1]).join(''); wrap.append(svg); band.append(wrap); }
     band._cf = [W, H]; };
 
-  const go = () => { for (const [sel, K, so] of BANDS) { const band = document.querySelector(sel); if (!band) continue; build(band, K, so);
+  const go = () => { for (const [sel, K, so, own] of BANDS) { let band = document.querySelector(sel); if (!band) continue;
+      if (own) { const h = document.createElement('div'); h.className = 'cf-host'; h.setAttribute('aria-hidden', 'true'); h.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0'; band.prepend(h); band = h; }   /* (a layer of its own, behind everything else in the section) */
+      build(band, K, so);
       let t = 0; new ResizeObserver(() => { const w = band.clientWidth, h = band.clientHeight, o = band._cf || [0, 0]; if (Math.abs(w - o[0]) < 40 && Math.abs(h - o[1]) < 3) return; clearTimeout(t); t = setTimeout(() => build(band, K, so), 200); }).observe(band); } };
-  fetch('assets/loop-confetti.json?v=1').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
+  fetch(BASE + 'loop-confetti.json?v=1').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
 })();
