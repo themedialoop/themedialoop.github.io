@@ -16,7 +16,7 @@
   const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, md = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   /* the whole system, out to the ends of the lines (a diagram, not a survey: the Loop is drawn large, as transit maps do) */
   const GREATER = [
-    { n: 'red', p: [[.92, -6.7], [.9, -5.2], [.62, -3.5], [.4, -2.3], [.4, -1.3], [.4, 1.3], [.4, 2.7], [.2, 4.3], [.2, 7.8]] },
+    { n: 'red', p: [[.92, -6.7], [.9, -5.2], [.66, -3.5], [.56, -2.3], [.56, -1.3], [.56, 1.3], [.56, 2.7], [.2, 4.3], [.2, 7.8]] },   /* (it crosses the Loop just above the wordmark, clear of the letters) */
     { n: 'purple', p: [[.6, -8.6], [.58, -6.7], [.57, -5.2], [.28, -3.6], [-.16, -2.9], [-.67, -2.4], [-.67, -1.3]] },
     { n: 'yellow', p: [[.5, -6.9], [-.6, -7.1], [-1.7, -7.5]] },
     { n: 'brown', p: [[-1, -1.3], [-1, -2.6], [-.62, -3.2], [-.08, -3.85], [-.08, -4.5], [-.9, -4.85], [-2.7, -4.9]] },
@@ -43,8 +43,8 @@
     polys.forEach((pl, li) => { const p = pl.p, seg = []; let tot = 0; for (let i = 0; i < p.length - 1; i++) { const L = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(L); tot += L; } pl.len = tot;
       const n = Math.max(1, Math.round(tot / (g * 1.04))), sp = tot / n / 4, cnt = pl.ring ? n * 4 : n * 4 + 1; let si = 0, acc = 0;   /* evenly spaced from end to end (all the way round, for the Loop), with three more between each pair that only show close in */
       for (let ni = 0; ni < cnt; ni++) { const want = ni * sp; while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
-        const ins = Math.abs(x - Lx) < hx - 2 && Math.abs(y - Ly) < hy - 2; let taken = false;
-        for (let i2 = -1; i2 <= 1 && !taken; i2++) for (let j2 = -1; j2 <= 1 && !taken; j2++) { const c2 = grid.get(key(x + i2 * g, y + j2 * g)); if (c2) for (const d2 of c2) if (d2.li !== li && Math.hypot(d2.x - x, d2.y - y) < g * .86) { taken = true; break; } }
+        const ins = Math.abs(x - Lx) < hx - g * .2 && Math.abs(y - Ly) < hy - g * .2; let taken = false;
+        for (let i2 = -1; i2 <= 1 && !taken; i2++) for (let j2 = -1; j2 <= 1 && !taken; j2++) { const c2 = grid.get(key(x + i2 * g, y + j2 * g)); if (c2) for (const d2 of c2) if (d2.li !== li && Math.hypot(d2.x - x, d2.y - y) < g * (pl.red && Math.abs(x - Lx) < hx && Math.abs(y - Ly) < hy ? .62 : .86)) { taken = true; break; } }
         if (!taken && !(pl.sub && ins) && x > -g * 2 && x < Wc + g * 2 && y > -g * 2 && y < Hc + g * 2) { const hh = hsh(li * 31.7 + ni * 2.31), rd = pl.red && ins, d = { rd: rd ? 1 : 0, x: x + (hsh(ni * 5.1 + li) - .5) * g * .09, y: y + (hsh(ni * 7.7 + li * 3) - .5) * g * .09, s: want, li, sub: 0, mn: pl.minor ? 1 : 0, hv: hsh(ni * 1.93 + li * 11), op: hh < (pl.minor ? .45 : .22) ? 1 : 0, lv: ni % 4 === 0 ? 0 : ni % 2 === 0 ? 1 : 2 }; ld.push(d); const k2 = key(x, y); (grid.get(k2) || grid.set(k2, []).get(k2)).push(d);
           if (rd && ni % 2 === 0) for (const sd of [-1, 1]) ld.push({ ...d, rd: 2, op: hsh(ni * 3.3 + sd) < .3 ? 1 : 0, x: d.x + (hsh(ni * 9.1 + sd) - .5) * g * .5, y: d.y + sd * g * (.6 + hsh(ni * 4.7 + sd) * .14) }); } } });   /* (the Red Line across the Loop: a row of small dots on either side of it) */   /* only where two lines truly cross or merge is a dot left out; lines running side by side each keep their own row */
     const near = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = grid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
@@ -63,7 +63,7 @@
        field instead of in a cleared lane of its own */
     { const bg = new Map(), bkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g); for (const d of fd) { const k = bkey(d.x, d.y); (bg.get(k) || bg.set(k, []).get(k)).push(d); }
       const hitB = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = bg.get(bkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < r) return true; } return false; };
-      for (const q of scatter(-g, -g, Wc + g, Hc + g, g * .38, (x, y) => near(x, y, g * 1.9) && !near(x, y, g * .5) && !hitB(x, y, g * .46) && !inLoop(x, y, -TRpx + g * .5))) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); }
+      for (const q of scatter(-g, -g, Wc + g, Hc + g, g * .29, (x, y) => near(x, y, g * 2.4) && !near(x, y, g * .43) && !hitB(x, y, g * .4) && !inLoop(x, y, -TRpx + g * .5))) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); }
     /* closer in, more dots come into view between these, so the field is as full up close as it is far out. They are made just for the stretch of map the close views show. */
     for (const fz of (opt && opt.fine) || []) { const L = fz.k, zv = L === 1 ? 1.85 : 3.5, ZQ = Math.pow(zv, .12) / zv * 1.2, fg = new Map(), fkey = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);   /* (how close two dots may sit, judged at the zoom where the newer one first shows) */
       for (const d of fd) { const k = fkey(d.x, d.y); (fg.get(k) || fg.set(k, []).get(k)).push(d); }
@@ -71,7 +71,7 @@
       const add = scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .98 / Math.pow(2, L), (x, y) => !inLoop(x, y, g * .1 / Math.pow(2, L)) && !near(x, y, g * .636 * ZQ + 1) && !hit(x, y)); for (const q of add) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), L });
       if (L === 1) { for (const d of add) { const k = fkey(d[0], d[1]); (fg.get(k) || fg.set(k, []).get(k)).push({ x: d[0], y: d[1] }); }
         /* close in, more small dots and small cut-outs crowd round the tracks, smaller than the tracks' own dots, so the lines sit in the field */
-        for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .34, (x, y) => near(x, y, g * 2.1) && !near(x, y, g * .42) && !inLoop(x, y, -TRpx + g * .4) && !(() => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .36) return true; } return false; })())) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); } }   /* (shown at every zoom) */
+        for (const q of scatter(fz.x0, fz.y0, fz.x1, fz.y1, g * .27, (x, y) => near(x, y, g * 2.5) && !near(x, y, g * .38) && !inLoop(x, y, -TRpx + g * .4) && !(() => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = fg.get(fkey(x + i * g, y + j * g)); if (c) for (const d of c) if (Math.hypot(d.x - x, d.y - y) < g * .36) return true; } return false; })())) fd.push({ x: q[0], y: q[1], h: rnd(), h2: rnd(), N: 1 }); } }   /* (shown at every zoom) */
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx };
   }
 
