@@ -95,8 +95,14 @@
     { const cr = c.getBoundingClientRect(), pad = 12, rs = []; c.querySelectorAll('h3, p').forEach(el => { const rg = document.createRange(); rg.selectNodeContents(el);
         for (const q of rg.getClientRects()) if (q.width > 1) rs.push([q.left - cr.left - pad, q.top - cr.top - pad, q.right - cr.left + pad, q.bottom - cr.top + pad]); });
       const gIn = dv.querySelector('g[clip-path] > g'), hit = b => rs.some(([l, t, r, btm]) => b.x < r && b.x + b.width > l && b.y < btm && b.y + b.height > t); let cut = false;
-      if (gIn) [...gIn.children].forEach(e => { const q = e.getBoundingClientRect(), bb = { x: q.left - cr.left, y: q.top - cr.top, width: q.width, height: q.height }; if (!hit(bb)) return;
-        e.remove(); });
+      const inR = (x, y) => rs.some(([l, t, r, btm]) => x > l && x < r && y > t && y < btm);
+      const touches = e => { const q = e.getBoundingClientRect(); if (!hit({ x: q.left - cr.left, y: q.top - cr.top, width: q.width, height: q.height })) return false;   /* (its outline, traced point by point, not just its box: a diagonal line's box covers text the line itself never reaches) */
+        for (const el of e.matches('path,polygon,polyline,rect,circle,ellipse') ? [e] : e.querySelectorAll('path,polygon,polyline,rect,circle,ellipse')) { if (el.closest('mask,clipPath,defs')) continue; let L; try { L = el.getTotalLength(); } catch (er) { continue; } const m = el.getScreenCTM(); if (!m) continue;
+          const n = Math.min(400, Math.max(8, Math.ceil(L / 4))); for (let i = 0; i <= n; i++) { const pt = new DOMPoint(...(p => [p.x, p.y])(el.getPointAtLength(L * i / n))).matrixTransform(m); if (inR(pt.x - cr.left, pt.y - cr.top)) return true; } } return false; };
+      /* a shape that would touch is drawn smaller, tucked back into its corner of the card, until it clears the words; only if it cannot does it go */
+      if (gIn) [...gIn.children].forEach(e => { if (!touches(e)) return; const q = e.getBoundingClientRect(), mx = (q.left + q.right) / 2 - cr.left - x0, my = (q.top + q.bottom) / 2 - cr.top - y0, kx = mx > sw / 2 ? sw : 0, ky = my > sh / 2 ? sh : 0;
+        const wr = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.replaceWith(wr); wr.append(e);
+        for (let k = .86; k > .3; k *= .86) { wr.setAttribute('transform', `translate(${kx} ${ky}) scale(${k.toFixed(3)}) translate(${-kx} ${-ky})`); if (!touches(wr)) return; } wr.remove(); });
       if (cut && rs.length) { const mid = id + 'm'; dv.querySelector('defs').insertAdjacentHTML('beforeend', `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/>${rs.map(([l, t, r, btm]) => `<rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${(r - l).toFixed(1)}" height="${(btm - t).toFixed(1)}" rx="10" fill="#000"/>`).join('')}</mask>`); gIn.parentNode.setAttribute('mask', `url(#${mid})`); } }
     dv.classList.add('on'); };
   /* on a phone the cards stack: each sticks once its foot is on screen, and the next slides up over it; all the same height */
