@@ -1730,7 +1730,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     let sz = innerWidth <= 600 ? innerWidth * .16 : Math.min(140, innerWidth * .096); for (let k = 0; k < 40; k++) { document.documentElement.style.setProperty('--ocem', sz + 'px'); if (ems.every(e => { const r = document.createRange(); r.selectNodeContents(e); const c = e.closest('.oc'), cs = getComputedStyle(c), right = c.getBoundingClientRect().right - parseFloat(cs.paddingRight); return r.getBoundingClientRect().right <= right - 2; })) break; sz -= 2; } };
   const go = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go(); addEventListener('load', fit); let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 150); }); })();</script>
 <script src="assets/mlconfetti.js?v=6" defer></script>
-<script src="assets/mlloop.js?v=74"></script>
+<script src="assets/mlloop.js?v=76"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">
