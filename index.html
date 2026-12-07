@@ -1665,12 +1665,12 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
 #mlOrb > .ft-oc g.on{transform:none;opacity:1}
 #mlOrb .orb-stage{z-index:1}
 /* the way on: a title in cream and blue over the pink, then the links in the same colours as the profile page's (blue, gold, orange, over and over) */
-html body #mlOrb .orb-in{position:relative;z-index:2;width:min(1080px,90vw);padding:clamp(110px,14vh,150px) 0 clamp(70px,10vh,120px)}
-html body #mlOrb .orb-h:not(#_){margin:0 0 clamp(26px,4vw,52px);font-size:clamp(52px,8vw,128px) !important;line-height:1.02;max-width:none}
+html body #mlOrb .orb-in{position:relative;z-index:2;width:min(1080px,84vw);padding:clamp(110px,14vh,150px) 0 clamp(70px,10vh,120px)}
+html body #mlOrb .orb-h:not(#_){margin:0 0 clamp(26px,4vw,52px);font-size:clamp(52px,8vw,128px) !important;line-height:1.02;max-width:none;width:fit-content}
 html body #mlOrb .orb-h .oh-s:not(#_){color:#f2eedd;display:inline-block;padding:.02em .16em .1em;margin:0 0 .06em -.08em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%232c5494%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}html body #mlOrb .orb-h .oh-s:nth-of-type(2):not(#_){rotate:-1.5deg;margin-left:.12em}   /* cream on a hand-cut blue slip, the two lines set a little askew */
 html body #mlOrb .orb-row:not(#_){width:100%}
-@media (max-width:700px){html body #mlOrb .orb-in{width:100%;padding-left:16px;padding-right:16px;box-sizing:border-box}html body #mlOrb .orb-h:not(#_){font-size:13vw !important}
-  html body #mlOrb .orb-row:not(#_){grid-template-columns:repeat(2,minmax(0,1fr));width:100%}html body #mlOrb .orb-row li:last-child:not(#_){grid-column:1 / -1;width:auto;justify-self:stretch}
+@media (max-width:700px){html body #mlOrb .orb-in{width:100%;padding-left:30px;padding-right:30px;box-sizing:border-box}html body #mlOrb .orb-h:not(#_){font-size:13vw !important}
+  html body #mlOrb .orb-row:not(#_){grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:26px 22px}html body #mlOrb .orb-row li:last-child:not(#_){grid-column:1 / -1;width:auto;justify-self:stretch}
   html body #mlOrb .mm-c:not(#_){min-height:146px}}   /* (on a phone, two by two and the last across the whole width, as on a profile page) */
 @media (prefers-reduced-motion:reduce){#mlOrb > .ft-oc g{transform:none;opacity:1;transition:none}}
 </style>
@@ -1699,7 +1699,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   <h1 class="st-sr">medialoop</h1>
   <div class="mo" id="mo"></div>
 </section>
-<script src="assets/mloceania.js?v=3"></script>
+<script src="assets/mloceania.js?v=4"></script>
 <script>window.mlVirt = true; window.mlCardGo = () => true;</script>
 <script src="assets/mlopen.js?v=98"></script>
 <script>
@@ -4675,7 +4675,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
 <script src="assets/mlhover.js?v=3"></script>
 <script>
 (() => { const ev = document.getElementById('mlOrb'); if (!ev || !window.mlOceania) return;   /* Oceania in pink at the foot of the page */
-  (window.mlLater || (f => f()))(() => { const o = mlOceania(ev, { seed: 11, cell: [96, 150], avoid: '.orb-h' }); document.fonts && document.fonts.ready.then(() => o.build()); }); })();
+  (window.mlLater || (f => f()))(() => { const o = mlOceania(ev, { seed: 11, cell: [72, 150], avoid: '.orb-h' }); document.fonts && document.fonts.ready.then(() => o.build()); }); })();
 </script>
 </body>
 </html>
