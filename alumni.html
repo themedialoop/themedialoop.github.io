@@ -499,10 +499,10 @@ html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
 @media (min-width:1100px){.al-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}}
 .al-cards .card{position:relative;overflow:hidden;aspect-ratio:16/11;border-radius:clamp(14px,1.4vw,20px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
   padding:clamp(22px,2.4vw,34px) clamp(20px,2.6vw,40px) clamp(22px,2.4vw,34px) 49%;text-align:left;color:#f2eedd;background:#2c5494;transition:transform .45s cubic-bezier(.2,.7,.2,1),background-color 0s,color 0s}
-.al-cards .card:hover{background:#e7aa4d;color:#2c5494;transform:translate(var(--hx,0),var(--hy,-8px)) rotate(var(--hr,1.5deg))}
+.al-cards .card:hover{background:#2c5494;color:#f2eedd;transform:translate(var(--hx,0),var(--hy,-8px)) rotate(var(--hr,1.5deg))}
 .al-cards .card:nth-child(5n+1){--hx:-10px;--hy:-10px;--hr:-3deg}.al-cards .card:nth-child(5n+2){--hx:6px;--hy:10px;--hr:2.5deg}.al-cards .card:nth-child(5n+3){--hx:0px;--hy:-14px;--hr:1deg}.al-cards .card:nth-child(5n+4){--hx:-8px;--hy:9px;--hr:-2deg}.al-cards .card:nth-child(5n){--hx:10px;--hy:-9px;--hr:3.5deg}
 .al-cards .ph-wrap{position:absolute;left:7%;top:50%;height:60%;aspect-ratio:1;transform:translateY(-50%);transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
-.al-cards .card:hover .ph-wrap{transform:translateY(-50%) scale(1.06) rotate(calc(var(--hr,1.5deg) * -2))}
+/* (the photo tips with the card, as one piece) */
 .al-cards .photo{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .al-cards .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .al-cards .card h3{position:relative;margin:0;font-weight:900;font-size:clamp(28px,2.8vw,44px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;min-width:0}
