@@ -51,7 +51,7 @@
         return [q[0] - dy / l * w, q[1] + dx / l * w]; }); };
     const rfix = {}; for (const off of [0, TRpx, TRpx * 2]) { const ex = hx + off, ey = hy + off, r = Math.min(hx, hy) * .8 + off, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
       arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
-      const sw = sew(sew(dense(pts, g * .4), g * .42, true, rfix), g * .07, true);   /* (one big shared wobble, so the rings bend together like a hand-drawn loop, and a small one of each ring's own) */ sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true, ri: Math.round(off / TRpx), r2: off > TRpx, spd: off > TRpx ? .58 : 1 }); }   /* the Loop: three rings of track, round the wordmark; the outer one's trains run slower */
+      const sw = sew(sew(dense(pts, g * .4), g * .24, true, rfix), g * .04, true);   /* (one big shared wobble, so the rings bend together like a hand-drawn loop, and a small one of each ring's own) */ sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true, ri: Math.round(off / TRpx), r2: off > TRpx, spd: off > TRpx ? .58 : 1 }); }   /* the Loop: three rings of track, round the wordmark; the outer one's trains run slower */
     for (const l of GREATER) polys.push({ p: sew(dense(chaikin(l.p.map(P), 2), g * .4), g * .32, false) });   /* (the Red Line is drawn across the Loop, over the wordmark) */
     for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
     const clear = (x, y) => Math.abs(x - Lx) < hx - g * .45 && Math.abs(y - Ly) < hy - g * .45;   /* inside the Loop's inner ring: the wordmark's */
@@ -86,7 +86,7 @@
     { const gaps = [1.0], jit = [.1];   /* (one row only: more read as extra rings) */ let o = TRpx * 2;
       gaps.forEach((gp, j) => { o += g * gp; const ex = hx + o, ey = hy + o, r = rc + o, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
         arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
-        const p = sew(sew(dense(pts, g * .4), g * .42, true, rfix), g * .1, true); let tot = 0; const S = [0]; for (let i = 1; i < p.length; i++) { tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); S.push(tot); }
+        const p = sew(sew(dense(pts, g * .4), g * .24, true, rfix), g * .06, true); let tot = 0; const S = [0]; for (let i = 1; i < p.length; i++) { tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); S.push(tot); }
         const n = Math.round(tot / (g * (1.02 + .04 * j))), st = tot / n; let si = 0;
         for (let i = 0; i < n; i++) { const want = (i + (j % 2 ? .5 : 0)) * st; while (si < S.length - 2 && S[si + 1] < want) si++; const f = (want - S[si]) / ((S[si + 1] - S[si]) || 1), x = p[si][0] + (p[si + 1][0] - p[si][0]) * f + (rnd() - .5) * g * jit[j] * 2, y = p[si][1] + (p[si + 1][1] - p[si][1]) * f + (rnd() - .5) * g * jit[j] * 2;
           if (x < -g || x > Wc + g || y < -g || y > Hc + g) continue; const h2 = rnd(), sz = .9 + .2 * h2, Rr = g * .31 * sz; if (room(x, y, Rr, 0) < Rr + g * .12 || roomF(x, y, 0) < Rr + g * .1) continue;
@@ -103,14 +103,14 @@
       if (room(px, py, R, 0) < R + g * .2) continue; addF({ x: px, y: py, h: rnd(), h2: rnd(), R, sz, pc: 1 + Math.floor(rnd() * 4) }); } }
     const field = (st, L, x0, y0, x1, y1) => { for (let y = y0, row = 0; y < y1; y += st * .87, row++) for (let x = x0 + (row % 2) * st * .5; x < x1; x += st) {
       const px = x + (rnd() - .5) * st * .42, py = y + (rnd() - .5) * st * .42, h2 = rnd(), sz = .84 + .3 * h2, R = g * .31 * sz; if (band(px, py)) continue;
-      const sc = L ? .55 : 1; if (room(px, py, R, L ? 9 : 0, sc, 0) < R * sc + g * (L ? .08 : .22)) continue; if (roomF(px, py, L, sc) < R * sc + st * (L ? .3 : .2)) continue;
+      const sc = L ? .55 : 1; if (room(px, py, R, L ? 9 : 0, sc, 0) < R * sc + g * (L ? .08 : .16)) continue; if (roomF(px, py, L, sc) < R * sc + st * (L ? .3 : .2)) continue;
       addF({ x: px, y: py, h: rnd(), h2, R, sz, L }); } };
-    field(g * 1.42, 0, -g, -g, Wc + g, Hc + g);   /* (spaced a little more openly: the whole map, zoomed out, should breathe) */
-    for (const fz of (opt && opt.fine) || []) field(g * .71, 1, fz.x0, fz.y0, fz.x1, fz.y1);   /* closer in, more dots come into view between these, so the field is as full up close as it is far out */
+    field(g * 1.3, 0, -g, -g, Wc + g, Hc + g);   /* (spaced a little more openly: the whole map, zoomed out, should breathe) */
+    for (const fz of (opt && opt.fine) || []) field(g * .65, 1, fz.x0, fz.y0, fz.x1, fz.y1);   /* closer in, more dots come into view between these, so the field is as full up close as it is far out */
     /* close in, the Loop has not quite formed: its rings and the rows round them are loose, the dots a little astray and about a third of them
        not there yet; as the view pulls back they drift into place and the missing ones arrive, so the Loop takes shape as you scroll */
     const Mx = opt && opt.zmax || 2.6;
-    for (const d of [...ld, ...fd]) { if (!(d.ec || (d.li != null && polys[d.li].ring)) || d.rd) continue; const a = rnd() * 6.283, m = g * (.18 + rnd() * .3); d.fx = Math.cos(a) * m; d.fy = Math.sin(a) * m; if (rnd() < .34) d.hz = 1.25 + rnd() * (Mx - 1.25) * .85; }
+    for (const d of [...ld, ...fd]) { if (!(d.ec || (d.li != null && polys[d.li].ring)) || d.rd) continue; const a = rnd() * 6.283, m = g * (.1 + rnd() * .16); d.fx = Math.cos(a) * m; d.fy = Math.sin(a) * m; if (rnd() < .16) d.hz = 1.25 + rnd() * (Mx - 1.25) * .85; }
     /* the Loop's rings keep the same tight spacing on the screen at every zoom: everything round the Loop is measured by how far it is from the
        inner ring, and that distance is drawn unzoomed for the rings and eased back into the map beyond them (so nothing opens a gap) */
     const sdf = (x, y) => { const qx = Math.abs(x - Lx) - (hx - rc), qy = Math.abs(y - Ly) - (hy - rc); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc; }, Mb = TRpx * 2 + g * 3.6, Mt = g * 10;
