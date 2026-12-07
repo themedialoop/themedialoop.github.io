@@ -4,7 +4,7 @@
    The band is drawn once, a full tile wider than the screen, and the drift is the browser moving that one picture (no redrawing). */
 (() => {
   const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BANDS = [['.pp-band', 2.4, 0], ['.res-band', 1.45, 333], ['.ph-d', 3.6, 171, true]];   /* (how close the pattern is seen: the resource cards' dots are smaller, the profile page's the biggest) */
+  const BANDS = [['.pp-band', 2.4, 0], ['.res-band', 1.45, 333], ['.ph-d', 3.6, 171, true], ['.al-band', 2.4, 517]];   /* (how close the pattern is seen: the resource cards' dots are smaller, the profile page's the biggest) */
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');   /* (works from any page: the data sits next to this script) */
   const SPEED = 12;   /* px a second */
   let data = null;

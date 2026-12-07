@@ -5,13 +5,13 @@
 <script>try{sessionStorage.setItem("ml-opener-seen","1")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alumni &amp; Peers · medialoop</title>
+<title>Our Alumni &amp; Kindred · medialoop</title>
 <meta name="description" content="Alumni and peers of medialoop, a research collective at the University of Illinois Chicago.">
 <link rel="canonical" href="https://themedialoop.github.io/alumni.html">
 <meta property="og:site_name" content="medialoop">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Alumni &amp; Peers · medialoop">
+<meta property="og:title" content="Our Alumni &amp; Kindred · medialoop">
 <meta property="og:description" content="Alumni and peers of medialoop, a research collective at the University of Illinois Chicago.">
 <meta property="og:url" content="https://themedialoop.github.io/alumni.html">
 <meta property="og:image" content="https://themedialoop.github.io/assets/share.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The medialoop wordmark ringed by colourful dots">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Alumni &amp; Peers · medialoop">
+<meta name="twitter:title" content="Our Alumni &amp; Kindred · medialoop">
 <meta name="twitter:description" content="Alumni and peers of medialoop, a research collective at the University of Illinois Chicago.">
 <meta name="twitter:image" content="https://themedialoop.github.io/assets/share.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -28,7 +28,7 @@
  "@context": "https://schema.org",
  "@type": "CollectionPage",
  "url": "https://themedialoop.github.io/alumni.html",
- "name": "Alumni & Peers · medialoop",
+ "name": "Our Alumni & Kindred · medialoop",
  "description": "Alumni and peers of medialoop, a research collective at the University of Illinois Chicago.",
  "about": {
   "@id": "https://themedialoop.github.io/#org"
@@ -490,10 +490,33 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 </style>
 <link rel="stylesheet" href="assets/mlhl.css?v=5">
 <style>
-/* the alumni and peers float over a river of floor-plan rooms, each with medialoop's i-dot cut out, in every colour of the site, drifting left to right */
+/* the alumni and kindred float over a river of the Loop confetti pattern, drifting slowly sideways */
 .al-river{position:relative;margin-top:clamp(40px,6vw,80px);padding:clamp(56px,7vw,110px) 0}
 .al-band{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;overflow:hidden;z-index:0}
 html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
+/* the alumni and kindred: the same blue cards as The Company We Keep on the home page, with the same play in the names (a highlight, an italic, a gold) */
+.al-cards{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(22px,2.8vw,44px);align-items:start}
+@media (min-width:1100px){.al-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}}
+.al-cards .card{position:relative;overflow:hidden;aspect-ratio:16/11;border-radius:clamp(14px,1.4vw,20px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  padding:clamp(22px,2.4vw,34px) clamp(20px,2.6vw,40px) clamp(22px,2.4vw,34px) 49%;text-align:left;color:#f2eedd;background:#2c5494;transition:transform .45s cubic-bezier(.2,.7,.2,1),background-color 0s,color 0s}
+.al-cards .card:hover{background:#e7aa4d;color:#2c5494;transform:translate(var(--hx,0),var(--hy,-8px)) rotate(var(--hr,1.5deg))}
+.al-cards .card:nth-child(5n+1){--hx:-10px;--hy:-10px;--hr:-3deg}.al-cards .card:nth-child(5n+2){--hx:6px;--hy:10px;--hr:2.5deg}.al-cards .card:nth-child(5n+3){--hx:0px;--hy:-14px;--hr:1deg}.al-cards .card:nth-child(5n+4){--hx:-8px;--hy:9px;--hr:-2deg}.al-cards .card:nth-child(5n){--hx:10px;--hy:-9px;--hr:3.5deg}
+.al-cards .ph-wrap{position:absolute;left:7%;top:50%;height:60%;aspect-ratio:1;transform:translateY(-50%);transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.al-cards .card:hover .ph-wrap{transform:translateY(-50%) scale(1.06) rotate(calc(var(--hr,1.5deg) * -2))}
+.al-cards .photo{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
+.al-cards .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.al-cards .card h3{position:relative;margin:0;font-weight:900;font-size:clamp(28px,2.8vw,44px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;min-width:0}
+.al-cards .card h3 .nm-sm{font-size:.74em}   /* (a long surname set a little smaller, so it never runs past the card) */
+.al-cards .card .role{position:relative;margin:.55em 0 0;font-weight:400;font-size:clamp(12px,.95vw,14px);line-height:1.3;opacity:.82}
+@media (max-width:600px){.al-cards .card h3{font-size:clamp(34px,9.6vw,46px)}.al-cards .card .role{font-size:15px}.al-cards .card h3 .nm-sm{font-size:.66em}}   /* (on a phone, two sizes up) */
+.al-cards .card:last-child:nth-child(odd){grid-column:auto;justify-self:stretch;width:auto}   /* (the old rule that shrank a lone last card) */
+.al-cards .card h3 .nm-p:not(.nm-it){font-family:Figtree,Inter,system-ui,sans-serif}
+@media (min-width:1100px){.al-cards .card h3{font-size:clamp(44px,3.4vw,60px)}.al-cards .card{padding-left:47%}.al-cards .ph-wrap{height:54%;left:6%}}
+.al-cards .card h3 .nm-hl{padding:0 .12em .04em;margin:0 -.04em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* on a pink slip */
+.al-cards .card h3 .nm-hl.nm-g{color:#2c5494;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* gold slip, blue name */
+.al-cards .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:340 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
+.al-cards .card h3 .nm-p{display:inline-block;rotate:-3deg;transform-origin:0 70%}.al-cards .card h3 .nm-p:nth-child(2){rotate:2deg}.al-cards .card h3 .nm-p:nth-child(3){rotate:1.5deg}.al-cards .card h3 .nm-gd{color:#e7aa4d}   /* a last name in gold */   /* each part of a name set a little askew, like cut-out letters */
+
 /* the way on: the same Home, People, Contact and Research cards as at the foot of the home page */
 .way-on{margin:clamp(60px,8vw,120px) 0 clamp(50px,7vw,100px)}
 .way-on .orb-row{list-style:none;margin:0 auto;padding:0;width:min(880px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
@@ -606,16 +629,16 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 <main class="wrap research" id="main" tabindex="-1">
   <a class="back" href="index.html#people"><span class="arr back-arr" aria-hidden="true"></span> Home</a>
   <header class="r-hero">
-    <h1 class="r-h al-h" id="r-h">Alumni&nbsp;&amp;&nbsp;Peers</h1>
+    <h1 class="r-h al-h" id="r-h">Our&nbsp;Alumni<br>&amp;&nbsp;Kindred</h1>
     <p class="r-sub">A few of the delightful people we have met along the way. We treasure their contributions to the moon.</p>
   </header>
   <div class="al-river"><div class="al-band" aria-hidden="true"></div>
-  <div class="al-grid">
-    <figure class="al al-ph al-blue"><img src="assets/people/breigha-adeyemo.jpg" alt="Breigha Adeyemo" loading="lazy"><figcaption><b>Breigha Adeyemo</b><span>PhD alumna</span></figcaption></figure>
-    <figure class="al al-ph al-gold"><img src="assets/people/manda-coupe.jpg" alt="Manda Coupe" loading="lazy"><figcaption><b>Manda Coupe</b><span>MA alumna</span></figcaption></figure>
-    <figure class="al al-ph al-deep"><img src="assets/people/cait-lackey.jpg" alt="Cait Lackey" loading="lazy"><figcaption><b>Cait Lackey</b><span>PhD candidate</span></figcaption></figure>
-    <figure class="al al-ph al-blue"><img src="assets/people/hossein-fathollahian.jpg" alt="Hossein Fathollahian" loading="lazy"><figcaption><b>Hossein Fathollahian</b><span>PhD student, Computer Science</span></figcaption></figure>
-    <figure class="al al-ph al-lav"><img src="assets/people/yueyang-yao.jpg" alt="Yueyang Yao" loading="lazy"><figcaption><b>Yueyang Yao</b><span>PhD candidate</span></figcaption></figure>
+  <div class="al-cards">
+    <article class="card"><span class="ph-wrap"><span class="photo"><img src="assets/people/breigha-adeyemo.jpg" alt="Breigha Adeyemo" loading="lazy"></span></span><div><h3><span class="nm-p nm-hl">Breigha</span> <span class="nm-p nm-gd">Adeyemo</span></h3><p class="role">PhD alumna</p></div></article>
+    <article class="card"><span class="ph-wrap"><span class="photo"><img src="assets/people/manda-coupe.jpg" alt="Manda Coupe" loading="lazy"></span></span><div><h3><em class="nm-p nm-it">Manda</em> <span class="nm-p nm-hl nm-g">Coupe</span></h3><p class="role">MA alumna</p></div></article>
+    <article class="card"><span class="ph-wrap"><span class="photo"><img src="assets/people/cait-lackey.jpg" alt="Cait Lackey" loading="lazy"></span></span><div><h3><span class="nm-p nm-gd">Cait</span> <em class="nm-p nm-it">Lackey</em></h3><p class="role">PhD candidate</p></div></article>
+    <article class="card"><span class="ph-wrap"><span class="photo"><img src="assets/people/hossein-fathollahian.jpg" alt="Hossein Fathollahian" loading="lazy"></span></span><div><h3><span class="nm-p nm-hl">Hossein</span> <span class="nm-p nm-sm">Fathollahian</span></h3><p class="role">PhD student, Computer Science</p></div></article>
+    <article class="card"><span class="ph-wrap"><span class="photo"><img src="assets/people/yueyang-yao.jpg" alt="Yueyang Yao" loading="lazy"></span></span><div><h3><em class="nm-p nm-it">Yueyang</em> <span class="nm-p nm-gd">Yao</span></h3><p class="role">PhD candidate</p></div></article>
   </div></div>
   <nav class="way-on" aria-label="Where to next">
     <ul class="orb-row">
@@ -628,30 +651,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 </main>
 <script src="assets/mlclock.js?v=2"></script>
 <script src="assets/mlhole.js?v=4"></script>
-<script src="assets/bsbfield.js?v=4"></script>
-<script>
-/* the river: the BSB plan in small dots, as behind the resource cards on the home page, every colour of the site and a few open circles.
-   It drifts left to right on its own (faster while you scroll); grab it to pull it either way. Each dot turns slowly round */
-(() => { const band = document.querySelector('.al-band'); if (!band || !window.mlBSBDots) return; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; band.append(cv); const g = cv.getContext('2d');
-  const SH = [...Array(14)].map(() => { const q = [Math.random() * 6.3, Math.random() * 6.3], p = new Path2D(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, k = 1 + .0225 * Math.sin(2 * a + q[0]) + .0125 * Math.sin(3 * a + q[1]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(Math.cos(a) * k, Math.sin(a) * k); } p.closePath(); return p; });
-  let W = 0, H = 0, dpr = 1, D = [], FW = 1, drag = 0, dv = 0, held = null;
-  const build = () => { const w = band.clientWidth, h = band.clientHeight; if (!w || !h || (Math.abs(w - W) < 2 && Math.abs(h - H) < 30 && D.length)) return; W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const u = innerWidth < 700 ? 130 : 170, F = mlBSBDots({ W: W + u, H, u, seed: 21, periodic: true, keep: .5, gap: 4, edge: 6 }); FW = F.W;
-    D = F.dots.map(q => ({ x: q.x, y: q.y, r: q.r, c: Math.random() < .12 ? '#2c5494' : q.c, p: SH[Math.floor(Math.random() * 14)], ring: q.ring && q.r > 6, rot: Math.random() * 6.3, sp: (Math.random() < .5 ? -1 : 1) * (6.283 / (24 + Math.random() * 24)) })); };
-  build(); new ResizeObserver(build).observe(band);
-  band.style.touchAction = 'pan-y'; band.style.cursor = 'grab';
-  band.addEventListener('pointerdown', e => { if (e.button) return; held = { x: e.clientX }; dv = 0; band.style.cursor = 'grabbing'; try { band.setPointerCapture(e.pointerId); } catch (er) {} });
-  band.addEventListener('pointermove', e => { if (!held) return; const d = e.clientX - held.x; held.x = e.clientX; drag += d; dv = d; });
-  const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
-  let vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(band);
-  const draw = now => { requestAnimationFrame(draw); if (!vis || !D.length) return; if (!held) { drag += dv; dv *= .94; }
-    const t = still ? 0 : (window.mlTime ? mlTime() : now / 1000), off = ((t * 14 + drag) % FW + FW) % FW;   /* left to right */
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    for (const d of D) { let x = d.x + off; if (x > FW) x -= FW; for (const xx of [x, x - FW]) { if (xx < -d.r * 2 || xx > W + d.r * 2) continue;
-      g.setTransform(dpr * d.r, 0, 0, dpr * d.r, dpr * xx, dpr * d.y); g.rotate(d.rot + (still ? 0 : t * d.sp)); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); } } };
-  requestAnimationFrame(draw); })();
-</script>
+<script src="assets/mlconfetti.js?v=6" defer></script>   <!-- the river behind the alumni and kindred: the Loop confetti pattern, drifting slowly sideways -->
 <script src="assets/net-holes.js"></script>
 <script>
 (() => {
@@ -854,7 +854,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 
   /* research page: letters that hop, years that fill in when you reach them, and the type filter */
   { const h = document.getElementById('r-h');
-    if (h) { const w = h.textContent.trim(); h.setAttribute('aria-label', w); h.innerHTML = [...w].map(c => `<span class="el" aria-hidden="true">${c}</span>`).join(''); }
+    if (h) { const w = h.textContent.replace(/\s+/g, ' ').trim(); h.setAttribute('aria-label', w); h.innerHTML = [...h.childNodes].map(n => n.nodeName === 'BR' ? '<br>' : (n.textContent || '').split(' ').filter(Boolean).map(wd => `<span style="white-space:nowrap">${[...wd].map(c => `<span class="el" aria-hidden="true">${c}</span>`).join('')}</span>`).join(' ')).join(''); }   /* (each letter springs on its own, but words, and the line break, stay as written) */
     const yrs = [...document.querySelectorAll('.r-year')];
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), { rootMargin: '-30% 0px -45% 0px' }); yrs.forEach(y => io.observe(y)); }
     else yrs.forEach(y => y.classList.add('lit'));
