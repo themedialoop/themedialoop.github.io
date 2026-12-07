@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-opener="landing">
 <head>
-<style>html:not(.mi-drawn),html:not(.mi-drawn) body{background:#2c5494}#home .mo-sky{display:none !important}#home .mo{background:transparent !important}</style>
+<style>#home{background:#2c5494}#home .mo-sky{display:none !important}#home .mo{background:transparent !important}</style>
 <script src="assets/mlstable.js?v=4"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
@@ -918,7 +918,7 @@ html.mi-on .mo-mast{transition:opacity .45s ease}html.mi-on.mi-nomark .mo-mast{o
 html.mi-on .mo-mast svg path{transition:fill .5s ease}html.mi-blue .mo-mast svg path:not([fill="#e7aa4d"]){fill:#f2eedd !important}
 html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-blue .mo-tag{color:#f2eedd !important}html.mi-blue .mo-tag .w{color:#e7aa4d !important}   /* the tag line on the blue page too, in cream */
 html.mi-on .mo-tag .w{display:inline-block;rotate:-12deg;transform-origin:50% 50%;vertical-align:middle;translate:0 -.17em;line-height:1;margin:0 .14em 0 .1em;font-size:1.6em;font-weight:800 !important;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}   /* gold, tilted, its middle level with the middle of the small letters round it */
-html.mi-blue body{background:#2c5494}html.mi-drawn.mi-blue body,html.mi-drawn.mi-blue{background:#f2eedd !important}
+html.mi-blue body,html.mi-blue{background:#f2eedd !important}   /* only the opening itself is ever blue: the page around it stays cream, whatever state the opening is in */
 </style>
 <style>
 /* publications on the home page: the year stands on its side, bold, as tall as its coloured strip */
