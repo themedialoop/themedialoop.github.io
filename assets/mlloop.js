@@ -178,8 +178,9 @@
     if (!still) for (const [li, a] of [...RS].sort((u, v) => (M.polys[v[0]].ring ? 1 : 0) - (M.polys[u[0]].ring ? 1 : 0))) { const pl = M.polys[li], L = pl.len;   /* (the Loop's rings first: where a line meets them, the ring keeps its dots) */ a.sort((u, v) => u[0] - v[0]); const n = a.length; if (n < 3) continue;
       if (!pl.ring) { if (pl.out == null) { const p0 = pl.p[0], p1 = pl.p[pl.p.length - 1]; pl.out = Math.hypot(p0[0] - M.Lx, p0[1] - M.Ly) < Math.hypot(p1[0] - M.Lx, p1[1] - M.Ly) ? 1 : -1; }
         const s0 = pl.out > 0 ? 0 : L, sh = TS * 1.2 * pl.out;
-        for (const q of a) { const sd = s0 + md(q[0] - s0 + sh, L) * (pl.out > 0 ? 1 : 1); let t = md(q[0] + sh, L); let lo = 0, hi = n - 1; if (t < a[0][0] || t > a[hi][0]) continue; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m][0] < t) lo = m; else hi = m; } const A = a[lo], B = a[hi]; if (B[0] - A[0] > g * 4.5) continue;
-          const f = (t - A[0]) / ((B[0] - A[0]) || 1), gr = ease(Math.min(t, L - t) / (g * 1.4)) ; if (gr < .3) continue; LL.push([q[4], A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, q[3] * gr]); } continue; }
+        const P = a[n - 1][0] - a[0][0] + (a[n - 1][0] - a[0][0]) / (n - 1);   /* (one continuous rope: the gap where it wraps is exactly one dot's step, so there is no end anywhere) */
+        for (const q of a) { let t = a[0][0] + md(q[0] - a[0][0] + sh, P); let lo = 0, hi = n - 1; if (t < a[0][0] || t > a[hi][0]) continue; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m][0] < t) lo = m; else hi = m; } const A = a[lo], B = a[hi]; if (B[0] - A[0] > g * 4.5) continue;
+          const f = (t - A[0]) / ((B[0] - A[0]) || 1); LL.push([q[4], A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, q[3]]); } continue; }
       const sh = md(TS * 2.2 * L / M.polys[0].len, L), ex = a.concat(a.map(q => [q[0] + L, q[1], q[2], q[3], q[4]]));
       for (const q of a) { const sd = q[0] + sh; let lo = 0, hi = ex.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ex[m][0] < sd) lo = m; else hi = m; } const A = ex[lo], B = ex[hi];   /* (bridging any gap, where a dot is not shown yet or a line crosses: the ring is whole as it turns) */
         const f = (sd - A[0]) / ((B[0] - A[0]) || 1); LL.push([q[4], A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, q[3]]); } }
