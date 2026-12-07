@@ -99,6 +99,8 @@
       const touches = e => { const q = e.getBoundingClientRect(); if (!hit({ x: q.left - cr.left, y: q.top - cr.top, width: q.width, height: q.height })) return false;   /* (its outline, traced point by point, not just its box: a diagonal line's box covers text the line itself never reaches) */
         for (const el of e.matches('path,polygon,polyline,rect,circle,ellipse') ? [e] : e.querySelectorAll('path,polygon,polyline,rect,circle,ellipse')) { if (el.closest('mask,clipPath,defs')) continue; let L; try { L = el.getTotalLength(); } catch (er) { continue; } const m = el.getScreenCTM(); if (!m) continue;
           const n = Math.min(400, Math.max(8, Math.ceil(L / 4))); for (let i = 0; i <= n; i++) { const pt = new DOMPoint(...(p => [p.x, p.y])(el.getPointAtLength(L * i / n))).matrixTransform(m); if (inR(pt.x - cr.left, pt.y - cr.top)) return true; } } return false; };
+      /* on a phone, nothing at the top of a card: the shapes there read as a mistake beside the title */
+      if (gIn && innerWidth <= 600) { const hb = c.querySelector('h3').getBoundingClientRect().bottom; [...gIn.children].forEach(e => { const q = e.getBoundingClientRect(); if (q.top < hb) e.remove(); }); }
       /* a shape that would touch is drawn smaller, tucked back into its corner of the card, until it clears the words; only if it cannot does it go */
       if (gIn) [...gIn.children].forEach(e => { if (!touches(e)) return; const q = e.getBoundingClientRect(), mx = (q.left + q.right) / 2 - cr.left - x0, my = (q.top + q.bottom) / 2 - cr.top - y0, kx = mx > sw / 2 ? sw : 0, ky = my > sh / 2 ? sh : 0;
         const wr = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.replaceWith(wr); wr.append(e);
