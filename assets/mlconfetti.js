@@ -12,10 +12,14 @@
   let sd = 9127; const rn = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }, f = v => v.toFixed(3);
   const blob = (R, wob, n) => { const pts = []; const a0 = rn() * 6.2832; for (let k = 0; k < n; k++) { const a = a0 + (k + (rn() - .5) * .5) / n * 6.2832, r = R * (1 + (rn() - .5) * wob); pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
     let d = ''; for (let k = 0; k <= n; k++) { const p0 = pts[k % n], p1 = pts[(k + 1) % n], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2; d += k ? `Q${f(p0[0])} ${f(p0[1])} ${f(mx)} ${f(my)}` : `M${f(mx)} ${f(my)}`; } return d + 'Z'; };
-  const ngon = (R, n, rot) => { let d = ''; for (let k = 0; k < n; k++) { const a = rot + (k + (rn() - .5) * .08) / n * 6.2832, r = R * (1 + (rn() - .5) * .07); d += (k ? 'L' : 'M') + f(Math.cos(a) * r) + ' ' + f(Math.sin(a) * r); } return d + 'Z'; };
+  /* cut by hand, as in the opening: no two corners alike, each side a little bowed, the corners just softened */
+  const ngon = (R, n, rot) => { const P = []; for (let k = 0; k < n; k++) { const a = rot + (k + (rn() - .5) * .26) / n * 6.2832, r = R * (1 + (rn() - .5) * .17); P.push([Math.cos(a) * r, Math.sin(a) * r]); } let d = '';
+    for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], c = P[(k + 2) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, w = (rn() - .5) * L * .09, t = .1 + rn() * .06, mx = (a[0] + b[0]) / 2 + nx * w, my = (a[1] + b[1]) / 2 + ny * w;
+      const s0 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], s1 = [b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t], n0 = [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t];
+      d += (k ? 'L' : 'M') + f(s0[0]) + ' ' + f(s0[1]) + 'Q' + f(mx) + ' ' + f(my) + ' ' + f(s1[0]) + ' ' + f(s1[1]) + 'Q' + f(b[0]) + ' ' + f(b[1]) + ' ' + f(n0[0]) + ' ' + f(n0[1]); } return d + 'Z'; };
   const hole = k => { const D = window.mlIDotD; if (!D) return blob(.5, .2, 8); const an = k * 2.39996, c = Math.cos(an), s = Math.sin(an), sc = .53, dx = (rn() - .5) * .08, dy = (rn() - .5) * .08;   /* the i-dot of the medialoop logo, as in every open circle on the site */
     return D.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (m, x, y) => { x = +x * sc; y = +y * sc; return f(x * c - y * s + dx) + ' ' + f(x * s + y * c + dy); }); };
-  const SHAPES = [() => blob(1, .075, 10), () => blob(1, .065, 10) + hole(Math.floor(rn() * 3)), () => ngon(1.1, 4, rn() * 6), () => ngon(1.06, 6, rn() * 6), () => ngon(1.04, 8, rn() * 6), () => { const r = rn() * 6; return ngon(1.06, 4, r) + ngon(1.06, 4, r + .7854); }];
+  const SHAPES = [() => blob(1, .075, 10), () => blob(1, .065, 10) + hole(Math.floor(rn() * 3)), () => ngon(1.1, 4, rn() * 6), () => ngon(1.06, 6, rn() * 6), () => ngon(1.04, 8, rn() * 6), () => { const r = rn() * 6; return ngon(1.07, 4, r) + ngon(1.07, 4, r + .7854 + (rn() - .5) * .2); }];
   const DEFS = SHAPES.map((mk, k) => Array.from({ length: 6 }, () => mk()));
 
   const build = (band, K, seedOff) => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H) return; const T = data.T, P = Math.round(T * K), SW = W + P + 40, SH = 720;
@@ -37,5 +41,5 @@
         h.style.cssText = `position:absolute;left:0;right:0;bottom:0;top:${clear}px;overflow:hidden;pointer-events:none;z-index:0`; band.prepend(h); band = h; }   /* (a layer of its own, behind everything else in the section) */
       build(band, K, so);
       let t = 0; new ResizeObserver(() => { const w = band.clientWidth, h = band.clientHeight, o = band._cf || [0, 0]; if (Math.abs(w - o[0]) < 40 && Math.abs(h - o[1]) < 3) return; clearTimeout(t); t = setTimeout(() => build(band, K, so), 200); }).observe(band); } };
-  fetch(BASE + 'loop-confetti.json?v=1').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
+  fetch(BASE + 'loop-confetti.json?v=2').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
 })();
