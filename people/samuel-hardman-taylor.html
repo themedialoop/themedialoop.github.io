@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="../assets/net-topics.js"></script>
 <script src="../assets/mlstable.js?v=4"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
@@ -1061,7 +1062,6 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 </main>
 
 
-<script src="../assets/net-holes.js"></script>
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1121,8 +1121,8 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   /* playful: interests as floating organic pebbles and a bouncy name */
   // each interest sits on one of the net's own holes, stretched long: soft, uneven, rounded ends
   const holeURI = i => {
-    const j = window.NET_HOLES; if (!j) return blobURI(4, 1.2);
-    const h = j.holes[(i * 97 + 31) % j.holes.length], pts = [];
+    const T = window.NET_TOPICS; if (!T) return blobURI(4, 1.2);
+    const h = T[i % T.length], pts = [];
     for (let k = 2; k < h.length; k += 2) pts.push([h[k], h[k + 1]]);
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, hh = Math.max(...ys) - y0, n = pts.length;
     const mid = k => [(pts[k % n][0] + pts[(k + 1) % n][0]) / 2, (pts[k % n][1] + pts[(k + 1) % n][1]) / 2];
@@ -1142,7 +1142,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const BLUES = [{ c: '#2c5494', a: .4, d: .26, s: .34, sp: .11 }, { c: '#2c5494', a: 2.2, d: .18, s: .36, sp: -.08 }, { c: '#2c5494', a: 3.9, d: .24, s: .32, sp: .09 }, { c: '#2c5494', a: 5.1, d: .28, s: .26, sp: -.12 }, { c: '#2c5494', a: 1.3, d: .30, s: .18, sp: .14 }];
   const SURPRISE = (q, t) => q.rare ? .5 * Math.pow(Math.max(0, Math.sin(t * .24 - .35)), 1.5) : 1;   // swells in a few seconds after load, then comes and goes every ~26 s   // the aubergine only shows now and then, as a surprise
 
-  const j = window.NET_HOLES; if (!j) return;
+  const j = window.NET_HOLES || (window.NET_TOPICS && { tile: 1024, scale: 2, holes: window.NET_TOPICS }); if (!j) return;   /* (the whole net file is no longer loaded: a few of its shapes stand in, and the rest of this script, the menu included, runs as before) */
   const TILE = j.tile, sc = j.scale;
   const holes = j.holes.map(h => {
     const cx = h[0] / sc, cy = h[1] / sc, pts = [];

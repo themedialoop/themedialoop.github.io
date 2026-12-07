@@ -805,7 +805,6 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 <script src="assets/mlidot.js?v=3"></script>
 <script src="assets/bsbfield.js?v=4"></script>
 <script src="assets/mlhoney.js?v=94"></script>
-<script src="assets/mlfield.js?v=39"></script>
 <script src="assets/mlcut.js?v=27" defer></script>
 <script src="assets/mlrule.js?v=6" defer></script>
 <script src="assets/mlstrip.js?v=10" defer></script>
@@ -1939,7 +1938,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 
 
 
-<script src="assets/net-holes.js"></script>
+
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2270,7 +2269,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const CREAM = '#f2eedd';
   const heroMarkEl = document.getElementById('heroMark');
   let holes = [], TILE = 1024;
-  (window.NET_HOLES ? Promise.resolve(window.NET_HOLES) : fetch('assets/net-holes.json').then(r => r.json())).then(j => {
+  (window.NET_HOLES ? Promise.resolve(window.NET_HOLES) : new Promise(() => {})).then(j => {   /* (the net is no longer shown on this page, so its shapes are not downloaded) */
     TILE = j.tile; const sc = j.scale;
     holes = j.holes.map((h, hi) => {
       const cx = h[0] / sc, cy = h[1] / sc, pts = [];
