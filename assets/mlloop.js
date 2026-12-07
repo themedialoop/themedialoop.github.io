@@ -83,7 +83,7 @@
     const roomF = (x, y, L, sc = 1) => { let m = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = fgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if ((d.L || 0) <= L) m = Math.min(m, Math.hypot(d.x - x, d.y - y) - d.R * sc); } return m; };
     /* just outside the Loop the field falls into line: three rows of plain dots that follow the rings' shape (and their wobble), then, all at
        once, the open scatter. Not a slow swirl into the Loop: a clear edge where the field starts to keep the Loop's shape. */
-    { const gaps = [1.0, 1.08, 1.2], jit = [.07, .13, .2]; let o = TRpx * 2;
+    { const gaps = [1.0], jit = [.1];   /* (one row only: more read as extra rings) */ let o = TRpx * 2;
       gaps.forEach((gp, j) => { o += g * gp; const ex = hx + o, ey = hy + o, r = rc + o, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
         arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
         const p = sew(sew(dense(pts, g * .4), g * .42, true, rfix), g * .1, true); let tot = 0; const S = [0]; for (let i = 1; i < p.length; i++) { tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); S.push(tot); }
