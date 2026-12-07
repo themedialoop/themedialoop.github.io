@@ -24,7 +24,7 @@
       if (!el._sq) { const par = el.closest('p') || el.parentElement, all = par ? [...par.querySelectorAll(SEL)] : [el], i = Math.max(0, all.indexOf(el)), base = par ? (par.textContent.length * 7) % 5 : 0;
         el._sq = { i, base, k: KINDS[(base + i) % KINDS.length], sd: 1 + i * 2.7 + base * 1.3 }; }
       const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 16, rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), tc = rgb(cs.color), far = c => { const h2 = hex(c); return Math.hypot(h2[0] - tc[0], h2[1] - tc[1], h2[2] - tc[2]) > 90; },
-        pal0 = lum(cs.color) > .6 ? ON_DARK : ON_LIGHT, pal = pal0.filter(far).length ? pal0.filter(far) : pal0, q = el._sq, col = pal[(q.base + q.i) % pal.length],   /* never a line close in colour to the words standing on it */ key = Math.round(w) + '|' + Math.round(fs) + '|' + col;
+        pal0 = lum(cs.color) > .6 ? ON_DARK : ON_LIGHT, pal = pal0.filter(far).length ? pal0.filter(far) : pal0, q = el._sq, col = el.dataset.sqc || pal[(q.base + q.i) % pal.length],   /* (data-sqc: a colour asked for by the page) */   /* never a line close in colour to the words standing on it */ key = Math.round(w) + '|' + Math.round(fs) + '|' + col;
       if (el._sqk === key) return; el._sqk = key;
       const h = fs * (.36 + q.k.w * .04);
       el.style.setProperty('background', `${wavy(q.k, col, w, h, fs, q.sd)} no-repeat 0 100% / ${f(w)}px ${f(h)}px`, 'important');   /* drawn at its true size: a phrase that wraps onto a second, shorter line shows the start of the same line there, never a squeezed copy */
