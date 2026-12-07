@@ -505,13 +505,13 @@ html body .al-river .al-grid{position:relative;z-index:1;margin-top:0}
 /* (the photo tips with the card, as one piece) */
 .al-cards .photo{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .al-cards .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.al-cards .card h3{position:relative;margin:0;font-weight:900;font-size:clamp(28px,2.8vw,44px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;min-width:0}
+.al-cards .card h3{position:relative;margin:0;font-weight:900;font-size:clamp(36px,3.6vw,54px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;min-width:0}
 .al-cards .card h3 .nm-sm{font-size:.74em}   /* (a long surname set a little smaller, so it never runs past the card) */
-.al-cards .card .role{position:relative;margin:.55em 0 0;font-weight:400;font-size:clamp(12px,.95vw,14px);line-height:1.3;opacity:.82}
-@media (max-width:600px){.al-cards .card h3{font-size:clamp(34px,9.6vw,46px)}.al-cards .card .role{font-size:15px}.al-cards .card h3 .nm-sm{font-size:.66em}}   /* (on a phone, two sizes up) */
+.al-cards .card .role{position:relative;margin:.55em 0 0;font-weight:400;font-size:clamp(15px,1.25vw,19px);line-height:1.3;opacity:.82}
+@media (max-width:600px){.al-cards .card{padding-left:43% !important;padding-right:16px !important}.al-cards .ph-wrap{height:50% !important;left:5% !important}.al-cards .card h3{font-size:clamp(40px,12vw,54px)}.al-cards .card .role{font-size:17px}.al-cards .card h3 .nm-sm{font-size:.6em}}   /* (on a phone, two sizes up) */
 .al-cards .card:last-child:nth-child(odd){grid-column:auto;justify-self:stretch;width:auto}   /* (the old rule that shrank a lone last card) */
 .al-cards .card h3 .nm-p:not(.nm-it){font-family:Figtree,Inter,system-ui,sans-serif}
-@media (min-width:1100px){.al-cards .card h3{font-size:clamp(44px,3.4vw,60px)}.al-cards .card{padding-left:47%}.al-cards .ph-wrap{height:54%;left:6%}}
+@media (min-width:1100px){.al-cards .card h3{font-size:clamp(54px,4.2vw,74px)}.al-cards .card{padding-left:47%}.al-cards .ph-wrap{height:54%;left:6%}}
 .al-cards .card h3 .nm-hl{padding:0 .12em .04em;margin:0 -.04em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* on a pink slip */
 .al-cards .card h3 .nm-hl.nm-g{color:#2c5494;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* gold slip, blue name */
 .al-cards .card h3 .nm-it{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:340 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;letter-spacing:-.01em}   /* a middle name in Fraunces italic */
@@ -651,7 +651,10 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 </main>
 <script src="assets/mlclock.js?v=2"></script>
 <script src="assets/mlhole.js?v=4"></script>
-<script src="assets/mlconfetti.js?v=6" defer></script>   <!-- the river behind the alumni and kindred: the Loop confetti pattern, drifting slowly sideways -->
+<script src="assets/mlconfetti.js?v=6" defer></script>
+<script>/* a name as big as its card allows: a long one steps down only as far as it must to stay inside, with a clear margin */
+(() => { const fit = () => document.querySelectorAll('.al-cards .card h3').forEach(h => { h.style.fontSize = ''; const c = h.closest('.card'); for (let i = 0; i < 12; i++) { const cr = c.getBoundingClientRect(); if (![...h.querySelectorAll('.nm-p')].some(e => e.getBoundingClientRect().right > cr.right - 14)) break; h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * .95 + 'px'; } });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit); let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 150); }); })();</script>   <!-- the river behind the alumni and kindred: the Loop confetti pattern, drifting slowly sideways -->
 <script src="assets/net-holes.js"></script>
 <script>
 (() => {
