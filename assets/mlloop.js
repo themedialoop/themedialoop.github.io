@@ -154,7 +154,7 @@
           const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; } }
         if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(d.x, d.y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(d.x + e, d.y) - sdf0(d.x - e, d.y), gy = sdf0(d.x, d.y + e) - sdf0(d.x, d.y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); all2.push([d, best[2]]); } }
       /* two more, by hand, in the dip just inside the top of the Loop marked on a phone (inside the ring, but well clear of the wordmark) */
-      for (const [sx0, sy0] of [[-97, -122], [-70, -118]]) { const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9;
+      for (const [sx0, sy0] of [[-97, -122], [-70, -118], [-106, 145], [-70, 148]]) { const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9;
         for (let a = 0; a < 400; a++) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * g * 1.6 * Z, tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
           let x = Lx + tx / Z, y = Ly + ty / Z; for (let it = 0; it < 6; it++) { const q = scr(x, y); x += (tx - q[0]) / Z; y += (ty - q[1]) / Z; }
           const q = scr(x, y), R = g * .31 * .74, rs = R * Math.pow(Z, .12); if (sdf0(x, y) < -g * 1.6) continue;
