@@ -141,13 +141,6 @@
     { const by = new Map(); for (const d of ld) if (!d.rd && !d.lv && !polys[d.li].ring) (by.get(d.li) || by.set(d.li, []).get(d.li)).push(d);
       const drop = new Set(); for (const [li, a] of by) { a.sort((u, v) => u.s - v.s); let st = 0; for (let i = 1; i <= a.length; i++) if (i === a.length || a[i].s - a[i - 1].s > g * 1.7) { if (i - st < 4) for (let k = st; k < i; k++) drop.add(a[k]); st = i; } }
       for (let i = ld.length - 1; i >= 0; i--) if (drop.has(ld[i])) ld.splice(i, 1); }
-    /* last, with everything else settled, the breaks round the Loop (where a line meets a ring, and the odd gap a ring leaves) are filled with slightly smaller dots that show only close in */
-    { const G3 = new Map(), k3 = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g), put = d => { const k = k3(d.x, d.y); (G3.get(k) || G3.set(k, []).get(k)).push(d); };
-      for (const d of ld) put(d); for (const d of fd) put(d);
-      const free = (x, y, R) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = G3.get(k3(x + i * g, y + j * g)); if (c) for (const d of c) { const sc = d.L || d.lv ? .55 : .62; if (Math.hypot(d.x - x, d.y - y) < (d.R + R) * sc + g * .1) return false; } } return true; };
-      const near2 = (x, y) => { const qx = Math.abs(x - Lx) - (hx - rc), qy = Math.abs(y - Ly) - (hy - rc), m = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc; return m > -g * .4 && m < TRpx * 2 + g * 3; };
-      for (let k = 0; k < 20000; k++) { const x = Lx + (rnd() - .5) * (hx + TRpx * 2 + g * 4) * 2, y = Ly + (rnd() - .5) * (hy + TRpx * 2 + g * 4) * 2; if (!near2(x, y) || clear(x, y)) continue;
-        const h2 = rnd(), sz = .72 + .14 * h2, R = g * .31 * sz; if (!free(x, y, R)) continue; const d = { x, y, h: rnd() * .88, h2, R, sz, L: 1 }; { const m = sdf(x, y); if (m > 0 && m <= Mb + Mt) { const e = .5, gx = sdf(x + e, y) - sdf(x - e, y), gy = sdf(x, y + e) - sdf(x, y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); put(d); } }
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx, Mb, Mt, Mx };
   }
 
