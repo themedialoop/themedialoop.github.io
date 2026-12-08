@@ -2,6 +2,7 @@
 <html lang="en" data-opener="landing">
 <head>
 <style>#home{background:#2c5494}#home .mo-sky{display:none !important}#home .mo{background:transparent !important}</style>
+<script src="assets/net-topics.js"></script>
 <script src="assets/mlstable.js?v=4"></script>
 <script>/* the blueprint marks that travel with a few dots while they fly: thin octagons, squares and little crossings of 45° grid lines */
 window.mlMarks = () => {};   /* no blueprint marks (hexagons, crossings, squares) fly with the dots anywhere on the site */
@@ -2269,7 +2270,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const CREAM = '#f2eedd';
   const heroMarkEl = document.getElementById('heroMark');
   let holes = [], TILE = 1024;
-  (window.NET_HOLES ? Promise.resolve(window.NET_HOLES) : new Promise(() => {})).then(j => {   /* (the net is no longer shown on this page, so its shapes are not downloaded) */
+  Promise.resolve(window.NET_HOLES || { tile: 1024, scale: 2, holes: window.NET_TOPICS || [] }).then(j => {   /* (the whole net is no longer downloaded: a few of its shapes stand in, and the rest of this script, which also dresses the people cards, runs as before) */
     TILE = j.tile; const sc = j.scale;
     holes = j.holes.map((h, hi) => {
       const cx = h[0] / sc, cy = h[1] / sc, pts = [];
