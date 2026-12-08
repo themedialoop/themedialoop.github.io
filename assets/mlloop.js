@@ -145,7 +145,7 @@
     { const Z = opt && opt.zmax || 2, Sz0 = 1 + .06 * (Z - 1), MB = TRpx * 2 + g * 3.6, MT = g * 22, sdf0 = (x, y) => { const qx = Math.abs(x - Lx) - (hx - rc), qy = Math.abs(y - Ly) - (hy - rc); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc; };
       const scr = (x, y) => { let X = (x - Lx) * Z, Y = (y - Ly) * Z; const m = sdf0(x, y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(x + e, y) - sdf0(x - e, y), gy = sdf0(x, y + e) - sdf0(x, y - e), l = Math.hypot(gx, gy) || 1, w = m <= MB ? m * (Sz0 - Z) : MB * (Sz0 - Z) * (1 - ease((m - MB) / MT)); X += gx / l * w; Y += gy / l * w; } return [X, Y]; };
       const all2 = [...ld, ...fd].map(d => [d, scr(d.x, d.y)]), k = W0 => W0 / 390;
-      for (const [sx0, sy0] of [[-86, -128], [45, -130], [121, -122], [-156, -74], [-187, -15], [166, -71], [184, 15], [161, 117], [-91, 148], [-1, 143]]) {
+      for (const [sx0, sy0] of [[-86, -128], [121, -122], [-156, -74], [-187, -15], [166, -71], [184, 15], [161, 117], [-91, 148], [-1, 143]]) {
         const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9;
         for (let a = 0; a < 400; a++) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * g * 2.2 * Z, tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
           let x = Lx + tx / Z, y = Ly + ty / Z; for (let it = 0; it < 6; it++) { const q = scr(x, y); x += (tx - q[0]) / Z; y += (ty - q[1]) / Z; }
