@@ -61,7 +61,7 @@
        that sat at the foot of the page), set a touch off the line by hand, about one in six an open circle. No two touch. */
     const ld = [], lgrid = new Map(), addL = d => { ld.push(d); const k = key(d.x, d.y); (lgrid.get(k) || lgrid.set(k, []).get(k)).push(d); };
     const room = (x, y, R, lv, sc = 1, ign = 0) => { let m = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = lgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if (d.lv <= lv && !(ign && d.r2)) m = Math.min(m, Math.hypot(d.x - x, d.y - y) - d.R * sc); } return m; };   /* (sc: the dots' size in the map at the zoom where they are seen; close in they take up less of it) */
-    [...polys.keys()].sort((a, b) => (polys[a].r2 ? 1 : 0) - (polys[b].r2 ? 1 : 0)).forEach(li => { const pl = polys[li], p = pl.p, seg = [];   /* (the Loop's outer ring last: it gives way to the lines, which must run on without a gap once it fades) */
+    [...polys.keys()].sort((a, b) => (polys[b].ring ? 1 : 0) - (polys[a].ring ? 1 : 0))   /* (all three of the Loop's rings first, whole and evenly set; the lines give way where they meet them) */.forEach(li => { const pl = polys[li], p = pl.p, seg = [];   /* (the Loop's outer ring last: it gives way to the lines, which must run on without a gap once it fades) */
  let tot = 0; for (let i = 0; i < p.length - 1; i++) { const L = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(L); tot += L; } pl.len = tot;
       const n = Math.max(1, Math.round(tot / (g * 1.05))), sp = tot / n / 2, cnt = pl.ring ? n * 2 : n * 2 + 1; let si = 0, acc = 0;
       for (const pass of [0, 1]) { si = 0; acc = 0; for (let ni = pass; ni < cnt; ni += 2) { const want = ni * sp + (pl.ring ? (pl.ri % 2) * sp * .999 : 0);   /* (neighbouring rings set half a step apart, like bricks) */ while (si < seg.length - 1 && acc + seg[si] < want) { acc += seg[si]; si++; } const f = (want - acc) / (seg[si] || 1), a = p[si], b2 = p[si + 1], x = a[0] + (b2[0] - a[0]) * f, y = a[1] + (b2[1] - a[1]) * f;
@@ -83,7 +83,7 @@
     const roomF = (x, y, L, sc = 1) => { let m = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = fgrid.get(key(x + i * g, y + j * g)); if (c) for (const d of c) if ((d.L || 0) <= L) m = Math.min(m, Math.hypot(d.x - x, d.y - y) - d.R * sc); } return m; };
     /* just outside the Loop the field falls into line: three rows of plain dots that follow the rings' shape (and their wobble), then, all at
        once, the open scatter. Not a slow swirl into the Loop: a clear edge where the field starts to keep the Loop's shape. */
-    { const gaps = [1.0], jit = [.1];   /* (one row only: more read as extra rings) */ let o = TRpx * 2;
+    { const gaps = [], jit = [];   /* (no extra row: the rings alone, so the Loop reads clean) */   /* (one row only: more read as extra rings) */ let o = TRpx * 2;
       gaps.forEach((gp, j) => { o += g * gp; const ex = hx + o, ey = hy + o, r = rc + o, pts = [], arc = (ox, oy, a0) => { for (let k = 0; k <= 8; k++) { const a = a0 + k / 8 * Math.PI / 2; pts.push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]); } };
         arc(Lx + ex - r, Ly - ey + r, -Math.PI / 2); arc(Lx + ex - r, Ly + ey - r, 0); arc(Lx - ex + r, Ly + ey - r, Math.PI / 2); arc(Lx - ex + r, Ly - ey + r, Math.PI); pts.push(pts[0]);
         const p = sew(sew(dense(pts, g * .4), g * .24, true, rfix), g * .06, true); let tot = 0; const S = [0]; for (let i = 1; i < p.length; i++) { tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); S.push(tot); }
@@ -110,7 +110,7 @@
     /* close in, the Loop has not quite formed: its rings and the rows round them are loose, the dots a little astray and about a third of them
        not there yet; as the view pulls back they drift into place and the missing ones arrive, so the Loop takes shape as you scroll */
     const Mx = opt && opt.zmax || 2.6;
-    for (const d of [...ld, ...fd]) { if (!(d.ec || (d.li != null && polys[d.li].ring)) || d.rd) continue; const a = rnd() * 6.283, m = g * (.1 + rnd() * .16); d.fx = Math.cos(a) * m; d.fy = Math.sin(a) * m; if (rnd() < .16) d.hz = 1.25 + rnd() * (Mx - 1.25) * .85; }
+    for (const d of [...ld, ...fd]) { if (!d.ec || d.rd) continue;   /* (the rings themselves stay true: no dots astray or missing) */ const a = rnd() * 6.283, m = g * (.1 + rnd() * .16); d.fx = Math.cos(a) * m; d.fy = Math.sin(a) * m; if (rnd() < .16) d.hz = 1.25 + rnd() * (Mx - 1.25) * .85; }
     /* the Loop's rings keep the same tight spacing on the screen at every zoom: everything round the Loop is measured by how far it is from the
        inner ring, and that distance is drawn unzoomed for the rings and eased back into the map beyond them (so nothing opens a gap) */
     const sdf = (x, y) => { const qx = Math.abs(x - Lx) - (hx - rc), qy = Math.abs(y - Ly) - (hy - rc); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc; }, Mb = TRpx * 2 + g * 3.6, Mt = g * 10;
