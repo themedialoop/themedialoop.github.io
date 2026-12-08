@@ -248,7 +248,7 @@
     const my = ++run, W = R.clientWidth, H = window.mlVH ? mlVH() : innerHeight, wide = W >= 900, G = W < 700 ? 12.5 : 14.5;
     const loopW = wide ? Math.min(W * .27, 370) : W * .4, kIn = loopW / (2 * B), hx = B * kIn, hy = A * kIn, Ly = Math.round(H * (wide ? .36 : .3)), Lx = W / 2, kX = wide ? Math.min(W, H) * .12 : W * .15, kY = kX, kOut = kX;   /* (the same scale both ways, and big enough that the lines run out past the screen's edges: the Loop is still drawn larger, but no longer a giant among tiny lines) */
     const ww0 = parseFloat(mast.style.width) || mast.offsetWidth || Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = Math.max(1.05, ww0 * 1.24 / (2 * hx)), C0 = [W / 2, H * .47];
-    const cy1 = Math.round(Ly + hy + G + 30), PIN = still ? 0 : Math.round(H * 2.3), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
+    const cy1 = Math.max(12, Math.round(still ? C0[1] - h0 / 2 - 40 : Ly - hy - 14))   /* the card comes to rest right over the logo, covering it */, PIN = still ? 0 : Math.round(H * 2.3), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
     note.style.top = top + 'px'; const HC = Math.max(H + 200, cy1 + Math.max(note.offsetHeight, 560) + 260); let Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
     home.style.minHeight = tall + 'px'; home.style.background = '#2c5494';
     const cutEdge = tl => { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(tl - 4 - hsh(i * 7.3) * 11)}px`); home.style.clipPath = `polygon(${pts.join(',')})`; }; cutEdge(tall);   /* the blue ends in a hand-cut edge */
