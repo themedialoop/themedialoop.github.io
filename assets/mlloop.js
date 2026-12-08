@@ -141,6 +141,18 @@
     { const by = new Map(); for (const d of ld) if (!d.rd && !d.lv && !polys[d.li].ring) (by.get(d.li) || by.set(d.li, []).get(d.li)).push(d);
       const drop = new Set(); for (const [li, a] of by) { a.sort((u, v) => u.s - v.s); let st = 0; for (let i = 1; i <= a.length; i++) if (i === a.length || a[i].s - a[i - 1].s > g * 1.7) { if (i - st < 4) for (let k = st; k < i; k++) drop.add(a[k]); st = i; } }
       for (let i = ld.length - 1; i >= 0; i--) if (drop.has(ld[i])) ld.splice(i, 1); }
+    /* ten little dots, by hand, in the ten breaks round the Loop that were marked on a phone (given as places on the opening screen, measured from the Loop's centre; close in only) */
+    { const Z = opt && opt.zmax || 2, Sz0 = 1 + .06 * (Z - 1), MB = TRpx * 2 + g * 3.6, MT = g * 22, sdf0 = (x, y) => { const qx = Math.abs(x - Lx) - (hx - rc), qy = Math.abs(y - Ly) - (hy - rc); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc; };
+      const scr = (x, y) => { let X = (x - Lx) * Z, Y = (y - Ly) * Z; const m = sdf0(x, y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(x + e, y) - sdf0(x - e, y), gy = sdf0(x, y + e) - sdf0(x, y - e), l = Math.hypot(gx, gy) || 1, w = m <= MB ? m * (Sz0 - Z) : MB * (Sz0 - Z) * (1 - ease((m - MB) / MT)); X += gx / l * w; Y += gy / l * w; } return [X, Y]; };
+      const all2 = [...ld, ...fd].map(d => [d, scr(d.x, d.y)]), k = W0 => W0 / 390;
+      for (const [sx0, sy0] of [[-86, -128], [45, -130], [121, -122], [-156, -74], [-187, -15], [166, -71], [184, 15], [161, 117], [-91, 148], [-1, 143]]) {
+        const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9;
+        for (let a = 0; a < 400; a++) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * g * 2.2 * Z, tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
+          let x = Lx + tx / Z, y = Ly + ty / Z; for (let it = 0; it < 6; it++) { const q = scr(x, y); x += (tx - q[0]) / Z; y += (ty - q[1]) / Z; }
+          const q = scr(x, y), R = g * .31 * .74, rs = R * Math.pow(Z, .12); if (clear(x, y)) continue;
+          if (all2.some(([d, p]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d.R * Math.pow(Z, .12) + rs + g * .35)) continue;
+          const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; } }
+        if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(d.x, d.y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(d.x + e, d.y) - sdf0(d.x - e, d.y), gy = sdf0(d.x, d.y + e) - sdf0(d.x, d.y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); all2.push([d, best[2]]); } } }
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx, Mb, Mt, Mx };
   }
 
