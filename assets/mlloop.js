@@ -152,7 +152,16 @@
           const q = scr(x, y), R = g * .31 * .74, rs = R * Math.pow(Z, .12); if (clear(x, y)) continue;
           if (all2.some(([d, p]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d.R * Math.pow(Z, .12) + rs + g * .35)) continue;
           const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; } }
-        if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(d.x, d.y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(d.x + e, d.y) - sdf0(d.x - e, d.y), gy = sdf0(d.x, d.y + e) - sdf0(d.x, d.y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); all2.push([d, best[2]]); } } }
+        if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(d.x, d.y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(d.x + e, d.y) - sdf0(d.x - e, d.y), gy = sdf0(d.x, d.y + e) - sdf0(d.x, d.y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); all2.push([d, best[2]]); } }
+      /* and ten more, nestled into the cracks and bumps of the rings: the ten roomiest gaps along them, each given a small dot */
+      const band = (x, y) => { const m = sdf0(x, y); return m > -g * .2 && m < TRpx * 2 + g * .4; }, picks = [];
+      for (let a = 0; a < 6000; a++) { const x = Lx + (rnd() - .5) * (hx + TRpx * 2 + g) * 2, y = Ly + (rnd() - .5) * (hy + TRpx * 2 + g) * 2; if (!band(x, y) || clear(x, y)) continue;
+        const q = scr(x, y); if (Math.abs(q[0]) > Wc * .55 || Math.abs(q[1]) > Hc * .5) continue; let cl = 1e9; for (const [d, p] of all2) { const v = Math.hypot(p[0] - q[0], p[1] - q[1]) - d.R * Math.pow(Z, .12); if (v < cl) cl = v; }
+        picks.push([cl, x, y, q]); }
+      picks.sort((u, v) => v[0] - u[0]); let n10 = 0; const R2 = g * .31 * .74 * Math.pow(Z, .12);
+      for (const [cl, x, y, q] of picks) { if (n10 >= 10) break; if (cl < R2 + g * .3) break; if (all2.some(([d, p]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d.R * Math.pow(Z, .12) + R2 + g * .3)) continue;
+        const d = { x, y, h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(x, y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(x + e, y) - sdf0(x - e, y), gy = sdf0(x, y + e) - sdf0(x, y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } }
+        fd.push(d); all2.push([d, q]); n10++; } }
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx, Mb, Mt, Mx };
   }
 
