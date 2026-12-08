@@ -154,13 +154,13 @@
           const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; } }
         if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1 }; { const m = sdf0(d.x, d.y); if (m > 0 && m <= MB + MT) { const e = .5, gx = sdf0(d.x + e, d.y) - sdf0(d.x - e, d.y), gy = sdf0(d.x, d.y + e) - sdf0(d.x, d.y - e), l = Math.hypot(gx, gy) || 1; d.m = m; d.nx = gx / l; d.ny = gy / l; } } fd.push(d); all2.push([d, best[2]]); } }
       /* two more, by hand, in the dip just inside the top of the Loop marked on a phone (inside the ring, but well clear of the wordmark) */
-      for (const [sx0, sy0] of [[-94, -141], [-77, -141], [-106, 145], [-70, 148]]) { const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9;
-        for (let a = 0; a < 400; a++) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * g * 1.6 * Z, tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
+      for (const [sx0, sy0, tight] of [[-94, -141, 1], [-77, -141, 1], [-106, 145, 0], [-70, 148, 0]]) { const sx = sx0 * k(Wc), sy = sy0 * k(Wc); let best = null, bd = 1e9, bs = .74;
+        for (const szT of tight ? [.74, .56] : [.74]) { for (let a = 0; a < 600; a++) { const ang = rnd() * 6.283, rr = Math.sqrt(rnd()) * g * (tight ? .9 : 1.6) * Z, tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
           let x = Lx + tx / Z, y = Ly + ty / Z; for (let it = 0; it < 6; it++) { const q = scr(x, y); x += (tx - q[0]) / Z; y += (ty - q[1]) / Z; }
-          const q = scr(x, y), R = g * .31 * .74, rs = R * Math.pow(Z, .12); if (sdf0(x, y) < -g * 1.6) continue;
-          if (all2.some(([d, p]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d.R * Math.pow(Z, .12) + rs + g * .35)) continue;
-          const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; } }
-        if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * .74, sz: .74, L: 1, keep: 1 }; fd.push(d); all2.push([d, best[2]]); } }
+          const q = scr(x, y), R = g * .31 * szT, rs = R * Math.pow(Z, .12); if (sdf0(x, y) < -g * 1.6) continue;
+          if (all2.some(([d, p]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d.R * Math.pow(Z, .12) + rs + g * (tight ? .14 : .35))) continue;
+          const dd = Math.hypot(q[0] - sx, q[1] - sy); if (dd < bd) { bd = dd; best = [x, y, q]; bs = szT; } } if (best && bd < g * .5 * Z) break; }   /* (as close to the mark as a dot fits; a smaller one if that is what fits) */
+        if (best) { const d = { x: best[0], y: best[1], h: rnd() * .7, h2: rnd(), R: g * .31 * bs, sz: bs, L: 1, keep: 1 }; fd.push(d); all2.push([d, best[2]]); } }
       /* and ten more, nestled into the cracks and bumps of the rings: the ten roomiest gaps along them, each given a small dot */
       const band = (x, y) => { const m = sdf0(x, y); return m > -g * .2 && m < TRpx * 2 + g * .4; }, picks = [];
       for (let a = 0; a < 6000; a++) { const x = Lx + (rnd() - .5) * (hx + TRpx * 2 + g) * 2, y = Ly + (rnd() - .5) * (hy + TRpx * 2 + g) * 2; if (!band(x, y) || clear(x, y)) continue;
