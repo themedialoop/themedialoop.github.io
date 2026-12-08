@@ -54,7 +54,7 @@
       const sw = sew(sew(dense(pts, g * .4), g * .24, true, rfix), g * .04, true);   /* (one big shared wobble, so the rings bend together like a hand-drawn loop, and a small one of each ring's own) */ sw[sw.length - 1] = sw[0]; polys.push({ p: sw, ring: true, ri: Math.round(off / TRpx), r2: off > TRpx, spd: off > TRpx ? .58 : 1 }); }   /* the Loop: three rings of track, round the wordmark; the outer one's trains run slower */
     for (const l of GREATER) polys.push({ p: sew(dense(chaikin(l.p.map(P), 2), g * .4), g * .32, false) });   /* (the Red Line is drawn across the Loop, over the wordmark) */
     for (const e of extra || []) polys.push({ p: chaikin(e, 2) });
-    const clear = (x, y) => Math.abs(x - Lx) < hx - g * .45 && Math.abs(y - Ly) < hy - g * .45;   /* inside the Loop's inner ring: the wordmark's */
+    const clear = (x, y) => { const rr = Math.min(hx, hy) * .8, qx = Math.abs(x - Lx) - (hx - rr), qy = Math.abs(y - Ly) - (hy - rr); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr < -g * .45; };   /* (inside the inner ring, following its rounded corners, so the ring keeps every dot) */   /* inside the Loop's inner ring: the wordmark's */
     const key = (x, y) => Math.floor(x / g) * 100003 + Math.floor(y / g);
     const rc = Math.min(hx, hy) * .8, band = (x, y) => { const qx = Math.max(Math.abs(x - Lx) - (hx - rc), 0), qy = Math.max(Math.abs(y - Ly) - (hy - rc), 0); return Math.hypot(qx, qy) - rc < TRpx; };   /* inside the Loop's second ring: no field dots in there */
     /* the tracks first: a dot every step along each line, each cut a different size (some a good deal bigger, some smaller, as in the Loop map
@@ -120,15 +120,19 @@
     /* last, a check at several zooms on the way in, with every dot where it will really be drawn: wherever two would touch, the less important
        one goes (the Loop's rings first, then the lines, the outer ring, the close-in dots, the cut-outs, the field) */
     { const vis = (d, z) => d.hz && z > d.hz ? 0 : d.ld ? ( d.lv === 1 && z < 1.75 + .2 * d.hv ? 0 : d.lv === 2 ? 0 : 1) : (d.L === 1 && z < 1.75 + .2 * d.h ? 0 : d.n2 && z > 1.27 + .4 * d.h ? 0 : 1);
-      const pri = d => d.ld ? (d.rd ? 9 : polys[d.li].ring && !d.r2 && !d.lv ? 0 : !d.lv && !d.r2 ? 1 : d.r2 && !d.lv ? 2 : 3) : d.pc && d.sz > 1.5 ? 4 : d.L ? 6 : 5;
+      const pri = d => d.ld ? (d.rd ? 9 : polys[d.li].ring && !d.lv ? 0 : !d.lv ? 1 : 3) : d.pc && d.sz > 1.5 ? 4 : d.L ? 6 : 5;
       const all = [...ld, ...fd].filter(d => !d.rd).sort((a, b) => pri(a) - pri(b));
       for (let zi = 0; zi <= 8; zi++) { const z = 1 + (Mx - 1) * zi / 8, Sz = 1 + .06 * (z - 1), zr = Math.pow(z, .12), cs = g * 1.2 * z, G2 = new Map();
         for (const d of all) { if (d.dead || !vis(d, z)) continue; let X = (d.x - Lx) * z, Y = (d.y - Ly) * z; if (d.m != null) { const m = d.m, w = m <= Mb ? m * (Sz - z) : Mb * (Sz - z) * (1 - ease((m - Mb) / Mt)); X += d.nx * w; Y += d.ny * w; }
           if (d.fx) { const F = ease((z - 1.15) / (Mx - 1.15)); X += d.fx * F; Y += d.fy * F; }
           if (z > 1 && (Math.abs(X) > Wc * 1.2 || Math.abs(Y) > Hc * 1.2)) continue; const r = d.R * zr, gx = Math.floor(X / cs), gy = Math.floor(Y / cs); let hit = false;
-          for (let i = -1; i <= 1 && !hit; i++) for (let j = -1; j <= 1 && !hit; j++) { const c = G2.get((gx + i) * 100003 + gy + j); if (c) for (const q of c) if (Math.hypot(q[0] - X, q[1] - Y) < q[2] + r + g * .24) { hit = true; break; }   /* (room enough that breathing and wandering never bring two together) */ }
-          if (hit) { d.dead = 1; continue; } const k = gx * 100003 + gy; (G2.get(k) || G2.set(k, []).get(k)).push([X, Y, r]); } }
+          for (let i = -1; i <= 1 && !hit; i++) for (let j = -1; j <= 1 && !hit; j++) { const c = G2.get((gx + i) * 100003 + gy + j); if (c) for (const q of c) if (Math.hypot(q[0] - X, q[1] - Y) < q[2] + r + g * (q[3] && d.ld && d.li != null && polys[d.li].ring ? .06 : .24)) { hit = true; break; }   /* (ring beside ring needs only a hair of room: the rings are set tight on purpose, and none of their dots is lost) */   /* (room enough that breathing and wandering never bring two together) */ }
+          if (hit) { d.dead = 1; continue; } const k = gx * 100003 + gy; (G2.get(k) || G2.set(k, []).get(k)).push([X, Y, r, d.ld && d.li != null && polys[d.li].ring ? 1 : 0]); } }
       for (const A of [ld, fd]) for (let i = A.length - 1; i >= 0; i--) if (A[i].dead) A.splice(i, 1); }
+    /* no broken lines: where two lines run too close to both keep their dots, one shows and the other's scraps go (any run of fewer than four dots), so what is left reads as whole track, not a dotted line with holes */
+    { const by = new Map(); for (const d of ld) if (!d.rd && !d.lv && !polys[d.li].ring) (by.get(d.li) || by.set(d.li, []).get(d.li)).push(d);
+      const drop = new Set(); for (const [li, a] of by) { a.sort((u, v) => u.s - v.s); let st = 0; for (let i = 1; i <= a.length; i++) if (i === a.length || a[i].s - a[i - 1].s > g * 1.7) { if (i - st < 4) for (let k = st; k < i; k++) drop.add(a[k]); st = i; } }
+      for (let i = ld.length - 1; i >= 0; i--) if (drop.has(ld[i])) ld.splice(i, 1); }
     return { ld, fd, polys, g, Lx, Ly, u, P, hx, hy, TRpx, Mb, Mt, Mx };
   }
 
