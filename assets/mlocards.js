@@ -94,6 +94,7 @@
     /* nothing drawn on a card may touch its words: a shape that would come within a small margin of any line of text is left out */
     { const cr = c.getBoundingClientRect(), pad = 12, rs = []; c.querySelectorAll('h3, p').forEach(el => { const rg = document.createRange(); rg.selectNodeContents(el);
         for (const q of rg.getClientRects()) if (q.width > 1) rs.push([q.left - cr.left - pad, q.top - cr.top - pad, q.right - cr.left + pad, q.bottom - cr.top + pad]); });
+        c.querySelectorAll('.oc-more').forEach(b => { if (!b.offsetParent) return; const q = b.getBoundingClientRect(); rs.push([q.left - cr.left - pad, q.top - cr.top - pad, q.right - cr.left + pad, q.bottom - cr.top + pad]); });   /* (the buttons count as words: no shape may touch them either) */
       const gIn = dv.querySelector('g[clip-path] > g'), hit = b => rs.some(([l, t, r, btm]) => b.x < r && b.x + b.width > l && b.y < btm && b.y + b.height > t); let cut = false;
       const inR = (x, y) => rs.some(([l, t, r, btm]) => x > l && x < r && y > t && y < btm);
       const touches = e => { const q = e.getBoundingClientRect(); if (!hit({ x: q.left - cr.left, y: q.top - cr.top, width: q.width, height: q.height })) return false;   /* (its outline, traced point by point, not just its box: a diagonal line's box covers text the line itself never reaches) */
@@ -117,7 +118,7 @@
      If the three titles would not fit on the screen together, the cards' spacing is eased in (--k) until they do. The stack then holds a moment and leaves together. */
   const stack = () => { const T = 86, VH = window.mlVH ? mlVH() : innerHeight;
     let hold = track.querySelector('.oc-hold'); if (!hold) { hold = document.createElement('div'); hold.className = 'oc-hold'; hold.setAttribute('aria-hidden', 'true'); track.append(hold); } hold.style.height = Math.round(VH * .45) + 'px';
-    const shut = cards.filter(c => !c.classList.contains('open')), flat = shut.length < cards.length;   /* once any card is opened, the stacking stops: the cards simply sit one under another */
+    const shut = cards.filter(c => !c.classList.contains('open')), flat = shut.length < cards.length || innerWidth > 700;   /* the cards stack only on a phone, and only while all are closed: on bigger screens, or once any card is opened, they simply sit one under another */
     track.classList.toggle('oc-flat', flat); if (flat) hold.style.height = '0px';
     cards.forEach(c => { c.style.removeProperty('padding-top'); c.style.removeProperty('--ocem'); }); const base = cards.map(c => [parseFloat(getComputedStyle(c).paddingTop), parseFloat(getComputedStyle(c.querySelector('h3 em') || c).fontSize)]);
     const lay = k => { cards.forEach((c, i) => { c.style.minHeight = ''; c.style.top = ''; c.style.removeProperty('margin-top'); c.style.removeProperty('margin-bottom'); c.style.setProperty('--k', 1);
@@ -138,7 +139,7 @@
   /* Learn More in the same place on every closed card (after the frames are drawn, since they set each card's padding) */
   const align = () => { const bs = cards.filter(c => !c.classList.contains('open')).map(c => c.querySelector('.oc-more:not(.oc-less)')).filter(Boolean); bs.forEach(b => { b.style.marginTop = ''; });
     const at = b => b.getBoundingClientRect().top - b.closest('.oc').getBoundingClientRect().top, BT = Math.max(...bs.map(at)); bs.forEach(b => { const d = BT - at(b); if (d > .5) b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + d) + 'px'; }); };
-  const drawAll = () => { stack(); cards.forEach(draw); align(); };
+  const drawAll = () => { stack(); align(); cards.forEach(draw); };   /* (the buttons are placed before the shapes, so the shapes keep clear of where they really are) */
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) requestAnimationFrame(align); }).observe(track);   /* (measured again once the cards are on screen: before that the page may not have laid them out) */
   SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
 
