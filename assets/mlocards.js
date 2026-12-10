@@ -113,13 +113,25 @@
      their type and spacing are scaled down together until they fit */
   let sk = '';
   /* closed, the cards are all the same height; an open card is as tall as its words */
-  const stack = () => { let hold = track.querySelector('.oc-hold'); if (!hold) { hold = document.createElement('div'); hold.className = 'oc-hold'; hold.setAttribute('aria-hidden', 'true'); track.append(hold); } hold.style.height = Math.round((window.mlVH ? mlVH() : innerHeight) * .4) + 'px';   /* (room after the last card, so the stack holds, every title showing, for a moment before it moves on) */
-    cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); const q = c.querySelector('p'); if (q) q.style.minHeight = ''; });
-    const shut = cards.filter(c => !c.classList.contains('open'));
-    if (shut.length) { const ps = shut.map(c => c.querySelector('p')).filter(Boolean), PH = Math.max(...ps.map(q => q.offsetHeight)); ps.forEach(q => { q.style.minHeight = PH + 'px'; });   /* (the opening lines take the same room in every closed card, so Learn More sits in the same place on each) */
-      const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); }
-    const T = 86, VH = window.mlVH ? mlVH() : innerHeight; let y = T;   /* each card sticks just below the title of the one before, so every earlier title stays in view */
-    cards.forEach(c => { const open = c.classList.contains('open'); c.style.top = (open ? Math.min(y, VH - c.offsetHeight - 12) : y) + 'px'; const em = c.querySelector('h3 em'); y += em ? Math.ceil(em.getBoundingClientRect().bottom - c.getBoundingClientRect().top) + 14 : 14; }); };   /* (an open card taller than the screen still sticks only once its foot is on screen, so every word is read) */   /* the cards still stack as you scroll: each sticks below the header and the next slides over it (a tall open card only once its foot is on screen) */
+  /* the cards stack as you scroll: each sticks just below the title of the one before, so when all three are up every title shows at once.
+     If the three titles would not fit on the screen together, the cards' spacing is eased in (--k) until they do. The stack then holds a moment and leaves together. */
+  const stack = () => { const T = 86, VH = window.mlVH ? mlVH() : innerHeight;
+    let hold = track.querySelector('.oc-hold'); if (!hold) { hold = document.createElement('div'); hold.className = 'oc-hold'; hold.setAttribute('aria-hidden', 'true'); track.append(hold); } hold.style.height = Math.round(VH * .45) + 'px';
+    const shut = cards.filter(c => !c.classList.contains('open')), flat = shut.length < cards.length;   /* once any card is opened, the stacking stops: the cards simply sit one under another */
+    track.classList.toggle('oc-flat', flat); if (flat) hold.style.height = '0px';
+    cards.forEach(c => { c.style.removeProperty('padding-top'); c.style.removeProperty('--ocem'); }); const base = cards.map(c => [parseFloat(getComputedStyle(c).paddingTop), parseFloat(getComputedStyle(c.querySelector('h3 em') || c).fontSize)]);
+    const lay = k => { cards.forEach((c, i) => { c.style.minHeight = ''; c.style.top = ''; c.style.removeProperty('margin-top'); c.style.removeProperty('margin-bottom'); c.style.setProperty('--k', 1);
+        if (k < 1) { c.style.setProperty('padding-top', Math.max(30, base[i][0] * k) + 'px', 'important'); c.style.setProperty('--ocem', (base[i][1] * Math.max(.62, .4 + .6 * k)) + 'px'); } else { c.style.removeProperty('padding-top'); c.style.removeProperty('--ocem'); } const q = c.querySelector('p'); if (q) q.style.minHeight = ''; });
+      if (shut.length) { const ps = shut.map(c => c.querySelector('p')).filter(Boolean), PH = Math.max(...ps.map(q => q.offsetHeight)); ps.forEach(q => { q.style.minHeight = PH + 'px'; });   /* (the opening lines take the same room in every closed card, so Learn More sits in the same place on each) */
+        const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); }
+      const head = c => { const em = c.querySelector('h3 em'); return em ? Math.ceil(em.getBoundingClientRect().bottom - c.getBoundingClientRect().top) + 14 : 14; };
+      let y = T; const tops = cards.map(c => { const t = y; y += head(c); return t; }); return [tops, T + (tops[tops.length - 1] - T) + head(cards[cards.length - 1])]; };
+    let k = 1, [tops, need] = lay(1); if (flat) { cards.forEach(c => { c.style.top = ''; }); return; }
+    if (need > VH - 8) { let lo = .2, hi = 1; for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2; if (lay(m)[1] > VH - 8) hi = m; else lo = m; } k = lo; [tops] = lay(k); }
+    const last = tops[tops.length - 1];
+    cards.forEach((c, i) => { if (c.classList.contains('open')) return; c.style.top = tops[i] + 'px';
+      const d = last - tops[i]; if (d > 0 && i < cards.length - 1) { c.style.setProperty('margin-bottom', d + 'px', 'important'); cards[i + 1].style.setProperty('margin-top', -d + 'px', 'important'); } });   /* (each card's foot is reckoned level with the last one's, so the stack leaves together instead of the last card sliding over the titles) */
+  };
   cards.forEach(c => { const b = c.querySelector('.oc-more:not(.oc-less)'), l = c.querySelector('.oc-less');
     if (b) b.addEventListener('click', () => { c.classList.add('open'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(drawAll); if (l) l.focus({ preventScroll: true }); });
     if (l) l.addEventListener('click', () => { c.classList.remove('open'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } drawAll(); const r = c.getBoundingClientRect(); if (r.top < 0) scrollBy(0, r.top - 90); }); });   /* Show Less closes it again; if the card's head is off the top, the page comes back to it */
