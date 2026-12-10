@@ -113,10 +113,17 @@
      their type and spacing are scaled down together until they fit */
   let sk = '';
   /* closed, the cards are all the same height; an open card is as tall as its words */
-  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); });
-    const shut = cards.filter(c => !c.classList.contains('open')); if (shut.length) { const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); } };
+  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); const q = c.querySelector('p'); if (q) q.style.minHeight = ''; });
+    const shut = cards.filter(c => !c.classList.contains('open'));
+    if (shut.length) { const ps = shut.map(c => c.querySelector('p')).filter(Boolean), PH = Math.max(...ps.map(q => q.offsetHeight)); ps.forEach(q => { q.style.minHeight = PH + 'px'; });   /* (the opening lines take the same room in every closed card, so Learn More sits in the same place on each) */
+      const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); }
+    const T = 86, VH = window.mlVH ? mlVH() : innerHeight; cards.forEach((c, i) => { c.style.top = Math.min(T + i * 14, VH - c.offsetHeight - 12) + 'px'; }); };   /* the cards still stack as you scroll: each sticks below the header and the next slides over it (a tall open card only once its foot is on screen) */
   cards.forEach(c => { const b = c.querySelector('.oc-more'); if (b) b.addEventListener('click', () => { c.classList.add('open'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(drawAll); }); });
-  const drawAll = () => { stack(); cards.forEach(draw); };
+  /* Learn More in the same place on every closed card (after the frames are drawn, since they set each card's padding) */
+  const align = () => { const bs = cards.filter(c => !c.classList.contains('open')).map(c => c.querySelector('.oc-more')).filter(Boolean); bs.forEach(b => { b.style.marginTop = ''; });
+    const at = b => b.getBoundingClientRect().top - b.closest('.oc').getBoundingClientRect().top, BT = Math.max(...bs.map(at)); bs.forEach(b => { const d = BT - at(b); if (d > .5) b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + d) + 'px'; }); };
+  const drawAll = () => { stack(); cards.forEach(draw); align(); };
+  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) requestAnimationFrame(align); }).observe(track);   /* (measured again once the cards are on screen: before that the page may not have laid them out) */
   SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
 
   /* the shapes that come from the page's own patterns: the octagons and squares with the o from the octagon field, the rooms from the BSB plan */

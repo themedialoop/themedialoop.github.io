@@ -908,6 +908,14 @@ html body #statement .o2b .hp:not(#_){display:inline-block;padding-bottom:.22em;
 <style>
 /* the reply: a blue paper tag, a little tilted, cream Inter on it */
 html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margin:.55em 0 .9em;padding:.2em .6em .28em;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.01em;color:#f2eedd;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:2deg;transform-origin:0 50%}
+
+/* the pizzazz lines set as a quote, signed with the wordmark */
+html body #statement .st-q{display:block;position:relative;margin:1.1em 0 .4em;padding:.1em 0 0 clamp(34px,4vw,60px)}
+html body #statement .st-qm{position:absolute;left:-.04em;top:-.18em;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-size:clamp(84px,8vw,130px);line-height:1;color:#e7aa4d}
+html body #statement .st-q .pzl.o2:not(#_):not(#_){margin-top:0}
+html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_){margin-bottom:.5em}
+html body #statement .st-sig{display:flex;align-items:center;gap:.4em;margin:.1em 0 .9em;font:400 clamp(20px,2vw,28px)/1 Inter,system-ui,sans-serif;color:#2c5494}
+html body #statement .st-mk{display:block;width:clamp(120px,11vw,170px);aspect-ratio:4278/1185;background:url(assets/medialoop-wordmark.svg?v=3) no-repeat 0 0/contain;font-size:0;color:transparent;overflow:hidden}html body #statement .st-sig .w{--o:1 !important;opacity:1 !important}
 </style>
 <style>html body p.contact em.ct-mg i:not(#_){font-style:inherit;font-weight:inherit}   /* "magical": thick, every letter its own colour, all dark enough to read on cream (no gold) */</style>
 <style>
@@ -1620,7 +1628,7 @@ html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:
 @media (max-width:700px){.oc-wrap{--sw:calc(100vw - 28px);--bb:18px}.oc-1{--pt:38px;--pr:22px;--pb:58px;--pl:22px}.oc-2{--pt:52px;--pr:22px;--pb:130px;--pl:24px}.oc-3{--pt:40px;--pr:24px;--pb:62px;--pl:22px}}
 
 /* the About cards open on request: only the first lines show, with a hand-cut Learn More button; the rest comes when it is pressed */
-html body .oc{position:relative !important;top:auto !important}
+html body .oc .oc-lead{font-size:clamp(21px,2.3vw,33px);line-height:1.42}   /* the opening lines a step bigger, more so on a big screen */
 html body .oc:not(.open) .oc-rest,html body .oc:not(.open) p+p{display:none !important}
 html body .oc.open .oc-more{display:none}
 .oc-more{display:inline-block;margin-top:clamp(18px,1.6vw,24px);padding:.62em 1.25em .7em;border:0;cursor:pointer;font:700 clamp(17px,1.4vw,20px)/1 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#f2eedd;background:#2c5494;clip-path:polygon(1.5% 8%,34% 2%,71% 6%,98.5% 0,100% 47%,97.5% 94%,63% 100%,29% 95%,0 99%,1% 52%)}
@@ -1752,7 +1760,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 
   <section id="about" data-net="-0.03 0.0 0.17" data-net-m="-0.1 0.17 0.18" data-net-at="0 0.35">
     <h2 class="bz-h sec-h"><span class="bz-a">Get to</span> <span class="bz-b">Know Us</span></h2>
-    <p class="statement ab-lead" id="statement">Our goal, <span class="st-ua">quite unapologetically</span>, is to craft <mark class="st-k">fresh scientific insights</mark> about communication technologies by bringing <em>warmth</em>, <span class="st-wv">rigor</span>, and <em>playfulness</em> to our research projects. In our philosophy, <em>whimsy and creativity</em> sit happily alongside <span class="st-wv">statistics and meticulous measurement</span>. We have a fondness for the <em>artisanal qualities</em> of doing scientific research and think they ought to be celebrated, with much <em class="st-jb">jubilation</em>.<br><span class="pzl o2">Good research deserves a bit&nbsp;of&nbsp;<b class="s">pizzazz!</b></span><span class="pzl o2b">We&rsquo;re happy to supply it.</span></p>
+    <p class="statement ab-lead" id="statement">Our goal, <span class="st-ua">quite unapologetically</span>, is to craft <mark class="st-k">fresh scientific insights</mark> about communication technologies by bringing <em>warmth</em>, <span class="st-wv">rigor</span>, and <em>playfulness</em> to our research projects. In our philosophy, <em>whimsy and creativity</em> sit happily alongside <span class="st-wv">statistics and meticulous measurement</span>. We have a fondness for the <em>artisanal qualities</em> of doing scientific research and think they ought to be celebrated, with much <em class="st-jb">jubilation</em>.<span class="st-q"><span class="st-qm" aria-hidden="true">&ldquo;</span><span class="pzl o2">Good research deserves a bit&nbsp;of&nbsp;<b class="s">pizzazz!</b></span><span class="pzl o2b">We&rsquo;re happy to supply it.</span><span class="st-sig">&mdash;<span class="st-mk">medialoop</span></span></span></p>
     <div class="oc-wrap" aria-roledescription="carousel" aria-label="About medialoop">
       <div class="oc-track" tabindex="0">
         <article class="oc oc-1" aria-label="Our interests"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
@@ -1769,7 +1777,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
         </article>
         <article class="oc oc-3" aria-label="Our invitation"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
           <h3><span class="oc-our">Our</span> <em>invitation</em></h3>
-          <p><span class="oc-lead">Although we are a small, curated group of academic researchers, we welcome others into our petite boutique with <em>great excitement</em>.</span><span class="oc-rest"> We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</span></p>
+          <p><span class="oc-lead">Although we are <mark>a small, curated group</mark> of academic researchers, we welcome others into our <span class="wv">petite boutique</span> with <em>great excitement</em>.</span><span class="oc-rest"> We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</span></p>
           <p>The <a class="ab-inl" href="https://comm.uic.edu/" target="_blank" rel="noopener">University of Illinois Chicago Department of Communication</a> is our home. We are located just outside of <mark>the Loop in Chicago</mark> and invite you to stop by when traveling through our great city. By some miracle, if you have grant money to share, consider us your captive audience.</p>
           <button class="oc-more" type="button" aria-expanded="false">Learn More</button>
         </article>
@@ -4685,7 +4693,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
 (() => { const ev = document.getElementById('events'); if (!ev || !window.mlOceania) return;   /* Oceania in gold behind Soirées */
   (window.mlLater || (f => f()))(() => mlOceania(ev, { seed: 7, cell: [96, 150] })); })();
 </script>
-<script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=29'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
+<script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=34'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
 <script src="assets/mlsquig.js?v=14"></script>
