@@ -547,7 +547,8 @@ html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:
 .sea{display:none}   /* (the dots now fill the whole page) */
 .ct-title,.r-h{color:#f2eedd !important}
 html body .ct-title .w2{color:#e7aa4d !important}
-html body .ct-title{letter-spacing:-.01em !important}   /* no letters touching */
+html body .ct-title .w3{color:#e0773a !important}   /* "won't you?" in orange */
+html body .ct-title{letter-spacing:-.01em !important;line-height:1.06 !important}   /* no letters or lines touching (descenders clear the next line) */
 .ct-more{margin:.25em 0 clamp(18px,2.4vw,30px);font-size:clamp(26px,3.4vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.01em;color:#f2eedd}
 .r-sub{color:#f2eedd !important;max-width:40ch}
 .back,.back .arr{color:#f2eedd !important}
@@ -848,7 +849,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
 
   /* research page: letters that hop, years that fill in when you reach them, and the type filter */
   { const h = document.getElementById('r-h');
-    if (h) { const w = h.textContent.trim(); h.setAttribute('aria-label', w); h.innerHTML = w.split(/\s+/).map((wd, wi) => (h.classList.contains('ct-title') && wi === 3 ? '<br>' : '') + `<span style="white-space:nowrap"${h.classList.contains('ct-title') && wi >= 3 ? ' class="w2"' : ''}>${[...wd].map(c => `<span class="el" aria-hidden="true">${c}</span>`).join('')}</span>`).join(' ');   /* contact: "Do send me" / "A little note" in gold */   /* letters dance, words stay whole */ }
+    if (h) { const w = h.textContent.trim(); h.setAttribute('aria-label', w); h.innerHTML = w.split(/\s+/).map((wd, wi) => (h.classList.contains('ct-title') && wi === 3 ? '<br>' : '') + `<span style="white-space:nowrap"${h.classList.contains('ct-title') && wi >= 6 ? ' class="w3"' : h.classList.contains('ct-title') && wi >= 3 ? ' class="w2"' : ''}>${[...wd].map(c => `<span class="el" aria-hidden="true">${c}</span>`).join('')}</span>`).join(' ');   /* contact: "Do send me" / "A little note" in gold */   /* letters dance, words stay whole */ }
     const yrs = [...document.querySelectorAll('.r-year')];
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), { rootMargin: '-30% 0px -45% 0px' }); yrs.forEach(y => io.observe(y)); }
     else yrs.forEach(y => y.classList.add('lit'));
