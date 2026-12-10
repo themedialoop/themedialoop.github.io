@@ -922,7 +922,10 @@ html body #statement .st-q .pzl.o2:not(#_):not(#_):not(#_){font-size:clamp(35px,
 html body #statement .st-end{display:block;white-space:nowrap}@media (max-width:700px){html body #statement .st-q .st-qe{font-size:62px}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){font-size:clamp(17px,5vw,22px)}}   /* (the closing mark stays beside the last line, never alone below it) */
 html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_) .w{color:#e7aa4d}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){color:#e7aa4d}   /* "We're happy to supply it." in gold on its blue strip */
 html body #statement .st-hp,html body #statement .st-hp .w{font-weight:900}   /* "happy" extra bold */
+html body #statement .st-q .o2 .s{position:relative;margin-bottom:.38em}html body #statement .st-q .o2 .s::after{content:"";position:absolute;left:4%;right:2%;bottom:-.34em;height:.26em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M1 7 Q6 1.5 11 6.5 T21 6.5 T31 6.5 T39 5.5' fill='none' stroke='%232c5494' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 0/1.1em 100%;rotate:-1.5deg}   /* a hand-drawn squiggle under pizzazz! */
 html body #statement .st-mk{display:block;width:clamp(120px,11vw,170px);aspect-ratio:4278/1185;background:url(assets/medialoop-wordmark.svg?v=3) no-repeat 0 0/contain;font-size:0;color:transparent;overflow:hidden}html body #statement .st-sig .w{--o:1 !important;opacity:1 !important}
+
+.mono-band.mono-down{rotate:3deg;margin-top:clamp(40px,6vw,90px);margin-bottom:clamp(30px,5vw,80px)}   /* the chain after the resources: the same, going downhill */
 </style>
 <style>html body p.contact em.ct-mg i:not(#_){font-style:inherit;font-weight:inherit}   /* "magical": thick, every letter its own colour, all dark enough to read on cream (no gold) */</style>
 <style>
@@ -1635,7 +1638,7 @@ html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:
 @media (max-width:700px){.oc-wrap{--sw:calc(100vw - 28px);--bb:18px}.oc-1{--pt:38px;--pr:22px;--pb:58px;--pl:22px}.oc-2{--pt:52px;--pr:22px;--pb:130px;--pl:24px}.oc-3{--pt:40px;--pr:24px;--pb:62px;--pl:22px}}
 
 /* the About cards open on request: only the first lines show, with a hand-cut Learn More button; the rest comes when it is pressed */
-html body .oc .oc-lead{font-size:clamp(21px,2.3vw,33px);line-height:1.42}   /* the opening lines a step bigger, more so on a big screen */
+html body .oc-track .oc p:first-of-type{font-size:clamp(21px,2.3vw,33px) !important;line-height:1.42 !important}   /* the opening lines a step bigger, more so on a big screen */
 html body .oc:not(.open) .oc-rest,html body .oc:not(.open) p+p{display:none !important}
 html body .oc.open .oc-more:not(.oc-less),html body .oc:not(.open) .oc-less{display:none}
 html body .oc-track .oc.open,html body .oc-track.oc-flat .oc{position:relative !important;top:auto !important}   /* an opened card scrolls freely, so its last lines and Show Less are never covered by the next card */
@@ -1787,7 +1790,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
         </article>
         <article class="oc oc-3" aria-label="Our invitation"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
           <h3><span class="oc-our">Our</span> <em>invitation</em></h3>
-          <p><span class="oc-lead">Although we are <mark>a small, curated group</mark> of academic researchers, we welcome others into our <span class="wv">petite boutique</span> with <em>great excitement</em>.</span><span class="oc-rest"> We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</span></p>
+          <p><span class="oc-lead">Although we are <mark>a small, curated group</mark> of academic researchers, we welcome others into our <span class="wv">little boutique</span> with <em>great excitement</em>.</span><span class="oc-rest"> We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</span></p>
           <p>The <a class="ab-inl" href="https://comm.uic.edu/" target="_blank" rel="noopener">University of Illinois Chicago Department of Communication</a> is our home. We are located just outside of <mark>the Loop in Chicago</mark> and invite you to stop by when traveling through our great city. By some miracle, if you have grant money to share, consider us your captive audience.</p>
           <button class="oc-more" type="button" aria-expanded="false">Get Acquainted</button>
           <button class="oc-more oc-less" type="button">Show Less</button>
@@ -1857,6 +1860,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     </div>
     <div class="res-nav" aria-hidden="false"><button type="button" class="rv-b rv-l" aria-label="Previous resources"><i></i></button><button type="button" class="rv-b rv-r" aria-label="More resources"><i></i></button></div>
   </section>
+  <div class="mono-band mono-down" aria-hidden="true"><div class="mono-tr"></div></div>   <!-- after the resources: the same medialoop chain, going downhill -->
 </div>
 
 <script>
@@ -4516,7 +4520,7 @@ function orbitRiver(box) {
   nav.querySelector('.rv-r').addEventListener('click', () => { dv = -26; }); })();   /* (like a carousel: the right arrow brings in what's to the right) */
 </script>
 <script>
-(() => { const tr = document.querySelector('.mono-band .mono-tr'); if (!tr) return;
+document.querySelectorAll('.mono-band .mono-tr').forEach(tr => {
   const C = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2a8c8c'];
   const unit = [...Array(20)].map((_, i) => { const c = C[i % 5]; const ring = [1, 4, 8, 11, 14, 18].includes(i), q = [0, 1, 2].map(() => Math.random() * 6.3); let d = '';
     for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, kk = 1 + .01125 * Math.sin(2 * a + q[0]) + .0075 * Math.sin(3 * a + q[1]) + .00375 * Math.sin(5 * a + q[2]); d += (k ? 'L' : 'M') + (Math.cos(a) * kk).toFixed(3) + ' ' + (Math.sin(a) * kk).toFixed(3); }
@@ -4530,7 +4534,7 @@ function orbitRiver(box) {
   const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
   const go = () => { if (!held) { drag += dv; dv *= .94; } const half = tr.offsetWidth / 2 || 1, tt = still ? 0 : (window.mlTime ? mlTime() : performance.now() / 1000);
     let x = (-(tt * half / 80) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; if (bandOn) requestAnimationFrame(go); else going = false; };
-  let bandOn = true, going = true; new IntersectionObserver(es => { bandOn = es[0].isIntersecting; if (bandOn && !going) { going = true; requestAnimationFrame(go); } }, { rootMargin: '80px' }).observe(band); go(); })();   /* rests while off screen */
+  let bandOn = true, going = true; new IntersectionObserver(es => { bandOn = es[0].isIntersecting; if (bandOn && !going) { going = true; requestAnimationFrame(go); } }, { rootMargin: '80px' }).observe(band); go(); });   /* rests while off screen (both chains: the one before the resources going uphill, the one after going downhill) */
 </script>
 <script>
 (() => { const host = document.querySelector('#resources .res-stack'); if (!host) return; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
