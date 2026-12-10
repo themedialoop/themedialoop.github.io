@@ -4533,7 +4533,7 @@ document.querySelectorAll('.mono-band .mono-tr').forEach(tr => {
   band.addEventListener('pointermove', e => { if (!held) return; const d = e.clientX - held.x; held.x = e.clientX; drag += d; dv = d * .6; });
   const up = () => { held = null; band.style.cursor = 'grab'; }; band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
   const go = () => { if (!held) { drag += dv; dv *= .94; } const half = tr.offsetWidth / 2 || 1, tt = still ? 0 : (window.mlTime ? mlTime() : performance.now() / 1000);
-    let x = (-(tt * half / 80) + drag) % half; if (x > 0) x -= half; tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; if (bandOn) requestAnimationFrame(go); else going = false; };
+    let x = ((band.classList.contains('mono-down') ? 1 : -1) * (tt * half / 80) + drag) % half;   /* (the downhill chain travels right, the p leading, down the slope) */ if (x > 0) x -= half; tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; if (bandOn) requestAnimationFrame(go); else going = false; };
   let bandOn = true, going = true; new IntersectionObserver(es => { bandOn = es[0].isIntersecting; if (bandOn && !going) { going = true; requestAnimationFrame(go); } }, { rootMargin: '80px' }).observe(band); go(); });   /* rests while off screen (both chains: the one before the resources going uphill, the one after going downhill) */
 </script>
 <script>
