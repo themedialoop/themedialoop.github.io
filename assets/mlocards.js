@@ -113,14 +113,18 @@
      their type and spacing are scaled down together until they fit */
   let sk = '';
   /* closed, the cards are all the same height; an open card is as tall as its words */
-  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); const q = c.querySelector('p'); if (q) q.style.minHeight = ''; });
+  const stack = () => { let hold = track.querySelector('.oc-hold'); if (!hold) { hold = document.createElement('div'); hold.className = 'oc-hold'; hold.setAttribute('aria-hidden', 'true'); track.append(hold); } hold.style.height = Math.round((window.mlVH ? mlVH() : innerHeight) * .4) + 'px';   /* (room after the last card, so the stack holds, every title showing, for a moment before it moves on) */
+    cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); const q = c.querySelector('p'); if (q) q.style.minHeight = ''; });
     const shut = cards.filter(c => !c.classList.contains('open'));
     if (shut.length) { const ps = shut.map(c => c.querySelector('p')).filter(Boolean), PH = Math.max(...ps.map(q => q.offsetHeight)); ps.forEach(q => { q.style.minHeight = PH + 'px'; });   /* (the opening lines take the same room in every closed card, so Learn More sits in the same place on each) */
       const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); }
-    const T = 86, VH = window.mlVH ? mlVH() : innerHeight; cards.forEach((c, i) => { c.style.top = Math.min(T + i * 14, VH - c.offsetHeight - 12) + 'px'; }); };   /* the cards still stack as you scroll: each sticks below the header and the next slides over it (a tall open card only once its foot is on screen) */
-  cards.forEach(c => { const b = c.querySelector('.oc-more'); if (b) b.addEventListener('click', () => { c.classList.add('open'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(drawAll); }); });
+    const T = 86, VH = window.mlVH ? mlVH() : innerHeight; let y = T;   /* each card sticks just below the title of the one before, so every earlier title stays in view */
+    cards.forEach(c => { const open = c.classList.contains('open'); c.style.top = (open ? Math.min(y, VH - c.offsetHeight - 12) : y) + 'px'; const em = c.querySelector('h3 em'); y += em ? Math.ceil(em.getBoundingClientRect().bottom - c.getBoundingClientRect().top) + 14 : 14; }); };   /* (an open card taller than the screen still sticks only once its foot is on screen, so every word is read) */   /* the cards still stack as you scroll: each sticks below the header and the next slides over it (a tall open card only once its foot is on screen) */
+  cards.forEach(c => { const b = c.querySelector('.oc-more:not(.oc-less)'), l = c.querySelector('.oc-less');
+    if (b) b.addEventListener('click', () => { c.classList.add('open'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(drawAll); if (l) l.focus({ preventScroll: true }); });
+    if (l) l.addEventListener('click', () => { c.classList.remove('open'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } drawAll(); const r = c.getBoundingClientRect(); if (r.top < 0) scrollBy(0, r.top - 90); }); });   /* Show Less closes it again; if the card's head is off the top, the page comes back to it */
   /* Learn More in the same place on every closed card (after the frames are drawn, since they set each card's padding) */
-  const align = () => { const bs = cards.filter(c => !c.classList.contains('open')).map(c => c.querySelector('.oc-more')).filter(Boolean); bs.forEach(b => { b.style.marginTop = ''; });
+  const align = () => { const bs = cards.filter(c => !c.classList.contains('open')).map(c => c.querySelector('.oc-more:not(.oc-less)')).filter(Boolean); bs.forEach(b => { b.style.marginTop = ''; });
     const at = b => b.getBoundingClientRect().top - b.closest('.oc').getBoundingClientRect().top, BT = Math.max(...bs.map(at)); bs.forEach(b => { const d = BT - at(b); if (d > .5) b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + d) + 'px'; }); };
   const drawAll = () => { stack(); cards.forEach(draw); align(); };
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) requestAnimationFrame(align); }).observe(track);   /* (measured again once the cards are on screen: before that the page may not have laid them out) */
