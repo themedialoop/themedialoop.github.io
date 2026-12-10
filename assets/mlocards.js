@@ -112,11 +112,10 @@
   /* every screen: the cards stack, all the same height, and each fits whole on the screen below the header: if they would be too tall,
      their type and spacing are scaled down together until they fit */
   let sk = '';
-  const stack = () => { const T = 86, A = Math.max(320, (window.mlVH ? mlVH() : innerHeight) - T - 2 * 14 - 8), key = track.offsetWidth + ':' + A + ':' + (document.fonts ? document.fonts.status : ''); if (key === sk && cards[0].style.minHeight) return; sk = key;   /* stacked again only when the width or the screen really changes: never because the browser's bars slid */
-    cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); });
-    const tall = () => Math.max(...cards.map(c => c.offsetHeight)); let k = 1;
-    if (tall() > A) { let lo = .5, hi = 1; for (let it = 0; it < 8; it++) { k = (lo + hi) / 2; cards.forEach(c => c.style.setProperty('--k', k)); if (tall() > A) hi = k; else lo = k; } k = lo; cards.forEach(c => c.style.setProperty('--k', k)); }
-    const H = tall(), VH = window.mlVH ? mlVH() : innerHeight; cards.forEach((c, i) => { c.style.minHeight = H + 'px'; c.style.top = Math.min(T + i * 14, VH - H - 12) + 'px'; }); };   /* (a card taller than the screen sticks only once its foot is on screen, so every word is read before the next card covers it) */
+  /* closed, the cards are all the same height; an open card is as tall as its words */
+  const stack = () => { cards.forEach(c => { c.style.minHeight = ''; c.style.top = ''; c.style.setProperty('--k', 1); });
+    const shut = cards.filter(c => !c.classList.contains('open')); if (shut.length) { const H = Math.max(...shut.map(c => c.offsetHeight)); shut.forEach(c => { c.style.minHeight = H + 'px'; }); } };
+  cards.forEach(c => { const b = c.querySelector('.oc-more'); if (b) b.addEventListener('click', () => { c.classList.add('open'); b.setAttribute('aria-expanded', 'true'); requestAnimationFrame(drawAll); }); });
   const drawAll = () => { stack(); cards.forEach(draw); };
   SMALL.addEventListener('change', () => requestAnimationFrame(drawAll)); addEventListener('resize', () => requestAnimationFrame(drawAll));
 

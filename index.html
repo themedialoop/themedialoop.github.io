@@ -1618,6 +1618,14 @@ html body .oc{position:sticky;width:100vw;flex:none;margin:0 !important;padding:
 .oc-2{--pt:clamp(56px,6.5vw,84px);--pr:clamp(26px,6vw,84px);--pb:clamp(130px,11vw,170px);--pl:clamp(28px,7vw,92px)}
 .oc-3{--pt:clamp(46px,5vw,70px);--pr:clamp(28px,7vw,92px);--pb:clamp(64px,7vw,92px);--pl:clamp(26px,6vw,84px)}
 @media (max-width:700px){.oc-wrap{--sw:calc(100vw - 28px);--bb:18px}.oc-1{--pt:38px;--pr:22px;--pb:58px;--pl:22px}.oc-2{--pt:52px;--pr:22px;--pb:130px;--pl:24px}.oc-3{--pt:40px;--pr:24px;--pb:62px;--pl:22px}}
+
+/* the About cards open on request: only the first lines show, with a hand-cut Learn More button; the rest comes when it is pressed */
+html body .oc{position:relative !important;top:auto !important}
+html body .oc:not(.open) .oc-rest,html body .oc:not(.open) p+p{display:none !important}
+html body .oc.open .oc-more{display:none}
+.oc-more{display:inline-block;margin-top:clamp(18px,1.6vw,24px);padding:.62em 1.25em .7em;border:0;cursor:pointer;font:700 clamp(17px,1.4vw,20px)/1 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#f2eedd;background:#2c5494;clip-path:polygon(1.5% 8%,34% 2%,71% 6%,98.5% 0,100% 47%,97.5% 94%,63% 100%,29% 95%,0 99%,1% 52%)}
+@media (hover:hover){.oc-more:hover{background:var(--hd,#2c5494)}}
+.oc-more:focus-visible{outline:3px solid #e7aa4d;outline-offset:3px}
 </style>
 <style>
 /* the Get to Know Us statement, set like the cards: Fraunces italic for the warm words, squiggles under the rigorous ones, a slip for the key idea; the pizzazz line on purple */
@@ -1749,16 +1757,22 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
       <div class="oc-track" tabindex="0">
         <article class="oc oc-1" aria-label="Our interests"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
           <h3><span class="oc-our">Our</span> <em>interests</em></h3>
-          <p>There is a nearly endless source of inspiration from <mark>the mysteries of communication, technology, and human behavior</mark>. Media and communication technologies shape how we think, feel, and connect, and our behaviors shape them back. We care deeply about <span class="wv">both directions of this social process</span>.</p>
-          <p>Our research interests draw our imaginations towards <mark>friendships</mark>, <mark>families</mark> and the small, <mark>everyday rituals</mark> through which connection and identity take form. Oftentimes, our answers look like a <em>kaleidoscope</em>, rather than a <span class="wv">tidy APA-formatted list of takeaways</span>, and honestly, we prefer it that way. The <em>dazzling chaos</em> of human communication and technology keeps us interested and inspired.</p></article>
+          <p><span class="oc-lead">There is a nearly endless source of inspiration from <mark>the mysteries of communication, technology, and human behavior</mark>.</span><span class="oc-rest"> Media and communication technologies shape how we think, feel, and connect, and our behaviors shape them back. We care deeply about <span class="wv">both directions of this social process</span>.</span></p>
+          <p>Our research interests draw our imaginations towards <mark>friendships</mark>, <mark>families</mark> and the small, <mark>everyday rituals</mark> through which connection and identity take form. Oftentimes, our answers look like a <em>kaleidoscope</em>, rather than a <span class="wv">tidy APA-formatted list of takeaways</span>, and honestly, we prefer it that way. The <em>dazzling chaos</em> of human communication and technology keeps us interested and inspired.</p>
+          <button class="oc-more" type="button" aria-expanded="false">Learn More</button>
+        </article>
         <article class="oc oc-2" aria-label="Our style"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
           <h3><span class="oc-our">Our</span> <em>style</em></h3>
-          <p>Forget lab coats, beakers, and <span class="wv"><i>p</i>-values</span>. Think more of a <em>dandy corner boutique</em> where you discover magnificent curious treasures. We&rsquo;re a <mark>collective</mark>, because research really is best done with others, especially <em>over a cappuccino</em>.</p>
-          <p><mark>Slow, collaborative research</mark> is our preferred mode. <span class="wv">Ideas</span> find their nerve and their charm, and frankly become more interesting, when they are <em>debated with affection</em>. In our minds, <span class="wv">hard-hitting questions</span> about your research are a <em>form of care</em>. We take <span class="wv">theory, method, and data</span> very seriously, working ferociously to achieve our personal research goals. But we must confess that we wouldn&rsquo;t dare strive for perfection; the <em>seams showing</em> make the findings far more interesting, if you ask us.</p></article>
+          <p><span class="oc-lead">Forget lab coats, beakers, and <span class="wv"><i>p</i>-values</span>. Think more of a <em>dandy corner boutique</em> where you discover magnificent curious treasures.</span><span class="oc-rest"> We&rsquo;re a <mark>collective</mark>, because research really is best done with others, especially <em>over a cappuccino</em>.</span></p>
+          <p><mark>Slow, collaborative research</mark> is our preferred mode. <span class="wv">Ideas</span> find their nerve and their charm, and frankly become more interesting, when they are <em>debated with affection</em>. In our minds, <span class="wv">hard-hitting questions</span> about your research are a <em>form of care</em>. We take <span class="wv">theory, method, and data</span> very seriously, working ferociously to achieve our personal research goals. But we must confess that we wouldn&rsquo;t dare strive for perfection; the <em>seams showing</em> make the findings far more interesting, if you ask us.</p>
+          <button class="oc-more" type="button" aria-expanded="false">Learn More</button>
+        </article>
         <article class="oc oc-3" aria-label="Our invitation"><svg class="oc-frame" aria-hidden="true"><path/><path/></svg><svg class="oc-deco" aria-hidden="true"></svg>
           <h3><span class="oc-our">Our</span> <em>invitation</em></h3>
-          <p>Although we are a small, curated group of academic researchers, we welcome others into our petite boutique with <em>great excitement</em>. We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</p>
-          <p>The <a class="ab-inl" href="https://comm.uic.edu/" target="_blank" rel="noopener">University of Illinois Chicago Department of Communication</a> is our home. We are located just outside of <mark>the Loop in Chicago</mark> and invite you to stop by when traveling through our great city. By some miracle, if you have grant money to share, consider us your captive audience.</p></article>
+          <p><span class="oc-lead">Although we are a small, curated group of academic researchers, we welcome others into our petite boutique with <em>great excitement</em>.</span><span class="oc-rest"> We seek connections to <mark>scholars and students, engineers and designers, journalists</mark>, and many others. We are <a class="ab-inl" href="https://www.wbez.org/morning-shift/2018/08/23/whats-that-building-uics-behavioral-sciences-building" target="_blank" rel="noopener">infamously confused</a>, so we still have <em>oodles to learn</em> from others.</span></p>
+          <p>The <a class="ab-inl" href="https://comm.uic.edu/" target="_blank" rel="noopener">University of Illinois Chicago Department of Communication</a> is our home. We are located just outside of <mark>the Loop in Chicago</mark> and invite you to stop by when traveling through our great city. By some miracle, if you have grant money to share, consider us your captive audience.</p>
+          <button class="oc-more" type="button" aria-expanded="false">Learn More</button>
+        </article>
       </div>
       <div class="oc-nav"><button class="rv-b oc-prev" type="button" aria-label="Previous card"><i></i></button><span class="oc-dots" aria-hidden="true"><b></b><b></b><b></b></span><button class="rv-b rv-r oc-next" type="button" aria-label="Next card"><i></i></button></div>
     </div>
@@ -4671,7 +4685,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
 (() => { const ev = document.getElementById('events'); if (!ev || !window.mlOceania) return;   /* Oceania in gold behind Soirées */
   (window.mlLater || (f => f()))(() => mlOceania(ev, { seed: 7, cell: [96, 150] })); })();
 </script>
-<script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=28'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
+<script>(window.mlLater || (f => f()))(() => { const s = document.createElement('script'); s.src = 'assets/mlocards.js?v=29'; document.body.append(s); });   /* the Our cards are set up after the opening's breeze */</script>
 <script src="assets/mlnoflash.js?v=3"></script>
 
 <script src="assets/mlsquig.js?v=14"></script>
