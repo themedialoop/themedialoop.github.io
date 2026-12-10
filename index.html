@@ -910,8 +910,8 @@ html body #statement .o2b .hp:not(#_){display:inline-block;padding-bottom:.22em;
 html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margin:.55em 0 .9em;padding:.2em .6em .28em;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.01em;color:#f2eedd;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:2deg;transform-origin:0 50%}
 
 /* the pizzazz lines set as a quote, signed with the wordmark */
-html body #statement .st-q{display:block;position:relative;width:max-content;max-width:100%;margin:3.4em auto 3em;padding:.1em 0 0 clamp(52px,5.6vw,86px);left:var(--qx,0)}   /* the quote stands in the middle of the page */
-html body #statement .st-dk{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}html body #statement .st-q>*:not(.st-dk){position:relative;z-index:1}html body #statement .st-q>.st-qm{position:absolute}
+html body #statement .st-q{display:block;position:relative;width:max-content;max-width:100%;margin:2.6em auto 1.8em;padding:.1em 0 0 clamp(52px,5.6vw,86px);left:var(--qx,0)}   /* the quote stands in the middle of the page */
+
 html body #statement .st-qm{position:absolute;left:-.04em;top:-.18em;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-size:clamp(84px,8vw,130px);line-height:1;color:#e7aa4d}
 html body #statement .st-q .pzl.o2:not(#_):not(#_){margin-top:0}
 html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_){margin-bottom:.5em}
@@ -4728,36 +4728,11 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
   (window.mlLater || (f => f()))(() => { const o = mlOceania(ev, { seed: 11, cell: [72, 150], avoid: '.orb-h' }); document.fonts && document.fonts.ready.then(() => o.build()); }); })();
 </script>
 <script>
-/* the pizzazz quote: centred on the page, and strewn round with the site's confetti (dots, open circles, hand-cut shapes in the palette colours), none touching a word */
+/* the pizzazz quote stands in the middle of the page (its paragraph is set to the left, so the quote is nudged across to the page's centre) */
 (() => { const q = document.querySelector('#statement .st-q'); if (!q) return;
-  const COLS = ['#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6', '#2c5494', '#2a8c8c', '#e0503c']   /* (blue one of the main five; teal and red now and then) */, NS = 'http://www.w3.org/2000/svg';
-  const blob = (r, s) => { let d = ''; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, k = 1 + .07 * Math.sin(2 * a + s) + .04 * Math.sin(3 * a + s * 2); d += (i ? 'L' : 'M') + (r * k * Math.cos(a)).toFixed(2) + ' ' + (r * k * Math.sin(a)).toFixed(2); } return d + 'Z'; };
-  const ngon = (r, n, rot) => { let d = ''; for (let i = 0; i < n; i++) { const a = rot + i / n * 6.283; d += (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2); } return d + 'Z'; };
-  const star = r => ngon(r * .9, 4, 0) + ngon(r * .9, 4, .785);
-  let svg = null, last = '';
-  const place = () => { const vw = innerWidth; q.style.setProperty('--qx', '0px');
-    const pr = q.getBoundingClientRect(); const dx = vw / 2 - (pr.left + pr.width / 2); if (vw > 700) q.style.setProperty('--qx', Math.round(dx) + 'px');
-    const Q = q.getBoundingClientRect(), key = [Math.round(Q.width), Math.round(Q.height), vw].join(); if (key === last) return; last = key;
-    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'st-dk'); svg.setAttribute('aria-hidden', 'true'); q.prepend(svg); }
-    const ex = Math.max(6, Q.left - 8), ey = vw > 700 ? 62 : 54, exR = Math.max(6, vw - Q.right - 8);   /* (the confetti runs the full width of the page, side to side) */
-    const W = Q.width + ex + exR, H = Q.height + ey * 2; svg.style.cssText = `inset:auto;left:${-ex}px;top:${-ey}px;width:${W}px;height:${H}px`;
-    const keep = [...q.querySelectorAll('.w, .o2b, .st-qm, .st-qe, .st-mk, .st-dash, .st-zd, .s')].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => [r.left - Q.left + ex - 9, r.top - Q.top + ey - 9, r.right - Q.left + ex + 9, r.bottom - Q.top + ey + 9]);
-    { const xs = keep.map(b => b[0]).concat(keep.map(b => b[2])), ys = keep.map(b => b[1]).concat(keep.map(b => b[3])); keep.push([Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6]); }   /* (the whole of the quote is kept clear, not only its words: the confetti stays round the outside) */
-    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; const put = []; let out = '';
-    const N = Math.round(W * H / (vw > 700 ? 7600 : 4400));
-    const z = Math.max(1, parseFloat(getComputedStyle(q.querySelector('.o2') || q).fontSize) / 34);   /* (the confetti grows with the quote's type) */
-    for (let t = 0; t < 4000 && put.length < N; t++) { const r = (4 + rnd() * rnd() * 9) * z, x = r + rnd() * (W - 2 * r), y = r + rnd() * (H - 2 * r);
-      if (keep.some(b => x + r > b[0] && x - r < b[2] && y + r > b[1] && y - r < b[3])) continue;
-      if (put.some(p => Math.hypot(p[0] - x, p[1] - y) < p[2] + r + 16 * z)) continue;
-      put.push([x, y, r]); const c = COLS[Math.floor(rnd() * (rnd() < .12 ? 7 : 5))], k = rnd(), rot = rnd() * 6.283;
-      let d, attrs = `fill="${c}"`;
-      if (k < .45) d = blob(r, rnd() * 6);
-      else if (k < .72) { d = blob(r, rnd() * 6) + blob(r * .48, rnd() * 6); attrs += ' fill-rule="evenodd"'; }
-      else if (k < .82) d = ngon(r, 6, rot); else if (k < .9) d = ngon(r * 1.1, 4, rot); else d = star(r * 1.1);
-      out += `<path ${attrs} transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="${d}"/>`; }
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out; };
-  const go = () => requestAnimationFrame(place); (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); addEventListener('resize', () => { last = ''; go(); }); setTimeout(go, 1200); { const ro = new ResizeObserver(() => { last = ''; go(); }); ro.observe(q.parentElement); ro.observe(q); } new IntersectionObserver(es => { if (es[0].isIntersecting) { last = ''; go(); } }).observe(q);   /* (placed again whenever the paragraph settles or comes into view) */
-})();
+  const place = () => { q.style.setProperty('--qx', '0px'); if (innerWidth <= 700) return; const r = q.getBoundingClientRect(); q.style.setProperty('--qx', Math.round(innerWidth / 2 - (r.left + r.width / 2)) + 'px'); };
+  const go = () => requestAnimationFrame(place); (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); addEventListener('resize', go); setTimeout(go, 1200);
+  { const ro = new ResizeObserver(go); ro.observe(q.parentElement); ro.observe(q); } new IntersectionObserver(es => { if (es[0].isIntersecting) go(); }).observe(q); })();
 </script>
 </body>
 </html>
