@@ -478,6 +478,16 @@ button,input,select,textarea,optgroup{font-family:inherit}
 @font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
 i.fr-l{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:300;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* the word "any" in the bio: Fraunces light italic */
 cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* journal and book titles in Fraunces italic, at the weight of the text round them */
+
+/* the name: Hardman in gold Fraunces italic with three of the logo's dots popping off it; Taylor on a pink hand-cut paper strip */
+html body .ph-d .ph-text h1 .nm-it:not(#_):not(#_){font-family:Fraunces,Georgia,serif !important;font-style:italic !important;font-weight:500 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1 !important;letter-spacing:-.01em !important;color:#e7aa4d}
+html body .ph-d .ph-text h1 .nm-dt:not(#_){position:relative;display:inline-block}
+html body .ph-d .ph-text h1 .nm-dt i:not(#_){position:absolute;display:block;border-radius:52% 46% 50% 48%}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(1):not(#_){left:calc(100% + .1em);top:0;width:.28em;height:.28em;background:#d8708e}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(2):not(#_){left:calc(100% + .46em);top:.3em;width:.2em;height:.2em;border:.045em solid #e7aa4d;box-sizing:border-box;border-radius:50%}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(3):not(#_){left:calc(100% + .14em);top:.52em;width:.13em;height:.13em;background:#e0773a}
+html body .ph-d .ph-text h1 .nm-sm:not(#_){display:inline-block;rotate:-2.5deg;transform-origin:0 100%}   /* Samuel tips up a little at its end */
+html body .ph-d .ph-text h1 .nm-sl:not(#_){display:inline-block;background:#d8708e;clip-path:polygon(0 6%,40% 0,100% 5%,98% 96%,55% 100%,2% 94%);padding:0 .14em .06em;margin:.04em 0 0 -.14em;rotate:-2deg}
 </style>
 <script>
   /* always open a person page at the top (also inside previews that keep an outer scroll position) */
@@ -984,7 +994,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     <a class="back" href="../index.html#people"><span class="arr back-arr" aria-hidden="true"></span> All people</a>
     <div class="ph-grid">
       <div class="ph-photo"><img src="../assets/people/samuel-hardman-taylor.jpg" alt="Portrait of Samuel Hardman Taylor, Associate Professor of Communication at the University of Illinois Chicago" width="824" height="824" fetchpriority="high"></div>
-      <div class="ph-text"><h1>Samuel Hardman Taylor</h1><p class="role"><em class="rl-a">Associate Professor</em> of <span class="rl-c">Communication</span><br><mark class="rl-u">University of Illinois Chicago</mark></p></div>
+      <div class="ph-text"><h1><span class="nm-sm">Samuel</span> <span class="nm-dt"><span class="nm-it">Hardman</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span> <span class="nm-sl">Taylor</span></h1><p class="role"><em class="rl-a">Associate Professor</em> of <span class="rl-c">Communication</span><br><mark class="rl-u">University of Illinois Chicago</mark></p></div>
     </div>
   </div>
 </section>
