@@ -33,7 +33,7 @@ window.mlOceania = (host, opt) => { opt = opt || {};
       const e = p - 1, k = Math.max(.02, 1 + 2.9 * e * e * e + 1.9 * e * e), a = -.44 * (1 - p), c = Math.cos(a) * k * dpr, sn = Math.sin(a) * k * dpr;   /* a quick spring: a little past its size, then back */
       g.globalAlpha = Math.min(1, p * 4); g.setTransform(c, sn, -sn, c, s.x * dpr, s.y * dpr); g.fill(s.P); g.globalAlpha = 1; }
     if (busy) raf = requestAnimationFrame(paint); };
-  const tick = () => { if (!built || next >= S.length) return; const top = host.getBoundingClientRect().top, line = innerHeight * .95, now = performance.now() / 1000; let any = false;
+  const tick = () => { if (!built || next >= S.length) return; const top = host.getBoundingClientRect().top, now = performance.now() / 1000, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4, line = end ? 1e9 : innerHeight * .95; let any = false;   /* (at the very foot of the page nothing more can scroll into view, so everything still waiting pops out: the bottom of the band is never left bare) */
     while (next < S.length && top + S[next].y < line) { S[next++].t0 = now; any = true; } if (any && !raf) raf = requestAnimationFrame(paint); };
   addEventListener('scroll', tick, { passive: true }); addEventListener('pageshow', tick); addEventListener('load', tick); [300, 1200, 3000].forEach(t => setTimeout(tick, t));   /* a page opened already scrolled down (a refresh) pops what is on screen without waiting for a scroll */
   let rw = 0, rh = 0; new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (Math.abs(w - rw) > 30 || Math.abs(h - rh) > 30) { rw = w; rh = h; build(); } }).observe(host);
