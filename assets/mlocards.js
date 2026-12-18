@@ -4,7 +4,7 @@
 (() => {
   const wrap = document.querySelector('.oc-wrap'); if (!wrap) return;
   const track = wrap.querySelector('.oc-track'), cards = [...track.querySelectorAll('.oc')];
-  const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', red: '#e0503c' };
+  const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f7f4e8', red: '#e0503c' };
   let sd = 2027; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, TAU = Math.PI * 2;
   const blob = (r = 100, wob = .025) => { const q = [R() * TAU, R() * TAU, R() * TAU], rot = R() * TAU; let d = '';
     for (let k = 0; k < 64; k++) { const a = k / 64 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]);

@@ -44,7 +44,7 @@
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
 :root{
-  --cream:#f2eedd;      /* page */
+  --cream:#f7f4e8;      /* page */
   --blue:#2c5494;       /* type, logo */
   --blue-soft:#2c549466;/* rules, muted text */
   --ink:#2c5494;        /* hover / pressed blue */
@@ -57,7 +57,7 @@
   --step-3:clamp(2.4rem,1.4rem + 4.6vw,5.6rem);
   --gutter:clamp(16px,4vw,56px);
   --gold:#e7aa4d;
-  --card:#f2eedd;      /* the same cream as the page: one cream everywhere */
+  --card:#f7f4e8;      /* the same cream as the page: one cream everywhere */
   --rainbow:linear-gradient(#2c5494,#2c5494);   /* tone-on-tone blue, for link hovers */
   --net-size:1700px;
   color-scheme:light;
@@ -410,7 +410,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 /* every piece of text on the site is Inter */
 button,input,select,textarea,optgroup{font-family:inherit}
 
-.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f2eedd;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
+.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f7f4e8;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
 </style>
 <script>
   /* always open a person page at the top (also inside previews that keep an outer scroll position) */
@@ -425,16 +425,16 @@ button,input,select,textarea,optgroup{font-family:inherit}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
+html body .top.solid:not(.open){background:var(--cream,#f7f4e8) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 </style>
 <style>
 /* menu: each tab lights up in the next brand colour, in the same order as the publication list (blue, gold, orange, pink,
    purple), and its little dot changes in the same instant: no transitions on either */
-.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f2eedd}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
-.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f2eedd}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f2eedd}
-.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f2eedd}
+.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f7f4e8}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
+.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f7f4e8}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f7f4e8}
+.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f7f4e8}
 .top nav a,.top nav a::before{transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s,color 0s !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped){background:var(--nh) !important;color:var(--nt) !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--nt) !important;transform:none !important}
@@ -444,7 +444,7 @@ html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--
 .cf{display:grid;gap:clamp(22px,3vw,34px);max-width:760px;padding-bottom:clamp(30px,5vw,60px)}
 .cf label{display:block;font-size:clamp(19px,1.5vw,22px);font-weight:500;letter-spacing:-.01em;margin-bottom:12px;padding:0}
 .cf fieldset{border:0;margin:0;padding:0}
-.cf input,.cf textarea{width:100%;box-sizing:border-box;font:300 19px/1.45 Inter,sans-serif;color:var(--blue);background:#f2eedd;border:0;border-radius:20px;padding:16px 20px;outline:none}
+.cf input,.cf textarea{width:100%;box-sizing:border-box;font:300 19px/1.45 Inter,sans-serif;color:var(--blue);background:#f7f4e8;border:0;border-radius:20px;padding:16px 20px;outline:none}
 .fld{position:relative;display:block}
 .fld svg{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);pointer-events:none;overflow:visible}
 .fld svg path{fill:var(--blue);transition:fill .25s}
@@ -514,7 +514,7 @@ html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:
 .al-gold{background:#e7aa4d;color:var(--ink)}
 .al-deep{background:#2c5494;color:var(--cream)}
 /* photo blots: black and white on cream; hover shows the name in the blot's colour */
-.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f2eedd !important}
+.al.al-ph{position:relative;overflow:hidden;padding:0;background:#f7f4e8 !important}
 .al.al-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);mix-blend-mode:multiply}
 .al.al-ph figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12%;opacity:0;transition:opacity .35s}
 .al-ph.al-blue figcaption{background:#2c5494e6;color:var(--cream)}.al-ph.al-gold figcaption{background:#e7aa4de6;color:var(--ink)}.al-ph.al-deep figcaption{background:#1d3866e6;color:var(--cream)}.al-ph.al-lav figcaption{background:#d8708eeb;color:#2c5494}
@@ -534,34 +534,34 @@ html body .r-sub .ct-no:not(#_){font-weight:600;padding-bottom:.18em;background:
 </style>
 <style>
 /* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f7f4e8 !important;text-decoration:none !important;background:#2c5494 !important;
   padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
 :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
 /* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f7f4e8 !important;color:#2c5494 !important}
 
 /* the contact page: a cream page covered in colourful dots, and the note itself on a blue card floating above it */
 #octBg{position:fixed !important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
 #main.research{position:relative;z-index:2;box-sizing:border-box;width:min(920px,calc(100% - 28px));margin:clamp(96px,14vh,150px) auto clamp(60px,10vh,120px);padding:clamp(26px,5vw,64px) clamp(22px,5vw,64px) clamp(10px,2vw,24px);
-  background:#2c5494;color:#f2eedd;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
+  background:#2c5494;color:#f7f4e8;border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #2c5494,0 28px 70px -20px #2c549488,0 10px 30px -12px #2c549455}
 .sea{display:none}   /* (the dots now fill the whole page) */
-.ct-title,.r-h{color:#f2eedd !important}
+.ct-title,.r-h{color:#f7f4e8 !important}
 html body .ct-title .w2{color:#e7aa4d !important}
 html body .ct-title .w3{color:#e0773a !important}   /* "won't you?" in orange */
 html body .ct-title{letter-spacing:-.01em !important;line-height:1.06 !important}   /* no letters or lines touching (descenders clear the next line) */
-.ct-more{margin:.25em 0 clamp(18px,2.4vw,30px);font-size:clamp(26px,3.4vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.01em;color:#f2eedd}
-.r-sub{color:#f2eedd !important;max-width:40ch}
-.back,.back .arr{color:#f2eedd !important}
+.ct-more{margin:.25em 0 clamp(18px,2.4vw,30px);font-size:clamp(26px,3.4vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.01em;color:#f7f4e8}
+.r-sub{color:#f7f4e8 !important;max-width:40ch}
+.back,.back .arr{color:#f7f4e8 !important}
 .back:hover .arr{color:#e7aa4d !important}
-.cf label{color:#f2eedd}
+.cf label{color:#f7f4e8}
 .cf .req{color:#e7aa4d !important}
-.cf input,.cf textarea{background:#f2eedd !important;color:#2c5494 !important;box-shadow:inset 0 0 0 3px #e7aa4d !important;caret-color:#2c5494;display:block}   /* a thin even gold edge under the hand-drawn line, so no cream ever peeks out */
+.cf input,.cf textarea{background:#f7f4e8 !important;color:#2c5494 !important;box-shadow:inset 0 0 0 3px #e7aa4d !important;caret-color:#2c5494;display:block}   /* a thin even gold edge under the hand-drawn line, so no cream ever peeks out */
 .fld svg path{fill:#e7aa4d !important;stroke:none}   /* the hand-drawn trace round each box, in gold */
 .cf button{background:#e7aa4d !important;color:#2c5494 !important}
-.cf button:hover,.cf button:focus-visible{box-shadow:0 0 0 4px #f2eedd !important}
+.cf button:hover,.cf button:focus-visible{box-shadow:0 0 0 4px #f7f4e8 !important}
 .cf button:disabled{opacity:.7;cursor:progress}
 .cf-note{color:#e7aa4d;font-size:clamp(18px,1.5vw,22px) !important;font-weight:400 !important;line-height:1.4}
-.cf-alt,.cf-alt a{color:#f2eedd !important}
+.cf-alt,.cf-alt a{color:#f7f4e8 !important}
 .cf-alt a{text-decoration-color:#e7aa4d}
 
 
@@ -571,7 +571,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 /* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f7f4e8 !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
 <style>html body .cf button{border-radius:9px !important}   /* cut like the Favorite Things pills, not pointed ends */</style>
@@ -592,7 +592,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 addEventListener('DOMContentLoaded', () => { const b = document.getElementById('octBg'); if (!b) return;
   const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; b.append(sv);
   const draw = () => { const W = innerWidth, H = Math.max(innerHeight, screen.height || 0); let q = 911; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
-    const BL = '#2c5494', PU = '#9b6aa6', GD = '#e7aa4d', OR = '#e0773a', PK = '#d8708e', RD = '#e0503c', CR = '#f2eedd';
+    const BL = '#2c5494', PU = '#9b6aa6', GD = '#e7aa4d', OR = '#e0773a', PK = '#d8708e', RD = '#e0503c', CR = '#f7f4e8';
     const strip = (x0, y0, x1, y1, wd, c) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, n = Math.max(4, Math.round(L / 16)), top = [], bot = []; let wob = 0, wv = 0;
       for (let k = 0; k <= n; k++) { const t = k / n; wob = wob * .6 + (R() - .5) * wd * .07; wv = wv * .5 + (R() - .5) * .07; const hw = wd / 2 * (1 + wv), cx = x0 + ux * L * t + nx * wob, cy = y0 + uy * L * t + ny * wob; top.push([cx + nx * hw, cy + ny * hw]); bot.push([cx - nx * hw, cy - ny * hw]); }
       return `<path d="M${top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c}"/>`; };
@@ -749,7 +749,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h);
       const tilePx = (mobile() ? 820 : 1100) * dpr, k = tilePx / TILE, bx0 = -off[0] * tilePx, by0 = -off[1] * tilePx;
-      g.fillStyle = 'rgb(242,238,221)';
+      g.fillStyle = 'rgb(247,244,232)';
       for (let ty = 0; ty <= Math.ceil(h / tilePx) + 1; ty++) for (let tx = 0; tx <= Math.ceil(w / tilePx) + 1; tx++)
         for (const hh of holes) {
           const px = bx0 + tx * tilePx + hh.cx * k, py = by0 + ty * tilePx + hh.cy * k;
@@ -778,7 +778,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
     const boxes = [...sideIn.querySelectorAll('.back, .p-photo-wrap, .p-intro'), document.querySelector('.menu-btn'), document.querySelector('.top .mark')].filter(Boolean).map(el => { const b = el.getBoundingClientRect();
       return [(b.left - r.left) * dpr, (b.top - r.top) * dpr, (b.right - r.left) * dpr, (b.bottom - r.top) * dpr]; });
     const tilePx = (mobile() ? 820 : 1150) * dpr, k = tilePx / TILE, ox = -time * 4 * dpr, pad = 10 * dpr, soft = 46 * dpr;
-    g.fillStyle = 'rgb(242,238,221)';
+    g.fillStyle = 'rgb(247,244,232)';
     for (let ty = -1; ty <= Math.ceil(h / tilePx) + 1; ty++) for (let tx = Math.floor(-ox / tilePx) - 1; tx * tilePx + ox < w + tilePx; tx++)
       for (const hh of holes) {
         const px = ox + tx * tilePx + hh.cx * k, py = ty * tilePx + hh.cy * k;
@@ -962,7 +962,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
 (() => {
   const box = document.querySelector('.sea'); if (!box) return; const cv = box.querySelector('canvas'); window.mlBreezeOn && mlBreezeOn(cv, box); const g = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLS = [['#f2eedd', .62], ['#e7aa4d', .24], ['#e0773a', .05], ['#d8708e', .05], ['#9b6aa6', .04]];
+  const COLS = [['#f7f4e8', .62], ['#e7aa4d', .24], ['#e0773a', .05], ['#d8708e', .05], ['#9b6aa6', .04]];
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = () => { let u = rnd(); for (const [c, w] of COLS) { u -= w; if (u <= 0) return c; } return COLS[0][0]; };
   const SH = [...Array(12)].map(() => { const q = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], p = new Path2D();
@@ -973,7 +973,7 @@ addEventListener('DOMContentLoaded', () => { const b = document.getElementById('
     /* the BSB field (assets/bsbfield.js): the building in blue, the field in gold; nothing cut by an edge */
     const FC = ['#e7aa4d'];   /* blue and gold only */ D = [];
     for (const q of mlBSB({ W, H, u: Math.max(90, Math.min(H * .45, 150)), seed: 23, gap: 3, edge: 4 }).dots)
-      D.push({ x: q.x, y: q.y, r: q.r, c: q.b ? '#f2eedd' : FC[Math.floor(rnd() * FC.length)], s: (rnd() < .07 && window.mlIDot) ? mlIDot : SH[Math.floor(rnd() * SH.length)], rot: rnd() * 6.3, ring: q.ring }); };
+      D.push({ x: q.x, y: q.y, r: q.r, c: q.b ? '#f7f4e8' : FC[Math.floor(rnd() * FC.length)], s: (rnd() < .07 && window.mlIDot) ? mlIDot : SH[Math.floor(rnd() * SH.length)], rot: rnd() * 6.3, ring: q.ring }); };
   const draw = t => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     for (const d of D) { const k = reduce ? 1 : .88 + .12 * Math.sin(t * 1.1 - (d.x + d.y) * .011), r = d.r * k, cq = Math.cos(d.rot) * r * dpr, sq = Math.sin(d.rot) * r * dpr;
       g.setTransform(cq, sq, -sq, cq, d.x * dpr, d.y * dpr);

@@ -42,7 +42,7 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
 :root{
-  --cream:#f2eedd;      /* page */
+  --cream:#f7f4e8;      /* page */
   --blue:#2c5494;       /* type, logo */
   --blue-soft:#2c549466;/* rules, muted text */
   --ink:#2c5494;        /* hover / pressed blue */
@@ -55,7 +55,7 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
   --step-3:clamp(2.4rem,1.4rem + 4.6vw,5.6rem);
   --gutter:clamp(16px,4vw,56px);
   --gold:#e7aa4d;
-  --card:#f2eedd;      /* the same cream as the page: one cream everywhere */
+  --card:#f7f4e8;      /* the same cream as the page: one cream everywhere */
   --rainbow:linear-gradient(#2c5494,#2c5494);   /* tone-on-tone blue, for link hovers */
   --net-size:1700px;
   color-scheme:light;
@@ -375,7 +375,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 /* every piece of text on the site is Inter */
 button,input,select,textarea,optgroup{font-family:inherit}
 
-.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f2eedd;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
+.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f7f4e8;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
 @font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
 cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* journal and book titles in Fraunces italic, at the weight of the text round them */
 </style>
@@ -415,7 +415,7 @@ body{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem)}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
+html body .top.solid:not(.open){background:var(--cream,#f7f4e8) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 </style>
@@ -431,9 +431,9 @@ html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){backgr
 <style>
 /* menu: each tab lights up in the next brand colour, in the same order as the publication list (blue, gold, orange, pink,
    purple), and its little dot changes in the same instant: no transitions on either */
-.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f2eedd}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
-.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f2eedd}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f2eedd}
-.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f2eedd}
+.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f7f4e8}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
+.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f7f4e8}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f7f4e8}
+.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f7f4e8}
 .top nav a,.top nav a::before{transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s,color 0s !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped){background:var(--nh) !important;color:var(--nt) !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--nt) !important;transform:none !important}
@@ -477,7 +477,7 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
 .river.lf{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(360px,40vw,580px) !important}
 @media (max-width:700px){.river.lf{height:540px !important}}   /* phones keep the taller band */.river.lf.drag{cursor:grabbing}
 .rv-cur{position:fixed;left:0;top:0;z-index:60;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:6px;
-  background:#2c5494;box-shadow:0 0 0 4px #f2eedd;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
+  background:#2c5494;box-shadow:0 0 0 4px #f7f4e8;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
 .rv-cur.on{opacity:1;scale:1}.rv-cur.down{scale:.82}
 .rv-cur i{width:24px;height:24px;background:#e7aa4d;-webkit-mask:url(../assets/arrow-back.svg?v=4) center/contain no-repeat;mask:url(../assets/arrow-back.svg?v=4) center/contain no-repeat}
 .rv-cur i + i{-webkit-mask-image:url(../assets/arrow.svg?v=5);mask-image:url(../assets/arrow.svg?v=5);rotate:45deg}
@@ -486,7 +486,7 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
    /* a cream halo keeps the dots clear of the river behind */
 .rv-b{width:52px;height:52px;border:0;padding:0;cursor:pointer;background:#2c5494;box-shadow:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .25s;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .rv-r{border-radius:47% 53% 46% 52% / 52% 46% 54% 48%}
-.rv-b i{width:32px;height:32px;background:#f2eedd;-webkit-mask:url(../assets/tri-l.svg) center/contain no-repeat;mask:url(../assets/tri-l.svg) center/contain no-repeat}
+.rv-b i{width:32px;height:32px;background:#f7f4e8;-webkit-mask:url(../assets/tri-l.svg) center/contain no-repeat;mask:url(../assets/tri-l.svg) center/contain no-repeat}
 .rv-r i{-webkit-mask-image:url(../assets/tri-r.svg);mask-image:url(../assets/tri-r.svg)}
 @media (min-width:900px){.rv-b{width:66px;height:66px}.rv-b i{width:38px;height:38px}}
 @media (hover:hover){.rv-b:hover{transform:scale(1.16) rotate(-6deg);}.rv-b:hover i{background:#e7aa4d}}.rv-b:focus-visible{outline:3px solid #e7aa4d;outline-offset:3px}.rv-b i{transition:background-color .25s}.rv-b:active{transform:scale(.94)}
@@ -501,21 +501,21 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
 <style>
 /* the profile header: the landing page's field, clearing softly round the photo, the name and the title */
 .side-spill{display:none !important}
-.ph-d{position:relative;width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box;background:#2c5494;color:#f2eedd;min-height:min(92vh,900px);display:flex;align-items:center;padding:clamp(110px,14vh,150px) clamp(22px,7vw,130px) clamp(90px,12vh,140px);overflow:hidden}
+.ph-d{position:relative;width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box;background:#2c5494;color:#f7f4e8;min-height:min(92vh,900px);display:flex;align-items:center;padding:clamp(110px,14vh,150px) clamp(22px,7vw,130px) clamp(90px,12vh,140px);overflow:hidden}
 .ph-d .ph-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .ph-d .ph-in{position:relative;width:100%}
-.ph-d .back{font:500 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#f2eedd;display:inline-flex;gap:8px}
+.ph-d .back{font:500 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#f7f4e8;display:inline-flex;gap:8px}
 .ph-d .ph-grid{display:flex;align-items:center;gap:clamp(28px,4vw,72px);margin-top:clamp(24px,3.5vw,44px)}
-.ph-d h1{font:900 clamp(46px,7vw,112px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0;max-width:9ch;color:#f2eedd}
-.ph-d .role{font:400 clamp(18px,1.6vw,24px)/1.35 Inter,system-ui,sans-serif;margin:clamp(18px,2vw,28px) 0 0;color:#f2eedd}
+.ph-d h1{font:900 clamp(46px,7vw,112px)/.9 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0;max-width:9ch;color:#f7f4e8}
+.ph-d .role{font:400 clamp(18px,1.6vw,24px)/1.35 Inter,system-ui,sans-serif;margin:clamp(18px,2vw,28px) 0 0;color:#f7f4e8}
 .ph-d .ph-photo{flex:none;width:clamp(190px,21vw,300px)}
 .ph-d .ph-photo img{width:100% !important;height:auto !important;max-width:none !important;aspect-ratio:1;object-fit:cover;display:block;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%}
 @media (max-width:760px){.ph-d{min-height:0;padding-bottom:150px}.ph-d .ph-grid{flex-direction:column;align-items:flex-start}.ph-d .ph-photo{width:56%}}
 html body .top:not(.lift){background:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-.top:not(.lift) .menu-btn{color:#f2eedd !important}.top:not(.lift) .mark{filter:brightness(0) invert(94%) sepia(9%) saturate(390%) hue-rotate(10deg) !important}
+.top:not(.lift) .menu-btn{color:#f7f4e8 !important}.top:not(.lift) .mark{filter:brightness(0) invert(94%) sepia(9%) saturate(390%) hue-rotate(10deg) !important}
 .mm-top{padding-top:clamp(24px,3vw,40px) !important}
 .ph-d .ph-ph{width:100%;aspect-ratio:1;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%;background:#e7aa4d}
-</style><style>html body .ph-d .back .arr{color:#f2eedd !important}html body .ph-d .back:hover .arr{color:#e7aa4d !important}</style>
+</style><style>html body .ph-d .back .arr{color:#f7f4e8 !important}html body .ph-d .back:hover .arr{color:#e7aa4d !important}</style>
 <link rel="stylesheet" href="../assets/mlhl.css?v=5">
 <style>
 /* research interests as two slow rows of coloured tags drifting past each other; the drift follows the page scroll */
@@ -540,7 +540,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .p-marq .c-blue{background:#2c5494;color:var(--cream)}
 .p-marq .c-gold{background:#e7aa4d;color:var(--blue)}
 .p-marq .c-deep{background:#2c5494;color:var(--cream)}
-.p-marq .c-cream{background:#f2eedd;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
+.p-marq .c-cream{background:#f7f4e8;color:var(--blue)}   /* the pill cream: a shade off the page cream, so the pill still shows */
 .p-marq .c-lav{background:#d8708e;color:var(--cream)}
 .p-marq .c-sage{background:#9b6aa6;color:var(--cream)}
 .p-marq .c-plum{background:#9b6aa6;color:var(--cream)}
@@ -630,7 +630,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p.fr{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* a sprinkle of Fraunces in the river */
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-p.k0{background:#2c5494;color:#f7f4e8}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f7f4e8}.fav-p.k3{background:#d8708e;color:#f7f4e8}.fav-p.k4{background:#9b6aa6;color:#f7f4e8}.fav-p.k5{background:#2a8c8c;color:#f7f4e8}.fav-p.k6{background:#e0503c;color:#f7f4e8}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
 .fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
 .fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
@@ -708,7 +708,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
    blue, gold, orange, pink, purple, then round again. Words turn cream on every colour except gold, where they stay blue. */
 .pubs a[style*="--hl"]::before{background:var(--hl) !important}
 .pubs a[href]:is(:hover,:focus-visible)::before{opacity:1}
-.pubs a[href]:is(:hover,:focus-visible),.pubs a[href]:is(:hover,:focus-visible) *{color:#f2eedd !important}
+.pubs a[href]:is(:hover,:focus-visible),.pubs a[href]:is(:hover,:focus-visible) *{color:#f7f4e8 !important}
 .pubs a[href]:is(:hover,:focus-visible) .ttl-main{background-size:0 0 !important}
 .pubs a.hl-gold[href]:is(:hover,:focus-visible),.pubs a.hl-gold[href]:is(:hover,:focus-visible) *{color:#2c5494 !important}
 
@@ -735,11 +735,11 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 </style>
 <style>
 /* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f7f4e8 !important;text-decoration:none !important;background:#2c5494 !important;
   padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
 :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
 /* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f7f4e8 !important;color:#2c5494 !important}
 </style>
 <style>
 /* wherever a publication is listed: a highlighted row carries a big kaleidoscope of Netsch geometry (hexagons, squares, octagons and lines,
@@ -785,7 +785,7 @@ html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#
 /* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f7f4e8 !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
 <style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
@@ -962,7 +962,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const PAL = ['c-blue', 'c-gold', 'c-blue', 'c-gold', 'c-lav', 'c-plum'];   // no cream: it would vanish into the page
   for (let i = PAL.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PAL[i], PAL[j]] = [PAL[j], PAL[i]]; }
   const cards = [...document.querySelectorAll('.p-topics li')].map((li, i) => { const c = PAL[i % PAL.length]; li.classList.add(c);
-    return { li, cv: li.querySelector('canvas'), off: [(i * .37 + .11) % 1, (i * .61 + .29) % 1], ink: c === 'c-cream' || c === 'c-lav' ? 'rgba(44,84,148,.85)' : 'rgb(242,238,221)' }; }).filter(c => c.cv);
+    return { li, cv: li.querySelector('canvas'), off: [(i * .37 + .11) % 1, (i * .61 + .29) % 1], ink: c === 'c-cream' || c === 'c-lav' ? 'rgba(44,84,148,.85)' : 'rgb(247,244,232)' }; }).filter(c => c.cv);
   const drawCards = time => {
     for (const { li, cv, off, ink } of cards) {
       const r = li.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
@@ -1035,7 +1035,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
       if (s < .5) continue;
       { const exh = Math.min(1, scrollY / Math.max(200, (side.clientHeight || 600) * .6)); if (exh > 0 && exh < 1 && d.r >= 6 * dpr) { if (d.gh === undefined) d.gh = mlMarkType(); if (d.gh) MK.push([px, py, s, d.gh, rot - d.rot]); } }
       g.setTransform(s, 0, 0, s, px, py); g.rotate(rot);
-      if (d.ring) { g.fillStyle = d.gold ? '#e7aa4d' : '#f2eedd'; mlHole(g, d.p); } else { g.fillStyle = d.gold ? '#e7aa4d' : '#f2eedd'; g.fill(d.p); }
+      if (d.ring) { g.fillStyle = d.gold ? '#e7aa4d' : '#f7f4e8'; mlHole(g, d.p); } else { g.fillStyle = d.gold ? '#e7aa4d' : '#f7f4e8'; g.fill(d.p); }
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
     { const exh = Math.min(1, scrollY / Math.max(200, (side.clientHeight || 600) * .6)); mlMarks(g, MK, Math.min(1, exh / .08) * (1 - Math.max(0, (exh - .8) / .2)) * .7 * mlMoving(), '#2c5494', dpr); }   /* a few blueprint marks fly away with them, one shade lighter than the blue */
@@ -1229,7 +1229,7 @@ window.mlFavPills = (box, all, logo) => {
   if (window.mlFavPills) { mlFavPills(box, RES.concat(FUN).map(t => ({ t, fun: FUN.includes(t) })), '../assets/medialoop-wordmark.svg?v=3'); return; }   /* pills, as on the home page */
   const river = document.createElement('div'); river.className = 'river lf'; river.setAttribute('aria-hidden', 'true'); box.append(river);
   const cv = document.createElement('canvas'); river.append(cv); window.mlBreezeOn && mlBreezeOn(cv, river); const g = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#e0503c' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f7f4e8', teal: '#2a8c8c', red: '#e0503c' };
   const PAL = ['blue', 'gold', 'orange', 'pink', 'purple'];
   const MIX = [['blue', .7], ['gold', .21], ['orange', .03], ['pink', .03], ['purple', .03]];   // blue and gold lead; the rest are sprinkles
   const R = (a, b) => a + Math.random() * (b - a), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1458,7 +1458,7 @@ window.mlFavPills = (box, all, logo) => {
       let r = d.r * (.35 + .65 * d.k) * inn * (1 + .06 * Math.sin(s * .8 + d.ph)) * (1 - .55 * k); if (r < .4) continue;
       const x = d.x + AMP * Math.sin(s * d.fx + d.ph) + ki * ki * W * (.03 + .03 * d.up) - k * W * (.03 + .03 * d.up), y = d.y + AMP * Math.cos(s * d.fy + d.ph * 1.3) - ki * ki * H * .01 + k * H * .02;   /* and on scroll they drift softly off to the left and fade */
       g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * y); g.rotate(d.rot + s * d.sp * .2);
-      g.fillStyle = d.b ? '#f2eedd' : '#e7aa4d'; if (d.ring && r > 3) mlHole(g, d.p); else g.fill(d.p); }
+      g.fillStyle = d.b ? '#f7f4e8' : '#e7aa4d'; if (d.ring && r > 3) mlHole(g, d.p); else g.fill(d.p); }
     if (!still) requestAnimationFrame(draw); };
   build(); addEventListener('resize', build); document.fonts && document.fonts.ready.then(build); requestAnimationFrame(draw); })();
 </script>

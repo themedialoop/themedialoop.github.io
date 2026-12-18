@@ -11,7 +11,7 @@ const V = 2;
 const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg'; art.setAttribute('aria-hidden', 'true'); art.setAttribute('class', 'mo-art'); pg.append(art);
 const W = pg.clientWidth, H = pg.clientHeight, S = Math.min(W, H), M = W < 700;
 art.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f2eedd', navy: '#2c5494', red: '#e0503c' };
+const C = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', teal: '#2a8c8c', cream: '#f7f4e8', navy: '#2c5494', red: '#e0503c' };
 let sd = 1000 + V * 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a, pick = a => a[Math.floor(R() * a.length)];
 const TAU = Math.PI * 2;
 
@@ -192,7 +192,7 @@ const run = async () => { bg(C.cream); cardSpace(); await masthead();
         void n.offsetWidth; n.style.transition = 'transform 1.35s cubic-bezier(.16,1.22,.3,1)'; n.style.transform = 'none';   /* (transform, so the gentle float animation on translate and rotate keeps running underneath) */ };
       const tick = () => { if (!raf2) raf2 = requestAnimationFrame(blowIn); }; addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); n._blow = tick; setTimeout(tick, 60); window.mlCardReset = () => { shown = false; delete n.dataset.wait; tick(); }; } const FR = M ? 12 : 18;
     n.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;padding:${M ? '100px 30px 104px 32px' : '96px 150px 100px 108px'};box-sizing:border-box`;
-    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f2eedd"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
+    n.innerHTML = '<svg aria-hidden="true" class="mo-frame"><path fill="#2c5494"/><path fill="#f7f4e8"/></svg><svg aria-hidden="true" class="mo-deco"></svg>'
       + '<p>We fancy ourselves a <em>cozy research boutique</em> of scholars specializing in the entanglements of <mark>media, communication technology, and human behavior.</mark></p>'
       + '<p>Our orientation says the most worthwhile research strives for <b class="sq">validity and precision</b> without sacrificing <em>warmth, personality,</em> and <span class="vv">va-va-voom!</span></p>';
     pg.append(n);

@@ -12,7 +12,7 @@
   const home = document.getElementById('home'), pg = document.getElementById('mo'); if (!home || !pg) return;
   const R = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches; R.classList.add('mi-on');
   window.mlVirt = true; window.mlCardGo = () => true;   /* (the card is simply there, in its place on the page: it is the page that brings it into view) */
-  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f2eedd', GOLD = '#e7aa4d', A = 1, B = 1.3;
+  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f7f4e8', GOLD = '#e7aa4d', A = 1, B = 1.3;
   const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, md = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   /* the whole system, out to the ends of the lines (a diagram, not a survey: the Loop is drawn large, as transit maps do) */
   /* the 'L' as it really runs, in miles from State and Madison ([east, south]; the Loop about .6 of a mile across), then drawn as a diagram: the Loop

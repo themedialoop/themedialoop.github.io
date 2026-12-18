@@ -10,7 +10,7 @@ html body .pubs li,html body .r-list li{border-bottom:0 !important;margin-bottom
 html body .pubs li > a,html body .r-list li > a{position:relative;isolation:isolate}
 html body .pubs li > a::before,html body .r-list li > a::before{content:"" !important;display:block !important;position:absolute !important;top:0 !important;bottom:0 !important;left:-100vw !important;right:-100vw !important;z-index:-1 !important;
   opacity:1 !important;background:var(--hl,#2c5494) !important;background-image:none !important;clip-path:var(--cut,none);transition:background-color .3s !important}
-html body .pubs li > a,html body .pubs li > a *,html body .r-list li > a,html body .r-list li > a *{color:#f2eedd !important}
+html body .pubs li > a,html body .pubs li > a *,html body .r-list li > a,html body .r-list li > a *{color:#f7f4e8 !important}
 html body .pubs li > a.hl-gold,html body .pubs li > a.hl-gold *,html body .r-list li > a.hl-gold,html body .r-list li > a.hl-gold *{color:#2c5494 !important}
 html body .pubs li > a .ttl-main,html body .r-list li > a .r-tm{background-size:0 0 !important}
 html body .pubs li > a::before,html body .r-list li > a::before{rotate:var(--rest,0deg);transform-origin:50% 50%}   /* each strip laid down a touch askew */

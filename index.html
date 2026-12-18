@@ -181,7 +181,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
 :root{
-  --cream:#f2eedd;      /* page */
+  --cream:#f7f4e8;      /* page */
   --blue:#2c5494;       /* type, logo */
   --blue-soft:#2c549466;/* rules, muted text */
   --ink:#2c5494;        /* was a darker blue; now the main blue everywhere */
@@ -194,7 +194,7 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
   --step-3:clamp(2.4rem,1.4rem + 4.6vw,5.6rem);
   --gutter:clamp(16px,4vw,56px);
   --gold:#e7aa4d;
-  --card:#f2eedd;      /* the same cream as the page: one cream everywhere */
+  --card:#f7f4e8;      /* the same cream as the page: one cream everywhere */
   --rainbow:linear-gradient(#2c5494,#2c5494);   /* tone-on-tone blue, for link hovers */
   --net-size:1700px;
   color-scheme:light;
@@ -560,11 +560,11 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) clamp(8
 html body .apply:not(.a-blue):not(.a-deep):is(:hover,:focus-visible){background:#e7aa4d;color:#2c5494}   /* stays gold with blue words on hover too */
 html body .apply:not(.a-blue):not(.a-deep):is(:hover,:focus-visible) .ap-t{color:#2c5494}
 html body .apply:not(.a-blue):not(.a-deep):is(:hover,:focus-visible) .ap-kind::before{background:#2c5494}
-html body .apply:not(.a-blue):not(.a-deep):is(:hover,:focus-visible) .ap-go{background:#2c5494;color:#f2eedd;filter:none}
-html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible){background:#f2eedd;color:#2c5494;box-shadow:inset 0 0 0 2.5px #2c5494}
+html body .apply:not(.a-blue):not(.a-deep):is(:hover,:focus-visible) .ap-go{background:#2c5494;color:#f7f4e8;filter:none}
+html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible){background:#f7f4e8;color:#2c5494;box-shadow:inset 0 0 0 2.5px #2c5494}
 html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible) .ap-t{color:#2c5494}
 html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible) .ap-kind::before{background:#2c5494}
-html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible) .ap-go{background:#2c5494;color:#f2eedd;filter:none}}
+html body .apply:is(.a-blue,.a-deep):is(:hover,:focus-visible) .ap-go{background:#2c5494;color:#f7f4e8;filter:none}}
 @media (prefers-reduced-motion:reduce){.apply,.ap-go{transition:none}}
 
 /* section headings: a small kicker with a gold dot above a big, bold, tight heading that ends in a gold full stop
@@ -636,24 +636,24 @@ button,input,select,textarea,optgroup{font-family:inherit}
 @media (max-width:560px){.res .r-go{position:relative;--gd:190px;justify-self:end;right:auto;bottom:auto;margin:6px -44px -76px 0;font-size:17px}
   .res .r-go .r-label{translate:-22px -24px;max-width:6.2em}}
 /* resource cards: one colour each; neighbours never share a colour */
-.res.bd1{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd1 .r-kind::before{background:#2c5494}.res.bd1 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd2{background:#9b6aa6;color:#f2eedd;--net:#d8708e}.res.bd2 .r-kind::before{background:#d8708e}.res.bd2 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
-.res.bd3{background:#2c5494;color:#f2eedd;--net:#9b6aa6}.res.bd3 .r-kind::before{background:#e7aa4d}.res.bd3 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
-.res.bd4{background:#d8708e;color:#f2eedd;--net:#9b6aa6}.res.bd4 .r-kind::before{background:#2c5494}.res.bd4 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd5{background:#e0773a;color:#f2eedd;--net:#e7aa4d}.res.bd5 .r-kind::before{background:#2c5494}.res.bd5 .r-go{--gd-bg:#2c5494;color:#f2eedd}
-.res.bd6{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd6 .r-kind::before{background:#2c5494}.res.bd6 .r-go{--gd-bg:#2c5494;color:#f2eedd}
+.res.bd1{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd1 .r-kind::before{background:#2c5494}.res.bd1 .r-go{--gd-bg:#2c5494;color:#f7f4e8}
+.res.bd2{background:#9b6aa6;color:#f7f4e8;--net:#d8708e}.res.bd2 .r-kind::before{background:#d8708e}.res.bd2 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
+.res.bd3{background:#2c5494;color:#f7f4e8;--net:#9b6aa6}.res.bd3 .r-kind::before{background:#e7aa4d}.res.bd3 .r-go{--gd-bg:#e7aa4d;color:#2c5494}
+.res.bd4{background:#d8708e;color:#f7f4e8;--net:#9b6aa6}.res.bd4 .r-kind::before{background:#2c5494}.res.bd4 .r-go{--gd-bg:#2c5494;color:#f7f4e8}
+.res.bd5{background:#e0773a;color:#f7f4e8;--net:#e7aa4d}.res.bd5 .r-kind::before{background:#2c5494}.res.bd5 .r-go{--gd-bg:#2c5494;color:#f7f4e8}
+.res.bd6{background:#e7aa4d;color:#2c5494;--net:#e0773a}.res.bd6 .r-kind::before{background:#2c5494}.res.bd6 .r-go{--gd-bg:#2c5494;color:#f7f4e8}
 
-.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f2eedd;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
+.skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#2c5494;color:#f7f4e8;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
 cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* journal and book titles in Fraunces italic, at the weight of the text round them */
 </style>
 <style>
 /* ---------- the landing ---------- */
 .stage{position:relative;z-index:1;height:100vh;height:100svh;width:100vw;margin:0 0 0 calc(50% - 50vw) !important;padding:0 !important;border:0 !important;max-width:none !important}
 .hero[hidden]{display:none !important}
-.st-pin{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--st-bg,#2c5494);color:var(--st-ink,#f2eedd)}
+.st-pin{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--st-bg,#2c5494);color:var(--st-ink,#f7f4e8)}
 .st-dots{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st-h1{position:absolute;left:0;top:0;margin:0;width:var(--st-w,60vw);aspect-ratio:4278/1185;transform-origin:0 0;will-change:transform;animation:stIn 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
-.st-wm{position:absolute;inset:0;background:var(--st-ink,#f2eedd);-webkit-mask:url(assets/medialoop-wordmark-nodot.svg) center/contain no-repeat;mask:url(assets/medialoop-wordmark-nodot.svg) center/contain no-repeat}
+.st-wm{position:absolute;inset:0;background:var(--st-ink,#f7f4e8);-webkit-mask:url(assets/medialoop-wordmark-nodot.svg) center/contain no-repeat;mask:url(assets/medialoop-wordmark-nodot.svg) center/contain no-repeat}
 .st-idot{position:absolute;left:47.751%;top:24.869%;width:3.637%;height:11.527%;overflow:visible;opacity:var(--st-dot,0)}
 .st-idot path,.st-cue-dot path{fill:#e7aa4d}
 .st-idot{transform-origin:50% 50%;animation:stIdot 4.2s ease-in-out infinite alternate}   /* once it has landed, the i-dot breathes slowly in and out like the dots around it */
@@ -666,7 +666,7 @@ cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit
 @keyframes stIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 .st-cue{position:absolute;left:0;top:0;z-index:6;width:92px;height:84px;margin:0;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;
   transform-origin:0 0;-webkit-tap-highlight-color:transparent;animation:stIn 1s .8s cubic-bezier(.2,.8,.2,1) both}
-.st-cue:focus-visible{outline:2px solid #f2eedd;outline-offset:6px;border-radius:50%}
+.st-cue:focus-visible{outline:2px solid #f7f4e8;outline-offset:6px;border-radius:50%}
 .st-cue-dot{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:stBreathe 2.6s ease-in-out infinite}
 .st-cue-up{position:relative;width:30px;height:30px;overflow:visible;animation:stBob 1.6s ease-in-out infinite}
 .st-cue-up path{fill:none;stroke:#2c5494;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -674,7 +674,7 @@ cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit
 @keyframes stBob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
 .st-cue:hover .st-cue-dot{animation-duration:1.3s}
 /* the bar at the top: cream on the blue, no logo while the big one is on screen, no frosted band over the landing */
-html.st-home .st-pin{--st-bg:#f2eedd;--st-ink:#2c5494}html.st-home .st-cue{visibility:hidden}   /* arriving straight at the home page: no flash of the blue landing */
+html.st-home .st-pin{--st-bg:#f7f4e8;--st-ink:#2c5494}html.st-home .st-cue{visibility:hidden}   /* arriving straight at the home page: no flash of the blue landing */
 html.st-lock{overflow:hidden}html.st-lock body{touch-action:none;overscroll-behavior:none}
 html.st-on .top.solid:not(.open){background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 html.st-on .top:not(.open) .mark{opacity:0 !important;pointer-events:none}
@@ -682,20 +682,20 @@ html.st-blue .top:not(.open) .menu-btn{color:var(--cream)}
 .top .menu-btn{transition:color .3s}
 @media (prefers-reduced-motion:reduce){.st-h1,.st-tag,.st-cue{animation:none}.st-cue-dot,.st-cue-up{animation:none}}
 .ev > .ev-dot{position:absolute;right:clamp(14px,1.6vw,24px);bottom:clamp(14px,1.6vw,24px);width:clamp(150px,15vw,210px);height:clamp(150px,15vw,210px);z-index:0;pointer-events:none;
-  background:radial-gradient(circle at 18% 78%, var(--ring,#f2eedd) 0 7%, transparent 7.5%);animation:edBreathe 8s ease-in-out infinite alternate}   /* two open cream rings and a small dot, inside the card */
-.ev > .ev-dot::before,.ev > .ev-dot::after{content:"";position:absolute;box-sizing:border-box;border:solid var(--ring,#f2eedd);transition:border-color .35s}
+  background:radial-gradient(circle at 18% 78%, var(--ring,#f7f4e8) 0 7%, transparent 7.5%);animation:edBreathe 8s ease-in-out infinite alternate}   /* two open cream rings and a small dot, inside the card */
+.ev > .ev-dot::before,.ev > .ev-dot::after{content:"";position:absolute;box-sizing:border-box;border:solid var(--ring,#f7f4e8);transition:border-color .35s}
 .ev.h-cream:hover > .ev-dot{--ring:#2c5494}   /* on the cream highlight the rings turn blue */
 .ev > .ev-dot::before{width:62%;height:62%;right:0;bottom:0;border-width:clamp(7px,.7vw,10px);border-radius:52% 48% 55% 45%/46% 54% 47% 53%}
 .ev > .ev-dot::after{width:30%;height:30%;left:8%;top:12%;border-width:clamp(5px,.5vw,7px);border-radius:47% 53% 45% 55%/55% 46% 54% 45%}
 .ev:nth-child(2) > .ev-dot{animation-delay:-3s}.ev:nth-child(3) > .ev-dot{animation-delay:-5s}.ev:nth-child(4) > .ev-dot{animation-delay:-1.5s}
 /* each card's trio is arranged a little differently */
-.ev:nth-child(2) > .ev-dot{background:radial-gradient(circle at 80% 14%, var(--ring,#f2eedd) 0 6%, transparent 6.5%)}
+.ev:nth-child(2) > .ev-dot{background:radial-gradient(circle at 80% 14%, var(--ring,#f7f4e8) 0 6%, transparent 6.5%)}
 .ev:nth-child(2) > .ev-dot::before{width:48%;height:48%;right:auto;left:4%;bottom:6%;border-radius:47% 53% 45% 55%/55% 46% 54% 45%}
 .ev:nth-child(2) > .ev-dot::after{width:40%;height:40%;left:auto;right:4%;top:auto;bottom:30%;border-radius:52% 48% 55% 45%/46% 54% 47% 53%}
-.ev:nth-child(3) > .ev-dot{background:radial-gradient(circle at 13% 74%, var(--ring,#f2eedd) 0 8%, transparent 8.5%)}   /* the dot sits beside the big ring, never inside it */
+.ev:nth-child(3) > .ev-dot{background:radial-gradient(circle at 13% 74%, var(--ring,#f7f4e8) 0 8%, transparent 8.5%)}   /* the dot sits beside the big ring, never inside it */
 .ev:nth-child(3) > .ev-dot::before{width:70%;height:70%;right:0;bottom:0}
 .ev:nth-child(3) > .ev-dot::after{width:20%;height:20%;left:4%;top:4%}
-.ev:nth-child(4) > .ev-dot{background:radial-gradient(circle at 12% 30%, var(--ring,#f2eedd) 0 5%, transparent 5.5%)}
+.ev:nth-child(4) > .ev-dot{background:radial-gradient(circle at 12% 30%, var(--ring,#f7f4e8) 0 5%, transparent 5.5%)}
 .ev:nth-child(4) > .ev-dot::before{width:34%;height:34%;right:44%;bottom:2%;border-radius:55% 45% 50% 50%/48% 56% 44% 52%}
 .ev:nth-child(4) > .ev-dot::after{width:46%;height:46%;left:auto;right:0;top:18%}
 .ev > :not(.ev-dot):not(.ev-cv):not(.kdots){position:relative;z-index:1}
@@ -723,7 +723,7 @@ html.st-blue .top:not(.open) .menu-btn{color:var(--cream)}
 <style>
 /* the bar at the top: no hard bottom edge that slices the dots passing under it. A soft cream veil that fades away
    downwards instead, so a dot sliding up simply melts into it */
-html body .top.solid:not(.open){background:var(--cream,#f2eedd) !important;
+html body .top.solid:not(.open){background:var(--cream,#f7f4e8) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:34px !important}
 html.st-on body .top.solid:not(.open),html body .top.over-side:not(.open){background:transparent !important;padding-bottom:18px !important}
 html.mi-blue body .top.solid:not(.open){background:transparent !important;padding-bottom:18px !important}   /* over the blue opening the bar is clear: no cream strip */
@@ -761,9 +761,9 @@ html.mi-blue body .top.solid:not(.open){background:transparent !important;paddin
 <style>
 /* menu: each tab lights up in the next brand colour, in the same order as the publication list (blue, gold, orange, pink,
    purple), and its little dot changes in the same instant: no transitions on either */
-.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f2eedd}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
-.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f2eedd}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f2eedd}
-.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f2eedd}
+.top nav a:nth-child(5n+1){--nh:#2c5494;--nt:#f7f4e8}.top nav a:nth-child(5n+2){--nh:#e7aa4d;--nt:#2c5494}
+.top nav a:nth-child(5n+3){--nh:#e0773a;--nt:#f7f4e8}.top nav a:nth-child(5n+4){--nh:#d8708e;--nt:#f7f4e8}
+.top nav a:nth-child(5n+5){--nh:#9b6aa6;--nt:#f7f4e8}
 .top nav a,.top nav a::before{transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1),background-color 0s,color 0s !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped){background:var(--nh) !important;color:var(--nt) !important}
 html body .top nav a:is(:hover,:focus-visible,.tapped)::before{background:var(--nt) !important;transform:none !important}
@@ -815,8 +815,8 @@ html body .bz-h.tilt-h .tilt-sub{display:block;font-size:max(.3em,20px);font-wei
 </style>
 <style>
 /* the home description: a blue card with cream words, cut from paper like every card */
-html body #home .st-lede:not(#_){background:#2c5494;color:#f2eedd !important;-webkit-text-fill-color:#f2eedd;max-width:none;box-sizing:border-box;padding:clamp(22px,2.6vw,40px) clamp(24px,3vw,46px);border-radius:14px;font-size:clamp(1.15rem,1rem + .6vw,1.55rem)}
-html body #home .st-lede:not(#_) *{color:#f2eedd !important;-webkit-text-fill-color:#f2eedd}
+html body #home .st-lede:not(#_){background:#2c5494;color:#f7f4e8 !important;-webkit-text-fill-color:#f7f4e8;max-width:none;box-sizing:border-box;padding:clamp(22px,2.6vw,40px) clamp(24px,3vw,46px);border-radius:14px;font-size:clamp(1.15rem,1rem + .6vw,1.55rem)}
+html body #home .st-lede:not(#_) *{color:#f7f4e8 !important;-webkit-text-fill-color:#f7f4e8}
 </style>
 <style>
 /* the Apply card hugs its words and sits on the left */
@@ -828,7 +828,7 @@ html body .about-grid .ab-pill.ab-pill > p:not(#_),html body .about-grid .ab-pil
 </style>
 <style>
 /* the opening screen (assets/mlopen.js) */
-#home .mo{position:absolute;inset:0;overflow:hidden;background:#f2eedd}
+#home .mo{position:absolute;inset:0;overflow:hidden;background:#f7f4e8}
 html.st-land #home .mo{background:#2c5494}
 html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-note,html.st-land .mo-mast,html.st-land .mo-sky{opacity:0 !important}   /* nothing but blue until the landing is ready */   /* a first visit opens on the blue straight away, before anything else is drawn */
 .mo-art{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -846,7 +846,7 @@ html.st-land,html.st-land body{background:#2c5494 !important}html.st-land .mo-no
 .mo-note p{position:relative;margin:0;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:clamp(19px,1.8vw,25px);line-height:1.45;letter-spacing:-.005em;color:#2c5494}
 .mo-note p+p{margin-top:.75em}
 .mo-note em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* key words in Fraunces italic */
-.mo-note mark{color:#f2eedd;font-weight:700}   /* the topic: cream on the site's pink paper slip (assets/mlhl.css) */
+.mo-note mark{color:#f7f4e8;font-weight:700}   /* the topic: cream on the site's pink paper slip (assets/mlhl.css) */
 .mo-note .sq{font-weight:700;padding-bottom:.14em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e0773a%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") repeat-x 0 100%/1.1em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a hand-drawn orange squiggle */
 .mo-note .vv{display:inline-block;font-family:FrauncesU,Georgia,serif;font-weight:850;font-variation-settings:"opsz" 96,"SOFT" 50,"WONK" 1;font-size:1.18em;line-height:1;color:#e0503c;transform:rotate(-3deg);white-space:nowrap}
 @keyframes moFloat{0%,100%{translate:0 0;rotate:-.25deg}50%{translate:0 -5px;rotate:.2deg}}
@@ -869,12 +869,12 @@ html body #resources .res .r-desc em:not(#_){font-family:Fraunces,Georgia,serif;
 </style>
 <style>
 /* the resource arrows always show; when there are no more cards that way the arrow stays, faded, so it reads as "nothing that way" */
-html body #resources .res-nav .rv-b[disabled]:not(#_):not(#_){visibility:visible !important;display:grid !important;opacity:.32 !important;background:#2c5494 !important;color:#f2eedd !important;box-shadow:none !important;cursor:not-allowed !important;pointer-events:none;transform:none !important;filter:saturate(.6)}
+html body #resources .res-nav .rv-b[disabled]:not(#_):not(#_){visibility:visible !important;display:grid !important;opacity:.32 !important;background:#2c5494 !important;color:#f7f4e8 !important;box-shadow:none !important;cursor:not-allowed !important;pointer-events:none;transform:none !important;filter:saturate(.6)}
 html body #resources .res-nav .rv-b:not(#_){transition:opacity .3s ease}
 </style>
 <style>
 /* the Apply card sits in the middle of the Bays band */
-html body .ap-stripes:not(#_){background:#f2eedd !important}
+html body .ap-stripes:not(#_){background:#f7f4e8 !important}
 .ap-stripes > svg.ap-bays{position:absolute;inset:0;width:100%;height:100%;display:block}
 </style>
 <style>
@@ -893,12 +893,12 @@ html body #statement .pzs:not(#_){margin-top:.15em;margin-bottom:.9em}
 </style>
 <style>
 html body .apply .ap-h:not(#_):not(#_){font-family:Figtree,Inter,sans-serif !important;font-weight:900 !important;letter-spacing:-.02em}   /* "Apply" in Figtree Black */
-html body span.ap-go:hover:not(#_):not(#_):not(#_){background:#d8708e !important;color:#f2eedd !important;filter:none !important}   /* the button turns pink on hover (set on the button itself: card hover colours are stripped by mlnoflash) */
+html body span.ap-go:hover:not(#_):not(#_):not(#_){background:#d8708e !important;color:#f7f4e8 !important;filter:none !important}   /* the button turns pink on hover (set on the button itself: card hover colours are stripped by mlnoflash) */
 </style>
 <style>
 /* the pizzazz lines: a heavy Figtree lead-in, "pizzazz!" in cream Fraunces italic on a tilted pink paper slip, and a quiet reply in purple Fraunces italic */
 html body #statement .pzl.o2:not(#_):not(#_){display:block;margin:1em 0 0;font-family:Figtree,Inter,sans-serif;font-weight:900;font-size:clamp(30px,3.4vw,50px);line-height:1.15;letter-spacing:-.02em;color:#2c5494}
-html body #statement .o2 .s:not(#_){display:inline-block;color:#f2eedd;padding:.02em .28em .1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23d8708e' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-3deg;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 40,"WONK" 1;font-size:1.12em}
+html body #statement .o2 .s:not(#_){display:inline-block;color:#f7f4e8;padding:.02em .28em .1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23d8708e' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-3deg;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 40,"WONK" 1;font-size:1.12em}
 html body #statement .pzl.o2b:not(#_):not(#_){display:block;margin:.4em 0 .9em;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(24px,2.4vw,36px);letter-spacing:0;color:#9b6aa6}
 @media (max-width:700px){html body #statement .pzl.o2:not(#_):not(#_){font-size:clamp(26px,7.4vw,34px)}html body #statement .pzl.o2b:not(#_):not(#_){font-size:clamp(21px,5.6vw,26px)}}
 </style>
@@ -907,7 +907,7 @@ html body #statement .o2b .hp:not(#_){display:inline-block;padding-bottom:.22em;
 </style>
 <style>
 /* the reply: a blue paper tag, a little tilted, cream Inter on it */
-html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margin:.55em 0 .9em;padding:.2em .6em .28em;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.01em;color:#f2eedd;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:2deg;transform-origin:0 50%}
+html body #statement .pzl.o2b:not(#_):not(#_):not(#_){display:inline-block;margin:.55em 0 .9em;padding:.2em .6em .28em;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.01em;color:#f7f4e8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%232c5494' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:2deg;transform-origin:0 50%}
 
 /* the pizzazz lines set as a quote, signed with the wordmark */
 html body #statement .st-q{display:block;position:relative;width:max-content;max-width:100%;margin:2.6em auto 1.8em;padding:.1em 0 0 clamp(52px,5.6vw,86px);left:var(--qx,0)}   /* the quote stands in the middle of the page */
@@ -921,7 +921,7 @@ html body #statement .st-q .pb{height:0}   /* (the quote's line breaks are plain
 html body #statement .st-dash{display:block;width:1.15em;height:.2em;margin-top:.1em;background:#d8708e;clip-path:polygon(0 42%,9% 12%,38% 26%,67% 6%,100% 30%,96% 78%,61% 100%,30% 82%,4% 96%);rotate:-4deg}   /* the signature's dash: a pink hand-cut stroke */
 html body #statement .st-q .pzl.o2:not(#_):not(#_):not(#_){font-size:clamp(35px,3.9vw,58px)}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){font-size:clamp(23px,2.4vw,35px)}@media (max-width:700px){html body #statement .st-q .pzl.o2:not(#_):not(#_):not(#_){font-size:clamp(29px,8.4vw,39px)}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){font-size:clamp(20px,5.6vw,26px)}}   /* the quote one size up */
 html body #statement .st-end{display:block;white-space:nowrap}@media (max-width:700px){html body #statement .st-q .st-qe{font-size:62px}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){font-size:clamp(17px,5vw,22px)}}   /* (the closing mark stays beside the last line, never alone below it) */
-html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_) .w{color:#f2eedd}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){color:#f2eedd}   /* "We're happy to supply it." in gold on its blue strip */
+html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_) .w{color:#f7f4e8}html body #statement .st-q .pzl.o2b:not(#_):not(#_):not(#_):not(#_){color:#f7f4e8}   /* "We're happy to supply it." in gold on its blue strip */
 html body #statement .st-hp,html body #statement .st-hp .w{font-weight:900}   /* "happy" extra bold */
 html body #statement .st-hp{display:inline-block;position:relative;padding-bottom:.21em;margin-bottom:-.12em}html body #statement .st-hp::after{content:'';position:absolute;left:-.04em;right:-.06em;bottom:.02em;height:.16em;background:#e7aa4d;clip-path:polygon(0 30%,8% 0,46% 18%,100% 6%,97% 72%,58% 100%,4% 88%);rotate:-2deg}   /* a strip of gold cut paper under happy, like the strips under the cards' titles */   /* and underlined with a gold squiggle */
 html body #statement .st-zd.z2,html body #statement .st-zd.z5{-webkit-mask:none;mask:none;background:none !important;width:.36em;height:.36em;box-sizing:border-box;border:.075em solid;border-radius:52% 46% 50% 48%}html body #statement .st-zd.z2{border-color:#e0773a}html body #statement .st-zd.z5{border-color:#2a8c8c}   /* two of the six are open circles */
@@ -944,10 +944,10 @@ html body #statement .st-mk{display:block;width:clamp(120px,11vw,170px);aspect-r
 html.mi-on #home .mo{background:transparent !important}html.mi-on #home .mo-sky{display:none !important}
 #home .mi-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}   /* the map thins away at the foot of the first screen, never cut off by a straight edge */#home .mo{z-index:1}
 html.mi-on .mo-mast{transition:opacity .45s ease}html.mi-on.mi-nomark .mo-mast{opacity:0 !important}
-html.mi-on .mo-mast svg path{transition:fill .5s ease}html.mi-blue .mo-mast svg path:not([fill="#e7aa4d"]){fill:#f2eedd !important}
-html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-blue .mo-tag{color:#f2eedd !important}html.mi-blue .mo-tag .w{color:#e7aa4d !important}   /* the tag line on the blue page too, in cream */
+html.mi-on .mo-mast svg path{transition:fill .5s ease}html.mi-blue .mo-mast svg path:not([fill="#e7aa4d"]){fill:#f7f4e8 !important}
+html.mi-on .mo-tag,html.mi-on .mo-tag *{transition:color 1.6s ease}html.mi-blue .mo-tag{color:#f7f4e8 !important}html.mi-blue .mo-tag .w{color:#e7aa4d !important}   /* the tag line on the blue page too, in cream */
 html.mi-on .mo-tag .w{display:inline-block;rotate:-12deg;transform-origin:50% 50%;vertical-align:middle;translate:0 -.17em;line-height:1;margin:0 .14em 0 .1em;font-size:1.6em;font-weight:800 !important;letter-spacing:-.01em;color:#e7aa4d !important;font-family:Fraunces,Georgia,serif;font-style:italic;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1}   /* gold, tilted, its middle level with the middle of the small letters round it */
-html.mi-blue body,html.mi-blue{background:#f2eedd !important}   /* only the opening itself is ever blue: the page around it stays cream, whatever state the opening is in */
+html.mi-blue body,html.mi-blue{background:#f7f4e8 !important}   /* only the opening itself is ever blue: the page around it stays cream, whatever state the opening is in */
 </style>
 <style>
 /* publications on the home page: the year stands on its side, bold, as tall as its coloured strip */
@@ -968,11 +968,11 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
 .orb-row{pointer-events:none}.orb-row li{pointer-events:auto;opacity:min(1,calc(var(--o,0) * 3));translate:0 calc((1 - var(--o,0)) * 60px);scale:calc(.82 + var(--o,0) * .18);animation:orbBob 7s ease-in-out infinite alternate}
 .orb-row li:nth-child(2){animation-delay:-2s;animation-duration:8s}.orb-row li:nth-child(3){animation-delay:-4s;animation-duration:6.5s}.orb-row li:nth-child(4){animation-delay:-1s;animation-duration:7.5s}
 @keyframes orbBob{0%{transform:translateY(-5px) rotate(-.6deg)}100%{transform:translateY(5px) rotate(.6deg)}}   /* the cards float, each to its own beat */
-.ml-orb .mm-c{--bg:#2c5494;--fg:#f2eedd;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.ml-orb .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.ml-orb .mm-orange{--bg:#e0773a;--fg:#f2eedd}.ml-orb .mm-purple{--bg:#9b6aa6;--fg:#f2eedd}
+.ml-orb .mm-c{--bg:#2c5494;--fg:#f7f4e8;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:clamp(118px,11vw,170px);height:100%;box-sizing:border-box;padding:clamp(14px,1.5vw,20px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;box-shadow:0 10px 26px -14px #2c549466;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.ml-orb .mm-gold{--bg:#e7aa4d;--fg:#2c5494}.ml-orb .mm-orange{--bg:#e0773a;--fg:#f7f4e8}.ml-orb .mm-purple{--bg:#9b6aa6;--fg:#f7f4e8}
 .orb-row li:nth-child(odd) .mm-c{--tilt:-3deg}.orb-row li:nth-child(even) .mm-c{--tilt:2.5deg}
 .ml-orb .mm-c:hover,.ml-orb .mm-c:focus-visible{transform:translateY(-6px) rotate(var(--tilt));outline:none}   /* the tilt only: no colour change */
-.ml-orb .mm-c:focus-visible{box-shadow:0 0 0 4px #f2eedd,0 0 0 7px #2c5494}
+.ml-orb .mm-c:focus-visible{box-shadow:0 0 0 4px #f7f4e8,0 0 0 7px #2c5494}
 .ml-orb .mm-t{font:700 clamp(20px,1.9vw,28px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.01em}
 .ml-orb .mm-a{position:absolute;right:clamp(12px,1.3vw,18px);bottom:clamp(10px,1.1vw,16px);width:26px;height:26px;background:currentColor;-webkit-mask:url(assets/arrow.svg?v=5) center/contain no-repeat;mask:url(assets/arrow.svg?v=5) center/contain no-repeat;transition:transform .35s}
 .ml-orb .mm-c:hover .mm-a{transform:translate(3px,-3px)}
@@ -1059,7 +1059,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
 .river.lf{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(360px,40vw,580px) !important}
 @media (max-width:700px){.river.lf{height:540px !important}}   /* phones keep the taller band */.river.lf.drag{cursor:grabbing}
 .rv-cur{position:fixed;left:0;top:0;z-index:60;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:6px;
-  background:#2c5494;box-shadow:0 0 0 4px #f2eedd;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
+  background:#2c5494;box-shadow:0 0 0 4px #f7f4e8;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
 .rv-cur.on{opacity:1;scale:1}.rv-cur.down{scale:.82}
 .rv-cur i{width:24px;height:24px;background:#e7aa4d;-webkit-mask:url(assets/arrow-back.svg?v=4) center/contain no-repeat;mask:url(assets/arrow-back.svg?v=4) center/contain no-repeat}
 .rv-cur i + i{-webkit-mask-image:url(assets/arrow.svg?v=5);mask-image:url(assets/arrow.svg?v=5);rotate:45deg}
@@ -1068,7 +1068,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
    /* a cream halo keeps the dots clear of the river behind */
 .rv-b{width:52px;height:52px;border:0;padding:0;cursor:pointer;background:#2c5494;box-shadow:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .25s;border-radius:52% 46% 50% 48% / 47% 52% 46% 53%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .rv-r{border-radius:47% 53% 46% 52% / 52% 46% 54% 48%}
-.rv-b i{width:32px;height:32px;background:#f2eedd;-webkit-mask:url(assets/tri-l.svg) center/contain no-repeat;mask:url(assets/tri-l.svg) center/contain no-repeat}
+.rv-b i{width:32px;height:32px;background:#f7f4e8;-webkit-mask:url(assets/tri-l.svg) center/contain no-repeat;mask:url(assets/tri-l.svg) center/contain no-repeat}
 .rv-r i{-webkit-mask-image:url(assets/tri-r.svg);mask-image:url(assets/tri-r.svg)}
 @media (min-width:900px){.rv-b{width:66px;height:66px}.rv-b i{width:38px;height:38px}}
 @media (hover:hover){.rv-b:hover{transform:scale(1.16) rotate(-6deg);}.rv-b:hover i{background:#e7aa4d}}.rv-b:focus-visible{outline:3px solid #e7aa4d;outline-offset:3px}.rv-b i{transition:background-color .25s}.rv-b:active{transform:scale(.94)}
@@ -1111,7 +1111,7 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
 .bub .blob.sp-grin{background:none;animation:none}.bub .blob.sp-grin svg{width:100%;height:100%;overflow:visible}
 .bub .blob.sp-grin .body{animation:chFade 3.4s ease-in-out infinite alternate}   /* the cat fades away and back; the grin stays */
 @keyframes chFade{0%,20%{opacity:1}100%{opacity:.12}}
-.bub .blob.sp-rabbit{background:#f2eedd;box-shadow:inset 0 0 0 2.5px #2c5494;color:#2c5494}
+.bub .blob.sp-rabbit{background:#f7f4e8;box-shadow:inset 0 0 0 2.5px #2c5494;color:#2c5494}
 @media (prefers-reduced-motion:reduce){.bub .blob.sp-grin .body{animation:none}}
 @keyframes bubSwell{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.bub .blob.shape svg{animation:none}.bub-hold{height:auto}.bub{position:relative;height:clamp(440px,60vh,660px)}.bub .blob{animation:none}.bub .sc,.bub .dot.on .sc{transition:none}}
@@ -1230,11 +1230,11 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
 </style>
 <style>
 /* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
-:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f2eedd !important;text-decoration:none !important;background:#2c5494 !important;
+:is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a){color:#f7f4e8 !important;text-decoration:none !important;background:#2c5494 !important;
   padding:0 .16em;margin:0 -.04em;border-radius:.28em .22em .3em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,color .2s}
 :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):is(:hover,:focus-visible,:active){background:#e7aa4d !important;color:#2c5494 !important;outline:none}
 /* on blue, a blue highlight would vanish: there it is cream with blue text */
-:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f2eedd !important;color:#2c5494 !important}
+:is(.ab-pill a.ab-inl, .p-role a):not(:hover,:focus-visible,:active){background:#f7f4e8 !important;color:#2c5494 !important}
 </style>
 <style>
 /* resource cards: a couple of long 45° lines through the button dot, one shade lighter than the card, fading away from it */
@@ -1248,14 +1248,14 @@ html,body{overscroll-behavior-y:none}   /* no rubber-band bounce at the end of t
    Their box is centred on the dot, so turning them on hover brings fresh line in from past the card's edge; the card itself clips them */
 .res::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;--hs:calc(var(--gs,160px) * 2.8);
   left:calc(var(--gx,85%) - var(--hs) / 2);top:calc(var(--gy,80%) - var(--hs) / 2);right:auto;bottom:auto;width:var(--hs);height:var(--hs);background-size:100% 100% !important;background-position:center !important;
-  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f2eedd%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%221.4%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%221.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") calc(var(--gx,85%) - var(--hs) / 2) calc(var(--gy,80%) - var(--hs) / 2) / var(--hs) var(--hs) no-repeat;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f7f4e8%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%221.4%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%221.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") calc(var(--gx,85%) - var(--hs) / 2) calc(var(--gy,80%) - var(--hs) / 2) / var(--hs) var(--hs) no-repeat;
   transform-origin:center;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
 .res:is(:hover,:focus-within,:active)::after{transform:scale(1.09) rotate(30deg)}
 .res.fitting::after{display:none}
 @media all{
 /* underneath the turning hexagons, a second set that stays put, the same cream rings: revealed as the top set turns */
 .res::before{content:"";position:absolute;z-index:-1;pointer-events:none;--hs:calc(var(--gs,160px) * 2.8);left:calc(var(--gx,85%) - var(--hs) / 2);top:calc(var(--gy,80%) - var(--hs) / 2);width:var(--hs);height:var(--hs);
-  background:#f2eedd;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%222.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%222.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:0;transition:opacity .4s}
+  background:#f7f4e8;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%222.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M72.26%2062.85%20L50.00%2075.70%20L27.74%2062.85%20L27.74%2037.15%20L50.00%2024.30%20L72.26%2037.15Z%22%20stroke-opacity%3D%220.9%22%20stroke-width%3D%222.2%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M77.22%2073.10%20L43.61%2085.12%20L16.39%2062.03%20L22.78%2026.90%20L56.39%2014.88%20L83.61%2037.97Z%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3Cpath%20d%3D%22M79.88%2086.41%20L33.41%2094.08%20L3.53%2057.67%20L20.12%2013.59%20L66.59%205.92%20L96.47%2042.33Z%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221.8%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:0;transition:opacity .4s}
 .res:is(:hover,:focus-within,:active)::before{opacity:1}
 .res.fitting::before{display:none}
 }
@@ -1296,8 +1296,8 @@ html body .people .card h3{font-weight:900 !important;letter-spacing:-.01em !imp
 .ev > .ev-dot{display:none !important}
 html body .ev-cards .ev > svg.ev-lat{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;pointer-events:none;z-index:0 !important;overflow:visible;margin:0 !important}
 .ev-lat .lat{fill:none;stroke:#e7aa4d;stroke-width:1.3;stroke-linejoin:round;opacity:0;transition:opacity .4s}
-.ev-lat .ring{fill:var(--cream,#f2eedd);fill-rule:evenodd;stroke:none !important;transition:fill .35s}
-.ev-lat .dot{fill:var(--cream,#f2eedd);transition:fill .35s}
+.ev-lat .ring{fill:var(--cream,#f7f4e8);fill-rule:evenodd;stroke:none !important;transition:fill .35s}
+.ev-lat .dot{fill:var(--cream,#f7f4e8);transition:fill .35s}
 .ev.h-cream:is(:hover,:focus-within) .ev-lat .lat{opacity:1}
 .ev.h-cream:is(:hover,:focus-within) .ev-lat .ring{fill:#2c5494}.ev.h-cream:is(:hover,:focus-within) .ev-lat .dot{fill:#2c5494}
 </style>
@@ -1312,9 +1312,9 @@ html body .ab-pill .pm{width:40px;height:38px;border-radius:52% 48% 55% 45%/46% 
 </style>
 <style>
 /* the info cards each in their own colour: blue, gold, orange */
-html body .about-grid .ab-pill.ab-b2{background:#2c5494;color:#f2eedd}
+html body .about-grid .ab-pill.ab-b2{background:#2c5494;color:#f7f4e8}
 html body .about-grid .ab-pill.ab-b3{background:#e7aa4d;color:#2c5494}
-html body .about-grid .ab-pill.ab-b4{background:#e0773a;color:#f2eedd}
+html body .about-grid .ab-pill.ab-b4{background:#e0773a;color:#f7f4e8}
 </style>
 <style>
 /* info cards, open: bigger, fuller type, and the open/close dot swells to fill its corner */
@@ -1322,7 +1322,7 @@ html body .about-grid .ab-pill[open] h3{font-size:clamp(56px,7.4vw,120px);letter
 html body .about-grid .ab-pill[open] > p{font-size:clamp(19px,1.75vw,26px);line-height:1.42;max-width:34em;letter-spacing:-.01em}
 html body .about-grid .ab-pill[open] > p:first-of-type{margin-top:-6px}
 /* open pills: the words sit on their own hand-cut sheet of paper, in a colour that is neither cream nor yellow and reads clearly */
-html body .about-grid .ab-pill[open] > p:not(#_):not(#_){box-sizing:border-box;width:fit-content;max-width:calc(100% - 2 * clamp(40px,7vw,90px));margin:0 clamp(40px,7vw,90px) clamp(30px,5vw,70px) !important;padding:clamp(18px,2vw,28px) clamp(22px,2.6vw,36px) clamp(20px,2.2vw,30px) !important;background:none;color:#f2eedd !important;isolation:isolate}
+html body .about-grid .ab-pill[open] > p:not(#_):not(#_){box-sizing:border-box;width:fit-content;max-width:calc(100% - 2 * clamp(40px,7vw,90px));margin:0 clamp(40px,7vw,90px) clamp(30px,5vw,70px) !important;padding:clamp(18px,2vw,28px) clamp(22px,2.6vw,36px) clamp(20px,2.2vw,30px) !important;background:none;color:#f7f4e8 !important;isolation:isolate}
 html body .about-grid .ab-pill > p > svg.pl-sheet{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
 html body .about-grid .ab-pill > p > svg.pl-sheet path{fill:var(--sheet)}
 html body .about-grid .ab-pill > p > svg.pl-sheet path.pl-edge{fill:var(--edge);display:none}
@@ -1330,18 +1330,18 @@ html body .about-grid .ab-pill > p > svg.pl-sheet path.pl-edge{fill:var(--edge);
 html body .about-grid .ab-pill .pm:not(#_):not(#_){border-radius:0 !important;-webkit-mask:url(assets/idot.svg?v=3) center/contain no-repeat;mask:url(assets/idot.svg?v=3) center/contain no-repeat;width:69px !important;height:auto !important;aspect-ratio:135 / 120.1;box-shadow:none !important}   /* the open/close dot is medialoop's i-dot, in its own proportions (a box of the same shape, so it fills it exactly), 30% larger than before */
 html body .about-grid .ab-pill[open] .pm:not(#_):not(#_){width:69px !important;height:auto !important}
 @media (max-width:700px){html body .about-grid .ab-pill .pm:not(#_):not(#_):not(#_){width:41px !important;height:auto !important}}   /* phones: 40% smaller */
-html body .about-grid .ab-pill.ab-b2{--sheet:#d8708e;--edge:#f2eedd}   /* pink, a cream border */
+html body .about-grid .ab-pill.ab-b2{--sheet:#d8708e;--edge:#f7f4e8}   /* pink, a cream border */
 html body .about-grid .ab-pill.ab-b3{--sheet:#9b6aa6;--edge:#e7aa4d}   /* purple, a yellow border */
-html body .about-grid .ab-pill.ab-b4{--sheet:#2a8c8c;--edge:#f2eedd}   /* teal, a cream border */
+html body .about-grid .ab-pill.ab-b4{--sheet:#2a8c8c;--edge:#f7f4e8}   /* teal, a cream border */
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_){font-weight:225 !important}   /* light body, so the bold and highlighted words stand out */
 html body .about-grid .ab-pill > p b{font-weight:750}
-#statement mark.pz{font-size:1.45em;line-height:1.22;letter-spacing:-.01em;background:linear-gradient(#d8708e,#d8708e) 0 55%/100% .92em no-repeat;color:#f2eedd;font-weight:700;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the pizzazz line: bold, cream on a pink highlight */
+#statement mark.pz{font-size:1.45em;line-height:1.22;letter-spacing:-.01em;background:linear-gradient(#d8708e,#d8708e) 0 55%/100% .92em no-repeat;color:#f7f4e8;font-weight:700;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the pizzazz line: bold, cream on a pink highlight */
 #contact p.ct-pz{margin-top:.5em}
-#contact p.ct-pz mark.pz{white-space:nowrap;font-size:min(1.45em,7.4vw);line-height:1.5;letter-spacing:-.01em;color:#f2eedd;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
+#contact p.ct-pz mark.pz{white-space:nowrap;font-size:min(1.45em,7.4vw);line-height:1.5;letter-spacing:-.01em;color:#f7f4e8;font-weight:700;margin:0 -.05em}   /* its own line: bold, two sizes up, cream on a pink slip */
 #statement mark.pz{line-height:1.5}
 html body .about-grid .ab-pill > p .ab-br{display:block;height:.8em}   /* a paragraph break inside the sheet */
 html body .about-grid .ab-pill[open] > p:not(#_):not(#_):not(#_){font-size:clamp(20px,2.05vw,30px) !important;line-height:1.38 !important}   /* larger words */   /* keywords in bold */
-html body .about-grid .ab-pill > p mark{background:linear-gradient(#f2eedd,#f2eedd) 0 55%/100% .9em no-repeat;color:#2c5494;font-weight:650;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a few phrases picked out in cream, like a marker stroke a touch shorter than the line */
+html body .about-grid .ab-pill > p mark{background:linear-gradient(#f7f4e8,#f7f4e8) 0 55%/100% .9em no-repeat;color:#2c5494;font-weight:650;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a few phrases picked out in cream, like a marker stroke a touch shorter than the line */
 html body .ab-pill .pm{transition:width .5s cubic-bezier(.25,.8,.3,1),height .5s cubic-bezier(.25,.8,.3,1),rotate .5s cubic-bezier(.25,.8,.3,1),scale .3s}
 html body .ab-pill[open] .pm{width:clamp(38px,3.2vw,46px) !important;height:clamp(36px,3vw,44px) !important}   /* the close dot a touch smaller than the open one */
 html body .about-grid .ab-pill > summary .pm{align-self:flex-start;margin-top:calc(clamp(44px,5.4vw,80px) * .95 - clamp(51px,4.4vw,63px) / 2)}   /* and its place: level with the closed title, open or shut */
@@ -1417,7 +1417,7 @@ html body .res:is(:hover,:focus-within) .r-go canvas.rg-ring{scale:1.09}
 </style>
 <style>
 /* people cards on hover or tap: gold, with a blue name and blue dots */
-html body .people .card:is(:hover,:focus-visible,:active){background-color:#f2eedd !important;color:#2c5494 !important;--dl:#2c5494;--ml-edge:#2c5494;box-shadow:none !important}   /* hover: cream, with a blue border and blue words */
+html body .people .card:is(:hover,:focus-visible,:active){background-color:#f7f4e8 !important;color:#2c5494 !important;--dl:#2c5494;--ml-edge:#2c5494;box-shadow:none !important}   /* hover: cream, with a blue border and blue words */
 html body .people .card:is(:hover,:focus-visible,:active) *:not(img){color:#2c5494 !important}
 html body .people .card:is(:hover,:focus-visible,:active) h3,html body .people .card:is(:hover,:focus-visible,:active) h3 *{color:#2c5494 !important;-webkit-text-fill-color:#2c5494 !important;opacity:1 !important;visibility:visible !important}
 .people .card{transition:background-color .35s,color .35s}
@@ -1467,7 +1467,7 @@ html body .pp-band canvas:not(#_),html body .res-band canvas:not(#_){display:non
 .fav-p.fun{font-style:italic;font-weight:400}
 .fav-p.fr{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.08em;letter-spacing:-.005em}   /* a sprinkle of Fraunces in the river */
 .fav-p:hover{transform:translateY(var(--hy,-3px)) rotate(var(--hr,-3deg)) scale(var(--hs,1.07));transition-duration:var(--ht,.3s)}   /* each hover moves a little differently */
-.fav-p.k0{background:#2c5494;color:#f2eedd}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f2eedd}.fav-p.k3{background:#d8708e;color:#f2eedd}.fav-p.k4{background:#9b6aa6;color:#f2eedd}.fav-p.k5{background:#2a8c8c;color:#f2eedd}.fav-p.k6{background:#e0503c;color:#f2eedd}.fav-p.k0.gt{color:#e7aa4d}
+.fav-p.k0{background:#2c5494;color:#f7f4e8}.fav-p.k1{background:#e7aa4d;color:#2c5494}.fav-p.k2{background:#e0773a;color:#f7f4e8}.fav-p.k3{background:#d8708e;color:#f7f4e8}.fav-p.k4{background:#9b6aa6;color:#f7f4e8}.fav-p.k5{background:#2a8c8c;color:#f7f4e8}.fav-p.k6{background:#e0503c;color:#f7f4e8}.fav-p.k0.gt{color:#e7aa4d}
 .fav-tr{align-items:center}
 .fav-dot{flex:none;width:clamp(36px,3.36vw,50px);aspect-ratio:1;display:block;overflow:visible}
 .fav-logo{flex:none;height:clamp(42px,3.64vw,56px);width:auto;margin:0 .5em;display:block}
@@ -1509,8 +1509,8 @@ html body .apply > canvas,html body .apply .kdots{display:none !important}
 .ap-stripes i svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* seven equal hand-drawn stripes, bobbing gently up and down */
 @keyframes apStripe{from{translate:0 -4%}to{translate:0 4%}}
 .ap-stripes i{display:none}
-html body .apply.apply:not(#_){background:#f2eedd !important;color:#2c5494 !important}
-html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#f2eedd !important}   /* a cream card, its button blue */
+html body .apply.apply:not(#_){background:#f7f4e8 !important;color:#2c5494 !important}
+html body .apply.apply:not(#_):not(:hover):not(:focus-visible) .ap-go{background:#2c5494 !important;color:#f7f4e8 !important}   /* a cream card, its button blue */
 html body .apply .ap-plan{display:none !important}   /* no dots on the card */
 .ap-stripes-gap{display:block;height:clamp(60px,8vw,120px)}   /* the card itself in cream */
 html body .apply:not(#_) :is(.ap-kind,.ap-h,.ap-t){color:#2c5494 !important}
@@ -1522,9 +1522,9 @@ html body .apply{position:relative;z-index:1}
    standing still; the band grows and shrinks with the cards as they open and close */
 html body .ab-pill canvas,html body .ab-pill summary > canvas.ab-line{display:none !important}
 html body .ab-pill .ab-fl{display:none !important}
-html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4){background:#2c5494 !important;color:#f2eedd !important}
-html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) :is(h3,p){color:#f2eedd !important}
-html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3,html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3 *{color:#f2eedd !important}   /* cream titles */
+html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4){background:#2c5494 !important;color:#f7f4e8 !important}
+html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) :is(h3,p){color:#f7f4e8 !important}
+html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3,html body .about-grid .ab-pill.ab-pill:is(.ab-b2,.ab-b3,.ab-b4) h3 *{color:#f7f4e8 !important}   /* cream titles */
 html body .ab-pill.ab-pill .pm{background:#e7aa4d !important}
 .ab-stripes{position:absolute;z-index:0;pointer-events:none;overflow:hidden}   /* grows with the cards at once, so they never run past the pattern */
 .ab-stripes svg{position:absolute;inset:0;width:100%;height:100%;display:block}   /* four wide hand-drawn stripes across the whole screen: gold, orange, pink, purple */
@@ -1551,19 +1551,19 @@ html body .about-grid .ab-pill > summary:not(#_){align-items:center !important} 
   html body #resources .res:not(#_) > :last-child{align-self:end}
   html body #resources .res:not(#_) > .r-desc{font-size:clamp(12.5px,min(1.1vw,1.95vh),17px) !important;line-height:1.5;max-width:none !important}
   html body #resources .res-nav:not(#_){display:flex;justify-content:flex-end;gap:14px;margin-top:clamp(10px,1.6vw,20px);position:relative;z-index:6}
-  html body #resources .res-nav .rv-b[disabled]{opacity:1;background:#f2eedd !important;color:#2c5494 !important;box-shadow:inset 0 0 0 2px #2c5494 !important;cursor:default;transform:none;pointer-events:none}   /* unavailable: an outline in blue, no faded shade */
+  html body #resources .res-nav .rv-b[disabled]{opacity:1;background:#f7f4e8 !important;color:#2c5494 !important;box-shadow:inset 0 0 0 2px #2c5494 !important;cursor:default;transform:none;pointer-events:none}   /* unavailable: an outline in blue, no faded shade */
 }
 </style>
 <style>
 /* Alumni & Peers: a blue pill with cream words; on hover the words turn gold */
-html body #people a.more:not(#_){background:#2c5494 !important;color:#f2eedd !important;transition:color .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+html body #people a.more:not(#_){background:#2c5494 !important;color:#f7f4e8 !important;transition:color .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
 html body #people a.more:not(#_):is(:hover,:focus-visible){color:#e7aa4d !important;background:#2c5494 !important}
 </style>
 <style>
 /* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#e7aa4d !important;color:#2c5494 !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
-html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f2eedd !important}
+html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_):is(:hover,:focus-visible){background:#d8708e !important;color:#f7f4e8 !important}
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
 <style>
@@ -1601,7 +1601,7 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc{position:relative;flex:0 0 var(--ocw);box-sizing:border-box;scroll-snap-align:center;color:#2c5494;isolation:isolate;padding:var(--pad)}
 .oc > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .oc > svg.oc-frame{z-index:-2}.oc > svg.oc-deco{z-index:-1;opacity:0;transition:opacity .7s}.oc > svg.oc-deco.on{opacity:1}
-.oc-frame path:first-child{fill:var(--fr)}.oc-frame path:last-child{fill:#f2eedd}
+.oc-frame path:first-child{fill:var(--fr)}.oc-frame path:last-child{fill:#f7f4e8}
 .oc h3{margin:0 0 .62em;font-family:Inter,system-ui,sans-serif;font-weight:300;color:#2c5494;line-height:.95;letter-spacing:-.01em}
 .oc h3 .oc-our{display:block;font-size:calc(clamp(24px,2.4vw,34px) * var(--k,1));margin-bottom:.06em}
 .oc h3::after{content:'';display:block;width:clamp(58px,6vw,84px);height:clamp(7px,.7vw,9px);margin:clamp(18px,1.8vw,26px) 0 0 2px;background:var(--hd);clip-path:polygon(0 30%,8% 0,46% 18%,100% 6%,97% 72%,58% 100%,4% 88%);rotate:-3deg}   /* a thin strip of cut paper under each title */
@@ -1613,16 +1613,16 @@ html body a.more,html body #contact a.mail,html body .res .r-go:not(#_){border-r
 .oc mark{color:var(--mkc);font-weight:700;background:var(--mk) no-repeat 0 0/100% 100%;padding:.08em .28em .1em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .oc mark:nth-of-type(even){background-image:var(--mk2)}
 .oc .wv{font-weight:700;padding-bottom:.14em;background:var(--wv) repeat-x 0 100%/1.1em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.oc-1{--fr:#2c5494;--hd:#2c5494;--mk:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E");--mk2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E");--mkc:#f2eedd;--wv:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e0773a%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
+.oc-1{--fr:#2c5494;--hd:#2c5494;--mk:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E");--mk2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E");--mkc:#f7f4e8;--wv:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e0773a%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
 .oc-2{--fr:#e0773a;--hd:#e0773a;--mk:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E");--mk2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E");--mkc:#2c5494;--wv:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%232a8c8c%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
-.oc-3{--fr:#9b6aa6;--hd:#9b6aa6;--mk:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e0773a%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E");--mk2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e0773a%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E");--mkc:#f2eedd;--wv:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23d8708e%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
+.oc-3{--fr:#9b6aa6;--hd:#9b6aa6;--mk:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e0773a%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E");--mk2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e0773a%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E");--mkc:#f7f4e8;--wv:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23d8708e%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E")}
 .oc-1{--pad:clamp(66px,8vw,104px) clamp(30px,8vw,96px) clamp(96px,11vw,140px) clamp(30px,7vw,92px)}
 .oc-2{--pad:clamp(96px,10vw,120px) clamp(30px,7vw,92px) clamp(100px,11vw,140px) clamp(30px,8vw,100px)}
 .oc-3{--pad:clamp(70px,8vw,104px) clamp(30px,8vw,100px) clamp(104px,12vw,150px) clamp(30px,7vw,90px)}
 .oc-track,.oc-nav{position:relative;z-index:1}
-.oc-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.4vw,28px);width:max-content;margin:10px auto 0;padding:clamp(12px,1.4vw,16px) clamp(16px,2vw,24px);background:#f2eedd;border-radius:999px 980px 990px 970px/60px 50px 60px 55px;box-shadow:0 0 0 6px #e7aa4d;rotate:-1.5deg}   /* the arrows and dots on a hand-cut cream strip, so they read on the blue */
+.oc-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.4vw,28px);width:max-content;margin:10px auto 0;padding:clamp(12px,1.4vw,16px) clamp(16px,2vw,24px);background:#f7f4e8;border-radius:999px 980px 990px 970px/60px 50px 60px 55px;box-shadow:0 0 0 6px #e7aa4d;rotate:-1.5deg}   /* the arrows and dots on a hand-cut cream strip, so they read on the blue */
 .oc-nav .rv-b{width:clamp(64px,6vw,80px) !important;height:clamp(64px,6vw,80px) !important;background:#2c5494 !important}
-.oc-nav .rv-b i{width:46% !important;height:46% !important;background:#f2eedd !important}
+.oc-nav .rv-b i{width:46% !important;height:46% !important;background:#f7f4e8 !important}
 @media (hover:hover){.oc-nav .rv-b:hover i{background:#e7aa4d !important}}
 .oc-nav .rv-b[disabled]{visibility:hidden}
 @media (max-width:700px){.oc-track{display:block;overflow:visible;scroll-snap-type:none;padding:10px 16px 40px;cursor:auto}.oc{position:sticky;width:auto;margin:0 0 26px}.oc:last-child{margin-bottom:0}.oc-nav{display:none !important}.oc p{font-size:calc(18.5px * var(--k,1));line-height:1.42}.oc h3 em{font-size:calc(48px * var(--k,1))}.oc h3 .oc-our{font-size:calc(21px * var(--k,1))}.oc h3{margin-bottom:.5em}.oc h3::after{margin-top:12px !important}.oc-1{--pad:46px 22px 76px 22px}.oc-2{--pad:70px 22px 80px 24px}.oc-3{--pad:50px 24px 84px 22px}}   /* phones: the cards stack as you scroll */
@@ -1652,7 +1652,7 @@ html body .oc-track .oc p:first-of-type{font-size:clamp(21px,2.3vw,33px) !import
 html body .oc:not(.open) .oc-rest,html body .oc:not(.open) p+p{display:none !important}
 html body .oc.open .oc-more:not(.oc-less),html body .oc:not(.open) .oc-less{display:none}
 html body .oc-track .oc.open,html body .oc-track.oc-flat .oc{position:relative !important;top:auto !important}   /* an opened card scrolls freely, so its last lines and Show Less are never covered by the next card */
-.oc-more{display:inline-block;margin-top:clamp(18px,1.6vw,24px);padding:.62em 1.25em .7em;border:0;cursor:pointer;font:700 clamp(17px,1.4vw,20px)/1 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#f2eedd;background:#2c5494;clip-path:polygon(1.5% 8%,34% 2%,71% 6%,98.5% 0,100% 47%,97.5% 94%,63% 100%,29% 95%,0 99%,1% 52%)}
+.oc-more{display:inline-block;margin-top:clamp(18px,1.6vw,24px);padding:.62em 1.25em .7em;border:0;cursor:pointer;font:700 clamp(17px,1.4vw,20px)/1 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#f7f4e8;background:#2c5494;clip-path:polygon(1.5% 8%,34% 2%,71% 6%,98.5% 0,100% 47%,97.5% 94%,63% 100%,29% 95%,0 99%,1% 52%)}
 @media (hover:hover){.oc-more:hover{background:var(--hd,#2c5494)}html body .oc-1 .oc-more:hover{background:#d8708e}}
 .oc-more:focus-visible{outline:3px solid #e7aa4d;outline-offset:3px}
 </style>
@@ -1662,25 +1662,25 @@ html body .oc-track .oc.open,html body .oc-track.oc-flat .oc{position:relative !
 #statement .st-wv{font-weight:600;padding-bottom:.12em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%208%27%3E%3Cpath%20d%3D%27M0%205%20Q5%201%2010%205%20T20%205%20T30%205%20T40%205%27%20fill%3D%27none%27%20stroke%3D%27%23e0773a%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") repeat-x 0 100%/1em .28em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 html body #statement mark.st-k:not(#_):not(#_):not(#_){color:#2c5494;font-weight:600;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100% !important;padding:.04em .22em .08em !important;margin:0 -.03em;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-size:1em;line-height:inherit}
 html body #statement mark.pz:not(#_):not(#_):not(#_):not(#_){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%239b6aa6%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") !important}
-html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw{display:inline-block;position:relative;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.32em;line-height:1;color:#f2eedd;padding:0 .04em .22em;margin:0;background:none}
+html body #statement mark.pz:nth-of-type(n):not(#_):not(#_):not(#_):not(#_) .pzw{display:inline-block;position:relative;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:760;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.32em;line-height:1;color:#f7f4e8;padding:0 .04em .22em;margin:0;background:none}
 #statement .pzl{display:block;margin-top:.95em;font-size:1.7em;font-weight:900;line-height:1.2;letter-spacing:-.01em;color:#2c5494}#statement .pzs{margin-top:.12em;margin-bottom:.9em}   /* the big line gets its own moment, with air above and below */
 #statement .pzl .pzw{display:inline-block;position:relative;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 40,"WONK" 1;font-size:1.5em;line-height:.9;letter-spacing:.005em;padding:0 .06em .2em;margin:.18em 0 0 .04em;rotate:-4deg;transform-origin:0 100%;white-space:nowrap}   /* pizzazz! in every colour of the brand, big and tilted, the gold squiggle under it */
 #statement .pzl .pzw i{font-style:inherit}
 html.mi-blue .top:not(.open) .mark{opacity:0 !important;transform:translateY(-6px) !important;pointer-events:none}   /* the logo in the header shows only once the blue opening has scrolled away */
-html body .top:not(#_){z-index:60}html.mi-blue .top:not(.open) .menu-btn{color:#f2eedd !important;background:#2c5494;border-radius:50%}html.mi-blue .top:not(.open) .mark,html.mi-blue .top:not(.open) .mark *{color:#f2eedd !important}html.mi-blue .top:not(.open) .mark svg path:not([fill="#e7aa4d"]){fill:#f2eedd !important}   /* the navigation stays on top and readable over the blue opening */
+html body .top:not(#_){z-index:60}html.mi-blue .top:not(.open) .menu-btn{color:#f7f4e8 !important;background:#2c5494;border-radius:50%}html.mi-blue .top:not(.open) .mark,html.mi-blue .top:not(.open) .mark *{color:#f7f4e8 !important}html.mi-blue .top:not(.open) .mark svg path:not([fill="#e7aa4d"]){fill:#f7f4e8 !important}   /* the navigation stays on top and readable over the blue opening */
 /* the events, with a little pizzazz: each title on a hand-cut slip of pink, orange or purple; the place underlined with a gold squiggle and marked with a gold open circle */
-html body .ev h3 .ev-t{padding:.06em .2em .1em;margin:0 -.1em;color:#f2eedd;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.3}
+html body .ev h3 .ev-t{padding:.06em .2em .1em;margin:0 -.1em;color:#f7f4e8;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.3}
 html body .ev:nth-child(3n+2) h3 .ev-t{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e0773a%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E")}html body .ev:nth-child(3n+3) h3 .ev-t{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%239b6aa6%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E")}
 html body .ev h3{line-height:1.3 !important;rotate:-1.2deg;transform-origin:0 50%}html body .ev:nth-child(even) h3{rotate:.9deg}
 html body .ev .ev-where{display:inline-flex;align-items:center;gap:.5em;align-self:flex-start}
 html body .ev .ev-where .ev-pl{padding-bottom:.22em}
 html body .ev .ev-where::before{content:'';flex:none;width:1em;height:1em;border-radius:0;box-sizing:border-box;border:0;background:var(--evc,#e7aa4d);-webkit-mask:var(--evs) center/contain no-repeat;mask:var(--evs) center/contain no-repeat;transform:translateY(-.08em)}
-html body .ev:hover h3 .ev-t{color:#f2eedd}
+html body .ev:hover h3 .ev-t{color:#f7f4e8}
 html body .ev{--evs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='97.3,61.9 66.6,89.6 32.9,94.2 11.4,68.6 7.8,33.9 30.9,7.9 66.3,5.4 90.9,26.7'/%3E%3C/svg%3E")}html body .ev:nth-child(4n+2){--evs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='95.9,51.8 72.8,88.7 29.0,87.4 6.5,48.1 28.3,7.7 72.5,9.0'/%3E%3C/svg%3E")}html body .ev:nth-child(4n+3){--evs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='85.2,75.5 18.0,84.6 15.8,23.1 80.5,13.4'/%3E%3C/svg%3E")}html body .ev:nth-child(4n){--evs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='93.4,47.7 46.9,97.1 6.5,50.6 50.8,2.3'/%3E%3Cpolygon points='80.9,80.7 13.0,79.3 20.4,18.1 85.8,18.6'/%3E%3C/svg%3E")}   /* each place marked with a hand-cut shape: octagon, hexagon, square, star */
-html body .ev:nth-child(4n+2){--evc:#d8708e}html body .ev:nth-child(4n+3){--evc:#e0773a}html body .ev:nth-child(4n){--evc:#f2eedd}   /* each place a different colour: gold, pink, orange, cream */
+html body .ev:nth-child(4n+2){--evc:#d8708e}html body .ev:nth-child(4n+3){--evc:#e0773a}html body .ev:nth-child(4n){--evc:#f7f4e8}   /* each place a different colour: gold, pink, orange, cream */
 html body .ev .ev-when:not(#_){font-family:Fraunces,Georgia,serif !important;font-style:italic !important;font-weight:300 !important;font-variation-settings:"opsz" 72,"SOFT" 50,"WONK" 1;text-transform:none !important;letter-spacing:0 !important;font-size:clamp(19px,1.7vw,24px) !important;opacity:1 !important}   /* when it happens, in light Fraunces italic */
 #statement .pzg{font-family:FrauncesU,Georgia,serif;font-style:normal;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 50,"WONK" 1;font-size:1.04em;letter-spacing:-.01em}   /* Good in light Fraunces */
-#statement .pzh{font-weight:inherit;padding:0 .14em .04em;margin:0 -.04em;background:no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}#statement .pzh-g{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E")}#statement .pzh-p{color:#f2eedd;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* Good and happy on hand-cut slips */
+#statement .pzh{font-weight:inherit;padding:0 .14em .04em;margin:0 -.04em;background:no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}#statement .pzh-g{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23e7aa4d%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E")}#statement .pzh-p{color:#f7f4e8;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%23d8708e%27%20points%3D%270%2C2.5%203%2C0%2046%2C1.5%2093%2C2%20100%2C2.5%2099.5%2C97%2096.5%2C100%2056%2C98.5%204.5%2C98.2%200.6%2C99%27/%3E%3C/svg%3E")}   /* Good and happy on hand-cut slips */
 #statement .pzw::after{content:"";position:absolute;left:-.02em;right:-.02em;bottom:-.02em;height:.34em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2080%2014%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23e7aa4d%27%20d%3D%27M0.00%204.52L1.25%206.14L2.50%207.39L3.75%208.08L5.00%208.21L6.25%207.90L7.50%207.32L8.75%206.66L10.00%206.03L11.25%205.48L12.50%205.05L13.75%204.71L15.00%204.44L16.25%204.22L17.50%204.01L18.75%203.67L20.00%203.21L21.25%202.83L22.50%202.64L23.75%202.75L25.00%203.25L26.25%204.15L27.50%205.33L28.75%206.60L30.00%207.71L31.25%208.47L32.50%208.78L33.75%208.65L35.00%208.16L36.25%207.43L37.50%206.58L38.75%205.69L40.00%204.82L41.25%204.01L42.50%203.29L43.75%202.72L45.00%202.30L46.25%201.87L47.50%201.75L48.75%201.97L50.00%202.48L51.25%203.19L52.50%204.00L53.75%204.76L55.00%205.39L56.25%205.85L57.50%206.15L58.75%206.29L60.00%206.32L61.25%206.24L62.50%206.06L63.75%205.80L65.00%205.44L66.25%204.99L67.50%204.43L68.75%203.77L70.00%203.02L71.25%202.25L72.50%201.32L73.75%200.57L75.00%200.25L76.25%200.50L77.50%201.40L78.75%202.82L80.00%204.52L80.00%209.48L78.75%207.61L77.50%205.98L76.25%204.85L75.00%204.34L73.75%204.39L72.50%204.85L71.25%205.61L70.00%206.67L68.75%207.70L67.50%208.63L66.25%209.44L65.00%2010.12L63.75%2010.67L62.50%2011.09L61.25%2011.39L60.00%2011.55L58.75%2011.57L57.50%2011.42L56.25%2011.08L55.00%2010.53L53.75%209.78L52.50%208.85L51.25%207.85L50.00%206.91L48.75%206.15L47.50%205.66L46.25%205.50L45.00%205.63L43.75%206.27L42.50%207.13L41.25%208.12L40.00%209.18L38.75%2010.29L37.50%2011.38L36.25%2012.41L35.00%2013.27L33.75%2013.86L32.50%2014.05L31.25%2013.75L30.00%2012.96L28.75%2011.77L27.50%2010.39L26.25%209.06L25.00%207.98L23.75%207.26L22.50%206.91L21.25%206.83L20.00%206.93L18.75%207.10L17.50%207.46L16.25%207.96L15.00%208.47L13.75%209.00L12.50%209.58L11.25%2010.23L10.00%2010.95L8.75%2011.74L7.50%2012.51L6.25%2013.15L5.00%2013.49L3.75%2013.34L2.50%2012.59L1.25%2011.25L0.00%209.48Z%27/%3E%3C/svg%3E") repeat-x 0 50%/1.9em 100%;rotate:-3.5deg;transform-origin:100% 50%}   /* a thick gold squiggle, dipping toward the left */
 #statement .pzw i{font-style:inherit}   /* calm: one steady word */
 </style>
@@ -1707,7 +1707,7 @@ html body #mlOrb .orb-row li:not(#_){--o:1}
 /* the way on: a title in cream and blue over the pink, then the links in the same colours as the profile page's (blue, gold, orange, over and over) */
 html body #mlOrb .orb-in{position:relative;z-index:2;width:min(1080px,84vw);padding:clamp(110px,14vh,150px) 0 clamp(70px,10vh,120px)}
 html body #mlOrb .orb-h:not(#_){margin:0 0 clamp(26px,4vw,52px);font-size:clamp(52px,8vw,128px) !important;line-height:1.02;max-width:none;width:fit-content}
-html body #mlOrb .orb-h .oh-s:not(#_){color:#f2eedd;display:inline-block;padding:.02em .16em .1em;margin:0 0 .06em -.08em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%232c5494%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}html body #mlOrb .orb-h .oh-s:nth-of-type(2):not(#_){rotate:-1.5deg;margin-left:.12em}   /* cream on a hand-cut blue slip, the two lines set a little askew */
+html body #mlOrb .orb-h .oh-s:not(#_){color:#f7f4e8;display:inline-block;padding:.02em .16em .1em;margin:0 0 .06em -.08em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpolygon%20fill%3D%27%232c5494%27%20points%3D%270.4%2C3.5%202.5%2C0.8%2050%2C3%2096%2C0.4%2099.2%2C3%20100%2C96%2097.5%2C99.6%2049%2C97.5%203%2C100%200%2C96.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}html body #mlOrb .orb-h .oh-s:nth-of-type(2):not(#_){rotate:-1.5deg;margin-left:.12em}   /* cream on a hand-cut blue slip, the two lines set a little askew */
 html body #mlOrb .orb-row:not(#_){width:100%}
 @media (max-width:700px){html body #mlOrb .orb-in{width:100%;padding-left:30px;padding-right:30px;box-sizing:border-box}html body #mlOrb .orb-h:not(#_){font-size:13vw !important}
   html body #mlOrb .orb-row:not(#_){grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:26px 22px}html body #mlOrb .orb-row li:last-child:not(#_){grid-column:1 / -1;width:auto;justify-self:stretch}
@@ -1834,7 +1834,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
       <article class="ev"><canvas class="ev-cv" aria-hidden="true"></canvas><span class="ev-dot" aria-hidden="true"></span><p class="ev-when">Spring 2027</p><h3><span class="ev-t">Research Pop&#8209;Up Talks</span></h3><p class="ev-what">Come learn about the exciting research happening in the collective and our academic departments.</p><p class="ev-where"><span class="ev-pl wv" data-sqc="#e7aa4d">Before Major Conferences</span></p></article>
       <article class="ev"><canvas class="ev-cv" aria-hidden="true"></canvas><span class="ev-dot" aria-hidden="true"></span><p class="ev-when">Monthly</p><h3><span class="ev-t">Pass the Prosecco and Pop</span></h3><p class="ev-what">Research roundtables on media and communication, with a smidge of indulgence.</p><p class="ev-where"><span class="ev-pl wv" data-sqc="#d8708e">Campus</span></p></article>
       <article class="ev"><canvas class="ev-cv" aria-hidden="true"></canvas><span class="ev-dot" aria-hidden="true"></span><p class="ev-when">Spring 2027</p><h3><span class="ev-t">Research Obliteration Activity</span></h3><p class="ev-what">Think about your research in a different manner, through a different medium.</p><p class="ev-where"><span class="ev-pl wv" data-sqc="#e0773a">Our research space</span></p></article>
-      <article class="ev"><canvas class="ev-cv" aria-hidden="true"></canvas><span class="ev-dot" aria-hidden="true"></span><p class="ev-when">Monthly</p><h3><span class="ev-t">Getting Lost is a Rite of Passage</span></h3><p class="ev-what">A relaxed reading group on new work in AI, algorithms, or whatever strikes your fancy.</p><p class="ev-where"><span class="ev-pl wv" data-sqc="#f2eedd">Campus</span></p></article>
+      <article class="ev"><canvas class="ev-cv" aria-hidden="true"></canvas><span class="ev-dot" aria-hidden="true"></span><p class="ev-when">Monthly</p><h3><span class="ev-t">Getting Lost is a Rite of Passage</span></h3><p class="ev-what">A relaxed reading group on new work in AI, algorithms, or whatever strikes your fancy.</p><p class="ev-where"><span class="ev-pl wv" data-sqc="#f7f4e8">Campus</span></p></article>
     </div>
   </section>
 
@@ -2316,7 +2316,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const WANDER = t => (t += AUB0, [.7 * Math.cos(t * .19 + .5) + .3 * Math.cos(t * .53 + 2), .7 * Math.sin(t * .23 + 1.7) + .3 * Math.sin(t * .61)]);   // the aubergine roams the whole net, so it turns up somewhere new each time
   const SURPRISE = (q, t) => q.rare ? .5 * Math.pow(Math.max(0, Math.sin(t * .24 - .35)), 1.5) : 1;   // swells in a few seconds after load, then comes and goes every ~26 s   // the aubergine only shows now and then, as a surprise
 
-  const CREAM = '#f2eedd';
+  const CREAM = '#f7f4e8';
   const heroMarkEl = document.getElementById('heroMark');
   let holes = [], TILE = 1024;
   Promise.resolve(window.NET_HOLES || { tile: 1024, scale: 2, holes: window.NET_TOPICS || [] }).then(j => {   /* (the whole net is no longer downloaded: a few of its shapes stand in, and the rest of this script, which also dresses the people cards, runs as before) */
@@ -2345,7 +2345,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
           const u = Math.max(240, Math.min(340, innerWidth * .24));
           EVD = window.mlBSB ? mlBSB({ W: evW, H: evH, u, seed: 33, gap: 5, edge: 6 }).dots.map((q, i) => ({ x: q.x, y: q.y, r: q.r, p: EVSH[i % 10], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })) : []; };
         const drawEv = time => { if (!ew || !eh) return; buildEv(); const g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
-          g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ew, eh); g.fillStyle = 'rgb(242,238,221)'; const cx = evW / 2, cy = evH / 2, R = Math.hypot(cx, cy);
+          g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ew, eh); g.fillStyle = 'rgb(247,244,232)'; const cx = evW / 2, cy = evH / 2, R = Math.hypot(cx, cy);
           for (const d of EVD) { const dd = Math.hypot(d.x - cx, d.y - cy), wave = .5 + .5 * Math.sin(time * .9 - dd / R * 7 + d.ph * .35), s = reduce ? 1 : .8 + .2 * wave;   /* breathing in slow ripples from the middle, as before */
             const r = d.r * s * dpr; g.setTransform(r, 0, 0, r, d.x * dpr, d.y * dpr); g.rotate(d.rot); g.fill(d.p); }
           g.setTransform(1, 0, 0, 1, 0, 0); };
@@ -2355,7 +2355,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
         const loopEvBand = t => { if (getComputedStyle(cv).display === 'none') { cv.width = cv.height = 0; return; }   /* the old net is hidden now: stop drawing it */
           if (evOn) drawEv(t / 1000); requestAnimationFrame(loopEvBand); }; requestAnimationFrame(loopEvBand); } }
     const tc = document.createElement('canvas'), tx = tc.getContext('2d'), TS = 880, kk = TS / TILE;
-    tc.width = tc.height = TS; tx.fillStyle = 'rgba(242,238,221,.09)';
+    tc.width = tc.height = TS; tx.fillStyle = 'rgba(247,244,232,.09)';
     for (const h of holes) for (const ox of [-TILE, 0, TILE]) for (const oy of [-TILE, 0, TILE]) {
       const x = (h.cx + ox) * kk, y = (h.cy + oy) * kk;
       if (x < -30 || y < -30 || x > TS + 30 || y > TS + 30) continue;
@@ -2365,7 +2365,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     // the people cards: the real net in the top of each card, breathing, fading out above the name
     const pcards = [...document.querySelectorAll('.people .card')].map((el, i) => { const cv = document.createElement('canvas'); cv.className = 'cnet'; cv.setAttribute('aria-hidden', 'true'); el.prepend(cv);
       const ph = el.querySelector('.photo'); if (ph) { const wr = document.createElement('span'); wr.className = 'ph-wrap'; ph.before(wr); wr.append(ph); }   // a cream rim and soft shadow so the photo stands out
-      return { el, cv, ph, off: [(i * .37 + .11) % 1, (i * .61 + .29) % 1], ink: 'rgb(242,238,221)' }; });
+      return { el, cv, ph, off: [(i * .37 + .11) % 1, (i * .61 + .29) % 1], ink: 'rgb(247,244,232)' }; });
     const drawPeople = now => {
       if (pcards[0] && getComputedStyle(pcards[0].cv).display === 'none') { pcards.forEach(c => { c.cv.width = c.cv.height = 0; }); peopleOn = false; return; }   /* the net in the cards is hidden now: nothing to draw */
       const time = reduce ? 0 : now / 1000;
@@ -2574,7 +2574,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
         const mx = (r.left + r.width / 2) * DPR, my = (r.top + r.height / 2) * DPR, rx = r.width * fx * DPR, ry = r.height * fy * DPR;
         ctx.setTransform(1, 0, 0, ry / rx, 0, my - my * ry / rx);
         const hg = ctx.createRadialGradient(mx, my, 0, mx, my, rx);
-        hg.addColorStop(0, `rgba(242,238,221,${a0})`); hg.addColorStop(.7, `rgba(242,238,221,${a1})`); hg.addColorStop(1, 'rgba(242,238,221,0)');
+        hg.addColorStop(0, `rgba(247,244,232,${a0})`); hg.addColorStop(.7, `rgba(247,244,232,${a1})`); hg.addColorStop(1, 'rgba(247,244,232,0)');
         ctx.fillStyle = hg; ctx.fillRect(mx - rx, my - rx, rx * 2, rx * 2);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       };
@@ -2621,12 +2621,12 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
      lace.p runs 0 → 1. First half: the net grows in from the top-left corner and the bottom middle until
      it fills the screen. Second half: it gathers back into its glow beside the logo while the page appears.
      The lace is opaque (cream fills its holes), so the net underneath can never show through as rings. */
-  const CREAM_RGB = '242,238,221';
+  const CREAM_RGB = '247,244,232';
   const FLY = Array.from({ length: 44 }, (_, i) => ({                 // the dots that fly in during the opener
     a: i / 44 * Math.PI * 2 + Math.sin(i * 7.1) * .3, r0: .62 + (i * .37 % 1) * .35, d: (i * .61 % 1) * .3,
     ea: i * 2.4, er: .12 + (i * .53 % 1) * .5, bend: (i % 2 ? 1 : -1) * (.04 + (i * .29 % 1) * .08),
     s: 6 + (i * .71 % 1) * 12, sx: .88 + (i * .43 % 1) * .26, rot: i, ph: i * 1.7,
-    c: ['#e7aa4d', '#e7aa4d', '#f2eedd', '#e0773a', '#e7aa4d', '#d8708e'][i % 6] }));
+    c: ['#e7aa4d', '#e7aa4d', '#f7f4e8', '#e0773a', '#e7aa4d', '#d8708e'][i % 6] }));
   /* the opener's wordmark: the net's own bubbles gather and morph into the word. Bubbles near the word are matched to
      points along its strokes; they glide in and swell along the letters, then the crisp cream wordmark comes into focus
      over them and they melt away beneath it. The rest of the net draws back to leave clear blue around the letters. */
@@ -2640,7 +2640,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     const al = WR.M * Math.pow(WR.a, 1.5); if (al <= .002) return;
     const k = Math.round(WR.lw) + 'x' + Math.round(WR.lh);
     if (markKey !== k) { markKey = k; markBmp = document.createElement('canvas'); markBmp.width = Math.round(WR.lw * 2); markBmp.height = Math.round(WR.lh * 2);
-      const g = markBmp.getContext('2d'); g.drawImage(logoImg, 0, 0, markBmp.width, markBmp.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f2eedd'; g.fillRect(0, 0, markBmp.width, markBmp.height); }
+      const g = markBmp.getContext('2d'); g.drawImage(logoImg, 0, 0, markBmp.width, markBmp.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f7f4e8'; g.fillRect(0, 0, markBmp.width, markBmp.height); }
     const bw = WR.lw * WR.ls, bh = WR.lh * WR.ls;
     l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = al; l.imageSmoothingEnabled = true; l.imageSmoothingQuality = 'high';
     l.drawImage(markBmp, WR.lcx - bw / 2, WR.lcy - bh / 2, bw, bh); l.restore();
@@ -2653,7 +2653,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
       const lw = W * (W > H ? .62 : .84), lh = lw * 1185 / 4278, lx = (W - lw) / 2, ly = (H - lh) / 2 - H * .04;
       const mk = blur => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.filter = `blur(${blur}px)`; x.drawImage(logoImg, lx, ly, lw, lh); return x.getImageData(0, 0, W, H).data; };
       const c = document.createElement('canvas'); c.width = Math.round(lw); c.height = Math.round(lh); const x = c.getContext('2d');
-      x.drawImage(logoImg, 0, 0, lw, lh); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#f2eedd'; x.fillRect(0, 0, lw, lh);
+      x.drawImage(logoImg, 0, 0, lw, lh); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#f7f4e8'; x.fillRect(0, 0, lw, lh);
       const rb = (W > H ? 1500 : 980) * DPR / TILE * 17, kk = (W > H ? 1500 : 980) * DPR / TILE;                                 // about one bubble's radius on this screen
       // distance (in pixels) from every point to the nearest bit of the letters, on a half-size grid
       const Q = 2, gw = Math.ceil(W / Q), gh = Math.ceil(H / Q), dc = document.createElement('canvas'); dc.width = gw; dc.height = gh;
@@ -3217,7 +3217,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const ALL = ROWS.flat(), RES = ALL.filter(w => w[0] !== '*'), FUN = ALL.filter(w => w[0] === '*').map(w => w.slice(1));
   const river = document.createElement('div'); river.className = 'river lf'; river.setAttribute('aria-hidden', 'true'); box.append(river);
   const cv = document.createElement('canvas'); river.append(cv); window.mlBreezeOn && mlBreezeOn(cv, river); const g = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
-  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f2eedd', teal: '#2a8c8c', red: '#e0503c' };
+  const COL = { blue: '#2c5494', gold: '#e7aa4d', orange: '#e0773a', pink: '#d8708e', purple: '#9b6aa6', cream: '#f7f4e8', teal: '#2a8c8c', red: '#e0503c' };
   const PAL = ['blue', 'gold', 'orange', 'pink', 'purple'];
   const MIX = [['blue', .7], ['gold', .21], ['orange', .03], ['pink', .03], ['purple', .03]];   // blue and gold lead; the rest are sprinkles
   const R = (a, b) => a + Math.random() * (b - a), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -3401,7 +3401,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
   const MIX = [['blue', .4], ['gold', .25], ['orange', .13], ['pink', .11], ['purple', .11]];   /* blue and gold, with orange, pink and purple mixed in */
   const R = (a, b) => a + Math.random() * (b - a), pc = () => Math.round(R(42, 58)) + '%';
   const pickCol = () => { let t = Math.random(); for (const [c, w] of MIX) { t -= w; if (t <= 0) return c; } return 'blue'; };
-  const textCol = c => c === 'gold' ? '#2c5494' : c === 'blue' && Math.random() < .25 ? '#e7aa4d' : '#f2eedd';
+  const textCol = c => c === 'gold' ? '#2c5494' : c === 'blue' && Math.random() < .25 ? '#e7aa4d' : '#f7f4e8';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
   const svgw = (c, inner) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
   const polar = (f, n = 90) => { let d = ''; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, r = f(a); d += (i ? 'L' : 'M') + (50 + Math.cos(a) * r).toFixed(1) + ' ' + (50 + Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
@@ -3491,7 +3491,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
           for (let x = 21.7; x < 88; x += 9.4) T.push(`M${x.toFixed(1)} ${yq(x, 86).toFixed(1)} L${x.toFixed(1)} ${yq(x, 108).toFixed(1)}`);
           b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="body" d="' + smooth(jit(ring(9, () => R(44, 48)), 1.2)) + '" fill="#9b6aa6"/>'
           + '<path d="M8 40 Q50 66 92 40 Q50 110 8 40Z" fill="#2c5494"/>'
-          + '<path d="M8 40 Q50 66 92 40 Q50 79 8 40Z" fill="#f2eedd"/><path d="M8 40 Q50 86 92 40 Q50 108 8 40Z" fill="#f2eedd"/>'
+          + '<path d="M8 40 Q50 66 92 40 Q50 79 8 40Z" fill="#f7f4e8"/><path d="M8 40 Q50 86 92 40 Q50 108 8 40Z" fill="#f7f4e8"/>'
           + `<path d="${T.join(' ')}" stroke="#2c5494" stroke-width="1.5" fill="none"/>`
           + '<path d="M8 40 Q50 66 92 40 Q50 110 8 40Z" fill="none" stroke="#2c5494" stroke-width="2.6" stroke-linejoin="round"/>'
           + '<path d="M3 35 Q4 29 11 32 M97 35 Q96 29 89 32" fill="none" stroke="#2c5494" stroke-width="2.6" stroke-linecap="round"/></svg>'; }   /* the corners curl up into the cheeks */
@@ -3616,7 +3616,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
       if (rr < .8) continue;
       { const cq = Math.cos(rot) * rr * dpr, sq = Math.sin(rot) * rr * dpr; tg.setTransform(cq, sq, -sq, cq, x * dpr, y * dpr); }   /* one matrix per dot, no save and restore */
       if (dt.ring && rr > 6 && !dt.word) { tg.fillStyle = COL[col]; mlHole(tg, dt.p); } else { tg.fillStyle = COL[col]; tg.fill(dt.word && dt.p === window.mlIDot ? DSH[1] : dt.p); } tg.setTransform(dpr, 0, 0, dpr, 0, 0);   /* a dot carrying a word is always round */
-      if (dt.word && rr > 24 * k) { const f = fitT(dt.word.w, dt.word.fun, rr); if (f) { tg.save(); tg.translate(x, y); tg.fillStyle = col === 'gold' ? '#2c5494' : '#f2eedd'; tg.textAlign = 'center'; tg.textBaseline = 'middle';
+      if (dt.word && rr > 24 * k) { const f = fitT(dt.word.w, dt.word.fun, rr); if (f) { tg.save(); tg.translate(x, y); tg.fillStyle = col === 'gold' ? '#2c5494' : '#f7f4e8'; tg.textAlign = 'center'; tg.textBaseline = 'middle';
         tg.font = (dt.word.fun ? 'italic 300 ' : '700 ') + f.fs + 'px Inter, sans-serif'; const lh = f.fs * 1.08; f.ls.forEach((ln, j) => tg.fillText(ln, 0, (j - (f.ls.length - 1) / 2) * lh)); tg.restore(); } }
       if (dt.ghr === undefined) { dt.ghr = Math.random(); dt.gh = [8, 6, 4, 8, 6, 4, 8, 6, 4, 2][Math.floor(Math.random() * 10)]; }
       if (!dt.word && rr > 5 && dt.ghr < (prog > .12 ? .1 + .24 * (q => q * q * (3 - 2 * q))(Math.min(1, Math.max(0, (prog - .15) / .8))) : 0)) RM.push([x, y, rr, dt.gh, rot]);   /* from early on, a few blueprint marks, more and more as you go down */
@@ -3727,7 +3727,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 (() => {
   const res = [...document.querySelectorAll('.res-stack .res')], evs = [...document.querySelectorAll('.ev-cards .ev')], ap = document.querySelector('.apply'), pills = [...document.querySelectorAll('.ab-pill')];
   const cards = [...(ap ? [{ el: ap, kind: 'ap' }] : []), ...pills.map(el => ({ el, kind: 'pill' }))]; if (!cards.length) return;
-  const BLUE = '#2c5494', GOLD = '#e7aa4d', CREAM = '#f2eedd';
+  const BLUE = '#2c5494', GOLD = '#e7aa4d', CREAM = '#f7f4e8';
   // one dot colour per card: gold on blue cards, blue on gold, pink and orange cards, cream on purple ones
   const dotColour = el => { const c = el.classList, h = k => c.contains(k);
     if (h('r-gold') || h('a-gold') || h('r-lav') || h('a-lav') || h('r-orange') || (c.contains('apply') && !h('a-blue') && !h('a-deep') && !h('a-plum') && !h('a-sage'))) return BLUE;
@@ -4070,7 +4070,7 @@ document.querySelectorAll('.ab-pill summary h3').forEach(h => { const m = h.text
 /* the banner's dots: assets/bsbfield.js, repeating left to right; the building blue, the field gold; a slow swell runs along the lines */
 (() => {
   const box = document.querySelector('.bsb-band'); if (!box) return; const cv = box.querySelector('canvas'), g = cv.getContext('2d'); window.mlBreezeOn && mlBreezeOn(cv, box, { dir: -1, amt: .4 });   /* this river flows left to right, so its breeze does too; just a hint as it arrives */
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, CREAM = '#f2eedd';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, CREAM = '#f7f4e8';
   const HOLES = [0, 1, 2].map(k => mlIHole(k));
   let W, H, D, P, dots = [], dpr, seed, HX = null;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -4161,7 +4161,7 @@ document.querySelectorAll('.ab-pill summary h3').forEach(h => { const m = h.text
   cards.forEach(c => { c.addEventListener('mouseenter', () => setTimeout(fit, 30)); c.addEventListener('mouseleave', () => setTimeout(fit, 30)); }); })();
 </script>
 <script>
-(() => { const RING = { bd1: '#f2eedd', bd2: '#e7aa4d', bd3: '#f2eedd', bd4: '#e7aa4d', bd5: '#f2eedd', bd6: '#f2eedd' };   /* cream or gold, whichever shows on the card */
+(() => { const RING = { bd1: '#f7f4e8', bd2: '#e7aa4d', bd3: '#f7f4e8', bd4: '#e7aa4d', bd5: '#f7f4e8', bd6: '#f7f4e8' };   /* cream or gold, whichever shows on the card */
   const shape = () => { const p = new Path2D(), q = [Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3];
     for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, k = 1 + .015 * Math.sin(2 * a + q[0]) + .01 * Math.sin(3 * a + q[1]) + .005 * Math.sin(5 * a + q[2]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(k, 0); }
     p.closePath(); return p; };
@@ -4180,7 +4180,7 @@ document.querySelectorAll('.ab-pill summary h3').forEach(h => { const m = h.text
    and the whole thing flows right to left (downhill) */
 (() => {
 const HOLE = new Path2D('M -0.42 0.05 C -0.40 -0.22 -0.18 -0.43 0.08 -0.41 C 0.32 -0.39 0.46 -0.17 0.43 0.07 C 0.40 0.30 0.18 0.45 -0.06 0.43 C -0.28 0.41 -0.44 0.27 -0.42 0.05 Z');
-const BLUE = '#2c5494', CREAM = '#f2eedd';
+const BLUE = '#2c5494', CREAM = '#f7f4e8';
 const FILL = v => v < .4 ? '#e7aa4d' : v < .56 ? '#e0773a' : v < .7 ? '#d8708e' : v < .82 ? '#9b6aa6' : v < .9 ? '#2a8c8c' : BLUE;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -4623,7 +4623,7 @@ window.mlStripeIn = (band, paths, axis, keepFirst) => { const still = matchMedia
   /* Bays, drawn to fit: Netsch's squares turned 45°, cut as paper, laid out from the card's centre, and only whole pieces (none cut off at the edges) */
   let bk = '';
   const bays = () => { const W = band.clientWidth, H = band.clientHeight; if (!W || !H) return; const ab = [a.offsetLeft, a.offsetTop, a.offsetWidth, a.offsetHeight].join(), key = W + 'x' + H + ':' + ab; if (key === bk) return; bk = key;
-    let q = 4242; const R = () => (q = q * 16807 % 2147483647) / 2147483647, C = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'], CR = '#f2eedd';
+    let q = 4242; const R = () => (q = q * 16807 % 2147483647) / 2147483647, C = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'], CR = '#f7f4e8';
     const ngon = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(rot + i * 2 * Math.PI / n), cy + r * Math.sin(rot + i * 2 * Math.PI / n)]);
     const cut = pts => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, n = Math.max(2, Math.round(L / 10)), bow = (R() - .5) * L * .07; let dr = 0;
         for (let k = 0; k < n; k++) { const t = k ? k / n : Math.min(.06, 3 / L); dr = dr * .55 + (R() - .5) * Math.min(2.4, L * .03); const o = bow * 4 * t * (1 - t) + dr; out.push([a[0] + ux * L * t - uy * o, a[1] + uy * L * t + ux * o]); } });
