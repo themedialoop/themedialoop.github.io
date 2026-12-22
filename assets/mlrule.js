@@ -14,7 +14,7 @@
       const th = (1.15 + .12 * Math.sin(t * 6.283 * (f1 + .7) + p2)) * Math.min(1, t / .015 + .7, (1 - t) / .02 + .65);   /* an even pen: only a touch of pressure change */   /* pressure: lighter at the ends */
       top.push([x, y - th / 2]); bot.push([x, y + th / 2]); }
     const pts = top.concat(bot.reverse());
-    s.innerHTML = `<path fill="#2c5494" fill-opacity=".55" d="M${pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(2)).join('L')}Z"/>`; };
+    s.innerHTML = `<path fill="#3b5db3" fill-opacity=".55" d="M${pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(2)).join('L')}Z"/>`; };
   const all = () => document.querySelectorAll(SEL).forEach(draw);
   const ro = new ResizeObserver(es => es.forEach(e => { const lis = [...document.querySelectorAll(SEL)]; draw(e.target, lis.indexOf(e.target)); }));
   const watch = () => document.querySelectorAll(SEL).forEach((li, k) => { if (!li.dataset.mlr) { li.dataset.mlr = 1; ro.observe(li); } draw(li, k); });

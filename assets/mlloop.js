@@ -12,7 +12,7 @@
   const home = document.getElementById('home'), pg = document.getElementById('mo'); if (!home || !pg) return;
   const R = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches; R.classList.add('mi-on');
   window.mlVirt = true; window.mlCardGo = () => true;   /* (the card is simply there, in its place on the page: it is the page that brings it into view) */
-  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f7f4e8', GOLD = '#e7aa4d', A = 1, B = 1.3;
+  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f8f3e7', GOLD = '#f2c653', A = 1, B = 1.3;
   const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, md = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   /* the whole system, out to the ends of the lines (a diagram, not a survey: the Loop is drawn large, as transit maps do) */
   /* the 'L' as it really runs, in miles from State and Madison ([east, south]; the Loop about .6 of a mile across), then drawn as a diagram: the Loop
@@ -189,7 +189,7 @@
     const make = (col, fn, cnt) => Array.from({ length: cnt }, () => { const c = cv(), x = c.getContext('2d'); x.fillStyle = col; fn(x); const mips = [c]; let src = c; for (let k = 1; k < 4; k++) { const m = document.createElement('canvas'); m.width = m.height = S >> k; const mx = m.getContext('2d'); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high'; mx.drawImage(src, 0, 0, m.width, m.height); mips.push(m); src = m; } return mips; });   /* each cut-out is kept at four sizes, each half the last: a dot is stamped from the size just above the one it needs, so it is never squeezed down hard and its edge stays clean */
     const dot = x => { blob(x, R0, .075, 10); x.fill(); }, open = x => { blob(x, R0, .065, 10); x.fill(); x.globalCompositeOperation = 'destination-out'; if (window.mlIHole) { x.translate(C + (rn() - .5) * R0 * .1, C + (rn() - .5) * R0 * .1); x.scale(R0 * 1.15, R0 * 1.15); x.fill(mlIHole(Math.floor(rn() * 3))); } else { blob(x, R0 * .5, .2, 8); x.fill(); } };   /* an open circle is a hand-cut dot with the hole every open circle on the site has: the dot over the i in the medialoop logo, turned its own way */
     const set = col => ({ dot: make(col, dot, 14), open: make(col, open, 10), sq: make(col, x => { ngon(x, R0 * 1.12, 4, rn() * 6); x.fill(); }, 8), hex: make(col, x => { ngon(x, R0 * 1.07, 6, rn() * 6); x.fill(); }, 7), oct: make(col, x => { ngon(x, R0 * 1.05, 8, rn() * 6); x.fill(); }, 7), star: make(col, x => { const r = rn() * 6; ngon(x, R0 * 1.07, 4, r); x.fill(); ngon(x, R0 * 1.07, 4, r + .7854 + (rn() - .5) * .2); x.fill(); }, 7) });
-    return { S, R0, cream: set(CREAM), gold: set(GOLD), red: set('#e0503c') }; })();
+    return { S, R0, cream: set(CREAM), gold: set(GOLD), red: set('#72c5bd') }; })();
   const stamp = (ctx, mips, X, Y, r) => { const w = r / SP.R0 * SP.S, need = r * DPR, k = need >= SP.R0 * .5 ? 0 : need >= SP.R0 * .25 ? 1 : need >= SP.R0 * .125 ? 2 : 3; ctx.drawImage(mips[k], X - w / 2, Y - w / 2, w, w); };
 
   /* the trains' clock: they run at a steady pace, and faster while you scroll (the harder the scroll, the faster), easing back after */
@@ -250,7 +250,7 @@
     const ww0 = parseFloat(mast.style.width) || mast.offsetWidth || Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = Math.max(1.05, ww0 * 1.24 / (2 * hx)), C0 = [W / 2, H * .47];
     const cy1 = Math.max(12, Math.round(still ? C0[1] - h0 / 2 - 40 : Ly - hy - 14))   /* the card comes to rest right over the logo, covering it */, PIN = still ? 0 : Math.round(H * 2.3), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
     note.style.top = top + 'px'; const HC = Math.max(H + 200, cy1 + Math.max(note.offsetHeight, 560) + 260); let Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
-    home.style.minHeight = tall + 'px'; home.style.background = '#2c5494';
+    home.style.minHeight = tall + 'px'; home.style.background = '#3b5db3';
     const cutEdge = tl => { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(tl - 4 - hsh(i * 7.3) * 11)}px`); home.style.clipPath = `polygon(${pts.join(',')})`; }; cutEdge(tall);   /* the blue ends in a hand-cut edge */
     if (stage) { stage.remove(); } stage = document.createElement('div'); stage.className = 'lp-stage'; stage.style.cssText = `position:sticky;top:0;height:${Hs}px;overflow:hidden;z-index:0;pointer-events:none`;
     const cv = document.createElement('canvas'); cv.width = Math.round(W * DPR); cv.height = Math.round(HC * DPR); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${HC}px;display:block`;

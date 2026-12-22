@@ -9,9 +9,9 @@ html body .ml-rule{display:none !important}
 html body .pubs li,html body .r-list li{border-bottom:0 !important;margin-bottom:10px}
 html body .pubs li > a,html body .r-list li > a{position:relative;isolation:isolate}
 html body .pubs li > a::before,html body .r-list li > a::before{content:"" !important;display:block !important;position:absolute !important;top:0 !important;bottom:0 !important;left:-100vw !important;right:-100vw !important;z-index:-1 !important;
-  opacity:1 !important;background:var(--hl,#2c5494) !important;background-image:none !important;clip-path:var(--cut,none);transition:background-color .3s !important}
-html body .pubs li > a,html body .pubs li > a *,html body .r-list li > a,html body .r-list li > a *{color:#f7f4e8 !important}
-html body .pubs li > a.hl-gold,html body .pubs li > a.hl-gold *,html body .r-list li > a.hl-gold,html body .r-list li > a.hl-gold *{color:#2c5494 !important}
+  opacity:1 !important;background:var(--hl,#3b5db3) !important;background-image:none !important;clip-path:var(--cut,none);transition:background-color .3s !important}
+html body .pubs li > a,html body .pubs li > a *,html body .r-list li > a,html body .r-list li > a *{color:#f8f3e7 !important}
+html body .pubs li > a.hl-gold,html body .pubs li > a.hl-gold *,html body .r-list li > a.hl-gold,html body .r-list li > a.hl-gold *{color:#3b5db3 !important}
 html body .pubs li > a .ttl-main,html body .r-list li > a .r-tm{background-size:0 0 !important}
 html body .pubs li > a::before,html body .r-list li > a::before{rotate:var(--rest,0deg);transform-origin:50% 50%}   /* each strip laid down a touch askew */
 html body .pubs li > a,html body .r-list li > a{transition:rotate .5s cubic-bezier(.3,1.5,.5,1),padding .35s ease !important;transform-origin:50% 50%}
@@ -20,9 +20,9 @@ html body .pubs li > a[href]:is(:hover,:focus-visible),html body .r-list li > a[
 html body .r-list li > a::before{left:-24px !important}   /* (on the research page the years sit in the left column, so the strips start just before the words) */
 html,body{overflow-x:clip}`;
   document.head.append(css);
-  const P = ['#2c5494', '#e7aa4d', '#e0773a', '#d8708e', '#9b6aa6'];
+  const P = ['#3b5db3', '#f2c653', '#e8794f', '#e58bad', '#a68bc6'];
   const cut = () => [...document.querySelectorAll('.pubs li > a, .r-list li > a')].forEach((a, i) => {
-    if (!a.style.getPropertyValue('--hl')) { const c = P[i % P.length]; a.style.setProperty('--hl', c); if (c === '#e7aa4d') a.classList.add('hl-gold'); }
+    if (!a.style.getPropertyValue('--hl')) { const c = P[i % P.length]; a.style.setProperty('--hl', c); if (c === '#f2c653') a.classList.add('hl-gold'); }
     if (a.dataset.cut) return; a.dataset.cut = 1;
     const r = () => Math.random(), W = a.closest('.pubs') ? 1.45 : 1, edge = (y0, y1) => {   /* (the home page's list cut a little more freely) */   /* one edge, cut by hand like Matisse: long scissor strokes, each a little off line, so it is never quite straight; no nicks */
       const o = []; let u = 0, d = 0; while (u < 1) { d = d * .55 + (r() - .5) * 5.75 * W;   /* (15% more wobble) */ o.push([u, Math.max(0, y0 + (y1 - y0) * u + d)]); u += (.07 + r() * .12) / W; }

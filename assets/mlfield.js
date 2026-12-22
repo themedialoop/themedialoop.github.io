@@ -51,7 +51,7 @@
   const logoD = (L, D) => { const k = L.w / LW; return D.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (_, a, b) => { const X = (a - LW / 2) * k, Y = (b - LH / 2) * k; return (L.x + X * L.c - Y * L.sn).toFixed(1) + ',' + (L.y + X * L.sn + Y * L.c).toFixed(1); }); };
   window.mlField = (band, opt = {}) => {
     let LD = null; if (opt.logo) logoP().then(d => { LD = d; lw = 0; if (fbuilt) fit(); }).catch(() => {});
-    const col = opt.color || '#e7aa4d', spots = opt.spots || ['#d8708e', '#9b6aa6', '#e0773a'], share = opt.share ?? .24;
+    const col = opt.color || '#f2c653', spots = opt.spots || ['#e58bad', '#a68bc6', '#e8794f'], share = opt.share ?? .24;
     if (opt.bg) band.style.background = opt.bg;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level && !opt.whole ? 'hidden' : 'visible');
     band.innerHTML = ''; band.appendChild(svg);

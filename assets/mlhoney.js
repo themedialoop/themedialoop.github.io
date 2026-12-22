@@ -30,8 +30,8 @@ window.mlPop = (svg, slow = 0) => {   /* slow: extra milliseconds, for a field t
     live = false; removeEventListener('scroll', on); };
   const on = () => { if (!raf) raf = requestAnimationFrame(check); }; addEventListener('scroll', on, { passive: true }); check(); };
 (() => {
-  const BLUE = '#2c5494', GOLD = '#e7aa4d', ORANGE = '#e0773a', PINK = '#d8708e', PURPLE = '#9b6aa6', WARM = [GOLD, ORANGE, PINK, PURPLE];
-  const NS = 'http://www.w3.org/2000/svg', PAIRS_ALL = [['#e7aa4d', '#e0773a'], ['#d8708e', '#9b6aa6']];
+  const BLUE = '#3b5db3', GOLD = '#f2c653', ORANGE = '#e8794f', PINK = '#e58bad', PURPLE = '#a68bc6', WARM = [GOLD, ORANGE, PINK, PURPLE];
+  const NS = 'http://www.w3.org/2000/svg', PAIRS_ALL = [['#f2c653', '#e8794f'], ['#e58bad', '#a68bc6']];
   const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const area = p => { let a = 0; for (let k = 0; k < p.length; k++) { const q = p[k], o = p[(k + p.length - 1) % p.length]; a += q[0] * o[1] - o[0] * q[1]; } return Math.abs(a) / 2; };
   const clip = (poly, nx, ny, c) => { const out = []; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], fp = nx * p[0] + ny * p[1] - c, fq = nx * q[0] + ny * q[1] - c; if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
