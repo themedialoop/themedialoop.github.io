@@ -36,6 +36,9 @@ Each section's `data-net="x y r"` sets where the glow sits for that section (x a
 
 To change the gradient, edit the `BLUES` list in the script: colours with their angle, distance from the centre, size and drift speed.
 
+## The opening (Dec 2026): three turns
+`assets/mlturns.js` draws the opening of the home page: "cozy", then a rigorous word, then a playful one (both new on every visit), then down the tube to the medialoop logo in a net of hand-cut dots and open circles. As visitors scroll, the description card slides up and the dots fly away; the scroll is never held. It plays on a first arrival and is skipped when someone comes back from another page of the site. To change the words, edit `POOL` in that file; to change the timing, edit `WT` (seconds). It replaces the 'L' map opening (`assets/mlloop.js`, no longer loaded). The opener notes below describe earlier versions.
+
 ## The opener
 
 The opener follows the visitor's scrolling (mouse wheel, trackpad, touch or arrow keys) rather than a timer. The net fills the screen on load; as visitors scroll it gathers back into its glow beside the logo while the page fades in, and scrolling back up plays it in reverse until the page is reached. On phones and tablets the net follows your finger, and a single swipe up finishes the opener; the page itself only scrolls when you swipe again. If nobody scrolls for a few seconds it carries on slowly by itself. It plays once per visit: going back, reloading or returning from a person page goes straight to the page. It is also skipped for visitors who have reduced motion turned on. To remove it, delete `class="intro"` and `data-opener="eye"` from the `<html>` tag and the `<div id="intro">` block.
