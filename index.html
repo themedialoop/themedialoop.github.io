@@ -75,6 +75,8 @@ window.mlDeeper = (rgb, k = .12) => { let [r, g, b] = rgb.map(v => v / 255); con
 <meta charset="utf-8">
 <script>addEventListener("pagereveal",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){})}});addEventListener("pageswap",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}})</script>
 <script>try{if(sessionStorage.getItem("ml-replay")){try{history.scrollRestoration="manual"}catch(e){}scrollTo(0,0);addEventListener("pageshow",function(){scrollTo(0,0)});sessionStorage.removeItem("ml-replay");sessionStorage.removeItem("ml-opener-seen");window.mlReplay=true;try{if(location.search)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}}catch(e){}</script>
+<script>/* the opening plays once per browser: after that, a refresh or a later visit goes straight to the logo and its dots (assets/mlturns.js sets ml-opened as it starts) */
+try{if(!window.mlReplay&&localStorage.getItem("ml-opened"))sessionStorage.setItem("ml-opener-seen","1")}catch(e){}</script>
 <script>try{if(window.mlReplay)throw 0;var r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||(location.hash&&location.hash.length>1))sessionStorage.setItem("ml-opener-seen","1");if(sessionStorage.getItem("ml-opener-seen"))document.documentElement.classList.remove("intro")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("ml-opener-seen")||(location.hash&&location.hash.length>1))document.documentElement.classList.add("st-home");else document.documentElement.classList.add("st-land","st-blue","st-on")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1770,7 +1772,7 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     let sz = innerWidth <= 600 ? innerWidth * .16 : Math.min(140, innerWidth * .096); for (let k = 0; k < 40; k++) { document.documentElement.style.setProperty('--ocem', sz + 'px'); if (ems.every(e => { const r = document.createRange(); r.selectNodeContents(e); const c = e.closest('.oc'), cs = getComputedStyle(c), right = c.getBoundingClientRect().right - parseFloat(cs.paddingRight); return r.getBoundingClientRect().right <= right - 2; })) break; sz -= 2; } };
   const go = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit); document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go(); addEventListener('load', fit); let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 150); }); })();</script>
 <script src="assets/mlconfetti.js?v=7" defer></script>
-<script src="assets/mlturns.js?v=2"></script>
+<script src="assets/mlturns.js?v=3"></script>
 
 
 <main class="wrap" id="main" tabindex="-1">

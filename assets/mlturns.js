@@ -232,7 +232,7 @@ const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector
   const u=min(W/390,H/640),ctx=cv.getContext('2d'),S={tn:0};X=W/2/u;VT=C0[1]/u;VB=(HC-C0[1])/u;YV=H/2/u;Y=max(VT,VB);
   const scene=kT(FIN.knet,PLAY.rounds([B,C,O,V,P]),'zoom')();x=ctx;FIN.knet(-9,RR(),0);   // the net is worked out now, so nothing stutters when it arrives
   let seen=false;try{seen=!!sessionStorage.getItem('ml-opener-seen')}catch(e){}
-  const plays=first&&!seen&&!still&&scrollY<40&&!(location.hash&&location.hash.length>1);first=false;
+  const plays=first&&!seen&&!still&&scrollY<40&&!(location.hash&&location.hash.length>1);first=false;if(plays)try{localStorage.setItem('ml-opened','1')}catch(e){}   // once per browser: from now on, straight to the logo
   const t0=performance.now()-(plays?0:20000);let last=0,blue=null,drawn=false,calm=false,sy0=-1,n=0;FLY=still?0:cl((scrollY-12)/(H*.78));
   const frame=now=>{if(my!==run)return;requestAnimationFrame(frame);if(document.hidden)return;const t=still?20:max(0,(now-t0)/1000),hb=home.getBoundingClientRect(),dt=min(.05,(now-last)/1000);last=now;
     const bl=hb.bottom>90;if(bl!==blue){blue=bl;R.classList.toggle('mi-blue',bl)}   // the header wears cream while the opening is behind it
