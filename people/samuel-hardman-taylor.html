@@ -987,8 +987,11 @@ html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(4):not(#_){right:calc(100% + .1
 html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(5):not(#_){right:calc(100% + .46em);bottom:.3em;width:.2em;height:.2em;border:.045em solid #f6f0e2;box-sizing:border-box;border-radius:50%}
 html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(6):not(#_){right:calc(100% + .14em);bottom:.52em;width:.13em;height:.13em;background:#d88a9a}
 html body .ph-d .ph-text h1 .nm-sm:not(#_):not(#_){transform-origin:50% 100%}
-html body .ph-d .ph-text h1 .nm-sl:not(#_):not(#_){margin-left:0}
-@media (max-width:760px){html body .ph-d:not(#_) .ph-in{padding-top:44px !important}html body .ph-d:not(#_) h1:not(#_){flex-direction:column;align-items:center}html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0}}
+html body .ph-d .ph-text h1 .nm-sl:not(#_):not(#_){margin-left:0;line-height:1.12;padding-bottom:.12em}
+@media (max-width:760px){html body .ph-d:not(#_) .ph-in{padding-top:44px !important}}
+/* each name on a line of its own, at every width */
+html body .ph-d:not(#_) h1:not(#_){flex-direction:column;align-items:center}html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0}
+@media (min-width:761px){html body .ph-d:not(#_) .ph-text h1:not(#_):not(#_){font-size:clamp(46px,min(5.8vw,7.2vh),76px) !important}html body .ph-d:not(#_):not(#_){padding-top:clamp(160px,19.5vh,210px) !important}html body .ph-d:not(#_):not(#_) .ph-photo{width:clamp(200px,min(24vw,29vh),340px)}}
 </style>
 </head>
 <body>

@@ -30,10 +30,6 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Name Surname · medialoop</title>
-<style>html.nt-on::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#365c7d}</style>
-<script>/* the names opening (assets/mlturns.js): only for someone who comes straight to this page (a link, a search, the address typed in); never from another page of the site, nor when coming back */
-try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||n==="back_forward"||location.hash.length>1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("nt-on");setTimeout(function(){if(!document.querySelector(".nt-cv"))d.classList.remove("nt-on")},3500)})()}catch(e){}</script>
-
 <meta name="description" content="Name Surname, medialoop">
 <!-- SEO: set the canonical URL to this page; copy the og: tags and JSON-LD block from samuel-hardman-taylor.html and edit them -->
 <link rel="canonical" href="https://themedialoop.github.io/people/name-surname.html">
@@ -795,22 +791,6 @@ html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !importan
 <style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
 <style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
 html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
-<style>
-/* the profile card: the photo in the middle, where the names of the opening appear, with the name and role centred beneath it */
-html body .ph-d:not(#_){padding-top:clamp(172px,22vh,210px) !important}
-html body .ph-d:not(#_) .ph-grid{flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,30px);margin-top:0;text-align:center}
-html body .ph-d:not(#_) .ph-photo{width:clamp(210px,min(24vw,38vh),340px)}
-html body .ph-d:not(#_) .ph-text{width:100%}
-html body .ph-d:not(#_) h1:not(#_){display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.06em .2em;max-width:none;margin:0 auto;font-size:clamp(46px,5.8vw,80px) !important}
-html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0 .52em}
-/* three more dots at the bottom left of the middle name, the ones at its top right turned half way round */
-html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(4):not(#_){right:calc(100% + .1em);bottom:0;width:.28em;height:.28em;background:#e8794f}
-html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(5):not(#_){right:calc(100% + .46em);bottom:.3em;width:.2em;height:.2em;border:.045em solid #f6f0e2;box-sizing:border-box;border-radius:50%}
-html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(6):not(#_){right:calc(100% + .14em);bottom:.52em;width:.13em;height:.13em;background:#d88a9a}
-html body .ph-d .ph-text h1 .nm-sm:not(#_):not(#_){transform-origin:50% 100%}
-html body .ph-d .ph-text h1 .nm-sl:not(#_):not(#_){margin-left:0}
-@media (max-width:760px){html body .ph-d:not(#_) .ph-in{padding-top:44px !important}html body .ph-d:not(#_) h1:not(#_){flex-direction:column;align-items:center}html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0}}
-</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -832,13 +812,13 @@ html body .ph-d .ph-text h1 .nm-sl:not(#_):not(#_){margin-left:0}
 <section class="ph ph-d">
   <canvas class="ph-field" aria-hidden="true"></canvas>
   <div class="ph-in">
+    <a class="back" href="../index.html#people"><span class="arr back-arr" aria-hidden="true"></span> All people</a>
     <div class="ph-grid">
       <div class="ph-photo"><!-- To add a photo: <img src="../assets/people/photo.jpg" alt="Portrait of Name Surname" width="824" height="824"> --><div class="ph-ph" role="img" aria-label="Photo placeholder"></div></div>
       <div class="ph-text"><h1>Name Surname</h1><p class="role">Role or title<br>Department, University</p></div>
     </div>
   </div>
 </section>
-<script src="../assets/mlturns.js?v=2"></script>
 
 <main class="wrap person" id="main" tabindex="-1">
   <!-- the profile's links, just under the header, as cards like the ones at the foot of the page -->
@@ -1463,7 +1443,7 @@ window.mlFavPills = (box, all, logo) => {
     dots = mlBSB({ W, H, u, seed: 17, gap: 4, edge: null }).dots.map(q => { const e = Math.hypot((q.x - cx) / ax, (q.y - cy) / ay);
         const inBox = bar.some(b => q.x > b[0] && q.x < b[2] && q.y > b[1] && q.y < b[3]) || boxes.some(b => q.x > b[0] - 14 && q.x < b[2] + 14 && q.y > b[1] - 14 && q.y < b[3] + 14);
         let k = Math.max(0, Math.min(1, (e - .92) / .45));
-        if (mob) { const tl = Math.hypot(q.x / (W * .72), q.y / ((boxes[3] ? boxes[3][3] : 60) + 70)); k *= Math.max(0, Math.min(1, (tl - 1) / .35)); }   /* on phones the top left, by the menu, stays clear */
+        if (mob) { const tl = Math.hypot(q.x / (W * .72), q.y / (boxes[3][3] + 70)); k *= Math.max(0, Math.min(1, (tl - 1) / .35)); }   /* on phones the top left, by the menu and "All people", stays clear */
         return { ...q, k: inBox ? 0 : k * k * (3 - 2 * k), ph: Math.random() * 6.3 }; }).filter(q => q.k > .05); };
   /* each dot: an organic shape around its own centre (so the logo hole sits inside it), wandering and breathing like the landing page;
      on arrival they swell in from the edges, and as you scroll down they drift up and away */
