@@ -38,8 +38,8 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
      6. Link to the page from the person's card on the home page, and add it to sitemap.xml. -->
 <title>First Middle Last · [Role], [Department], [University] · medialoop</title>
 <style>html.nt-on::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#365c7d}</style>
-<script>/* the names opening (assets/mlturns.js): only for someone who comes straight to this page (a link, a search, the address typed in); never from another page of the site, nor when coming back */
-try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||n==="back_forward"||location.hash.length>1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("nt-on");setTimeout(function(){if(!document.querySelector(".nt-cv"))d.classList.remove("nt-on")},3500)})()}catch(e){}</script>
+<script>/* the names opening (assets/mlturns.js): only for someone who comes straight to this page (a link, a search, the address typed in); never from another page of the site, nor when coming back; and once per browser for each person's page */
+try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||n==="back_forward"||location.hash.length>1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var key="ml-opened:"+location.pathname;try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1")}catch(e){}var d=document.documentElement;d.classList.add("nt-on");setTimeout(function(){if(!document.querySelector(".nt-cv"))d.classList.remove("nt-on")},3500)})()}catch(e){}</script>
 
 <meta name="robots" content="noindex"><!-- delete this line on a real person's page -->
 <meta name="description" content="First Middle Last is a [role] in the [department] at the [university] and a member of the medialoop Research Collective. One sentence on what they study.">
