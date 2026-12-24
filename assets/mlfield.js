@@ -39,7 +39,7 @@
   const area = p => { let a = 0; for (let k = 0; k < p.length; k++) { const q = p[k], o = p[(k + p.length - 1) % p.length]; a += q[0] * o[1] - o[0] * q[1]; } return Math.abs(a) / 2; };
   const rnd = i => { let t = (i * 2654435761 + 1013904223) >>> 0; t ^= t >>> 15; t = Math.imul(t, 2246822519) >>> 0; t ^= t >>> 13; return (t >>> 0) / 4294967296; };
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/mlfield\.js.*$/, '');
-  let LOGO = null; const logoP = () => LOGO || (LOGO = fetch(BASE + 'medialoop-wordmark.svg?v=3').then(r => r.text()).then(t => [...t.matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join(' ')));
+  let LOGO = null; const logoP = () => LOGO || (LOGO = fetch(BASE + 'medialoop-wordmark.svg?v=4').then(r => r.text()).then(t => [...t.matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join(' ')));
   const inPoly = (P, x, y) => { let c = false; for (let k = 0, q = P.length - 1; k < P.length; q = k++) { const [xi, yi] = P[k], [xj, yj] = P[q]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
   const LW = 4278, LH = 1185;   /* the wordmark's own box */
   const fitLogo = (p, i, s) => {   /* the widest medialoop that sits wholly inside a piece, a touch turned, with paper all round it */
@@ -51,7 +51,7 @@
   const logoD = (L, D) => { const k = L.w / LW; return D.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (_, a, b) => { const X = (a - LW / 2) * k, Y = (b - LH / 2) * k; return (L.x + X * L.c - Y * L.sn).toFixed(1) + ',' + (L.y + X * L.sn + Y * L.c).toFixed(1); }); };
   window.mlField = (band, opt = {}) => {
     let LD = null; if (opt.logo) logoP().then(d => { LD = d; lw = 0; if (fbuilt) fit(); }).catch(() => {});
-    const col = opt.color || '#f2c653', spots = opt.spots || ['#e58bad', '#a68bc6', '#e8794f'], share = opt.share ?? .24;
+    const col = opt.color || '#f2c653', spots = opt.spots || ['#d88a9a', '#9581a5', '#e8794f'], share = opt.share ?? .24;
     if (opt.bg) band.style.background = opt.bg;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:' + (opt.level && !opt.whole ? 'hidden' : 'visible');
     band.innerHTML = ''; band.appendChild(svg);

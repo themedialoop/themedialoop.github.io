@@ -4,7 +4,7 @@
 (() => {
   const wrap = document.querySelector('.oc-wrap'); if (!wrap) return;
   const track = wrap.querySelector('.oc-track'), cards = [...track.querySelectorAll('.oc')];
-  const C = { blue: '#3b5db3', gold: '#f2c653', orange: '#e8794f', pink: '#e58bad', purple: '#a68bc6', teal: '#72c5bd', cream: '#f8f3e7', red: '#72c5bd' };
+  const C = { blue: '#365c7d', gold: '#f2c653', orange: '#e8794f', pink: '#d88a9a', purple: '#9581a5', teal: '#72c5bd', cream: '#f6f0e2', red: '#72c5bd' };
   let sd = 2027; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, TAU = Math.PI * 2;
   const blob = (r = 100, wob = .025) => { const q = [R() * TAU, R() * TAU, R() * TAU], rot = R() * TAU; let d = '';
     for (let k = 0; k < 64; k++) { const a = k / 64 * TAU, m = 1 + wob * Math.sin(2 * a + q[0]) + wob * .6 * Math.sin(3 * a + q[1]) + wob * .3 * Math.sin(5 * a + q[2]);
@@ -152,7 +152,7 @@
         const bs = ps.map(p => p.getBBox()), x0 = Math.min(...bs.map(q => q.x)), y0 = Math.min(...bs.map(q => q.y)), x1 = Math.max(...bs.map(q => q.x + q.width)), y1 = Math.max(...bs.map(q => q.y + q.height)), b = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
         if (Math.abs(b.width - b.height) > b.width * .1) return; const cl = gr.cloneNode(true); cl.removeAttribute('style'); cl.querySelectorAll('[style]').forEach(e => e.removeAttribute('style'));
         (ps.length >= 4 ? S.octO : S.sqO).push({ svg: cl.innerHTML, bb: b }); }); d.remove(); res(); }, 400); }));
-  ready.push(fetch('assets/mlfield.js?v=39').then(r => r.text()).then(t => { const m = t.match(/const F = (\{.*?\});/s); if (!m) return; const F = JSON.parse(m[1]);
+  ready.push(fetch('assets/mlfield.js?v=40').then(r => r.text()).then(t => { const m = t.match(/const F = (\{.*?\});/s); if (!m) return; const F = JSON.parse(m[1]);
     const per = p => { let s = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; };
     const H = window.mlIDotPath ? [...mlIDotPath.matchAll(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g)].map(([, u, v]) => [+u, +v]) : null;
     F.s.filter(p => { const A = area(p), iso = 4 * Math.PI * A / per(p) ** 2; return iso > .85 && p.length >= 5; }).sort((a, b) => area(b) - area(a)).slice(0, 8).forEach((p0, i) => {   /* the plan's rounder rooms, each with the i-dot hole like the field's */

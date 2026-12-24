@@ -6,7 +6,7 @@
    To change the words, edit POOL (one list for each turn; the first turn always says "cozy"). To change when each arrives, edit WT (seconds). */
 (()=>{
 /* ---------- kit: colours, easing, hand-cut shapes ---------- */
-const B='#3b5db3',C='#f8f3e7',G='#f2c653',O='#e8794f',P='#e58bad',V='#a68bc6',T='#72c5bd',K='#292d35',ALL=[B,G,O,P,V,T];
+const B='#365c7d',C='#f6f0e2',G='#f2c653',O='#e8794f',P='#d88a9a',V='#9581a5',T='#72c5bd',K='#2d302f',ALL=[B,G,O,P,V,T];
 let x=document.createElement('canvas').getContext('2d');   // the canvas being drawn on (set by the page set-up at the foot)
 const TAU=Math.PI*2,{sin,cos,min,max,abs,floor,hypot,exp,PI}=Math;
 const cl=(v,a=0,b=1)=>min(b,max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
@@ -42,10 +42,11 @@ let X=195,Y=320,VT=320,VB=320,YV=320;   // half-extents of what is drawn, and ho
 const bg=c=>{x.fillStyle=c;x.fillRect(-X-2,-Y-2,2*X+4,2*Y+4)};
 
 /* ---------- shared by every kaleidoscope ---------- */
-const WT=[.12,.98,1.84,3.08];                        // when warmth, rigor, playfulness and the logo arrive
+let WT=[.12,.98,1.84,3.08];                        // when warmth, rigor, playfulness and the logo arrive
 const FONT={warmth:s=>`italic 800 ${s}px Fraunces,serif`,rigor:s=>`900 ${s}px Figtree,sans-serif`};
-const POOL=[['warmth','affection','care','tenderness','cozy','collaborative'],['rigor','method','measurement','theory','data','precision','code'],['playfulness','whimsy','pizzazz','jubilation','creativity','cheer','dandy','zesty','zippy']];let LASTW=[];
-const fnt=(w,s)=>(POOL[1].includes(w)?FONT.rigor:FONT.warmth)(s);
+const POOL=[['warmth','affection','care','tenderness','cozy','collaborative'],['rigor','method','measurement','theory','data','precision','code'],['playfulness','whimsy','pizzazz','jubilation','creativity','cheer','dandy','zesty','zippy']];let LASTW=[],SANS=[];   // SANS: the names set in Figtree Black on a person's page
+
+const fnt=(w,s)=>(POOL[1].includes(w)||SANS.includes(w)?FONT.rigor:FONT.warmth)(s);
 const fit=(w,mw,ms)=>{x.font=fnt(w,100);return min(ms,mw/x.measureText(w).width*100)};
 /* a word whose letters arrive in character: warmth swells, rigor drops into line, playfulness bounces */
 const word=(w,t,a,b,X0,Y0,mw,ms,c,mode)=>{const o=pr(t,b-.12,b);if(t<=a||o>=1)return;const s=fit(w,mw,ms),f=fnt(w,s);x.font=f;const ws=[...w].map((_,i)=>x.measureText(w.slice(0,i+1)).width),tw=ws[ws.length-1];x.save();x.translate(X0,Y0);x.scale(1-o,1-o);
@@ -124,10 +125,98 @@ const kT=(fin,play,trans)=>()=>{const A8=PI/8,el=[],PL=[],CLEAR=132,loops=!play|
     if(t>WT[3]-.05){x.save();if(clipR&&tp<1){x.beginPath();x.arc(0,0,clipR*.97,0,TAU);x.clip()}if(trans=='zoom'&&tp<1){const k=mix(.3,1,out(tp));x.scale(k,k)}if(fin!=FIN.knet)x.rotate(tu*.6);fin(t-WT[3]+.02,z,t);x.restore();FIN.rev=null}
     WD.forEach((w,i)=>word(w,t,WT[i]+.05,WT[i+1],0,0,196,78,[C,B,[B,O,V,B,O,B,V]][i],i));logo(0,0,306,C,G,back(pr(t,WT[3]+.4,WT[3]+.75)))}}};
 
+
+/* ---------- the opening of a person's page: three screens of its own ----------
+   ribs of dots, a patchwork of cut paper, loops of beads; the colours come from LOOK. A person with two names gets the first and the last. */
+let BEAD=1,NETK=null;   // the size of the last screen's beads, and how far the dots round the card have come up (null: all the way)
+const soft=k=>k*k*(3-2*k);
+const wide=(px,py,a=130,b=84)=>{const h=hypot(px,py)||1,w=1+.014*sin(3*Math.atan2(py,px)+1);return h-w/hypot(px/h/a,py/h/b)};   // how far a point is from the edge of the oval kept for the name
+/* the colours of the three screens (blue, purple, yellow): [ground, name, the rest] */
+const LOOK=[[B,C,[P,G,C,V]],[V,C,[C,B,G,O,P]],[G,B,[B,C,O,P]]];
+const NP=[
+ /* ribs: columns of dots swelling and shrinking like the ribs of a pumpkin, neighbours sliding opposite ways; dots shrink as they pass the name */
+ (g,t,bgc,q)=>{const n=ceil(X/132)+1;for(let k=-n;k<=n;k++)[[0,17,38],[-32,8.5,22],[32,8.5,22],[-51,4.4,13],[51,4.4,13]].forEach(([dx,r0,st],m)=>{
+   const px=k*132+dx,od=abs(k)%2,dir=(k+(m>0?1:0))%2?1:-1,go=1-out(cl((g-abs(px)*.0005)/.55)),sh=dir*(t*26+go*(Y*2+80)),c=m==0?q[od]:m<3?q[2]:q[od?0:3],lo=floor((-Y-20-sh)/st),hi=ceil((Y+20-sh)/st);
+   for(let i=lo;i<=hi;i++){const py=i*st+sh;if(abs(py)>Y+20)continue;const r=min(r0*(.86+.14*cos(py*.016+k*1.7+t*3)),wide(px,py)-1);if(r<1)continue;const id=((i*7+k*13+m*5)%48+48)%48;m==0&&id%4==1?logoO(px,py,r,c,id):dot(px,py,r,c,id,id)}})},
+ /* patchwork: hand-cut squares of paper, each with a shape cut from another colour, turning over one after the other; the name on an oval of paper laid on top */
+ (g,t,bgc,q)=>{const Q=80,nx=ceil(X/Q)+1,ny=ceil(Y/Q)+1;for(let a=-nx;a<=nx;a++)for(let b=-ny;b<ny;b++){if(!a&&(b==0||b==-1))continue;
+   const id=abs(a*31+b*17+400),h=hs(id+3),px=a*Q,py=(b+.5)*Q,dl=hypot(px,py)*.0004,k=back(cl((g-dl)/.32),1.5);if(k<=0)continue;
+   const w=((a+2*b)%5+5)%5,pc=q[w],sc=q[(w+2)%5],fl=cl((t-.42-h*.75)/.3),tu=fl<1?abs(cos(fl*PI)):1,sw=fl>.5;   // each square turns over once, and shows its two colours the other way round
+   at(px,py,[k*tu,k],(1-k)*.5+(h-.5)*.09,()=>{fill(PATCH[id%8],sw?sc:pc);const s=21+hs(id)*4,ro=t*.5*(id%2?1:-1)+h*6,kd=id%7,cc=sw?pc:sc;kd==6?logoO(0,0,s,cc,id):cutout(kd,cc,0,0,s,ro,id)})}
+  const k=back(cl(g/.3),1.2);fill_oval(bgc,k)},
+ /* loops: rings of beads turning against each other like wheels, each round one open circle or cut-out, small dots in the gaps; all of it stops at the oval */
+ (g,t,bgc,q)=>{const D=112,H=98,ny=ceil(Y/H)+1,nx=ceil(X/D)+1;for(let b=-ny;b<=ny;b++)for(let a=-nx;a<=nx;a++){const px=(a+(b&1?0:.5))*D,py=b*H,id=abs(a*29+b*53+300),dl=hypot(px,py)*.0004;if(g<dl)continue;
+   const k=spring(g-dl,11,6.5)*BEAD,w=((a-b)%4+4)%4,c=q[w],c2=q[(w+2)%4],dir=(a+b)&1?1:-1,rot=dir*(t*.9+(1-out(cl((g-dl)/.7)))*3),n=12;
+   for(let i=0;i<n;i++){const h=i/n*TAU+rot,R=41*k,bx=px+cos(h)*R,by=py+sin(h)*R,r=min((i%2?5.2:8.2)*(1+.1*sin(t*5+i+id))*cl(k),wide(bx,by)-1);if(r>1)dot(bx,by,r,i%2?c2:c,(id+i)%48,i)}
+   for(const f of[1,-1]){const fx=px,fy=py+f*H*.655,r=min(5.5*cl(k),wide(fx,fy)-1);if(r>1)dot(fx,fy,r,c2,id%48,id)}
+   const s=min(16.5*cl(k,0,1.2),wide(px,py)-1);if(s>3){id%3==0?cutout([1,5,2][id%2+(id%5==0?1:0)],c,px,py,s,-rot*.6,id):logoO(px,py,s,c,id,-rot*.4)}}},
+];
+/* the dots round the profile card, and round the people cards on the home page: the loose net of the home page's medialoop screen, in the site's colours on cream. Dots of every size packed wherever they fit,
+   open circles among them, a very few octagons and Netsch stars; they thin to specks towards the menu and the foot, and tuck in under the card */
+const cardNet=(sec,cards)=>{if(!sec||!cards.length)return;const cv=document.createElement('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;cv.className='pn-cv';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';cv.style.setProperty('display','block','important');sec.prepend(cv);
+  document.head.insertAdjacentHTML('beforeend','<style>html body .ph-d .cf-host,html body .pp-band .cf-drift{display:none !important}</style>');
+  let W=0,H=0,key='',d=1,L=[],seen=true,last=0;
+  const build=()=>{const q=sec.getBoundingClientRect(),bxs=cards.map(e=>{const c=e.getBoundingClientRect();return[c.left-q.left+16,c.top-q.top+16,c.right-q.left-16,c.bottom-q.top-16]}),hd=sec.matches('.ph')&&document.querySelector('header.top'),k2=[q.width,q.height,...bxs.flat()].map(round).join();if(!q.width||!q.height||k2==key)return;key=k2;W=q.width;H=q.height;d=min(2,devicePixelRatio||1);cv.width=round(W*d);cv.height=round(H*d);L=[];
+    const top=hd?hd.offsetHeight-6:0,bot=H-6,r=rng(41),cell=48,grid=new Map(),area=W*H/330000,big=W>760?1.18:1;
+    const add=(px,py,R)=>{const edge=min((py-top)/46,(bot-py)/58);R*=min(1,edge);if(R<1.2||py-R<top+4||py+R>bot)return;if(bxs.some(b=>px>b[0]&&px<b[2]&&py>b[1]&&py<b[3]))return;
+      const cx=floor(px/cell),cy=floor(py/cell);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const o of grid.get((cx+u)+','+(cy+v))||[])if(hypot(o.X-px,o.Y-py)<o.r+R+4.4)return;
+      const hug=bxs.some(b=>px+R+22>b[0]&&px-R-22<b[2]&&py+R+22>b[1]&&py-R-22<b[3]);   // against the card: never blue on blue
+      const o={X:px,Y:py,r:R,far:min(1,min(...bxs.map(b=>hypot(max(b[0]-px,0,px-b[2]),max(b[1]-py,0,py-b[3]))))/170),i:L.length,h:r(),h2:r(),h3:r(),h4:r()},near=[];for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const n of grid.get((cx+u)+','+(cy+v))||[])if(hypot(n.X-px,n.Y-py)<n.r+R+13)near.push(n.c);
+      const bag=[O,O,P,P,V,V,G,G,B,B,T];for(let k=0;k<7;k++){o.c=bag[floor(r()*bag.length)];if(!near.includes(o.c)&&!(o.c==B&&hug))break}if(o.c==B&&hug)o.c=G;   // neighbours in different colours
+      L.push(o);const g=cx+','+cy;if(!grid.has(g))grid.set(g,[]);grid.get(g).push(o)};
+    const go=(n,f)=>{for(let k=0;k<n*area;k++)add(r()*(W+20)-10,top+r()*(bot-top),f()*big)};
+    go(150,()=>12+r()*5.5);go(12000,()=>4.6+r()*5.5);go(12000,()=>2.8+r()*2.2);go(9000,()=>1.4+r()*.9);draw(0)};
+  const draw=t=>{const keep=x;x=ctx;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);for(const o of L){const gr=NETK==null?1:back(cl(NETK*1.7-o.far*.7),1.3);if(gr<.05)continue;const rr=gr*o.r+(t&&gr>.9?min(.16*o.r,1.15)*sin(t*(.5+o.h*1.5)+o.h2*40):0),px=o.X+(t?.6*sin(t*(.3+o.h3)+o.h4*30):0),py=o.Y+(t?.6*cos(t*(.35+o.h2*.8)+o.h*50):0);   // every dot breathes at its own pace
+      if(o.h3<.06&&o.r>6.5&&o.r<13){const ro=o.i*1.3+sin(t*(.3+o.h)+o.i)*.2;cutout(o.i%2?5:3,o.c,px,py,rr*1.08,ro,o.i)}else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}x=keep};
+  build();const ro=new ResizeObserver(build);for(const e of[sec,...cards])ro.observe(e);if(still)return;new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe(sec);
+  const tick=n=>{requestAnimationFrame(tick);if(!seen||(NETK==null&&(n-last<30||document.querySelector('.nt-cv'))))return;last=n;draw(n/1000+1)};requestAnimationFrame(tick)};
+const fill_oval=(c,k)=>{if(k>0)at(0,0,[134*k,88*k],0,()=>fill(disc,c))};
+const PATCH=[...Array(8)].map((_,i)=>box(73,73,4,i+21));
+const TUBE=1.1,LEAD=.04;   // how long the last screen takes to turn into the card, and how long before the last name has gone it sets off (seconds)
+const nT=(nm,co)=>({end:4,draw(t){const z=RR(),L=nm.map((w,i)=>w?i:-1).filter(i=>i>=0),tp=pr(t,WT[3]-LEAD,WT[3]-LEAD+TUBE);let top=0;L.forEach((i,j)=>{if(t>WT[i]+.3)top=j});
+  L.forEach((i,j)=>{if(j<top||(j&&t<WT[i]-.08))return;const S=co[i],g=t-WT[i]+.06,k=j?out(pr(g,0,.34)):1;x.save();if(j){x.beginPath();if(k<1){const m=x.getTransform();x.save();x.rotate(k*.6);x.scale(z*1.3*k,z*1.3*k);const q=new Path2D;q.addPath(i==1?HEX:disc,new DOMMatrix().rotateSelf(k*34).scaleSelf(z*1.35*k));x.restore();x.setTransform(m);x.clip(q)}}
+   bg(S[0]);if(j==L.length-1&&tp>0){const q=1+tp*tp*.35;x.scale(q,q);BEAD=1-soft(pr(tp,.1,.66))}NP[i](g,max(0,t-WT[i]),S[0],S[2]);BEAD=1;x.restore()});
+  nm.forEach((w,i)=>w&&word(w,t,WT[i]+.05,WT[i+1],0,0,196,78,co[i][1],i))}});
 /* ---------- the opening on the page ----------
    The scene is pinned by the browser (position: sticky), plays once by the clock, and never holds the scroll. The description card is ordinary page
    content: it slides up over the scene, and the dots fly away as it comes (FLY follows the scroll, both ways). */
-const home=document.getElementById('home'),pg=document.getElementById('mo'),R=document.documentElement;if(!home||!pg)return;
+const home=document.getElementById('home'),pg=document.getElementById('mo'),R=document.documentElement;
+/* a person's page: their names take the three turns, then the tube opens onto the page. It lies over the page and is gone afterwards; a scroll or a tap skips ahead */
+/* the home page: the same net behind the people cards */
+if(home){const f=()=>cardNet(document.querySelector('#people .pp-band'),[...document.querySelectorAll('#people .people .card')]);if(document.readyState=='loading')addEventListener('DOMContentLoaded',f);else f()}
+const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.ph'),cd=sc.querySelector('.ph-in');if(cd)cardNet(sc,[cd])}const R=document.documentElement,WT3=WT;
+  /* one animation for each name; an initial stays with the name that follows it: Samuel / Hardman / Taylor, but Y. Anthony / Chen */
+  const parts=s=>{const L=[];let ini='';for(const w of s.trim().split(/\s+/)){if(/^[A-Z]\.?$/.test(w)&&w.length<3)ini+=w+' ';else{L.push(ini+w);ini=''}}if(ini&&L.length)L[L.length-1]+=' '+ini.trim();return L};
+  let stop=null;
+  const play=str=>{if(stop)stop();const L=parts(str),two=L.length<3,nm=two?[L[0],'',L[1]||'']:[L[0],L.slice(1,-1).join(' '),L[L.length-1]];SANS=two?[nm[0]]:[nm[0],nm[2]];   /* as on the card: Figtree Black, Fraunces italic, Figtree Black */WT=two?(L.length<2?[.12,1.1,.98,1.02]:[.12,.98,.98,2.22]):WT3;
+    const cv=document.createElement('canvas');cv.className='nt-cv';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block';
+    let W=0,H=0,u=1,dpr=1,on=true,t0=performance.now();const ctx=cv.getContext('2d'),scene=nT(nm,LOOK),S={tn:0};
+    const size=()=>{W=innerWidth;H=innerHeight;dpr=min(2,devicePixelRatio||1);cv.width=round(W*dpr);cv.height=round(H*dpr);u=min(W/390,H/640);centre()},EV=['wheel','touchmove','pointerdown','keydown'];
+    const skip=()=>{const t=(performance.now()-t0)/1000;if(t>.3&&t<WT[3]-.1)t0-=(WT[3]-.1-t)*1000};
+    stop=()=>{on=false;stop=null;free();cv.remove();R.classList.remove('nt-on');removeEventListener('resize',size);for(const e of EV)removeEventListener(e,skip)};
+    const frame=now=>{if(!on)return;const t=max(0,(now-t0)/1000);if(t>WT[3]-LEAD+TUBE)return stop();if(t<WT[3]-LEAD)centre();x=ctx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.setTransform(dpr*u,0,0,dpr*u,dpr*pc[0],dpr*pc[1]);x.globalAlpha=1;scene.draw(t,S);if(t>WT[3]-LEAD)turn(t-WT[3]+LEAD);R.classList.remove('nt-on');requestAnimationFrame(frame)};
+    
+    /* the last screen turns into the card: the name gathers into one blue dot, the person's photo opens inside it, the dot grows into the blue card,
+       and the ground fades while its beads shrink and the page's own dots swell up around the card. The photo and the card are the real ones, already in place */
+    const img=document.querySelector('.ph-photo');const card=document.querySelector('.ph-in'),txt=document.querySelector('.ph-text');let pc=[W/2,H/2],bx=null,cb=null,pr0=60;let clip0=null;   // the card's own hand-cut edge, given back at the end
+    const uncut=()=>{if(card&&clip0){if(clip0[0])card.style.setProperty('clip-path',...clip0);else card.style.removeProperty('clip-path')}clip0=null};
+    const centre=()=>{const q=img&&img.getBoundingClientRect();if(q&&q.width){pc=[cl(q.left+q.width/2,W*.2,W*.8),cl(q.top+q.height/2,H*.25,H*.7)];pr0=q.width/2}else pc=[W/2,H*.45];X=max(pc[0],W-pc[0])/u;Y=max(pc[1],H-pc[1])/u;VT=VB=YV=Y};
+    const free=()=>{uncut();for(const e of[img,txt])if(e)for(const p of['scale','translate','opacity','will-change'])e.style.removeProperty(p);bx=null;NETK=null};
+    const turn=g=>{if(!bx){const q=(card||h1).getBoundingClientRect();cb=q;if(card)clip0=[card.style.getPropertyValue('clip-path'),card.style.getPropertyPriority('clip-path')];bx=[q.left,q.top,q.right,q.bottom];for(const e of[img,txt])if(e)e.style.willChange='scale,translate,opacity'}
+      const k=pr(g,0,TUBE),d=pr0*1.2*out(pr(k,0,.42)),m=soft(pr(k,.26,.76)),ps=mix(.3,1,out(pr(k,.05,.55)))*out(pr(k,.03,.2)),tx=soft(pr(k,.58,.95));
+      if(img)img.style.scale=ps;if(txt){txt.style.opacity=tx;txt.style.translate=`0 ${(1-tx)*12}px`}NETK=pr(k,.42,1);
+      const l=mix(pc[0]-d,bx[0],m),tp=mix(pc[1]-d,bx[1],m),rt=mix(pc[0]+d,bx[2],m),b=mix(pc[1]+d,bx[3],m),c=mix(d,44,m),q=[.94,1,.96,.9].map(v=>c*mix(1,v,m));
+      /* the real card is cut to the same outline while it grows, so the finished card never shows through the fading ground */
+      if(m>=1)uncut();else if(card){const w=rt-l,h=b-tp,o=[l-cb.left,tp-cb.top],P2=[[w-q[0],0,w,0,w,q[0]],[w,h-q[1],w,h,w-q[1],h],[q[2],h,0,h,0,h-q[2]],[0,q[3],0,0,q[3],0]].map(a=>a.map((v,i)=>(v+o[i%2]).toFixed(1)));
+        card.style.setProperty('clip-path',`path("M${P2.map(a=>`${a[0]} ${a[1]}Q${a[2]} ${a[3]} ${a[4]} ${a[5]}`).join('L')}Z")`,'important')}
+      x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='destination-out';x.fillStyle='#000';
+      x.globalAlpha=soft(pr(k,.4,.92));x.fillRect(0,0,W,H);x.globalAlpha=1;
+      if(d>.5){x.beginPath();x.moveTo((l+rt)/2,tp);x.arcTo(rt,tp,rt,b,q[0]);x.arcTo(rt,b,l,b,q[1]);x.arcTo(l,b,l,tp,q[2]);x.arcTo(l,tp,rt,tp,q[3]);x.closePath();x.fill()}
+      x.globalCompositeOperation='source-over'};
+    size();document.body.append(cv);requestAnimationFrame(frame);addEventListener('resize',size);for(const e of EV)addEventListener(e,skip,{passive:true})};
+  window.mlNames=play;if(!R.classList.contains('nt-on'))return;
+  let go=false;const once=()=>{if(!go){go=true;play(h1.textContent)}},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,900);return}
+if(!home||!pg)return;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;R.classList.add('mi-on','mi-nomark');window.mlVirt=true;window.mlCardGo=()=>true;
 const hsh=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};let run=0,stage=null,first=true;
 const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector('.mo-mast');if(!note||!mast){setTimeout(setup,80);return}

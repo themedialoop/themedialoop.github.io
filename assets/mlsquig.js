@@ -3,7 +3,7 @@
    thickness or a rhythm of wave. */
 (() => {
   const SEL = '.wv, .st-wv, .sq, .ct-sq, .ct-no, .rl-c';
-  const ON_LIGHT = ['#e8794f', '#e58bad', '#f2c653'], ON_DARK = ['#f2c653', '#e58bad', '#e8794f'];   /* palette only; on a dark card, the colours that show */
+  const ON_LIGHT = ['#e8794f', '#d88a9a', '#f2c653'], ON_DARK = ['#f2c653', '#d88a9a', '#e8794f'];   /* palette only; on a dark card, the colours that show */
   /* five rhythms of wave: P maps the way along the line (0..1) to the way through the waves, E scales each hump */
   const KINDS = [
     { w: 3.4, amp: 2.1, n: 2.4, P: u => u, E: () => 1 },                                                              /* even, gentle */

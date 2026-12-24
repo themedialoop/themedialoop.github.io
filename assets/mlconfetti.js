@@ -41,5 +41,5 @@
         h.style.cssText = `position:absolute;left:0;right:0;bottom:0;top:${clear}px;overflow:hidden;pointer-events:none;z-index:0`; band.prepend(h); band = h; }   /* (a layer of its own, behind everything else in the section) */
       build(band, K, so);
       let t = 0; new ResizeObserver(() => { const w = band.clientWidth, h = band.clientHeight, o = band._cf || [0, 0]; if (Math.abs(w - o[0]) < 40 && Math.abs(h - o[1]) < 3) return; clearTimeout(t); t = setTimeout(() => build(band, K, so), 200); }).observe(band); } };
-  fetch(BASE + 'loop-confetti.json?v=2').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
+  fetch(BASE + 'loop-confetti.json?v=3').then(r => r.json()).then(d => { data = d; (window.mlLater || (fn => fn()))(go); }).catch(() => {});
 })();

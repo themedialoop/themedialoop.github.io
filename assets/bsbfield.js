@@ -60,7 +60,7 @@
 window.mlBSBDots = o => {
   const f = mlBSB({ W: o.W, H: o.H, u: o.u, seed: o.seed || 5, periodic: !!o.periodic, gap: o.gap == null ? 6 : o.gap, edge: o.edge == null ? 4 : o.edge });
   let s = (o.seed || 5) * 7 + 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const keep = o.keep == null ? .5 : o.keep, BIG = ['#e8794f', '#e58bad', '#a68bc6', '#e8794f'], FINE = ['#a68bc6', '#e58bad', '#72c5bd'], FIELD = ['#f2c653', '#f2c653', '#f2c653', '#e8794f', '#72c5bd'];
+  const keep = o.keep == null ? .5 : o.keep, BIG = ['#e8794f', '#d88a9a', '#9581a5', '#e8794f'], FINE = ['#9581a5', '#d88a9a', '#72c5bd'], FIELD = ['#f2c653', '#f2c653', '#f2c653', '#e8794f', '#72c5bd'];
   const dots = [];
   for (const q of f.dots) { if (!q.b && rnd() > keep) continue;
     dots.push({ x: q.x, y: q.y, r: q.r, b: q.b && !q.fine, ring: q.ring, c: q.b ? (q.fine ? FINE : BIG)[Math.floor(rnd() * (q.fine ? 3 : 4))] : FIELD[Math.floor(rnd() * 5)] }); }

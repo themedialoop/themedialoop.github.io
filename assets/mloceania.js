@@ -5,7 +5,7 @@
    elements for the browser to keep track of while the page scrolls). */
 window.mlOceania = (host, opt) => { opt = opt || {};
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.className = 'oc-cv'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0'; host.prepend(cv);
-  const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = .42, FILL = opt.fill || '#f8f3e7', KINDS = 'DSHCOSDOHCSO';
+  const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = .42, FILL = opt.fill || '#f6f0e2', KINDS = 'DSHCOSDOHCSO';
   let q = 1, W = 0, H = 0, dpr = 1, S = [], next = 0, raf = 0, built = false;
   const R = () => (q = q * 16807 % 2147483647) / 2147483647;
   const ngon = (r, n, rot) => Array.from({ length: n }, (_, i) => [r * Math.cos(rot + i * 2 * Math.PI / n), r * Math.sin(rot + i * 2 * Math.PI / n)]);

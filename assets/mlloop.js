@@ -12,7 +12,7 @@
   const home = document.getElementById('home'), pg = document.getElementById('mo'); if (!home || !pg) return;
   const R = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches; R.classList.add('mi-on');
   window.mlVirt = true; window.mlCardGo = () => true;   /* (the card is simply there, in its place on the page: it is the page that brings it into view) */
-  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f8f3e7', GOLD = '#f2c653', A = 1, B = 1.3;
+  const DPR = Math.min(3, devicePixelRatio || 1), CREAM = '#f6f0e2', GOLD = '#f2c653', A = 1, B = 1.3;
   const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, md = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   /* the whole system, out to the ends of the lines (a diagram, not a survey: the Loop is drawn large, as transit maps do) */
   /* the 'L' as it really runs, in miles from State and Madison ([east, south]; the Loop about .6 of a mile across), then drawn as a diagram: the Loop
@@ -250,7 +250,7 @@
     const ww0 = parseFloat(mast.style.width) || mast.offsetWidth || Math.min(W * .8, 640), h0 = ww0 * 1185 / 4278, z0 = Math.max(1.05, ww0 * 1.24 / (2 * hx)), C0 = [W / 2, H * .47];
     const cy1 = Math.max(12, Math.round(still ? C0[1] - h0 / 2 - 40 : Ly - hy - 14))   /* the card comes to rest right over the logo, covering it */, PIN = still ? 0 : Math.round(H * 2.3), rise = Math.round(H * .97 - cy1), top = PIN + rise + cy1;
     note.style.top = top + 'px'; const HC = Math.max(H + 200, cy1 + Math.max(note.offsetHeight, 560) + 260); let Hs = Math.max(H, cy1 + note.offsetHeight + 96), tall = PIN + rise + Hs;
-    home.style.minHeight = tall + 'px'; home.style.background = '#3b5db3';
+    home.style.minHeight = tall + 'px'; home.style.background = '#365c7d';
     const cutEdge = tl => { const pts = ['0 0', '100% 0']; for (let i = 20; i >= 0; i--) pts.push(`${i * 5}% ${Math.round(tl - 4 - hsh(i * 7.3) * 11)}px`); home.style.clipPath = `polygon(${pts.join(',')})`; }; cutEdge(tall);   /* the blue ends in a hand-cut edge */
     if (stage) { stage.remove(); } stage = document.createElement('div'); stage.className = 'lp-stage'; stage.style.cssText = `position:sticky;top:0;height:${Hs}px;overflow:hidden;z-index:0;pointer-events:none`;
     const cv = document.createElement('canvas'); cv.width = Math.round(W * DPR); cv.height = Math.round(HC * DPR); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${HC}px;display:block`;
