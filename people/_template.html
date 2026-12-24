@@ -29,15 +29,67 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
 <script>try{sessionStorage.setItem("ml-opener-seen","1")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Name Surname · medialoop</title>
-<meta name="description" content="Name Surname, medialoop">
-<!-- SEO: set the canonical URL to this page; copy the og: tags and JSON-LD block from samuel-hardman-taylor.html and edit them -->
-<link rel="canonical" href="https://themedialoop.github.io/people/name-surname.html">
+<!-- HOW TO USE THIS PAGE
+     1. Copy this file and name the copy after the person, for example jane-doe.html.
+     2. Replace every "First Middle Last", "first-last" and [bracketed] word, here and further down.
+     3. Two names only? In the big name heading, delete the middle-name part (the span with the class nm-dt, dots included). The opening then plays two screens instead of three.
+     4. Put the photo (square, about 824 x 824) in assets/people and follow the note at "photo".
+     5. Delete the "noindex" line below so search engines can find the page.
+     6. Link to the page from the person's card on the home page, and add it to sitemap.xml. -->
+<title>First Middle Last · [Role], [Department], [University] · medialoop</title>
+<style>html.nt-on::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#365c7d}</style>
+<script>/* the names opening (assets/mlturns.js): only for someone who comes straight to this page (a link, a search, the address typed in); never from another page of the site, nor when coming back */
+try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||n==="back_forward"||location.hash.length>1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("nt-on");setTimeout(function(){if(!document.querySelector(".nt-cv"))d.classList.remove("nt-on")},3500)})()}catch(e){}</script>
+
+<meta name="robots" content="noindex"><!-- delete this line on a real person's page -->
+<meta name="description" content="First Middle Last is a [role] in the [department] at the [university] and a member of the medialoop Research Collective. One sentence on what they study.">
+<link rel="canonical" href="https://themedialoop.github.io/people/first-last.html">
+<meta name="author" content="First Middle Last">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="medialoop">
+<meta property="og:title" content="First Middle Last · [Department], [University]">
+<meta property="og:description" content="First Middle Last is a [role] in the [department] at the [university] and a member of the medialoop Research Collective. One sentence on what they study.">
+<meta property="og:url" content="https://themedialoop.github.io/people/first-last.html">
+<meta property="og:image" content="https://themedialoop.github.io/assets/people/first-last.jpg">
+<meta property="og:image:width" content="824">
+<meta property="og:image:height" content="824">
+<meta property="og:image:alt" content="Portrait of First Middle Last">
+<meta property="profile:first_name" content="First">
+<meta property="profile:last_name" content="Last">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="First Middle Last · [Role], [University]">
+<meta name="twitter:description" content="First Middle Last is a [role] in the [department] at the [university] and a member of the medialoop Research Collective. One sentence on what they study.">
+<meta name="twitter:image" content="https://themedialoop.github.io/assets/people/first-last.jpg">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "ProfilePage",
+ "@id": "https://themedialoop.github.io/people/first-last.html#page",
+ "url": "https://themedialoop.github.io/people/first-last.html",
+ "name": "First Middle Last",
+ "mainEntity": {
+  "@type": "Person",
+  "@id": "https://themedialoop.github.io/people/first-last.html#person",
+  "name": "First Middle Last",
+  "givenName": "First",
+  "additionalName": "Middle",
+  "familyName": "Last",
+  "jobTitle": "[Role]",
+  "description": "First Middle Last is a [role] in the [department] at the [university] and a member of the medialoop Research Collective. One sentence on what they study.",
+  "url": "https://themedialoop.github.io/people/first-last.html",
+  "image": "https://themedialoop.github.io/assets/people/first-last.jpg",
+  "worksFor": { "@type": "CollegeOrUniversity", "name": "[University]" },
+  "affiliation": { "@type": "ResearchOrganization", "@id": "https://themedialoop.github.io/#org", "name": "medialoop Research Collective", "url": "https://themedialoop.github.io/" },
+  "knowsAbout": ["Research interest one", "Research interest two"]
+ }
+}
+</script>
 <link rel="icon" href="../assets/favicon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6">
+<link rel="preload" href="../assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Crete+Round:ital@0;1&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
 <style>
 /* Layout: one long scroll over a Kusama-style net pinned to the window. Its holes stay put and
    breathe; a tone-on-tone blue gradient drifts underneath and travels from section to section. */
@@ -211,7 +263,7 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-links .arr{color:var(--gold);transition:transform .35s}
 .p-links a:hover .arr{transform:translate(3px,-3px)}
 .person section{padding-block:clamp(50px,9vh,100px);border-top:1px solid var(--blue-soft)}
-.p-bio{display:grid;gap:1em;max-width:46ch;font-size:var(--step-1);line-height:1.45}
+.p-bio{display:grid;gap:1em;max-width:58ch;font-size:clamp(1.0625rem,1rem + .25vw,1.1667rem);line-height:1.6}
 .p-bio p{margin:0}
 /* research interests: square cards like the people cards, with the net itself in the top of each card
    and Apple-like type: a small number above a tight, two-tone headline */
@@ -372,12 +424,24 @@ footer{position:relative;z-index:1;padding-block:clamp(110px,18vh,200px) 40px}
 .p-topics strong{font-size:clamp(15px,1.1vw,18px) !important;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
 .p-topics li:hover{transform:translateY(-4px) rotate(calc(var(--hr,1.5deg) * .6))}
 @media (max-width:560px){.p-topics strong{white-space:normal}}
+.pubs a:not([href]){cursor:default}
 /* every piece of text on the site is Inter */
 button,input,select,textarea,optgroup{font-family:inherit}
 
 .skip{position:fixed;left:12px;top:-60px;z-index:10000;background:#365c7d;color:#f6f0e2;padding:10px 16px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}.skip:focus{top:12px}
 @font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+i.fr-l{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:300;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* the word "any" in the bio: Fraunces light italic */
 cite.jn{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:inherit;font-variation-settings:"opsz" 24,"SOFT" 30,"WONK" 1;font-size:1.06em;letter-spacing:0}   /* journal and book titles in Fraunces italic, at the weight of the text round them */
+
+/* the name: Hardman in gold Fraunces italic with three of the logo's dots popping off it; Taylor on a pink hand-cut paper strip */
+html body .ph-d .ph-text h1 .nm-it:not(#_):not(#_){font-family:Fraunces,Georgia,serif !important;font-style:italic !important;font-weight:500 !important;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1 !important;letter-spacing:-.01em !important;color:#f2c653}
+html body .ph-d .ph-text h1 .nm-dt:not(#_){position:relative;display:inline-block}
+html body .ph-d .ph-text h1 .nm-dt i:not(#_){position:absolute;display:block;border-radius:52% 46% 50% 48%}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(1):not(#_){left:calc(100% + .1em);top:0;width:.28em;height:.28em;background:#d88a9a}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(2):not(#_){left:calc(100% + .46em);top:.3em;width:.2em;height:.2em;border:.045em solid #f2c653;box-sizing:border-box;border-radius:50%}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(3):not(#_){left:calc(100% + .14em);top:.52em;width:.13em;height:.13em;background:#e8794f}
+html body .ph-d .ph-text h1 .nm-sm:not(#_){display:inline-block;rotate:-2.5deg;transform-origin:0 100%}   /* the first name tips up a little at its end */
+html body .ph-d .ph-text h1 .nm-sl:not(#_){display:inline-block;background:#d88a9a;clip-path:polygon(0 6%,40% 0,100% 5%,98% 96%,55% 100%,2% 94%);padding:0 .14em .06em;margin:.04em 0 0 -.14em;rotate:-2deg}
 </style>
 <script>
   /* always open a person page at the top (also inside previews that keep an outer scroll position) */
@@ -496,6 +560,7 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
 </style>
 <style>.person > section:first-of-type{padding-top:clamp(150px,20vw,260px) !important}   /* room for the spill of dots, then clear cream before the first heading */</style>
 <script src="../assets/mlhole.js?v=4"></script>
+<script src="../assets/mlconfetti.js?v=7" defer></script>
 <script src="../assets/mlidot.js?v=3"></script>
 <script src="../assets/bsbfield.js?v=5"></script>
 <style>
@@ -514,9 +579,18 @@ html body .bz-h,html body .bz-h.sec-h{letter-spacing:-.01em !important}
 html body .top:not(.lift){background:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 .top:not(.lift) .menu-btn{color:#f6f0e2 !important}.top:not(.lift) .mark{filter:brightness(0) invert(94%) sepia(9%) saturate(390%) hue-rotate(10deg) !important}
 .mm-top{padding-top:clamp(24px,3vw,40px) !important}
-.ph-d .ph-ph{width:100%;aspect-ratio:1;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%;background:#f2c653}
 </style><style>html body .ph-d .back .arr{color:#f6f0e2 !important}html body .ph-d .back:hover .arr{color:#f2c653 !important}</style>
 <link rel="stylesheet" href="../assets/mlhl.css?v=6">
+<style>
+/* the title on the profile card: the rank in Fraunces italic, the field underlined by hand in pink, the university on a gold slip */
+html body .ph-text .role .rl-a:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.18em;letter-spacing:-.005em}
+html body .ph-text .role .rl-c:not(#_){font-weight:650;padding-bottom:.18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q8 2.5 14.5 8.5 T27 8.8 T40 8 T53 9 T66 8.3 T78 8.6' stroke='%23d88a9a' stroke-width='4.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% .32em no-repeat}
+html body .ph-text .role mark.rl-u:not(#_){display:inline-block;margin-top:.35em;color:#365c7d;font-weight:650;padding:.06em .4em .12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2c653' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.2deg}
+</style>
+<style>
+.drift{position:relative;height:clamp(170px,24vh,280px);margin-top:clamp(20px,4vw,60px)}
+.drift canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
 <style>
 /* research interests as two slow rows of coloured tags drifting past each other; the drift follows the page scroll */
 .p-topics{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* kept as plain text for screen readers and search engines; the river shows them */
@@ -689,6 +763,7 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .p-side .p-links a{padding:.52em 1.05em .5em}
 </style>
 <style>
+/* profile pills: a few palette colours, lighter type */
 .p-side .p-links a{font-weight:400}
 .p-side .p-links li:nth-child(4n+2) a{background:var(--cream)}
 .p-side .p-links li:nth-child(4n+3) a{background:var(--gold)}
@@ -697,6 +772,13 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
 .p-side .p-links li:nth-child(4n+2) a:hover,.p-side .p-links li:nth-child(4n+2) a:focus-visible{background:var(--gold)}
 .p-side .p-links li:nth-child(4n+3) a:hover,.p-side .p-links li:nth-child(4n+3) a:focus-visible{background:var(--cream)}   /* every link swaps colour on hover, CV included */
 .p-side .p-links li:nth-child(4n+4) a:hover,.p-side .p-links li:nth-child(4n+4) a:focus-visible{background:var(--gold)}
+/* inline link in the bio */
+.p-bio a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.p-bio a.inl:hover{background:var(--gold);color:var(--blue)}
+</style>
+<style>
+.p-role a.inl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.p-role a.inl:hover{color:var(--gold)}
 </style>
 <style>
 /* pill hover: every pill changes colour (gold ones to cream, the rest to gold) */
@@ -732,6 +814,25 @@ html body .top:not(.lift){background:none !important;backdrop-filter:none !impor
   .person{padding-inline:clamp(48px,7vw,130px) !important;padding-top:clamp(50px,7vh,90px) !important}
 }
 @media (max-width:900px){.side-in{padding-bottom:clamp(110px,28vw,140px) !important}}   /* a band below the text for the dots */   /* the edge is straight now: less room needed under the text */
+</style>
+<style>
+/* More is More: little link cards, one in each medialoop colour; on hover each takes on another colour and tilts */
+.mm{padding-top:clamp(30px,5vw,70px);border-top:0 !important}   /* the last paper already draws the one line above */
+.mm-sub{margin:0 0 clamp(24px,3.4vw,44px);max-width:36ch;font-size:var(--step-1);font-weight:300;line-height:1.3}
+.mm-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+@media (max-width:900px){.mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-row li:last-child{grid-column:1 / -1}}
+.mm-c{--bg:#365c7d;--fg:#f6f0e2;--hb:#f2c653;--hf:#365c7d;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;min-height:clamp(150px,13vw,200px);height:100%;box-sizing:border-box;
+  padding:clamp(16px,1.6vw,22px);text-decoration:none;background:var(--bg);color:var(--fg);border-radius:20px 16px 22px 17px / 17px 22px 16px 20px;
+  transition:background-color .3s,color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.mm-gold{--bg:#f2c653;--fg:#365c7d;--hb:#365c7d;--hf:#f6f0e2}
+.mm-orange{--bg:#e8794f;--fg:#f6f0e2;--hb:#9581a5;--hf:#f6f0e2}   /* blue and gold, over and over; each swaps to the other on hover */
+.mm-row li:nth-child(odd) .mm-c{--tilt:-3deg}.mm-row li:nth-child(even) .mm-c{--tilt:2.5deg}
+.mm-c:hover,.mm-c:focus-visible{background:var(--hb);color:var(--hf);transform:translateY(-6px) rotate(var(--tilt));outline:none}
+.mm-c:focus-visible{box-shadow:0 0 0 4px var(--cream,#f6f0e2),0 0 0 7px var(--blue,#365c7d)}
+.mm-t{position:relative;max-width:80%;font-weight:700;font-size:clamp(20px,1.7vw,26px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.mm-a{position:absolute;right:clamp(14px,1.4vw,20px);bottom:clamp(12px,1.2vw,18px);font-size:0;width:30px;height:30px;background:currentColor;-webkit-mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;mask:url(../assets/arrow.svg?v=5) center/contain no-repeat;line-height:1;transition:transform .35s}   /* the hand-drawn arrow */
+.mm-c:hover .mm-a,.mm-c:focus-visible .mm-a{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:reduce){.mm-c,.mm-a{transition:background-color .3s,color .3s}.mm-c:hover,.mm-c:focus-visible{transform:none}}
 </style>
 <style>
 /* links inside text: no underline, a marker highlight in gold behind blue text; gold when hovered, focused or pressed */
@@ -782,6 +883,23 @@ html body h2.bz-h .tilt-sub{font-weight:200 !important;letter-spacing:-.01em !im
 html body h1:not(.st-h1):not(#_),html body h1:not(.st-h1) *:not(.tilt-sub):not(#_),html body h2:not(#_),html body h2 *:not(.tilt-sub):not(#_),html body .about-grid .ab-pill h3:not(#_),html body .about-grid .ab-pill h3 *:not(#_){font-family:Figtree,Inter,system-ui,sans-serif !important;font-weight:900 !important;letter-spacing:-.01em !important}   /* every title in Figtree Black, with a little air so no letters touch */
 </style>
 <style>
+/* the profile header: a cream page of big colourful dots, and Sam's details on a big blue card floating above them */
+html body .ph-d{background:#f6f0e2 !important}
+html body .ph-d .ph-field{display:none !important}
+html body .ph-d .ph-big{display:none !important}
+.cf-drift{position:absolute;left:0;top:0;animation:cfDrift var(--dur,160s) linear infinite;will-change:transform}.cf-drift svg{display:block}
+@keyframes cfDrift{to{transform:translate3d(calc(-1 * var(--p,2000px)),0,0)}}
+@media (prefers-reduced-motion:reduce){.cf-drift{animation:none}}   /* behind the card: the Loop pattern in confetti colours, seen close, drifting (../assets/mlconfetti.js) */
+html body .top{z-index:20 !important}
+html body .ph-d{padding-top:clamp(210px,30vh,320px) !important;padding-bottom:clamp(110px,14vh,170px) !important}   /* room for dots above the card as well as below */
+html body .top:not(.lift) .menu-btn{color:#365c7d !important}html body .top:not(.lift) .mark{filter:none !important}   /* the header sits on cream now: blue menu and logo */
+.ph-d .ph-big{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+html body .ph-d .ph-in{position:relative;z-index:1;box-sizing:border-box;max-width:1080px;margin:0 auto;background:#365c7d;color:#f6f0e2;padding:clamp(24px,4vw,56px) clamp(22px,4.5vw,64px) clamp(30px,4.5vw,64px);
+  border-radius:46px 40px 50px 42px / 42px 50px 40px 46px;box-shadow:0 2px 0 #365c7d,0 28px 70px -20px #365c7d88,0 10px 30px -12px #365c7d55}
+
+@media (max-width:760px){html body .ph-d .ph-in{padding:34px 36px 50px}}   /* on phones, more room between the words and the card's rounded edges */
+</style>
+<style>
 /* links in text: a little tilted gold sticker with blue words; on hover it tips the other way and turns pink with cream words */
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_){display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;margin:0 .05em;background:#f2c653 !important;color:#365c7d !important;text-decoration:none !important;font-weight:600;padding:0 .35em !important;border-radius:6px;rotate:none;line-height:1.3;box-shadow:none !important;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
 html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-role a):not(#_)::after{content:none !important}
@@ -789,8 +907,43 @@ html body :is(a.inl, a.ab-inl, .res-intro a, .r-sub a, .cf-alt a, .p-bio a, .p-r
 html body :is(.ab-pill p, .p-bio, .res-intro, .r-sub){line-height:1.75 !important}   /* room between lines, so stickers on neighbouring lines never touch */
 </style>
 <style>html body a.more,html body a.mail,html body .p-links a{border-radius:9px !important}</style>
+<style>
+@font-face{font-family:Fraunces;src:url(../assets/fonts/fraunces-italic.woff2) format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+/* More is More: a purple Oceania behind it, edge to edge and a little more zoomed out than the others; the words stand out on it */
+html body section.mm.mm-oc:not(#_){position:relative;isolation:isolate;padding:clamp(70px,9vw,130px) 0 clamp(90px,11vw,150px) !important;margin-bottom:0 !important}
+.mm-oc > .mm-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;z-index:-1;background:#9581a5;overflow:hidden;pointer-events:none}
+.mm-oc > .mm-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mm-oc > .mm-bg g{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-25deg);opacity:0;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s linear}
+.mm-oc > .mm-bg g.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.mm-oc > .mm-bg g{transform:none;opacity:1;transition:none}}
+html body .mm-oc .sec-h:not(#_){display:inline-block;padding:.12em .3em .18em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23365c7d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:-1.5deg}
+html body .mm-oc .sec-h .bz-a:not(#_):not(#_){color:#f6f0e2 !important}html body .mm-oc .sec-h .bz-b:not(#_):not(#_){color:#f2c653 !important}   /* More is More on a blue slip: More in cream, is More in gold */
+html body .mm-oc .mm-sub:not(#_){display:block;width:fit-content;clear:both;margin-top:clamp(16px,2vw,24px);padding:.3em .7em .4em;color:#f6f0e2;font-weight:500;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23365c7d' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;rotate:1deg;max-width:none}
+html body .mm-oc .mm-sub em:not(#_){font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 1;font-size:1.1em}
+html body .mm-oc .mm-sub mark.mm-k:not(#_){color:#365c7d;font-weight:700;padding:.02em .3em .06em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon fill='%23f2c653' points='0.4,3.5 2.5,0.8 50,3 96,0.4 99.2,3 100,96 97.5,99.6 49,97.5 3,100 0,96.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+</style>
 <style>/* smooth scrolling: the fixed header has no backdrop blur (its cream is opaque, so the blur showed nothing, and Safari re-blurred the page under it on every frame of a scroll) */
 html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}</style>
+<style>
+/* the profile card: the photo in the middle, where the names of the opening appear, with the name and role centred beneath it */
+html body .ph-d:not(#_){padding-top:clamp(172px,22vh,210px) !important}
+html body .ph-d:not(#_) .ph-grid{flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,30px);margin-top:0;text-align:center}
+html body .ph-d:not(#_) .ph-photo{width:clamp(210px,min(24vw,38vh),340px)}
+html body .ph-d:not(#_) .ph-text{width:100%}
+html body .ph-d:not(#_) h1:not(#_){display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.06em .2em;max-width:none;margin:0 auto;font-size:clamp(46px,5.8vw,80px) !important}
+html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0 .52em}
+/* three more dots at the bottom left of the middle name, the ones at its top right turned half way round */
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(4):not(#_){right:calc(100% + .1em);bottom:0;width:.28em;height:.28em;background:#e8794f}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(5):not(#_){right:calc(100% + .46em);bottom:.3em;width:.2em;height:.2em;border:.045em solid #f6f0e2;box-sizing:border-box;border-radius:50%}
+html body .ph-d .ph-text h1 .nm-dt i:nth-of-type(6):not(#_){right:calc(100% + .14em);bottom:.52em;width:.13em;height:.13em;background:#d88a9a}
+html body .ph-d .ph-text h1 .nm-sm:not(#_):not(#_){transform-origin:50% 100%}
+html body .ph-d .ph-text h1 .nm-sl:not(#_):not(#_){margin-left:0;line-height:1.12;padding-bottom:.12em}
+@media (max-width:760px){html body .ph-d:not(#_) .ph-in{padding-top:44px !important}}
+/* each name on a line of its own, at every width */
+html body .ph-d:not(#_) h1:not(#_){flex-direction:column;align-items:center}html body .ph-d .ph-text h1 .nm-dt:not(#_):not(#_){margin:0}
+@media (min-width:761px){html body .ph-d:not(#_) .ph-text h1:not(#_):not(#_){font-size:clamp(46px,min(5.8vw,7.2vh),76px) !important}html body .ph-d:not(#_):not(#_){padding-top:clamp(160px,19.5vh,210px) !important}html body .ph-d:not(#_):not(#_) .ph-photo{width:clamp(200px,min(24vw,29vh),340px)}}
+</style>
+<style>.ph-d .ph-ph{width:100%;aspect-ratio:1;border-radius:47% 53% 44% 56% / 52% 45% 55% 48%;background:#f2c653}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -812,25 +965,30 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
 <section class="ph ph-d">
   <canvas class="ph-field" aria-hidden="true"></canvas>
   <div class="ph-in">
-    <a class="back" href="../index.html#people"><span class="arr back-arr" aria-hidden="true"></span> All people</a>
     <div class="ph-grid">
-      <div class="ph-photo"><!-- To add a photo: <img src="../assets/people/photo.jpg" alt="Portrait of Name Surname" width="824" height="824"> --><div class="ph-ph" role="img" aria-label="Photo placeholder"></div></div>
-      <div class="ph-text"><h1>Name Surname</h1><p class="role">Role or title<br>Department, University</p></div>
+      <!-- photo: replace the yellow placeholder (the div with the class ph-ph) with
+           <img src="../assets/people/first-last.jpg" alt="Portrait of First Middle Last, [Role] at [University]" width="824" height="824" fetchpriority="high"> -->
+      <div class="ph-photo"><div class="ph-ph" role="img" aria-label="Photo placeholder"></div></div>
+      <div class="ph-text"><h1><span class="nm-sm">First</span> <span class="nm-dt"><span class="nm-it">Middle</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span> <span class="nm-sl">Last</span></h1><p class="role"><em class="rl-a">Role or title</em> of <span class="rl-c">Department</span><br><mark class="rl-u">University</mark></p></div>
     </div>
   </div>
 </section>
+<script src="../assets/mlturns.js?v=2"></script>
 
 <main class="wrap person" id="main" tabindex="-1">
   <!-- the profile's links, just under the header, as cards like the ones at the foot of the page -->
   <section class="mm mm-top" aria-label="Links">
     <ul class="mm-row">
-      <li><a class="mm-c mm-gold" href="#" target="_blank" rel="noopener"><span class="mm-t">Google Scholar</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
-      <li><a class="mm-c mm-orange" href="#" target="_blank" rel="noopener"><span class="mm-t">CV</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-gold" href="#" target="_blank" rel="noopener me"><span class="mm-t">University profile</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-orange" href="#" target="_blank" rel="noopener me"><span class="mm-t">Google Scholar</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-blue" href="#" target="_blank" rel="noopener"><span class="mm-t">CV</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-gold" href="#" target="_blank" rel="noopener me"><span class="mm-t">LinkedIn</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-orange" href="../contact.html"><span class="mm-t">Email</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
     </ul>
   </section>
 
   <section>
-    <h2 class="bz-h sec-h"><span class="bz-a">Get to Know</span> <span class="bz-b">Me</span></h2>
+    <h2 class="bz-h sec-h"><span class="bz-a">Get to Know</span> <span class="bz-b">First</span></h2>
     <div class="p-bio">
       <p>Placeholder text. Two or three sentences introducing this person: who they are, where they are based, and what they bring to medialoop.</p>
       <p>Placeholder text. A short paragraph on their research questions, methods, and current projects.</p>
@@ -859,12 +1017,21 @@ html body .top:not(#_):not(#_),html body .top.solid:not(#_):not(#_){backdrop-fil
     </ul>
   </section>
 
+  <section class="mm mm-oc" aria-labelledby="mm-h">
+    <h2 class="bz-h sec-h" id="mm-h"><span class="bz-a">More</span> <span class="bz-b">is More</span></h2>
+    <p class="mm-sub">Quick links that <em>eager souls</em> might find <mark class="mm-k">useful</mark>.</p>
+    <ul class="mm-row">
+      <li><a class="mm-c mm-blue" href="../index.html"><span class="mm-t">medialoop research collective</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-gold" href="#" target="_blank" rel="noopener"><span class="mm-t">University profile</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-orange" href="#" target="_blank" rel="noopener"><span class="mm-t">Google Scholar</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-blue" href="#" target="_blank" rel="noopener"><span class="mm-t">CV</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+      <li><a class="mm-c mm-gold" href="../contact.html"><span class="mm-t">Contact First</span><span class="mm-a" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </section>
 
-  <footer class="p-foot">
-    <svg class="foot-mark" viewBox="0 0 4278 1185" role="img" aria-label="medialoop"><use href="#wm"/></svg>
-    <span>© <span id="yr">2026</span> medialoop</span>
-  </footer>
 </main>
+
+
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1416,6 +1583,41 @@ window.mlFavPills = (box, all, logo) => {
     a.style.setProperty('--hl', c); if (c === '#f2c653') a.classList.add('hl-gold'); }); })();
 </script>
 <script>
+/* email links: the address is not written anywhere in the page; it is put together only when someone reaches for the link */
+(() => { const on = a => { if (!a.dataset.m) return; a.href = 'mailto:' + a.dataset.m.split('').reverse().join('').replace('|', '@'); };
+  ['pointerdown', 'touchstart', 'focusin', 'click'].forEach(t => addEventListener(t, e => { const a = e.target.closest && e.target.closest('a[data-m]'); if (a) on(a); }, { capture: true, passive: true })); })();
+</script>
+<script>
+/* a light scatter of dots floating along the bottom of the page, on the same turned Netsch grid as the rest of the site.
+   Each drifts a little on its own; room for the drift is left, so they never touch and never run off the edge */
+(() => {
+  const box = document.querySelector('.drift'); if (!box) return; const cv = box.querySelector('canvas'), g = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = [['#365c7d', .6], ['#f2c653', .4]];   /* blue and gold only */
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = () => { let u = rnd(); for (const [c, w] of COLS) { u -= w; if (u <= 0) return c; } return COLS[0][0]; };
+  const SH = [...Array(12)].map(() => { const q = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], p = new Path2D();
+    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, k = 1 + .01125 * Math.sin(2 * a + q[0]) + .0075 * Math.sin(3 * a + q[1]) + .00375 * Math.sin(5 * a + q[2]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(Math.cos(a) * k, Math.sin(a) * k); }
+    p.closePath(); return p; });
+  const AMP = 5; let W = 0, H = 0, dpr = 1, D = [];
+  const build = () => { W = box.clientWidth; H = box.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); seed = 11;
+    /* the BSB field (assets/bsbfield.js): the building in blue, the field in gold; nothing cut by an edge */
+    const FC = ['#f2c653'];   /* blue and gold only */ D = [];
+    for (const q of mlBSB({ W, H, u: Math.max(90, Math.min(H * .5, 150)), seed: 23, gap: 1 + AMP, edge: 3 + AMP }).dots)
+      D.push({ x: q.x, y: q.y, r: q.r, c: q.b ? '#365c7d' : FC[Math.floor(rnd() * FC.length)], s: (rnd() < .07 && window.mlIDot) ? mlIDot : SH[Math.floor(rnd() * SH.length)], rot: rnd() * 6.3, ring: q.ring, ph: rnd() * 6.3, sp: .35 + rnd() * .4 }); };
+  const draw = t => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    for (const d of D) { const k = reduce ? 1 : .88 + .12 * Math.sin(t * 1.1 - (d.x + d.y) * .011), r = d.r * k, cq = Math.cos(d.rot) * r * dpr, sq = Math.sin(d.rot) * r * dpr;
+      const fx = reduce ? 0 : AMP * .6 * Math.sin(t * d.sp * .7 + d.ph * 2), fy = reduce ? 0 : AMP * Math.sin(t * d.sp + d.ph);   /* floating */
+      g.setTransform(cq, sq, -sq, cq, (d.x + fx) * dpr, (d.y + fy) * dpr);
+      if (d.ring && r > 7) { g.fillStyle = d.c; mlHole(g, d.s); } else { g.fillStyle = d.c; g.fill(d.s); } } };
+  let on = false, raf = 0; const loop = now => { raf = 0; if (!on) return; draw(now / 1000); if (!reduce) raf = requestAnimationFrame(loop); };
+  build(); draw(0);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }, { rootMargin: '80px' }).observe(box);
+  let lw = 0, lh = 0; const fit = () => { if (box.clientWidth === lw && box.clientHeight === lh) return; lw = box.clientWidth; lh = box.clientHeight; build(); draw(performance.now() / 1000); };   /* measure again whenever the space changes size, so dots are never stretched */
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box); else addEventListener('resize', fit);
+})();
+</script>
+<script>
 /* where each listed paper's words end, so its pattern fades in just past them and never sits behind the text */
 (() => { const rows = [...document.querySelectorAll('.r-list li > a, .pubs li > a')]; if (!rows.length) return;
   const place = () => rows.forEach(a => { const bl = parseFloat(getComputedStyle(a, '::before').left) || 0, ar = a.getBoundingClientRect(); let mx = 0;
@@ -1443,7 +1645,7 @@ window.mlFavPills = (box, all, logo) => {
     dots = mlBSB({ W, H, u, seed: 17, gap: 4, edge: null }).dots.map(q => { const e = Math.hypot((q.x - cx) / ax, (q.y - cy) / ay);
         const inBox = bar.some(b => q.x > b[0] && q.x < b[2] && q.y > b[1] && q.y < b[3]) || boxes.some(b => q.x > b[0] - 14 && q.x < b[2] + 14 && q.y > b[1] - 14 && q.y < b[3] + 14);
         let k = Math.max(0, Math.min(1, (e - .92) / .45));
-        if (mob) { const tl = Math.hypot(q.x / (W * .72), q.y / (boxes[3][3] + 70)); k *= Math.max(0, Math.min(1, (tl - 1) / .35)); }   /* on phones the top left, by the menu and "All people", stays clear */
+        if (mob) { const tl = Math.hypot(q.x / (W * .72), q.y / ((boxes[3] ? boxes[3][3] : 60) + 70)); k *= Math.max(0, Math.min(1, (tl - 1) / .35)); }   /* on phones the top left, by the menu, stays clear */
         return { ...q, k: inBox ? 0 : k * k * (3 - 2 * k), ph: Math.random() * 6.3 }; }).filter(q => q.k > .05); };
   /* each dot: an organic shape around its own centre (so the logo hole sits inside it), wandering and breathing like the landing page;
      on arrival they swell in from the edges, and as you scroll down they drift up and away */
@@ -1462,6 +1664,34 @@ window.mlFavPills = (box, all, logo) => {
     if (!still) requestAnimationFrame(draw); };
   build(); addEventListener('resize', build); document.fonts && document.fonts.ready.then(build); requestAnimationFrame(draw); })();
 </script>
+<script>
+(() => { const sec = document.querySelector('.ph-d'); if (!sec) return; const cv = document.createElement('canvas'); cv.className = 'ph-big'; cv.setAttribute('aria-hidden', 'true'); sec.prepend(cv); const g = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = [['#f2c653', .34], ['#e8794f', .2], ['#d88a9a', .19], ['#9581a5', .15], ['#72c5bd', .12]];   /* no blue in the backgrounds */
+  const pick = () => { let u = Math.random(); for (const [c, w] of COLS) { u -= w; if (u <= 0) return c; } return COLS[0][0]; };
+  const SH = [...Array(14)].map(() => { const q = [Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3], p = new Path2D();
+    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, k = 1 + .0125 * Math.sin(2 * a + q[0]) + .0075 * Math.sin(3 * a + q[1]) + .00375 * Math.sin(5 * a + q[2]); i ? p.lineTo(Math.cos(a) * k, Math.sin(a) * k) : p.moveTo(Math.cos(a) * k, Math.sin(a) * k); }
+    p.closePath(); return p; });
+  let W = 0, H = 0, dpr = 1, D = [], vis = true, raf = 0, bw = 0, bh = 0, FM = 0, FW = 1;
+  const build = () => { W = sec.clientWidth; H = sec.clientHeight; if (!W || (W === bw && Math.abs(H - bh) < 40 && D.length)) return; bw = W; bh = H;
+    dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; D = []; const S = Math.max(60, W / 9);
+    const TOP = (document.querySelector('.top')?.offsetHeight || 80) + 24;   /* nothing under the logo and menu */
+    /* the field follows Netsch's BSB plan (big hexagon dots, finer lines, a softer field round them), at a big, whimsical scale; nothing under the logo and menu */
+    const u = Math.max(180, W * .3), F = window.mlBSBDots ? mlBSBDots({ W: W + u, H, u, seed: 9, periodic: true, keep: .8 })   /* fuller: more, smaller dots */ : { dots: [], W: W + u }; FW = F.W; FM = (FW - W) / 2;
+    D = F.dots.filter(q => q.y - q.r * 1.1 > TOP).map(q => ({ x: q.x, y: q.y, r: q.r, c: q.c, ring: q.ring && q.r > 10, p: (window.mlIsIDot && mlIsIDot()) ? mlIDot : SH[Math.floor(Math.random() * 14)], rot: Math.random() * 6.3, ph: Math.random() * 6.3 })); };
+  const draw = now => { raf = 0; const t = reduce ? 0 : now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    const M = FM, span = FW;   /* a very soft breeze: the dots float slowly to the right, bobbing a touch, and wrap round */
+    for (const d of D) { const r = d.r * (reduce ? 1 : .94 + .06 * Math.sin(t * .7 + d.x / W * 4 + d.ph * .4));
+      const x = (((reduce ? d.x : d.x + t * 7) % span) + span) % span - M, y = d.y + (reduce ? 0 : Math.sin(t * .35 + d.ph) * 3);
+      g.setTransform(dpr * r, 0, 0, dpr * r, dpr * x, dpr * y); g.rotate(d.rot + (reduce ? 0 : t * .02 * (d.ph > 3 ? 1 : -1))); g.fillStyle = d.c; if (d.ring && window.mlHole) mlHole(g, d.p); else g.fill(d.p); }
+    if (vis && !reduce) raf = requestAnimationFrame(draw); };
+  const card = sec.querySelector('.ph-in'), row = document.querySelector('.mm-row');
+  const fit = () => { if (!card || !row) return; card.style.removeProperty('width'); card.style.removeProperty('margin-left'); const a = row.getBoundingClientRect(), c = sec.getBoundingClientRect(), pl = parseFloat(getComputedStyle(sec).paddingLeft) || 0;
+    card.style.setProperty('width', a.width + 'px', 'important'); card.style.setProperty('max-width', 'none', 'important'); card.style.setProperty('margin-left', (a.left - c.left - pl) + 'px', 'important'); card.style.setProperty('margin-right', '0', 'important'); };   /* the card lines up exactly with the link tiles below it */
+  const go = () => { fit(); build(); if (!raf) raf = requestAnimationFrame(draw); }; go(); new ResizeObserver(go).observe(sec); addEventListener('load', go);
+  if (window.mlBreezeOn) mlBreezeOn(cv, sec);
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }).observe(sec); })();
+</script>
 <script src="../assets/mlclock.js?v=2"></script>
 <script src="../assets/mlcut.js?v=23" defer></script>
 <script src="../assets/mlrule.js?v=7" defer></script>
@@ -1474,5 +1704,11 @@ window.mlFavPills = (box, all, logo) => {
 </script>
 <script src="../assets/mlnoflash.js?v=3"></script>
 <script src="../assets/mlhover.js?v=3"></script>
+<script src="../assets/mloceania.js?v=6"></script>
+<script>
+(() => { const sec = document.querySelector('section.mm.mm-oc'); if (!sec || !window.mlOceania) return;   /* Oceania in purple, a little more zoomed out */
+  const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.setAttribute('aria-hidden', 'true'); sec.prepend(bg); mlOceania(bg, { seed: 23, cell: [72, 104] }); })();
+</script>
+<script src="../assets/mlsquig.js?v=15"></script>
 </body>
 </html>
