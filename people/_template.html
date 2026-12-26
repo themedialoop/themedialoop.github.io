@@ -37,7 +37,7 @@ window.mlMarkType = (p = .26) => Math.random() < p ? [8, 6, 4, 8, 6, 4, 8, 6, 4,
      5. Delete the "noindex" line below so search engines can find the page.
      6. Link to the page from the person's card on the home page, and add it to sitemap.xml. -->
 <title>First Middle Last · [Role], [Department], [University] · medialoop</title>
-<style>html.nt-on::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#365c7d}</style>
+<style>html.nt-on::before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(100vh + 120px);height:calc(100lvh + 120px);z-index:2147483000;background:#365c7d}</style>   <!-- on the page, not fixed: Safari on iOS 26 paints nothing fixed behind its toolbar -->
 <script>/* the names opening (assets/mlturns.js): only for someone who comes straight to this page (a link, a search, the address typed in); never from another page of the site, nor when coming back; and once per browser for each person's page */
 try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,r=document.referrer,same=false;try{same=!!r&&new URL(r).origin===location.origin}catch(e){}if(same||n==="back_forward"||location.hash.length>1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var key="ml-opened:"+location.pathname;try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1")}catch(e){}var d=document.documentElement;d.classList.add("nt-on");setTimeout(function(){if(!document.querySelector(".nt-cv"))d.classList.remove("nt-on")},3500)})()}catch(e){}</script>
 
@@ -973,7 +973,7 @@ html body .ph-d:not(#_) h1:not(#_){flex-direction:column;align-items:center}html
     </div>
   </div>
 </section>
-<script src="../assets/mlturns.js?v=3"></script>
+<script src="../assets/mlturns.js?v=4"></script>
 
 <main class="wrap person" id="main" tabindex="-1">
   <!-- the profile's links, just under the header, as cards like the ones at the foot of the page -->

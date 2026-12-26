@@ -189,9 +189,11 @@ const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.p
   const parts=s=>{const L=[];let ini='';for(const w of s.trim().split(/\s+/)){if(/^[A-Z]\.?$/.test(w)&&w.length<3)ini+=w+' ';else{L.push(ini+w);ini=''}}if(ini&&L.length)L[L.length-1]+=' '+ini.trim();return L};
   let stop=null;
   const play=str=>{if(stop)stop();const L=parts(str),two=L.length<3,nm=two?[L[0],'',L[1]||'']:[L[0],L.slice(1,-1).join(' '),L[L.length-1]];SANS=two?[nm[0]]:[nm[0],nm[2]];   /* as on the card: Figtree Black, Fraunces italic, Figtree Black */WT=two?(L.length<2?[.12,1.1,.98,1.02]:[.12,.98,.98,2.22]):WT3;
-    const cv=document.createElement('canvas');cv.className='nt-cv';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block';
-    let W=0,H=0,u=1,dpr=1,on=true,t0=performance.now();const ctx=cv.getContext('2d'),scene=nT(nm,LOOK),S={tn:0};
-    const size=()=>{W=innerWidth;H=innerHeight;dpr=min(2,devicePixelRatio||1);cv.width=round(W*dpr);cv.height=round(H*dpr);u=min(W/390,H/640);centre()},EV=['wheel','touchmove','pointerdown','keydown'];
+    const cv=document.createElement('canvas');cv.className='nt-cv';cv.setAttribute('aria-hidden','true');/* on a phone the canvas lies on the page itself, not fixed to the window: Safari (iOS 26) never paints fixed things behind its floating toolbar, only the page, so a fixed canvas left the card and its dots showing down there. It reaches UNDER px past the foot of the window to cover that strip */
+    const tch=matchMedia('(pointer: coarse)').matches,T0=tch?round(scrollY):0,UNDER=tch?120:0,off=()=>tch?scrollY-T0:0;
+    cv.style.cssText=`position:${tch?'absolute':'fixed'};left:0;top:${T0}px;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block`;
+    let W=0,H=0,Hv=0,u=1,dpr=1,on=true,t0=performance.now();const ctx=cv.getContext('2d'),scene=nT(nm,LOOK),S={tn:0};
+    const size=()=>{W=innerWidth;Hv=innerHeight;H=Hv+UNDER;if(tch)cv.style.height=H+'px';dpr=min(2,devicePixelRatio||1);cv.width=round(W*dpr);cv.height=round(H*dpr);u=min(W/390,Hv/640);centre()},EV=['wheel','touchmove','pointerdown','keydown'];
     const skip=()=>{const t=(performance.now()-t0)/1000;if(t>.3&&t<WT[3]-.1)t0-=(WT[3]-.1-t)*1000};
     stop=()=>{on=false;stop=null;free();cv.remove();R.classList.remove('nt-on');removeEventListener('resize',size);for(const e of EV)removeEventListener(e,skip)};
     const frame=now=>{if(!on)return;const t=max(0,(now-t0)/1000);if(t>WT[3]-LEAD+TUBE)return stop();if(t<WT[3]-LEAD)centre();x=ctx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.setTransform(dpr*u,0,0,dpr*u,dpr*pc[0],dpr*pc[1]);x.globalAlpha=1;scene.draw(t,S);if(t>WT[3]-LEAD)turn(t-WT[3]+LEAD);R.classList.remove('nt-on');requestAnimationFrame(frame)};
@@ -200,9 +202,9 @@ const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.p
        and the ground fades while its beads shrink and the page's own dots swell up around the card. The photo and the card are the real ones, already in place */
     const img=document.querySelector('.ph-photo');const card=document.querySelector('.ph-in'),txt=document.querySelector('.ph-text');let pc=[W/2,H/2],bx=null,cb=null,pr0=60;let clip0=null;   // the card's own hand-cut edge, given back at the end
     const uncut=()=>{if(card&&clip0){if(clip0[0])card.style.setProperty('clip-path',...clip0);else card.style.removeProperty('clip-path')}clip0=null};
-    const centre=()=>{const q=img&&img.getBoundingClientRect();if(q&&q.width){pc=[cl(q.left+q.width/2,W*.2,W*.8),cl(q.top+q.height/2,H*.25,H*.7)];pr0=q.width/2}else pc=[W/2,H*.45];X=max(pc[0],W-pc[0])/u;Y=max(pc[1],H-pc[1])/u;VT=VB=YV=Y};
+    const centre=()=>{const q=img&&img.getBoundingClientRect();if(q&&q.width){pc=[cl(q.left+q.width/2,W*.2,W*.8),cl(q.top+off()+q.height/2,Hv*.25,Hv*.7)];pr0=q.width/2}else pc=[W/2,Hv*.45];X=max(pc[0],W-pc[0])/u;Y=max(pc[1],H-pc[1])/u;VT=VB=YV=Y};
     const free=()=>{uncut();for(const e of[img,txt])if(e)for(const p of['scale','translate','opacity','will-change'])e.style.removeProperty(p);bx=null;NETK=null};
-    const turn=g=>{if(!bx){const q=(card||h1).getBoundingClientRect();cb=q;if(card)clip0=[card.style.getPropertyValue('clip-path'),card.style.getPropertyPriority('clip-path')];bx=[q.left,q.top,q.right,q.bottom];for(const e of[img,txt])if(e)e.style.willChange='scale,translate,opacity'}
+    const turn=g=>{if(!bx){const q0=(card||h1).getBoundingClientRect(),o0=off(),q={left:q0.left,right:q0.right,top:q0.top+o0,bottom:q0.bottom+o0};cb=q;if(card)clip0=[card.style.getPropertyValue('clip-path'),card.style.getPropertyPriority('clip-path')];bx=[q.left,q.top,q.right,q.bottom];for(const e of[img,txt])if(e)e.style.willChange='scale,translate,opacity'}
       const k=pr(g,0,TUBE),d=pr0*1.2*out(pr(k,0,.42)),m=soft(pr(k,.26,.76)),ps=mix(.3,1,out(pr(k,.05,.55)))*out(pr(k,.03,.2)),tx=soft(pr(k,.58,.95));
       if(img)img.style.scale=ps;if(txt){txt.style.opacity=tx;txt.style.translate=`0 ${(1-tx)*12}px`}NETK=pr(k,.42,1);
       const l=mix(pc[0]-d,bx[0],m),tp=mix(pc[1]-d,bx[1],m),rt=mix(pc[0]+d,bx[2],m),b=mix(pc[1]+d,bx[3],m),c=mix(d,44,m),q=[.94,1,.96,.9].map(v=>c*mix(1,v,m));
