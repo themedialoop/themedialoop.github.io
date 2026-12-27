@@ -137,8 +137,8 @@ const kT=(fin,play,trans)=>()=>{const A8=PI/8,el=[],PL=[],CLEAR=132,loops=!play|
    3  the cut-paper Bays from behind the Apply card, here on pink with a cream logo (BP holds the palettes)
    It begins where it ends, in the blue net, with the logo in the middle but no dot on its i. A big yellow dot with the website's triangle arrow in it, pointing up, waits at the
    foot of the screen. Once set off it sweeps up round the end of the logo and over the top of it, shrinking, turns one small loop above the i, and drops into place as its dot.
-   Then the three screens, each coming out of that dot in a swirl: its ground opens out from the dot and its pieces spiral out of it to their places, then spiral on
-   outwards and away as the next opens. The logo stays where it is and its colour melts into the next.
+   Then the three screens and the logo's own blue net, each coming out of that dot in a swirl: its ground opens out from the dot and its pieces spiral out of it to their
+   places, then spiral on outwards and away as the next opens. Each of the four swirls is a little different (SW). The logo stays where it is and its colour melts into the next.
    Every pattern keeps clear of the logo. To change the colours, edit TRI: one [ground, logo, dot on the i] for each screen.
    MT says when each of the three screens, and then the logo in its net, arrives (seconds).
    TURN picks the kind of kaleidoscope turn between screens: 1 fold and star, 2 turn-through (the next screen arrives inside the mirrors and unfolds),
@@ -203,33 +203,37 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py);
       L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pin:1,pc:[pin,eye]})}
     return L})();
   /* the swirl: every screen comes out of the dot on the i. Its ground opens out from the dot, and each piece spirals out of the dot to its place, growing as it goes,
-     the nearest first; as the next screen opens the pieces spiral on outwards and away. Returns where a piece is, how big, and how far turned */
-  const QI=idot(0,0,306),swirl=(o,hx0,hy0,g,lv)=>{if(o.ro==null){o.ro=hypot(hx0-QI[0],hy0-QI[1]);o.ph=Math.atan2(hy0-QI[1],hx0-QI[0])}const a=out(cl((g-.04-o.ro*.0003)/.55)),w=lv>0?inn(cl((lv-o.ro*.0003)/.55)):0,tw=w*1.2-(1-a)*1.7,ro=o.ro*(a+w*.7);
-    return[QI[0]+cos(o.ph+tw)*ro,QI[1]+sin(o.ph+tw)*ro,a*(1-w),tw]};
+     the nearest first; as the next screen opens the pieces spiral on outwards and away. Each of the four swirls is a little different (SW): which way it turns (s),
+     how far (tw, radians), how long it takes (d, seconds), and whether the pieces overshoot their places and settle back (ov). Returns where a piece is, how big, how far turned */
+  const SW=[{s:1,tw:1.7,d:.55,ov:0},{s:-1,tw:2.5,d:.62,ov:0},{s:1,tw:.85,d:.58,ov:1.5},{s:-1,tw:1.35,d:.72,ov:0}];
+  const QI=idot(0,0,306),swirl=(o,hx0,hy0,g,lv,V)=>{if(o.ro==null){o.ro=hypot(hx0-QI[0],hy0-QI[1]);o.ph=Math.atan2(hy0-QI[1],hx0-QI[0])}const k=cl((g-.04-o.ro*.0003)/V.d),a=out(k),ar=V.ov?back(k,V.ov):a,w=lv>0?inn(cl((lv-o.ro*.0003)/.55)):0,tw=V.s*(w*1.2-(1-a)*V.tw),ro=o.ro*(ar+w*.7);
+    return[QI[0]+cos(o.ph+tw)*ro,QI[1]+sin(o.ph+tw)*ro,min(1,a*1.25)*(1-w),tw]};
   const PAT=[
-   (g,t,lv)=>{for(const s of SKY){const[px,py,gr,tw]=swirl(s,s.x,s.y,g,lv);if(gr<.03)continue;x.fillStyle=s.c;x.save();x.translate(px,py);x.rotate(tw*.7);x.scale(gr,gr);x.fill(s.P);x.restore()}},
-   (g,t,lv)=>{for(const o of NET){const[hx,hy,gr]=swirl(o,o.X,o.Y,g,lv);if(gr<.04)continue;const rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40)*gr,px=hx+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=hy+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
+   (g,t,lv)=>{for(const s of SKY){const[px,py,gr,tw]=swirl(s,s.x,s.y,g,lv,SW[0]);if(gr<.03)continue;x.fillStyle=s.c;x.save();x.translate(px,py);x.rotate(tw*.7);x.scale(gr,gr);x.fill(s.P);x.restore()}},
+   (g,t,lv)=>{for(const o of NET){const[hx,hy,gr]=swirl(o,o.X,o.Y,g,lv,SW[1]);if(gr<.04)continue;const rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40)*gr,px=hx+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=hy+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
      if(o.h3<.06&&o.r>6.5&&o.r<13)cutout(o.i%2?5:3,o.c,px,py,rr*1.08,o.i*1.3,o.i);else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}},
-   (g,t,lv)=>{for(const e of BAYS){const[px,py,gr,tw]=swirl(e,e.x,e.y,g,lv);if(gr<.03)continue;at(px,py,gr,tw*.7,()=>{for(const[q,c]of e.pc)fill(q,c)})}}];
+   (g,t,lv)=>{for(const e of BAYS){const[px,py,gr,tw]=swirl(e,e.x,e.y,g,lv,SW[2]);if(gr<.03)continue;at(px,py,gr,tw*.7,()=>{for(const[q,c]of e.pc)fill(q,c)})}}];
   /* the kaleidoscope: a settled screen is kept as a picture, and shown sixteen times in mirrored wedges, turning and drawing nearer */
   const SNAP=[null,null,null],drop=i=>{if(SNAP[i]){SNAP[i].o.width=0;SNAP[i]=null}};
   const snap=i=>{const m=x.getTransform(),o=document.createElement('canvas'),keep=x,f=min(1,Math.sqrt(2.6e6/(keep.canvas.width*keep.canvas.height)));o.width=round(keep.canvas.width*f);o.height=round(keep.canvas.height*f);x=o.getContext('2d');x.setTransform(m.a*f,0,0,m.d*f,m.e*f,m.f*f);bg(TRI[i][0]);PAT[i](9,9);x=keep;SNAP[i]={o,a:m.a*f,ox:-m.e/m.a,oy:-m.f/m.a}};   // (on a big screen the picture is kept a little smaller: it is only ever seen turning)
   const kal=(i,ph,zm,z,n=8,sl=0)=>{const s=SNAP[i],A8=PI/n,w=s.o.width/s.a,h=s.o.height/s.a;for(let k=0;k<2*n;k++){x.save();x.rotate(floor((k+1)/2)*2*A8);if(k%2)x.scale(1,-1);
     x.beginPath();x.moveTo(-3,-1.3);x.lineTo(z*1.3,-1.3);x.lineTo(cos(A8)*z*1.4,sin(A8)*z*1.4+1.3);x.lineTo(-3,1.3);x.closePath();x.clip();x.rotate(A8/2);x.translate(sl,0);x.rotate(ph-(Y>X?PI/2:0));x.scale(zm,zm);x.drawImage(s.o,s.ox,s.oy,w,h);x.restore()}};
   const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const p=hex(a),q=hex(b);return`rgb(${p.map((v,n)=>round(mix(v,q[n],k))).join()})`};
-  return{end:MT[3]+.95,cue:CUE,draw(t,ck=t){const z=RR(),tp=pr(t,MT[3]-.04,MT[3]+.52),lk=1-inn(pr(t,MT[3]-.2,MT[3]-.02)),landed=t>=F[1],cd=landed?null:fly(t,ck);let clipR=0,top=-1,now=0;FIN.rev=null;   // lk: at the end the logo gathers into the middle, where the tube opens
-    /* (the mirrors of the earlier kaleidoscope turns are not in use: snap, kal and TURN are kept in case they are wanted again) */   // the three pictures are made one a frame, before they are wanted, and kept while the visitor may still scroll back
-    bg(B);
-    if(tp<1){for(let i=0;i<3;i++)if(t>MT[i]+.46)top=i;
-      if(top<0){if(cd&&cd[2]>5.6)FIN.rev=d=>cl((hypot(d.X-cd[0],d.Y-cd[1])-d.r-cd[2]-GAP)/4);FIN.knet(1,z,ck);FIN.rev=null;ring(t,ck)}   // it begins where it will end: in the net
-      for(let i=max(0,top);i<3;i++){const g=t-MT[i]+.06;if(g<=0)continue;now=i;const k=io(pr(g,0,.5));x.save();
-        if(k<1){const q=new Path2D;q.addPath(disc,new DOMMatrix().translateSelf(QI[0],QI[1]).scaleSelf(z*1.25*k));x.clip(q)}   // each screen's ground opens out of the dot on the i
-        bg(TRI[i][0]);PAT[i](g,ck,t-MT[i+1]+.3);x.restore()}
-      const on=t>MT[0]-.06,pv=now?TRI[now-1]:[B,C,G],kc=soft(pr(t-MT[now]+.06,.03,.42));logo(0,0,306,on?blend(pv[1],TRI[now][1],kc):C,landed?(on?blend(pv[2],TRI[now][2],kc):G):null,lk);   // one logo, its colour melting into the next
-      if(cd)cueDot(t,ck,cd);else{const k=kick(t-F[1],22,9);if(abs(k)>.02){const q=idot(0,0,306);dot(q[0],q[1],q[2]*(1+k*1.6),G,3)}}}   // the dot lands with a small bounce
-    if(tp>=1)bg(B);else if(tp>0){clipR=io(tp)*z*1.15;put(disc,B,0,0,clipR,tp)}
-    if(t>MT[3]-.05){x.save();if(clipR&&tp<1){x.beginPath();x.arc(0,0,clipR*.97,0,TAU);x.clip()}if(tp<1){const k=mix(.3,1,out(tp));x.scale(k,k)}FIN.knet(t-MT[3]+.02,z,ck);x.restore();FIN.rev=null}
-    logo(0,0,306,C,G,back(pr(t,MT[3]+.4,MT[3]+.75)))}}};
+  TRI[3]=[B,C,G];   // the last screen: the logo in its blue net
+  const netHome=()=>{for(const d of FIN.kn.dots)if(d.hx!=null){d.X=d.hx;d.Y=d.hy}};   // (the net's dots are moved for the swirl and put back after each frame)
+  return{end:MT[3]+1.15,cue:CUE,draw(t,ck=t){const z=RR(),landed=t>=F[1],cd=landed?null:fly(t,ck);let top=-1,now=0;FIN.rev=null;bg(B);
+    if(t>=MT[3]+1.15){FIN.knet(t-MT[3]+.02,z,ck);logo(0,0,306,C,G,1);return}   // it has all played: the logo in its net, as ever
+    for(let i=0;i<4;i++)if(t>MT[i]+.46)top=i;
+    if(top<0){if(cd&&cd[2]>5.6)FIN.rev=d=>cl((hypot(d.X-cd[0],d.Y-cd[1])-d.r-cd[2]-GAP)/4);FIN.knet(1,z,ck);FIN.rev=null;ring(t,ck)}   // it begins where it will end: in the net
+    for(let i=max(0,top);i<4;i++){const g=t-MT[i]+.06;if(g<=0)continue;now=i;const k=io(pr(g,0,.5));x.save();
+      if(k<1){const q=new Path2D;q.addPath(disc,new DOMMatrix().translateSelf(QI[0],QI[1]).scaleSelf(z*1.25*k));x.clip(q)}   // each screen's ground opens out of the dot on the i
+      bg(TRI[i][0]);
+      if(i<3)PAT[i](g,ck,t-MT[i+1]+.3);
+      else{FIN.rev=d=>{if(d.hx==null){d.hx=d.X;d.hy=d.Y}const[px,py,gr]=swirl(d,d.hx,d.hy,g,-1,SW[3]);d.X=px;d.Y=py;return gr};FIN.knet(1,z,ck);FIN.rev=null;netHome()}   // the net's own dots swirl out of the dot too
+      x.restore()}
+    const on=t>MT[0]-.06,pv=now?TRI[now-1]:[B,C,G],kc=soft(pr(t-MT[now]+.06,.03,.42));logo(0,0,306,on?blend(pv[1],TRI[now][1],kc):C,landed?(on?blend(pv[2],TRI[now][2],kc):G):null,1);   // one logo, its colour melting into the next
+    if(cd)cueDot(t,ck,cd);else{const k=kick(t-F[1],22,9);if(abs(k)>.02){const q=idot(0,0,306);dot(q[0],q[1],q[2]*(1+k*1.6),G,3)}}}}};   // the dot lands with a small bounce
+
 
 
 /* ---------- the opening of a person's page: three screens of its own ----------
