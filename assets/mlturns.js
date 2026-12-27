@@ -1,9 +1,15 @@
-/* The opening of the home page: three turns of a kaleidoscope.
+/* The opening of the home page: medialoop, three times, then the logo.
 
-   "cozy", then a rigorous word, then a playful one (both new on every visit), then down the tube to the medialoop logo in a loose net of hand-cut
-   dots and open circles, each moving at its own pace. As the visitor scrolls, the description card slides up and the dots fly away.
+   The medialoop logo appears three times, each time in a new colour on one of the website's own patterns: the net of coloured dots from behind
+   the people cards, the cream cut-outs of the Events band, and the cut-paper Bays from behind the Apply card. Then down the tube to the logo in
+   a loose net of hand-cut dots and open circles, each moving at its own pace. As the visitor scrolls, the description card slides up and the
+   dots fly away.
 
-   To change the words, edit POOL (one list for each turn; the first turn always says "cozy"). To change when each arrives, edit WT (seconds). */
+   Nothing plays by the clock: it opens on the logo in its blue net, without the dot on its i, and a big yellow swipe-up dot. A swipe sends the dot
+   up to the i, and each swipe after that turns the kaleidoscope on to the next screen
+   (the scene is wherever the scroll is, forwards and back; the scroll is never held). A tap on the button plays it through instead, and so does leaving the opening screen alone for 8 seconds (WAIT).
+
+   To change the colours of the three screens, edit TRI. To change when each arrives, edit WT (seconds). */
 (()=>{
 /* ---------- kit: colours, easing, hand-cut shapes ---------- */
 const B='#365c7d',C='#f6f0e2',G='#f2c653',O='#e8794f',P='#d88a9a',V='#9581a5',T='#72c5bd',K='#2d302f',ALL=[B,G,O,P,V,T];
@@ -125,6 +131,110 @@ const kT=(fin,play,trans)=>()=>{const A8=PI/8,el=[],PL=[],CLEAR=132,loops=!play|
     if(t>WT[3]-.05){x.save();if(clipR&&tp<1){x.beginPath();x.arc(0,0,clipR*.97,0,TAU);x.clip()}if(trans=='zoom'&&tp<1){const k=mix(.3,1,out(tp));x.scale(k,k)}if(fin!=FIN.knet)x.rotate(tu*.6);fin(t-WT[3]+.02,z,t);x.restore();FIN.rev=null}
     WD.forEach((w,i)=>word(w,t,WT[i]+.05,WT[i+1],0,0,196,78,[C,B,[B,O,V,B,O,B,V]][i],i));logo(0,0,306,C,G,back(pr(t,WT[3]+.4,WT[3]+.75)))}}};
 
+/* ---------- medialoop, three times: each time on one of the website's own patterns, then down the tube to the logo in its net ----------
+   1  the cut-outs of the Events band, on yellow, here in every colour of the site (set SKYC to [C] for cream alone)
+   2  the loose net of coloured dots from behind the people cards, on cream
+   3  the cut-paper Bays from behind the Apply card, here on pink with a cream logo (BP holds the palettes)
+   It begins where it ends, in the blue net, with the logo in the middle but no dot on its i. A big yellow dot with the website's triangle arrow in it, pointing up, waits at the
+   foot of the screen (the swipe-up button). As the visitor swipes it sweeps up round the end of the logo and over the top of it, shrinking, turns one small loop above the i, and drops into place as its dot; that sets off the kaleidoscope. The logo stays where it is and its colour melts into the next as each screen opens out from the
+   middle. Each change is a turn of the kaleidoscope: the screen that is leaving folds gently into sixteen mirrored wedges and turns, while the
+   next opens through a slowly turning star.
+   Every pattern keeps clear of the logo. To change the colours, edit TRI: one [ground, logo, dot on the i] for each screen.
+   MT says when each of the three screens, and then the logo in its net, arrives (seconds).
+   TURN picks the kind of kaleidoscope turn between screens: 1 fold and star, 2 turn-through (the next screen arrives inside the mirrors and unfolds),
+   3 down the tube every time, 4 bloom (six mirrors, the pattern streaming outwards). Adding ?turn=2 to the address tries one out. */
+const TRI=[[G,B,C],[C,O,G],[C,V,G]],MT=[.78,1.78,2.78,3.78],TURN=+(new URLSearchParams(location.search).get('turn'))||4,SKYC=[C,C,C,B,B,O,O,P,P,V,V];
+const ngon=(r,n,rot=0,cx=0,cy=0)=>[...Array(n)].map((_,i)=>[cx+r*cos(rot+i*TAU/n),cy+r*sin(rot+i*TAU/n)]);
+/* paper cut by hand, as on the Events band: every edge a little bowed and a little unsteady */
+const snip=(pts,R,P=new Path2D)=>{const o=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],L=hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,n=max(2,round(L/9)),bow=(R()-.5)*L*.07;let dr=0;
+  for(let k=0;k<n;k++){const q=k?k/n:min(.06,2/L);dr=dr*.5+(R()-.5)*min(1.6,L*.03);const w=bow*4*q*(1-q)+dr;o.push([a[0]+ux*L*q-uy*w,a[1]+uy*L*q+ux*w])}});
+  o.forEach((q,i)=>i?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]));P.closePath();return P};
+const popk=p=>p<=0?0:p>=1?1:p<.55?1.14*out(p/.55):p<.78?mix(1.14,.95,(p-.55)/.23):mix(.95,1,(p-.78)/.22);   // the site's pop: from nothing to a little too big, then a small spring back
+const GATE=cut([...Array(16)].map((_,i)=>{const R=i%2?.62:1.15,h=i/16*TAU;return[cos(h)*R,sin(h)*R]}),.02,3);   // the star each screen opens out through
+const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py);
+  const opn=(px,py,m)=>{const yy=py-2,th=Math.atan2(yy,px),w=1+.012*sin(3*th+1)+.012*sin(5*th+2),a=(163+m)*w,b=(82+m)*w;return abs(px/a)**2.5+abs(yy/b)**2.5<1};   // the room kept clear for the logo
+  /* 1: the net behind the people cards. Dots of every size packed wherever they fit, neighbours in different colours */
+  const NET=(()=>{const r=rng(53),L=[],cell=48,grid=new Map(),area=2*W2*(B2-T2)/330000,bag=[O,O,P,P,V,V,G,G,B,B,T];
+    const add=(px,py,R)=>{if(opn(px,py,R+5))return;const cx=floor(px/cell),cy=floor(py/cell),near=[];
+      for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const n of grid.get((cx+u)+','+(cy+v))||[]){const d=hypot(n.X-px,n.Y-py);if(d<n.r+R+4.4)return;if(d<n.r+R+13)near.push(n.c)}
+      const o={X:px,Y:py,r:R,i:L.length,h:r(),h2:r(),h3:r(),h4:r()};for(let k=0;k<7;k++){o.c=bag[floor(r()*bag.length)];if(!near.includes(o.c))break}
+      o.dl=far(px,py)*.00042+o.h*.07;L.push(o);const g=cx+','+cy;if(!grid.has(g))grid.set(g,[]);grid.get(g).push(o)};
+    const go=(n,f)=>{for(let k=0;k<n*area;k++)add((r()*2-1)*W2,T2+r()*(B2-T2),f())};
+    go(150,()=>12+r()*5.5);go(12000,()=>4.6+r()*5.5);go(12000,()=>2.8+r()*2.2);go(9000,()=>1.4+r()*.9);return L})();
+  /* 0: where it begins. The big yellow dot (the logo's own i-dot, grown) waits at the foot of the screen, then flies up a curve to its place on the i.
+     F says when it sets off and lands; the net's dots draw back from it as it passes */
+  const F=[.05,.7],CUE={y:YV-104,r:40},GAP=3,UP=new Path2D('M31 21.5C32.3 31.5 34.2 41 35 50C34.2 59 32.8 67.5 30.4 78.8C45.5 70.5 60.5 60.5 77.5 50C62.5 39.8 47 29.5 31 21.5Z');   // the hand-drawn triangle of the arrows under Our Favorite Things (assets/tri-l.svg), here pointing up
+  /* its way: up round the end of the logo, over the top of it, once round a small loop above the i, and down into place. A smooth curve through these points, travelled evenly */
+  const TRACK=(()=>{const q=idot(0,0,306),xr=min(X-19,176),P=[[0,CUE.y],[xr*.55,CUE.y*.62],[xr,48],[xr-4,-44],[122,-90],[58,-105]],c=[-4,-80],R=20,S=[],L=[0];
+    for(let d=-90;d>=-540;d-=45)P.push([c[0]+R*cos(d*PI/180),c[1]+R*sin(d*PI/180)]);P.push([-15,-48],[q[0],q[1]]);
+    for(let i=0;i<P.length-1;i++){const g=j=>P[cl(j,0,P.length-1)],p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);for(let n=0;n<16;n++){const u=n/16,u2=u*u,u3=u2*u;
+      S.push([0,1].map(m=>.5*(2*p1[m]+(p2[m]-p0[m])*u+(2*p0[m]-5*p1[m]+4*p2[m]-p3[m])*u2+(3*p1[m]-p0[m]-3*p2[m]+p3[m])*u3)))}}
+    S.push([q[0],q[1]]);for(let i=1;i<S.length;i++)L.push(L[i-1]+hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]));
+    return k=>{const want=k*L[L.length-1];let lo=0,hi=L.length-1;while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=want?lo=m:hi=m}const f=(want-L[lo])/((L[hi]-L[lo])||1);return[mix(S[lo][0],S[hi][0],f),mix(S[lo][1],S[hi][1],f)]}})();
+  const fly=(t,ck)=>{const k=pr(t,F[0],F[1]),e=soft(k),[px,py]=TRACK(e),idle=1-pr(t,0,.14);return[px,py,mix(CUE.r*(1+.05*sin(ck*3.4)*idle),idot(0,0,306)[2],1-(1-e)*(1-e)*(1-e*.4)),idle]};
+  /* cream dots packed close round the waiting dot, in the room the net's own dots leave it; they slip away as it sets off */
+  const RING=(()=>{const r=rng(17),L=[],keep=((FIN.kn&&FIN.kn.dots)||[]).filter(d=>{const h=hypot(d.X,d.Y-CUE.y);return h<CUE.r+110&&h-d.r-CUE.r-GAP>0}).map(d=>({X:d.X,Y:d.Y,r:d.r}));
+    const add=R=>{const a=r()*TAU,h=CUE.r+GAP+R+r()*r()*34,px=cos(a)*h,py=CUE.y+sin(a)*h;for(const n of keep)if(hypot(n.X-px,n.Y-py)<n.r+R+3.6)return;const o={X:px,Y:py,r:R,i:L.length+11,h:r(),h2:r()};L.push(o);keep.push(o)};
+    for(let k=0;k<60;k++)add(7+r()*4.5);for(let k=0;k<900;k++)add(3.6+r()*3.4);for(let k=0;k<900;k++)add(1.8+r()*1.6);return L})();
+  const ring=(t,ck)=>{const k=1-pr(t,.04,.24);if(k>0)for(const d of RING){const rr=k*(d.r+min(.16*d.r,1)*sin(ck*(.5+d.h*1.5)+d.h2*40));d.r>6.5&&d.h2>.6?logoO(d.X,d.Y,rr,C,d.i):dot(d.X,d.Y,rr,C,d.i,d.i)}};
+  const cueDot=(t,ck,[px,py,rr,idle])=>{dot(px,py,rr,G,3);const k=1-pr(t,.03,.2);if(k<=0)return;x.save();x.globalAlpha*=k;x.translate(px,py);x.scale(rr/CUE.r,rr/CUE.r);
+    x.translate(0,3.2*sin(ck*3.4+1.2));x.rotate(-PI/2);x.scale(.5,.5);x.translate(-52,-50);line(UP,B,10);x.restore()};
+  /* 2: Oceania, the Sky, as on the Events band: squares, diamonds, hexagons, octagons, dots and Netsch stars in rows, small dots in the gaps */
+  const SKY=(()=>{const R=rng(7),L=[],hue=not=>{let c;for(let k=0;k<9;k++){c=SKYC[floor(R()*SKYC.length)];if(c!=not)break}return c},sx=X>350?132:96,sy=sx*.85,r0=sx*.22,jit=sx*.07,KINDS='DSHCOSDOHCSO',ni=ceil((X+sx)/sx)+1;
+    for(let j=floor(T2/sy)-1;j<=ceil(B2/sy);j++)for(let i=-ni,was=0;i<=ni;i++){const cx=(i+(j&1?.5:0))*sx+(R()-.5)*jit,cy=(j+.5)*sy+(R()-.5)*jit,r=r0*(.9+R()*.2),k=KINDS[((i+60)*5+(j+60)*7)%KINDS.length],P=new Path2D;
+      if(k=='S'&&(i+j+120)%2==0){const a=(R()-.5)*.3;snip(ngon(r*1.3,4,a),R,P);snip(ngon(r*1.3,4,a+PI/4),R,P)}
+      else snip(k=='D'?ngon(r*1.15,4,(R()-.5)*.2):k=='S'?ngon(r,4,PI/4+(R()-.5)*.4):k=='H'?ngon(r,6,R()):k=='C'?ngon(r*.5,14,0):ngon(r*1.02,8,PI/8+(R()-.5)*.2),R,P);
+      if(!opn(cx,cy,r*1.3+7))L.push({x:cx,y:cy,P,c:was=hue(was),dl:far(cx,cy)*.0004+R()*.07});
+      for(const[ox,oy]of[[.5,.02],[.25,.5]])if(R()<.75){const dx=cx+sx*ox+(R()-.5)*sx*.18,dy=cy+sy*oy+(R()-.5)*sy*.18,rr=r0*(.14+R()*.14),D=snip(ngon(rr,10,R()),R);if(!opn(dx,dy,rr+5))L.push({x:dx,y:dy,P:D,c:R()<.5?C:hue(0),dl:far(dx,dy)*.0004+R()*.1})}}
+    return L})();
+  /* 3: the Bays behind the Apply card: Netsch's squares turned 45 degrees, with a hexagon or an octagon here and there, a window cut in some,
+     a smaller piece laid on others, and small pinned octagons in some of the courts between them */
+  const room=(px,py,m)=>abs(px/(168+m))**4+abs(py/(50+m))**4<1,clear=(pts,px,py)=>room(px,py,6)||pts.some((a,i)=>{const b=pts[(i+1)%pts.length];return room(px+a[0],py+a[1],6)||room(px+(a[0]+b[0])/2,py+(a[1]+b[1])/2,6)});   // does a piece reach into the logo's room? (the Bays are big, so their room is cut closer to the logo)
+  /* the diamonds' palette: ground, logo, dot on the i, the colours of the pieces, one extra for the small pieces laid on top, and the pins. ?bays=1 (and so on) tries another */
+  const BP=[{g:C,l:V,d:G,cs:[B,G,O,P,V],x:T,pin:[T,O,B]},{g:P,l:C,d:G,cs:[C,B,G,V,T],x:O,pin:[G,C,B]},{g:V,l:C,d:G,cs:[C,G,P,O,T],x:B,pin:[G,P,C]},{g:T,l:B,d:C,cs:[B,C,G,O,P],x:V,pin:[O,B,C]}][+(new URLSearchParams(location.search).get('bays')||1)];TRI[2]=[BP.g,BP.l,BP.d];
+  const BAYS=(()=>{const R=rng(4242),CS=BP.cs,W=BP.g,S=X>350?232:168,Rd=S*.43,L=[],nj=ceil((Y+S)/(S/2))+1,ni=ceil((X+S)/S)+1;
+    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){const px=i*S+(j&1?S/2:0),py=(j+.5)*S/2+(j<0?-6:6),seam=j==0||j==-1,u=R(),c=CS[floor(R()*CS.length)],pc=[],e={x:px,y:py,pc,dl:far(px,py)*.0004+R()*.06};let out=null;
+      if(u<.1){const rh=Rd*.6;out=ngon(rh,6,R());pc.push([snip(out,R),c]);if(R()<.55)pc.push([snip(ngon(rh*.3,10,R()),R),W])}
+      else{const oc=u<.17,rr=oc?Rd*.82:Rd;out=oc?ngon(rr,8,PI/8):ngon(rr,4,(R()-.5)*.1);pc.push([snip(out,R),c]);const v=R();
+        if(v<.45)pc.push([snip(ngon(Rd*(.2+R()*.08),10,R(),(R()-.5)*14,(R()-.5)*14),R),W]);
+        else if(v<.6){const c2=[...CS,BP.x].filter(k=>k!=c)[floor(R()*5)];pc.push([snip(ngon(Rd*.36,R()<.5?8:4,PI/8),R),c2])}}
+      if(!clear(out,px,py)&&!(seam&&abs(px)>X))L.push(e)}   // beside the logo, no slivers of a piece peeping in at the edge of the screen
+    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){if(R()>.22)continue;const px=i*S+(j&1?0:S/2),py=(j+.5)*S/2+(j<0?-6:6),rr=S*.085,pin=[snip(ngon(rr,8,PI/8),R),BP.pin[floor(R()*3)]],eye=[snip(ngon(rr*.36,10,R()),R),W];if(room(px,py,rr+6))continue;
+      L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pc:[pin,eye]})}
+    return L})();
+  const PAT=[
+   g=>{for(const s of SKY){const p=(g-s.dl)/.32;if(p<=0)continue;x.fillStyle=s.c;if(p>=1){x.save();x.translate(s.x,s.y);x.fill(s.P);x.restore();continue}
+     const e=p-1,k=max(.02,1+2.9*e*e*e+1.9*e*e);x.save();x.globalAlpha*=min(1,p*4);x.translate(s.x,s.y);x.rotate(-.44*(1-p));x.scale(k,k);x.fill(s.P);x.restore()}},   // a quick spring: a little past its size, then back
+   (g,t)=>{for(const o of NET){const gr=cl(spring(g-o.dl,13,7),0,1.3);if(gr<.04)continue;const rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40)*cl(gr),px=o.X+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=o.Y+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
+     if(o.h3<.06&&o.r>6.5&&o.r<13)cutout(o.i%2?5:3,o.c,px,py,rr*1.08,o.i*1.3,o.i);else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}},
+   g=>{for(const e of BAYS){const k=popk((g-e.dl)/.36);if(k<=0)continue;at(e.x,e.y,k,(1-min(1,k))*.5,()=>{for(const[q,c]of e.pc)fill(q,c)})}}];
+  /* the kaleidoscope: a settled screen is kept as a picture, and shown sixteen times in mirrored wedges, turning and drawing nearer */
+  const SNAP=[null,null,null],drop=i=>{if(SNAP[i]){SNAP[i].o.width=0;SNAP[i]=null}};
+  const snap=i=>{const m=x.getTransform(),o=document.createElement('canvas'),keep=x,f=min(1,Math.sqrt(2.6e6/(keep.canvas.width*keep.canvas.height)));o.width=round(keep.canvas.width*f);o.height=round(keep.canvas.height*f);x=o.getContext('2d');x.setTransform(m.a*f,0,0,m.d*f,m.e*f,m.f*f);bg(TRI[i][0]);PAT[i](9,9);x=keep;SNAP[i]={o,a:m.a*f,ox:-m.e/m.a,oy:-m.f/m.a}};   // (on a big screen the picture is kept a little smaller: it is only ever seen turning)
+  const kal=(i,ph,zm,z,n=8,sl=0)=>{const s=SNAP[i],A8=PI/n,w=s.o.width/s.a,h=s.o.height/s.a;for(let k=0;k<2*n;k++){x.save();x.rotate(floor((k+1)/2)*2*A8);if(k%2)x.scale(1,-1);
+    x.beginPath();x.moveTo(-3,-1.3);x.lineTo(z*1.3,-1.3);x.lineTo(cos(A8)*z*1.4,sin(A8)*z*1.4+1.3);x.lineTo(-3,1.3);x.closePath();x.clip();x.rotate(A8/2);x.translate(sl,0);x.rotate(ph-(Y>X?PI/2:0));x.scale(zm,zm);x.drawImage(s.o,s.ox,s.oy,w,h);x.restore()}};
+  const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const p=hex(a),q=hex(b);return`rgb(${p.map((v,n)=>round(mix(v,q[n],k))).join()})`};
+  return{end:MT[3]+.95,cue:CUE,draw(t,ck=t){const z=RR(),tp=pr(t,MT[3]-.04,MT[3]+.52),lk=1-inn(pr(t,MT[3]-.2,MT[3]-.02)),landed=t>=F[1],cd=landed?null:fly(t,ck);let clipR=0,top=-1,now=0;FIN.rev=null;   // lk: at the end the logo gathers into the middle, where the tube opens
+    if(t<MT[3]+.6){const i=SNAP.indexOf(null);if(i>=0)snap(i)}else for(let i=0;i<3;i++)drop(i);   // the three pictures are made one a frame, before they are wanted, and kept while the visitor may still scroll back
+    bg(B);
+    if(tp<1){for(let i=0;i<3;i++)if(t>MT[i]+.46)top=i;
+      if(top<0){if(cd&&cd[2]>5.6)FIN.rev=d=>cl((hypot(d.X-cd[0],d.Y-cd[1])-d.r-cd[2]-GAP)/4);FIN.knet(1,z,ck);FIN.rev=null;ring(t,ck)}   // it begins where it will end: in the net
+      for(let i=max(0,top);i<3;i++){const g=t-MT[i]+.06;if(g<=0)continue;now=i;const k=io(pr(g,0,.5)),ks=MT[i+1]-.3,ka=SNAP[i]?soft(pr(t,ks,ks+.24)):0,kt=inn(pr(t,ks,ks+.85));x.save();
+        const sg=i%2?-1:1,gk=pr(g,0,.6);
+        if(k<1){const q=new Path2D;if(TURN==1)q.addPath(GATE,new DOMMatrix().rotateSelf(sg*(1-k)*28).scaleSelf(z*1.7*k));else q.addPath(disc,new DOMMatrix().scaleSelf(z*1.2*k));x.clip(q)}   // each screen opens out from the middle: through a slowly turning star, or a dot
+        if(i==2&&tp>0){const q=1+inn(tp)*5;x.scale(q,q)}   // down the tube
+        bg(TRI[i][0]);
+        if(TURN==3&&k<1){x.save();const q=mix(.5,1,out(k));x.scale(q,q);PAT[i](g,ck);x.restore()}else PAT[i](g,ck);   // (3: it comes up the tube towards you)
+        if(TURN==2&&i&&SNAP[i]&&gk<1){x.globalAlpha=1-soft(pr(g,.14,.6));kal(i,sg*(1-out(gk))*.55,1+(1-out(gk))*.45,z);x.globalAlpha=1}   // (2: the new screen arrives still folded in the mirrors, turning to a stop, and unfolds)
+        if(ka>0){x.globalAlpha=ka;if(TURN==2)kal(i,sg*kt*.8,1+kt*.6,z);else if(TURN==3)kal(i,sg*kt*.4,1+kt*4.2,z);else if(TURN==4)kal(i,sg*kt*.18,1+kt*.3,z,6,kt*330);else kal(i,sg*kt*.8,1+kt*1.1,z);
+          if(lk>.02)at(0,-1,[176*lk,60*lk],0,()=>fill(disc,TRI[i][0]));x.globalAlpha=1}   // the turn of the kaleidoscope, eased in over the pattern itself; nothing turns through the logo
+        x.restore()}
+      const on=t>MT[0]-.06,pv=now?TRI[now-1]:[B,C,G],kc=soft(pr(t-MT[now]+.06,.03,.42));logo(0,0,306,on?blend(pv[1],TRI[now][1],kc):C,landed?(on?blend(pv[2],TRI[now][2],kc):G):null,lk);   // one logo, its colour melting into the next
+      if(cd)cueDot(t,ck,cd);else{const k=kick(t-F[1],22,9);if(abs(k)>.02){const q=idot(0,0,306);dot(q[0],q[1],q[2]*(1+k*1.6),G,3)}}}   // the dot lands with a small bounce
+    if(tp>=1)bg(B);else if(tp>0){clipR=io(tp)*z*1.15;put(disc,B,0,0,clipR,tp)}
+    if(t>MT[3]-.05){x.save();if(clipR&&tp<1){x.beginPath();x.arc(0,0,clipR*.97,0,TAU);x.clip()}if(tp<1){const k=mix(.3,1,out(tp));x.scale(k,k)}FIN.knet(t-MT[3]+.02,z,ck);x.restore();FIN.rev=null}
+    logo(0,0,306,C,G,back(pr(t,MT[3]+.4,MT[3]+.75)))}}};
+
 
 /* ---------- the opening of a person's page: three screens of its own ----------
    ribs of dots, a patchwork of cut paper, loops of beads; the colours come from LOOK. A person with two names gets the first and the last. */
@@ -220,32 +330,44 @@ const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.p
   let go=false;const once=()=>{if(!go){go=true;play(h1.textContent)}},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,900);return}
 if(!home||!pg)return;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;R.classList.add('mi-on','mi-nomark');window.mlVirt=true;window.mlCardGo=()=>true;
-const hsh=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};let run=0,stage=null,first=true;
+const hsh=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};let run=0,stage=null,first=true,inPlay=false;
 const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector('.mo-mast');if(!note||!mast){setTimeout(setup,80);return}
   const my=++run,W=R.clientWidth,H=window.mlVH?mlVH():innerHeight,touch=matchMedia('(pointer: coarse)').matches,C0=[W/2,round(H/2)];let nh=note.offsetHeight,tall=0,Hs=0;
+  let seen=false;try{seen=!!sessionStorage.getItem('ml-opener-seen')}catch(e){}
+  const plays=inPlay||(first&&!seen&&!still&&scrollY<40&&!(location.hash&&location.hash.length>1));first=false;inPlay=plays;
+  const D=plays?round(H*3.5):0;   // the opening is this much scroll long: about one swipe for each turn of the kaleidoscope (none at all once it has been seen)
   const cy1=max(16,round((H-nh)/2)),rise=H+(touch?110:10)-cy1;   // the card waits just below the screen (below the browser's own bars too) and comes to rest over the logo
-  note.style.top=(rise+cy1)+'px';
-  const fitH=()=>{Hs=max(H+(touch?110:0),cy1+nh+72);tall=rise+Hs;home.style.minHeight=tall+'px';const p=['0 0','100% 0'];for(let i=20;i>=0;i--)p.push(`${i*5}% ${round(tall-4-hsh(i*7.3)*11)}px`);home.style.clipPath=`polygon(${p.join(',')})`};   // the blue ends in a hand-cut edge
+  note.style.top=(D+rise+cy1)+'px';
+  const fitH=()=>{Hs=max(H+(touch?110:0),cy1+nh+72);tall=D+rise+Hs;home.style.minHeight=tall+'px';const p=['0 0','100% 0'];for(let i=20;i>=0;i--)p.push(`${i*5}% ${round(tall-4-hsh(i*7.3)*11)}px`);home.style.clipPath=`polygon(${p.join(',')})`};   // the blue ends in a hand-cut edge
   fitH();home.style.background=B;
   if(stage)stage.remove();stage=document.createElement('div');stage.className='lp-stage';stage.style.cssText=`position:sticky;top:0;height:${Hs}px;overflow:hidden;z-index:0;pointer-events:none`;
   const cv=document.createElement('canvas'),HC=Hs;let dpr=min(2,devicePixelRatio||1);while(W*HC*dpr*dpr>6e6&&dpr>1)dpr-=.25;cv.width=round(W*dpr);cv.height=round(HC*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${HC}px;display:block`;
   mast.style.setProperty('visibility','hidden','important');   // the logo is drawn in the scene itself; this one stays for screen readers' sake only
   stage.append(cv);home.prepend(stage);
   const u=min(W/390,H/640),ctx=cv.getContext('2d'),S={tn:0};X=W/2/u;VT=C0[1]/u;VB=(HC-C0[1])/u;YV=H/2/u;Y=max(VT,VB);
-  const scene=kT(FIN.knet,PLAY.rounds([B,C,O,V,P]),'zoom')();x=ctx;FIN.knet(-9,RR(),0);   // the net is worked out now, so nothing stutters when it arrives
-  let seen=false;try{seen=!!sessionStorage.getItem('ml-opener-seen')}catch(e){}
-  const plays=first&&!seen&&!still&&scrollY<40&&!(location.hash&&location.hash.length>1);first=false;if(plays)try{localStorage.setItem('ml-opened','1')}catch(e){}   // once per browser: from now on, straight to the logo
-  const t0=performance.now()-(plays?0:20000);let last=0,blue=null,drawn=false,calm=false,sy0=-1,n=0;FLY=still?0:cl((scrollY-12)/(H*.78));
-  const frame=now=>{if(my!==run)return;requestAnimationFrame(frame);if(document.hidden)return;const t=still?20:max(0,(now-t0)/1000),hb=home.getBoundingClientRect(),dt=min(.05,(now-last)/1000);last=now;
+  x=ctx;FIN.knet(-9,RR(),0);const scene=mT(),TEND=scene.end;   // the net is worked out now, so nothing stutters when it arrives
+  /* the cue: an obvious button in the room where the logo will be. A swipe (or a scroll) turns the kaleidoscope by hand; a tap on the button plays it through */
+  let cue=null,auto=0,idle=0,WAIT=8;   // WAIT: seconds the opening screen is left alone before the dot is sent by itself
+  if(plays){if(!document.getElementById('mt-css'))document.head.insertAdjacentHTML('beforeend',`<style id="mt-css">.mt-cue{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:50%;translate:-50% -50%;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}.mt-cue:focus-visible{outline:3px solid ${C};outline-offset:4px}</style>`);
+    cue=document.createElement('button');cue.type='button';cue.className='mt-cue';cue.setAttribute('aria-label',touch?'Swipe up to begin':'Scroll to begin');   // the yellow dot itself is drawn in the scene (it has to fly); this lies over it to be tapped
+    cue.style.cssText=`left:${C0[0]}px;top:${round(C0[1]+scene.cue.y*u)}px;width:${round(scene.cue.r*2.2*u)}px;height:${round(scene.cue.r*2.2*u)}px`;stage.append(cue);
+    const halt=()=>{auto=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,halt,{passive:true});
+    cue.addEventListener('click',()=>{const my2=++auto,y0=scrollY,y1=scrollY+home.getBoundingClientRect().top+D,a=performance.now(),dur=max(600,(1-cl((y0-(y1-D))/D))*TEND*1000);R.style.scrollBehavior='auto';   // played through at its own pace; any scroll of the visitor's own takes over
+      const go=n=>{if(auto!==my2||my!==run){R.style.scrollBehavior='';return}const k=cl((n-a)/dur);scrollTo(0,y0+(y1-y0)*k);if(k<1)requestAnimationFrame(go);else{auto=0;R.style.scrollBehavior=''}};requestAnimationFrame(go)})}
+  const tA=performance.now();let last=0,blue=null,drawn=false,calm=false,sy0=-1,n=0,tl=plays?0:20,done=!plays;FLY=still?0:cl((scrollY-D-12)/(H*.78));
+  const frame=now=>{if(my!==run)return;requestAnimationFrame(frame);if(document.hidden)return;const real=max(0,(now-tA)/1000),hb=home.getBoundingClientRect(),dt=min(.05,(now-last)/1000);last=now;
     const bl=hb.bottom>90;if(bl!==blue){blue=bl;R.classList.toggle('mi-blue',bl)}   // the header wears cream while the opening is behind it
-    if(!calm&&t>4.2){calm=true;window.mlIntroCalm&&mlIntroCalm()}   // the opening has played: the rest of the page may set itself up
     if(abs(note.offsetHeight-nh)>4){nh=note.offsetHeight;fitH();stage.style.height=Hs+'px'}   // the card changed height, as when its type arrives
+    const sy=-hb.top,tw=plays?cl(sy/D)*TEND:20,tl0=tl;tl+=(tw-tl)*(1-Math.exp(-dt*18));if(abs(tw-tl)<.002)tl=tw;   // the opening is where the scroll is, forwards and back, a touch smoothed so a mouse wheel's steps don't show
+    if(!calm&&(tl>TEND-.15||real>5)){calm=true;window.mlIntroCalm&&mlIntroCalm()}   // the opening has played (or been left alone): the rest of the page may set itself up
+    if(!done&&tl>TEND-.1){done=true;try{localStorage.setItem('ml-opened','1')}catch(e){}}   // once per browser: after it has been seen through, straight to the logo
+    if(cue){cue.style.visibility=tl<.08?'visible':'hidden';if(idle>=0&&!auto&&sy<3&&tl<.02){idle+=dt;if(idle>=WAIT){idle=-1;cue.click()}}else if(sy>=3)idle=-1}   // nobody has swiped: after a wait it sets off by itself, once (any scroll of the visitor's own still takes over)
     if(hb.bottom<-40)return;   // scrolled past: nothing to draw
-    const sy=-hb.top,want=still?0:cl((sy-12)/(H*.78));FLY+=(want-FLY)*(1-Math.exp(-dt*22));if(abs(want-FLY)<.001)FLY=want;
-    const moving=t<5.2||abs(sy-sy0)>.5||FLY!==want;sy0=sy;if(!moving&&((still&&drawn)||FLY>=1||n++%2))return;   // at rest the dots only drift, so every other frame is plenty
-    x=ctx;x.setTransform(dpr*u,0,0,dpr*u,dpr*C0[0],dpr*C0[1]);x.globalAlpha=1;scene.draw(t,S);
+    const want=still?0:cl((sy-D-12)/(H*.78));FLY+=(want-FLY)*(1-Math.exp(-dt*22));if(abs(want-FLY)<.001)FLY=want;
+    const moving=real<.6||tl!==tl0||abs(sy-sy0)>.5||FLY!==want;sy0=sy;if(!moving&&((still&&drawn)||FLY>=1||n++%2))return;   // at rest the dots only drift, so every other frame is plenty
+    x=ctx;x.setTransform(dpr*u,0,0,dpr*u,dpr*C0[0],dpr*C0[1]);x.globalAlpha=1;scene.draw(tl,real+1);
     if(!drawn){drawn=true;R.classList.add('mi-drawn')}};
   requestAnimationFrame(frame)};
-{let go=false;const once=()=>{if(!go){go=true;setup()}},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,1200)}
+{let go=false;const once=()=>{if(!go){go=true;setup()}},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,500)}
 let rw=R.clientWidth,rt=0;addEventListener('resize',()=>{if(abs(R.clientWidth-rw)>40){rw=R.clientWidth;clearTimeout(rt);rt=setTimeout(setup,520)}});
 })();
