@@ -136,14 +136,14 @@ const kT=(fin,play,trans)=>()=>{const A8=PI/8,el=[],PL=[],CLEAR=132,loops=!play|
    2  the loose net of coloured dots from behind the people cards, on cream
    3  the cut-paper Bays from behind the Apply card, here on pink with a cream logo (BP holds the palettes)
    It begins where it ends, in the blue net, with the logo in the middle but no dot on its i. A big yellow dot with the website's triangle arrow in it, pointing up, waits at the
-   foot of the screen (the swipe-up button). As the visitor swipes it sweeps up round the end of the logo and over the top of it, shrinking, turns one small loop above the i, and drops into place as its dot; that sets off the kaleidoscope. The logo stays where it is and its colour melts into the next as each screen opens out from the
-   middle. Each change is a turn of the kaleidoscope: the screen that is leaving folds gently into sixteen mirrored wedges and turns, while the
-   next opens through a slowly turning star.
+   foot of the screen. Once set off it sweeps up round the end of the logo and over the top of it, shrinking, turns one small loop above the i, and drops into place as its dot.
+   Then the three screens, each coming out of that dot in a swirl: its ground opens out from the dot and its pieces spiral out of it to their places, then spiral on
+   outwards and away as the next opens. The logo stays where it is and its colour melts into the next.
    Every pattern keeps clear of the logo. To change the colours, edit TRI: one [ground, logo, dot on the i] for each screen.
    MT says when each of the three screens, and then the logo in its net, arrives (seconds).
    TURN picks the kind of kaleidoscope turn between screens: 1 fold and star, 2 turn-through (the next screen arrives inside the mirrors and unfolds),
    3 down the tube every time, 4 bloom (six mirrors, the pattern streaming outwards). Adding ?turn=2 to the address tries one out. */
-const TRI=[[G,B,C],[C,O,G],[C,V,G]],MT=[.78,1.78,2.78,3.78],TURN=+(new URLSearchParams(location.search).get('turn'))||4,SKYC=[C,C,C,B,B,O,O,P,P,V,V];
+const TRI=[[G,B,C],[C,O,G],[C,V,G]],MT=[.78,1.93,3.08,4.23],TURN=+(new URLSearchParams(location.search).get('turn'))||4,DOTS=+(new URLSearchParams(location.search).get('dots'))||2,SKYC=[C,C,C,B,B,O,O,P,P,V,V];
 const ngon=(r,n,rot=0,cx=0,cy=0)=>[...Array(n)].map((_,i)=>[cx+r*cos(rot+i*TAU/n),cy+r*sin(rot+i*TAU/n)]);
 /* paper cut by hand, as on the Events band: every edge a little bowed and a little unsteady */
 const snip=(pts,R,P=new Path2D)=>{const o=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],L=hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,n=max(2,round(L/9)),bow=(R()-.5)*L*.07;let dr=0;
@@ -158,7 +158,7 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py);
     const add=(px,py,R)=>{if(opn(px,py,R+5))return;const cx=floor(px/cell),cy=floor(py/cell),near=[];
       for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const n of grid.get((cx+u)+','+(cy+v))||[]){const d=hypot(n.X-px,n.Y-py);if(d<n.r+R+4.4)return;if(d<n.r+R+13)near.push(n.c)}
       const o={X:px,Y:py,r:R,i:L.length,h:r(),h2:r(),h3:r(),h4:r()};for(let k=0;k<7;k++){o.c=bag[floor(r()*bag.length)];if(!near.includes(o.c))break}
-      o.dl=far(px,py)*.00042+o.h*.07;L.push(o);const g=cx+','+cy;if(!grid.has(g))grid.set(g,[]);grid.get(g).push(o)};
+      L.push(o);const g=cx+','+cy;if(!grid.has(g))grid.set(g,[]);grid.get(g).push(o)};
     const go=(n,f)=>{for(let k=0;k<n*area;k++)add((r()*2-1)*W2,T2+r()*(B2-T2),f())};
     go(150,()=>12+r()*5.5);go(12000,()=>4.6+r()*5.5);go(12000,()=>2.8+r()*2.2);go(9000,()=>1.4+r()*.9);return L})();
   /* 0: where it begins. The big yellow dot (the logo's own i-dot, grown) waits at the foot of the screen, then flies up a curve to its place on the i.
@@ -200,14 +200,17 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py);
         else if(v<.6){const c2=[...CS,BP.x].filter(k=>k!=c)[floor(R()*5)];pc.push([snip(ngon(Rd*.36,R()<.5?8:4,PI/8),R),c2])}}
       if(!clear(out,px,py)&&!(seam&&abs(px)>X))L.push(e)}   // beside the logo, no slivers of a piece peeping in at the edge of the screen
     for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){if(R()>.22)continue;const px=i*S+(j&1?0:S/2),py=(j+.5)*S/2+(j<0?-6:6),rr=S*.085,pin=[snip(ngon(rr,8,PI/8),R),BP.pin[floor(R()*3)]],eye=[snip(ngon(rr*.36,10,R()),R),W];if(room(px,py,rr+6))continue;
-      L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pc:[pin,eye]})}
+      L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pin:1,pc:[pin,eye]})}
     return L})();
+  /* the swirl: every screen comes out of the dot on the i. Its ground opens out from the dot, and each piece spirals out of the dot to its place, growing as it goes,
+     the nearest first; as the next screen opens the pieces spiral on outwards and away. Returns where a piece is, how big, and how far turned */
+  const QI=idot(0,0,306),swirl=(o,hx0,hy0,g,lv)=>{if(o.ro==null){o.ro=hypot(hx0-QI[0],hy0-QI[1]);o.ph=Math.atan2(hy0-QI[1],hx0-QI[0])}const a=out(cl((g-.04-o.ro*.0003)/.55)),w=lv>0?inn(cl((lv-o.ro*.0003)/.55)):0,tw=w*1.2-(1-a)*1.7,ro=o.ro*(a+w*.7);
+    return[QI[0]+cos(o.ph+tw)*ro,QI[1]+sin(o.ph+tw)*ro,a*(1-w),tw]};
   const PAT=[
-   g=>{for(const s of SKY){const p=(g-s.dl)/.32;if(p<=0)continue;x.fillStyle=s.c;if(p>=1){x.save();x.translate(s.x,s.y);x.fill(s.P);x.restore();continue}
-     const e=p-1,k=max(.02,1+2.9*e*e*e+1.9*e*e);x.save();x.globalAlpha*=min(1,p*4);x.translate(s.x,s.y);x.rotate(-.44*(1-p));x.scale(k,k);x.fill(s.P);x.restore()}},   // a quick spring: a little past its size, then back
-   (g,t)=>{for(const o of NET){const gr=cl(spring(g-o.dl,13,7),0,1.3);if(gr<.04)continue;const rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40)*cl(gr),px=o.X+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=o.Y+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
+   (g,t,lv)=>{for(const s of SKY){const[px,py,gr,tw]=swirl(s,s.x,s.y,g,lv);if(gr<.03)continue;x.fillStyle=s.c;x.save();x.translate(px,py);x.rotate(tw*.7);x.scale(gr,gr);x.fill(s.P);x.restore()}},
+   (g,t,lv)=>{for(const o of NET){const[hx,hy,gr]=swirl(o,o.X,o.Y,g,lv);if(gr<.04)continue;const rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40)*gr,px=hx+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=hy+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
      if(o.h3<.06&&o.r>6.5&&o.r<13)cutout(o.i%2?5:3,o.c,px,py,rr*1.08,o.i*1.3,o.i);else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}},
-   g=>{for(const e of BAYS){const k=popk((g-e.dl)/.36);if(k<=0)continue;at(e.x,e.y,k,(1-min(1,k))*.5,()=>{for(const[q,c]of e.pc)fill(q,c)})}}];
+   (g,t,lv)=>{for(const e of BAYS){const[px,py,gr,tw]=swirl(e,e.x,e.y,g,lv);if(gr<.03)continue;at(px,py,gr,tw*.7,()=>{for(const[q,c]of e.pc)fill(q,c)})}}];
   /* the kaleidoscope: a settled screen is kept as a picture, and shown sixteen times in mirrored wedges, turning and drawing nearer */
   const SNAP=[null,null,null],drop=i=>{if(SNAP[i]){SNAP[i].o.width=0;SNAP[i]=null}};
   const snap=i=>{const m=x.getTransform(),o=document.createElement('canvas'),keep=x,f=min(1,Math.sqrt(2.6e6/(keep.canvas.width*keep.canvas.height)));o.width=round(keep.canvas.width*f);o.height=round(keep.canvas.height*f);x=o.getContext('2d');x.setTransform(m.a*f,0,0,m.d*f,m.e*f,m.f*f);bg(TRI[i][0]);PAT[i](9,9);x=keep;SNAP[i]={o,a:m.a*f,ox:-m.e/m.a,oy:-m.f/m.a}};   // (on a big screen the picture is kept a little smaller: it is only ever seen turning)
@@ -215,20 +218,13 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py);
     x.beginPath();x.moveTo(-3,-1.3);x.lineTo(z*1.3,-1.3);x.lineTo(cos(A8)*z*1.4,sin(A8)*z*1.4+1.3);x.lineTo(-3,1.3);x.closePath();x.clip();x.rotate(A8/2);x.translate(sl,0);x.rotate(ph-(Y>X?PI/2:0));x.scale(zm,zm);x.drawImage(s.o,s.ox,s.oy,w,h);x.restore()}};
   const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),blend=(a,b,k)=>{if(k<=0)return a;if(k>=1)return b;const p=hex(a),q=hex(b);return`rgb(${p.map((v,n)=>round(mix(v,q[n],k))).join()})`};
   return{end:MT[3]+.95,cue:CUE,draw(t,ck=t){const z=RR(),tp=pr(t,MT[3]-.04,MT[3]+.52),lk=1-inn(pr(t,MT[3]-.2,MT[3]-.02)),landed=t>=F[1],cd=landed?null:fly(t,ck);let clipR=0,top=-1,now=0;FIN.rev=null;   // lk: at the end the logo gathers into the middle, where the tube opens
-    if(t<MT[3]+.6){const i=SNAP.indexOf(null);if(i>=0)snap(i)}else for(let i=0;i<3;i++)drop(i);   // the three pictures are made one a frame, before they are wanted, and kept while the visitor may still scroll back
+    /* (the mirrors of the earlier kaleidoscope turns are not in use: snap, kal and TURN are kept in case they are wanted again) */   // the three pictures are made one a frame, before they are wanted, and kept while the visitor may still scroll back
     bg(B);
     if(tp<1){for(let i=0;i<3;i++)if(t>MT[i]+.46)top=i;
       if(top<0){if(cd&&cd[2]>5.6)FIN.rev=d=>cl((hypot(d.X-cd[0],d.Y-cd[1])-d.r-cd[2]-GAP)/4);FIN.knet(1,z,ck);FIN.rev=null;ring(t,ck)}   // it begins where it will end: in the net
-      for(let i=max(0,top);i<3;i++){const g=t-MT[i]+.06;if(g<=0)continue;now=i;const k=io(pr(g,0,.5)),ks=MT[i+1]-.3,ka=SNAP[i]?soft(pr(t,ks,ks+.24)):0,kt=inn(pr(t,ks,ks+.85));x.save();
-        const sg=i%2?-1:1,gk=pr(g,0,.6);
-        if(k<1){const q=new Path2D;if(TURN==1)q.addPath(GATE,new DOMMatrix().rotateSelf(sg*(1-k)*28).scaleSelf(z*1.7*k));else q.addPath(disc,new DOMMatrix().scaleSelf(z*1.2*k));x.clip(q)}   // each screen opens out from the middle: through a slowly turning star, or a dot
-        if(i==2&&tp>0){const q=1+inn(tp)*5;x.scale(q,q)}   // down the tube
-        bg(TRI[i][0]);
-        if(TURN==3&&k<1){x.save();const q=mix(.5,1,out(k));x.scale(q,q);PAT[i](g,ck);x.restore()}else PAT[i](g,ck);   // (3: it comes up the tube towards you)
-        if(TURN==2&&i&&SNAP[i]&&gk<1){x.globalAlpha=1-soft(pr(g,.14,.6));kal(i,sg*(1-out(gk))*.55,1+(1-out(gk))*.45,z);x.globalAlpha=1}   // (2: the new screen arrives still folded in the mirrors, turning to a stop, and unfolds)
-        if(ka>0){x.globalAlpha=ka;if(TURN==2)kal(i,sg*kt*.8,1+kt*.6,z);else if(TURN==3)kal(i,sg*kt*.4,1+kt*4.2,z);else if(TURN==4)kal(i,sg*kt*.18,1+kt*.3,z,6,kt*330);else kal(i,sg*kt*.8,1+kt*1.1,z);
-          if(lk>.02)at(0,-1,[176*lk,60*lk],0,()=>fill(disc,TRI[i][0]));x.globalAlpha=1}   // the turn of the kaleidoscope, eased in over the pattern itself; nothing turns through the logo
-        x.restore()}
+      for(let i=max(0,top);i<3;i++){const g=t-MT[i]+.06;if(g<=0)continue;now=i;const k=io(pr(g,0,.5));x.save();
+        if(k<1){const q=new Path2D;q.addPath(disc,new DOMMatrix().translateSelf(QI[0],QI[1]).scaleSelf(z*1.25*k));x.clip(q)}   // each screen's ground opens out of the dot on the i
+        bg(TRI[i][0]);PAT[i](g,ck,t-MT[i+1]+.3);x.restore()}
       const on=t>MT[0]-.06,pv=now?TRI[now-1]:[B,C,G],kc=soft(pr(t-MT[now]+.06,.03,.42));logo(0,0,306,on?blend(pv[1],TRI[now][1],kc):C,landed?(on?blend(pv[2],TRI[now][2],kc):G):null,lk);   // one logo, its colour melting into the next
       if(cd)cueDot(t,ck,cd);else{const k=kick(t-F[1],22,9);if(abs(k)>.02){const q=idot(0,0,306);dot(q[0],q[1],q[2]*(1+k*1.6),G,3)}}}   // the dot lands with a small bounce
     if(tp>=1)bg(B);else if(tp>0){clipR=io(tp)*z*1.15;put(disc,B,0,0,clipR,tp)}
@@ -366,7 +362,6 @@ const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector
     if(abs(note.offsetHeight-nh)>4){nh=note.offsetHeight;fitH();stage.style.height=Hs+'px'}   // the card changed height, as when its type arrives
     const sy=-hb.top,tl0=tl;if(plays&&started&&tl<TEND)tl=min(TEND,tl+dt);   // once set off it plays through by the clock, at its own pace
     if(!calm&&(tl>TEND-.15||real>WAIT+TEND+1)){calm=true;window.mlIntroCalm&&mlIntroCalm()}   // the opening has played (or been left alone): the rest of the page may set itself up
-    if(!done&&tl>TEND-.1){done=true;try{localStorage.setItem('ml-opened','1')}catch(e){}}   // once per browser: after it has been seen through, straight to the logo
     if(cue){cue.style.visibility=started?'hidden':'visible';if(!started&&(idle+=dt)>=WAIT)started=true}   // nobody has swiped: after the wait it sets off by itself
     if(hb.bottom<-40)return;   // scrolled past: nothing to draw
     const want=still?0:cl((sy-D-12)/(H*.78));FLY+=(want-FLY)*(1-Math.exp(-dt*22));if(abs(want-FLY)<.001)FLY=want;
