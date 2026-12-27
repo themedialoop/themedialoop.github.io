@@ -5,9 +5,9 @@
    a loose net of hand-cut dots and open circles, each moving at its own pace. As the visitor scrolls, the description card slides up and the
    dots fly away.
 
-   Nothing plays by the clock: it opens on the logo in its blue net, without the dot on its i, and a big yellow swipe-up dot. A swipe sends the dot
-   up to the i, and each swipe after that turns the kaleidoscope on to the next screen
-   (the scene is wherever the scroll is, forwards and back; the scroll is never held). A tap on the button plays it through instead, and so does leaving the opening screen alone for 8 seconds (WAIT).
+   It opens on the logo in its blue net, without the dot on its i, and a yellow dot with an up arrow at the foot of the screen. It waits there for
+   a swipe (or a scroll, a key, a tap on the dot) or for 8 seconds (WAIT), then plays through by the clock: the dot flies to the i, then the
+   kaleidoscope turns through the three screens to the logo. Scrolling is never held, except that the one swipe that sets it off is spent on that.
 
    To change the colours of the three screens, edit TRI. To change when each arrives, edit WT (seconds). */
 (()=>{
@@ -335,7 +335,7 @@ const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector
   const my=++run,W=R.clientWidth,H=window.mlVH?mlVH():innerHeight,touch=matchMedia('(pointer: coarse)').matches,C0=[W/2,round(H/2)];let nh=note.offsetHeight,tall=0,Hs=0;
   let seen=false;try{seen=!!sessionStorage.getItem('ml-opener-seen')}catch(e){}
   const plays=inPlay||(first&&!seen&&!still&&scrollY<40&&!(location.hash&&location.hash.length>1));first=false;inPlay=plays;
-  const D=plays?round(H*3.5):0;   // the opening is this much scroll long: about one swipe for each turn of the kaleidoscope (none at all once it has been seen)
+  const D=0;   // (the opening takes up no scroll of its own: it plays by the clock)
   const cy1=max(16,round((H-nh)/2)),rise=H+(touch?110:10)-cy1;   // the card waits just below the screen (below the browser's own bars too) and comes to rest over the logo
   note.style.top=(D+rise+cy1)+'px';
   const fitH=()=>{Hs=max(H+(touch?110:0),cy1+nh+72);tall=D+rise+Hs;home.style.minHeight=tall+'px';const p=['0 0','100% 0'];for(let i=20;i>=0;i--)p.push(`${i*5}% ${round(tall-4-hsh(i*7.3)*11)}px`);home.style.clipPath=`polygon(${p.join(',')})`};   // the blue ends in a hand-cut edge
@@ -347,21 +347,27 @@ const setup=()=>{const note=pg.querySelector('.mo-note'),mast=home.querySelector
   const u=min(W/390,H/640),ctx=cv.getContext('2d'),S={tn:0};X=W/2/u;VT=C0[1]/u;VB=(HC-C0[1])/u;YV=H/2/u;Y=max(VT,VB);
   x=ctx;FIN.knet(-9,RR(),0);const scene=mT(),TEND=scene.end;   // the net is worked out now, so nothing stutters when it arrives
   /* the cue: an obvious button in the room where the logo will be. A swipe (or a scroll) turns the kaleidoscope by hand; a tap on the button plays it through */
-  let cue=null,auto=0,idle=0,WAIT=8;   // WAIT: seconds the opening screen is left alone before the dot is sent by itself
+  let cue=null,started=false,idle=0,hold=0,finger=false;const WAIT=8;   // WAIT: seconds the opening screen is left alone before it sets off by itself
   if(plays){if(!document.getElementById('mt-css'))document.head.insertAdjacentHTML('beforeend',`<style id="mt-css">.mt-cue{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:50%;translate:-50% -50%;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}.mt-cue:focus-visible{outline:3px solid ${C};outline-offset:4px}</style>`);
     cue=document.createElement('button');cue.type='button';cue.className='mt-cue';cue.setAttribute('aria-label',touch?'Swipe up to begin':'Scroll to begin');   // the yellow dot itself is drawn in the scene (it has to fly); this lies over it to be tapped
     cue.style.cssText=`left:${C0[0]}px;top:${round(C0[1]+scene.cue.y*u)}px;width:${round(scene.cue.r*2.2*u)}px;height:${round(scene.cue.r*2.2*u)}px`;stage.append(cue);
-    const halt=()=>{auto=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,halt,{passive:true});
-    cue.addEventListener('click',()=>{const my2=++auto,y0=scrollY,y1=scrollY+home.getBoundingClientRect().top+D,a=performance.now(),dur=max(600,(1-cl((y0-(y1-D))/D))*TEND*1000);R.style.scrollBehavior='auto';   // played through at its own pace; any scroll of the visitor's own takes over
-      const go=n=>{if(auto!==my2||my!==run){R.style.scrollBehavior='';return}const k=cl((n-a)/dur);scrollTo(0,y0+(y1-y0)*k);if(k<1)requestAnimationFrame(go);else{auto=0;R.style.scrollBehavior=''}};requestAnimationFrame(go)})}
+    /* it waits for a swipe (or a scroll, a key, a tap on the dot), or for WAIT seconds, then plays through by the clock. The swipe that sets it off is spent on that:
+       it does not also scroll the page away from what it has just started. Every scroll after that is the visitor's own, as ever */
+    const live=()=>my===run&&!started&&scrollY<40,start=()=>{if(my===run&&!started){started=true;hold=performance.now()+450}};
+    cue.addEventListener('click',start);
+    addEventListener('touchstart',()=>{if(live()){finger=true;start()}},{passive:true});addEventListener('touchmove',e=>{if(finger&&my===run&&e.cancelable)e.preventDefault()},{passive:false});
+    for(const e of['touchend','touchcancel'])addEventListener(e,()=>{finger=false},{passive:true});
+    addEventListener('wheel',e=>{if(my!==run)return;if(live())start();if(performance.now()<hold&&e.cancelable)e.preventDefault()},{passive:false});
+    addEventListener('keydown',e=>{if(live()&&[' ','ArrowDown','PageDown','Enter'].includes(e.key)&&!e.target.closest('a,button,input,textarea,select')){start();e.preventDefault()}});
+    addEventListener('scroll',()=>{if(my===run&&!started&&scrollY>3)start()},{passive:true})}
   const tA=performance.now();let last=0,blue=null,drawn=false,calm=false,sy0=-1,n=0,tl=plays?0:20,done=!plays;FLY=still?0:cl((scrollY-D-12)/(H*.78));
   const frame=now=>{if(my!==run)return;requestAnimationFrame(frame);if(document.hidden)return;const real=max(0,(now-tA)/1000),hb=home.getBoundingClientRect(),dt=min(.05,(now-last)/1000);last=now;
     const bl=hb.bottom>90;if(bl!==blue){blue=bl;R.classList.toggle('mi-blue',bl)}   // the header wears cream while the opening is behind it
     if(abs(note.offsetHeight-nh)>4){nh=note.offsetHeight;fitH();stage.style.height=Hs+'px'}   // the card changed height, as when its type arrives
-    const sy=-hb.top,tw=plays?cl(sy/D)*TEND:20,tl0=tl;tl+=(tw-tl)*(1-Math.exp(-dt*18));if(abs(tw-tl)<.002)tl=tw;   // the opening is where the scroll is, forwards and back, a touch smoothed so a mouse wheel's steps don't show
-    if(!calm&&(tl>TEND-.15||real>5)){calm=true;window.mlIntroCalm&&mlIntroCalm()}   // the opening has played (or been left alone): the rest of the page may set itself up
+    const sy=-hb.top,tl0=tl;if(plays&&started&&tl<TEND)tl=min(TEND,tl+dt);   // once set off it plays through by the clock, at its own pace
+    if(!calm&&(tl>TEND-.15||real>WAIT+TEND+1)){calm=true;window.mlIntroCalm&&mlIntroCalm()}   // the opening has played (or been left alone): the rest of the page may set itself up
     if(!done&&tl>TEND-.1){done=true;try{localStorage.setItem('ml-opened','1')}catch(e){}}   // once per browser: after it has been seen through, straight to the logo
-    if(cue){cue.style.visibility=tl<.08?'visible':'hidden';if(idle>=0&&!auto&&sy<3&&tl<.02){idle+=dt;if(idle>=WAIT){idle=-1;cue.click()}}else if(sy>=3)idle=-1}   // nobody has swiped: after a wait it sets off by itself, once (any scroll of the visitor's own still takes over)
+    if(cue){cue.style.visibility=started?'hidden':'visible';if(!started&&(idle+=dt)>=WAIT)started=true}   // nobody has swiped: after the wait it sets off by itself
     if(hb.bottom<-40)return;   // scrolled past: nothing to draw
     const want=still?0:cl((sy-D-12)/(H*.78));FLY+=(want-FLY)*(1-Math.exp(-dt*22));if(abs(want-FLY)<.001)FLY=want;
     const moving=real<.6||tl!==tl0||abs(sy-sy0)>.5||FLY!==want;sy0=sy;if(!moving&&((still&&drawn)||FLY>=1||n++%2))return;   // at rest the dots only drift, so every other frame is plenty
