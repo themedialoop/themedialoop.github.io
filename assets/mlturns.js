@@ -152,16 +152,62 @@ const snip=(pts,R,P=new Path2D)=>{const o=[];pts.forEach((a,i)=>{const b=pts[(i+
   o.forEach((q,i)=>i?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]));P.closePath();return P};
 const popk=p=>p<=0?0:p>=1?1:p<.55?1.14*out(p/.55):p<.78?mix(1.14,.95,(p-.55)/.23):mix(.95,1,(p-.78)/.22);   // the site's pop: from nothing to a little too big, then a small spring back
 const GATE=cut([...Array(16)].map((_,i)=>{const R=i%2?.62:1.15,h=i/16*TAU;return[cos(h)*R,sin(h)*R]}),.02,3);   // the star each screen opens out through
-const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py),ZC=RR()+28;   // ZC: the cut-outs, which turn, are laid out to this distance all round, well past the screen, so no bare corner or side comes into view
-  const opn=(px,py,m)=>{const yy=py-2,th=Math.atan2(yy,px),w=1+.012*sin(3*th+1)+.012*sin(5*th+2),a=(163+m)*w,b=(82+m)*w;return abs(px/a)**2.5+abs(yy/b)**2.5<1};   // the room kept clear for the logo
+/* ---------- the three patterns, shared by the home opening and the opening of a person's page ----------
+   cf: a, b (the room kept clear in the middle, for the dots and the cut-outs), ra, rb (the same for the Bays), skyc (the colours of the cut-outs),
+   bag (the colours of the dots), bp (the Bays' palette), Q (the point every screen opens out of). Laid out for the screen as it is when called.
+   BEAD shrinks every piece (the last screen of a person's page, as it turns into the card). */
+let BEAD=1;
+const mkPat=cf=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py),ZC=RR()+28;   // ZC: the cut-outs, which turn, are laid out to this distance all round, well past the screen, so no bare corner or side comes into view
+  const opn=(px,py,m)=>{const yy=py-2,th=Math.atan2(yy,px),w=1+.012*sin(3*th+1)+.012*sin(5*th+2),a=(cf.a+m)*w,b=(cf.b+m)*w;return abs(px/a)**2.5+abs(yy/b)**2.5<1};   // the room kept clear for the logo, or for a name
   /* 1: the net behind the people cards. Dots of every size packed wherever they fit, neighbours in different colours */
-  const NET=(()=>{const r=rng(53),L=[],cell=48,grid=new Map(),area=2*W2*(B2-T2)/330000,bag=[O,O,P,P,V,V,G,G,B,B,T];
+  const NET=(()=>{const r=rng(53),L=[],cell=48,grid=new Map(),area=2*W2*(B2-T2)/330000,bag=cf.bag;
     const add=(px,py,R)=>{if(opn(px,py,R+5))return;const cx=floor(px/cell),cy=floor(py/cell),near=[];
       for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const n of grid.get((cx+u)+','+(cy+v))||[]){const d=hypot(n.X-px,n.Y-py);if(d<n.r+R+4.4)return;if(d<n.r+R+13)near.push(n.c)}
       const o={X:px,Y:py,r:R,i:L.length,h:r(),h2:r(),h3:r(),h4:r()};for(let k=0;k<7;k++){o.c=bag[floor(r()*bag.length)];if(!near.includes(o.c))break}
       L.push(o);const g=cx+','+cy;if(!grid.has(g))grid.set(g,[]);grid.get(g).push(o)};
     const go=(n,f)=>{for(let k=0;k<n*area;k++)add((r()*2-1)*W2,T2+r()*(B2-T2),f())};
     go(150,()=>12+r()*5.5);go(12000,()=>4.6+r()*5.5);go(12000,()=>2.8+r()*2.2);go(9000,()=>1.4+r()*.9);return L})();
+  /* 2: Oceania, the Sky, as on the Events band: squares, diamonds, hexagons, octagons, dots and Netsch stars in rows, small dots in the gaps */
+  const SKY=(()=>{const R=rng(7),L=[],hue=not=>{let c;for(let k=0;k<9;k++){c=cf.skyc[floor(R()*cf.skyc.length)];if(c!=not)break}return c},sx=X>350?132:96,sy=sx*.85,r0=sx*.22,jit=sx*.07,KINDS='DSHCOSDOHCSO',ni=ceil((ZC+sx)/sx)+1;
+    for(let j=floor(-ZC/sy)-1;j<=ceil(ZC/sy);j++)for(let i=-ni,was=0;i<=ni;i++){const cx=(i+(j&1?.5:0))*sx+(R()-.5)*jit,cy=(j+.5)*sy+(R()-.5)*jit,r=r0*(.9+R()*.2),k=KINDS[((i+60)*5+(j+60)*7)%KINDS.length],P=new Path2D;
+      if(k=='S'&&(i+j+120)%2==0){const a=(R()-.5)*.3;snip(ngon(r*1.3,4,a),R,P);snip(ngon(r*1.3,4,a+PI/4),R,P)}
+      else snip(k=='D'?ngon(r*1.15,4,(R()-.5)*.2):k=='S'?ngon(r,4,PI/4+(R()-.5)*.4):k=='H'?ngon(r,6,R()):k=='C'?ngon(r*.5,14,0):ngon(r*1.02,8,PI/8+(R()-.5)*.2),R,P);
+      if(!opn(cx,cy,r*1.3+7))L.push({x:cx,y:cy,P,c:was=hue(was),dl:far(cx,cy)*.0004+R()*.07});
+      for(const[ox,oy]of[[.5,.02],[.25,.5]])if(R()<.75){const dx=cx+sx*ox+(R()-.5)*sx*.18,dy=cy+sy*oy+(R()-.5)*sy*.18,rr=r0*(.14+R()*.14),D=snip(ngon(rr,10,R()),R);if(!opn(dx,dy,rr+5))L.push({x:dx,y:dy,P:D,c:R()<.5?C:hue(0),dl:far(dx,dy)*.0004+R()*.1})}}
+    return L})();
+  /* 3: the Bays behind the Apply card: Netsch's squares turned 45 degrees, with a hexagon or an octagon here and there, a window cut in some,
+     a smaller piece laid on others, and small pinned octagons in some of the courts between them */
+  const room=(px,py,m)=>abs(px/(cf.ra+m))**4+abs(py/(cf.rb+m))**4<1,clear=(pts,px,py)=>room(px,py,6)||pts.some((a,i)=>{const b=pts[(i+1)%pts.length];return room(px+a[0],py+a[1],6)||room(px+(a[0]+b[0])/2,py+(a[1]+b[1])/2,6)});   // does a piece reach into the logo's room? (the Bays are big, so their room is cut closer to the logo)
+  /* the diamonds' palette: ground, logo, dot on the i, the colours of the pieces, one extra for the small pieces laid on top, and the pins. ?bays=1 (and so on) tries another */
+  const BP=cf.bp;
+  const BAYS=(()=>{const R=rng(4242),CS=BP.cs,W=BP.g,S=X>350?232:168,Rd=S*.43,L=[],nj=ceil((Y+S)/(S/2))+1,ni=ceil((X+S)/S)+1;
+    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){const px=i*S+(j&1?S/2:0),py=(j+.5)*S/2+(j<0?-6:6),seam=j==0||j==-1,u=R(),c=CS[floor(R()*CS.length)],pc=[],e={x:px,y:py,pc,dl:far(px,py)*.0004+R()*.06};let out=null;
+      if(u<.1){const rh=Rd*.6;out=ngon(rh,6,R());pc.push([snip(out,R),c]);if(R()<.55)pc.push([snip(ngon(rh*.3,10,R()),R),W])}
+      else{const oc=u<.17,rr=oc?Rd*.82:Rd;out=oc?ngon(rr,8,PI/8):ngon(rr,4,(R()-.5)*.1);pc.push([snip(out,R),c]);const v=R();
+        if(v<.45)pc.push([snip(ngon(Rd*(.2+R()*.08),10,R(),(R()-.5)*14,(R()-.5)*14),R),W]);
+        else if(v<.6){const c2=[...CS,BP.x].filter(k=>k!=c)[floor(R()*5)];pc.push([snip(ngon(Rd*.36,R()<.5?8:4,PI/8),R),c2])}}
+      if(!clear(out,px,py)&&!(seam&&abs(px)>X))L.push(e)}   // beside the logo, no slivers of a piece peeping in at the edge of the screen
+    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){if(R()>.22)continue;const px=i*S+(j&1?0:S/2),py=(j+.5)*S/2+(j<0?-6:6),rr=S*.085,pin=[snip(ngon(rr,8,PI/8),R),BP.pin[floor(R()*3)]],eye=[snip(ngon(rr*.36,10,R()),R),W];if(room(px,py,rr+6))continue;
+      L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pin:1,pc:[pin,eye]})}
+    return L})();
+  /* the four changes of screen. Every one opens out of the dot on the i: the new ground spreads from the dot over the screen before, which stays whole underneath, and the new
+     screen is full of its pieces edge to edge from the first moment. What differs is how the pieces settle:
+       1 the cut-outs    swirl: the whole pattern is turned round the dot and swirls round into place (SW: which way, how far in radians, how long)
+       2 the dots        ripple: each dot swells up as the spreading edge passes it, a ring of swelling running outwards
+       3 the diamonds    turn: each piece gives a quarter turn on the spot as the edge passes, every other one the other way
+       4 the blue net    settle: the net arrives a little too big and eases down to size round the dot */
+  const SW={s:1,tw:.9,d:.9},QI=cf.Q,ZR=RR()*1.25,see=(px,py,r)=>abs(px)<X+r+2&&py>-VT-r-2&&py<VB+r+2;
+  const edge=v=>.5*(v<.5?Math.cbrt(v/4):1-Math.cbrt((1-v)*2)/2),since=(o,hx,hy,g)=>{if(o.tg==null)o.tg=edge(min(.999,hypot(hx-QI[0],hy-QI[1])/ZR));return g-o.tg};   // since: how long ago the spreading edge passed a piece
+  const swirl=(o,hx0,hy0,g)=>{if(o.ro==null){o.ro=hypot(hx0-QI[0],hy0-QI[1]);o.ph=Math.atan2(hy0-QI[1],hx0-QI[0]);o.tf=1.15-.3*min(1,o.ro/ZC)}
+    const k=cl(g/SW.d);if(k>=1)return[hx0,hy0,0];const tw=SW.s*(1-out(k))*SW.tw*o.tf;return[QI[0]+cos(o.ph+tw)*o.ro,QI[1]+sin(o.ph+tw)*o.ro,tw]};
+  const PAT=[
+   g=>{for(const s of SKY){const[px,py,tw]=swirl(s,s.x,s.y,g);if(!see(px,py,40))continue;x.fillStyle=s.c;x.save();x.translate(px,py);if(tw)x.rotate(tw*.7);if(BEAD!=1)x.scale(BEAD,BEAD);x.fill(s.P);x.restore()}},
+   (g,t)=>{for(const o of NET){const gr=mix(.7,1,back(cl(since(o,o.X,o.Y,g)/.5),3.2)),rr=(gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40))*BEAD,px=o.X+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=o.Y+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
+     if(o.h3<.06&&o.r>6.5&&o.r<13)cutout(o.i%2?5:3,o.c,px,py,rr*1.08,o.i*1.3,o.i);else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}},
+   g=>{BAYS.forEach((e,n)=>{const k=cl(since(e,e.x,e.y,g)/.62);at(e.x,e.y,(1-.2*sin(PI*k))*BEAD,(n%2?1:-1)*(1-out(k))*PI/2,()=>{for(const[q,c]of e.pc)fill(q,c)})})}];   // (a turning piece draws in a little, so it never knocks its neighbours)
+  return{PAT}};
+const mT=()=>{const BP=[{g:C,l:V,d:G,cs:[B,G,O,P,V],x:T,pin:[T,O,B]},{g:P,l:C,d:C,cs:[C,B,G,V,T],x:O,pin:[G,C,B]},{g:V,l:C,d:G,cs:[C,G,P,O,T],x:B,pin:[G,P,C]},{g:T,l:B,d:C,cs:[B,C,G,O,P],x:V,pin:[O,B,C]}][+(new URLSearchParams(location.search).get('bays')||1)];TRI[2]=[BP.g,BP.l,BP.d];
+  const QI=idot(0,0,306),{PAT}=mkPat({a:163,b:82,ra:168,rb:50,skyc:SKYC,bag:[O,O,P,P,V,V,G,G,B,B,T],bp:BP,Q:QI});   // the three patterns (mkPat, above), in the home page's colours
   /* 0: where it begins. The big yellow dot (the logo's own i-dot, grown) waits at the foot of the screen, then flies up a curve to its place on the i.
      F says when it sets off and lands; the net's dots draw back from it as it passes */
   const F=[.05,.7],CUE={y:YV-104,r:40},GAP=3,UP=new Path2D('M31 21.5C32.3 31.5 34.2 41 35 50C34.2 59 32.8 67.5 30.4 78.8C45.5 70.5 60.5 60.5 77.5 50C62.5 39.8 47 29.5 31 21.5Z');   // the hand-drawn triangle of the arrows under Our Favorite Things (assets/tri-l.svg), here pointing up
@@ -180,44 +226,6 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py),ZC=RR()
   const ring=(t,ck)=>{const k=1-pr(t,.04,.24);if(k>0)for(const d of RING){const rr=k*(d.r+min(.16*d.r,1)*sin(ck*(.5+d.h*1.5)+d.h2*40));d.r>6.5&&d.h2>.6?logoO(d.X,d.Y,rr,C,d.i):dot(d.X,d.Y,rr,C,d.i,d.i)}};
   const cueDot=(t,ck,[px,py,rr,idle])=>{dot(px,py,rr,G,3);const k=1-pr(t,.03,.2);if(k<=0)return;x.save();x.globalAlpha*=k;x.translate(px,py);x.scale(rr/CUE.r,rr/CUE.r);
     x.translate(0,3.2*sin(ck*3.4+1.2));x.rotate(-PI/2);x.scale(.5,.5);x.translate(-52,-50);line(UP,B,10);x.restore()};
-  /* 2: Oceania, the Sky, as on the Events band: squares, diamonds, hexagons, octagons, dots and Netsch stars in rows, small dots in the gaps */
-  const SKY=(()=>{const R=rng(7),L=[],hue=not=>{let c;for(let k=0;k<9;k++){c=SKYC[floor(R()*SKYC.length)];if(c!=not)break}return c},sx=X>350?132:96,sy=sx*.85,r0=sx*.22,jit=sx*.07,KINDS='DSHCOSDOHCSO',ni=ceil((ZC+sx)/sx)+1;
-    for(let j=floor(-ZC/sy)-1;j<=ceil(ZC/sy);j++)for(let i=-ni,was=0;i<=ni;i++){const cx=(i+(j&1?.5:0))*sx+(R()-.5)*jit,cy=(j+.5)*sy+(R()-.5)*jit,r=r0*(.9+R()*.2),k=KINDS[((i+60)*5+(j+60)*7)%KINDS.length],P=new Path2D;
-      if(k=='S'&&(i+j+120)%2==0){const a=(R()-.5)*.3;snip(ngon(r*1.3,4,a),R,P);snip(ngon(r*1.3,4,a+PI/4),R,P)}
-      else snip(k=='D'?ngon(r*1.15,4,(R()-.5)*.2):k=='S'?ngon(r,4,PI/4+(R()-.5)*.4):k=='H'?ngon(r,6,R()):k=='C'?ngon(r*.5,14,0):ngon(r*1.02,8,PI/8+(R()-.5)*.2),R,P);
-      if(!opn(cx,cy,r*1.3+7))L.push({x:cx,y:cy,P,c:was=hue(was),dl:far(cx,cy)*.0004+R()*.07});
-      for(const[ox,oy]of[[.5,.02],[.25,.5]])if(R()<.75){const dx=cx+sx*ox+(R()-.5)*sx*.18,dy=cy+sy*oy+(R()-.5)*sy*.18,rr=r0*(.14+R()*.14),D=snip(ngon(rr,10,R()),R);if(!opn(dx,dy,rr+5))L.push({x:dx,y:dy,P:D,c:R()<.5?C:hue(0),dl:far(dx,dy)*.0004+R()*.1})}}
-    return L})();
-  /* 3: the Bays behind the Apply card: Netsch's squares turned 45 degrees, with a hexagon or an octagon here and there, a window cut in some,
-     a smaller piece laid on others, and small pinned octagons in some of the courts between them */
-  const room=(px,py,m)=>abs(px/(168+m))**4+abs(py/(50+m))**4<1,clear=(pts,px,py)=>room(px,py,6)||pts.some((a,i)=>{const b=pts[(i+1)%pts.length];return room(px+a[0],py+a[1],6)||room(px+(a[0]+b[0])/2,py+(a[1]+b[1])/2,6)});   // does a piece reach into the logo's room? (the Bays are big, so their room is cut closer to the logo)
-  /* the diamonds' palette: ground, logo, dot on the i, the colours of the pieces, one extra for the small pieces laid on top, and the pins. ?bays=1 (and so on) tries another */
-  const BP=[{g:C,l:V,d:G,cs:[B,G,O,P,V],x:T,pin:[T,O,B]},{g:P,l:C,d:C,cs:[C,B,G,V,T],x:O,pin:[G,C,B]},{g:V,l:C,d:G,cs:[C,G,P,O,T],x:B,pin:[G,P,C]},{g:T,l:B,d:C,cs:[B,C,G,O,P],x:V,pin:[O,B,C]}][+(new URLSearchParams(location.search).get('bays')||1)];TRI[2]=[BP.g,BP.l,BP.d];
-  const BAYS=(()=>{const R=rng(4242),CS=BP.cs,W=BP.g,S=X>350?232:168,Rd=S*.43,L=[],nj=ceil((Y+S)/(S/2))+1,ni=ceil((X+S)/S)+1;
-    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){const px=i*S+(j&1?S/2:0),py=(j+.5)*S/2+(j<0?-6:6),seam=j==0||j==-1,u=R(),c=CS[floor(R()*CS.length)],pc=[],e={x:px,y:py,pc,dl:far(px,py)*.0004+R()*.06};let out=null;
-      if(u<.1){const rh=Rd*.6;out=ngon(rh,6,R());pc.push([snip(out,R),c]);if(R()<.55)pc.push([snip(ngon(rh*.3,10,R()),R),W])}
-      else{const oc=u<.17,rr=oc?Rd*.82:Rd;out=oc?ngon(rr,8,PI/8):ngon(rr,4,(R()-.5)*.1);pc.push([snip(out,R),c]);const v=R();
-        if(v<.45)pc.push([snip(ngon(Rd*(.2+R()*.08),10,R(),(R()-.5)*14,(R()-.5)*14),R),W]);
-        else if(v<.6){const c2=[...CS,BP.x].filter(k=>k!=c)[floor(R()*5)];pc.push([snip(ngon(Rd*.36,R()<.5?8:4,PI/8),R),c2])}}
-      if(!clear(out,px,py)&&!(seam&&abs(px)>X))L.push(e)}   // beside the logo, no slivers of a piece peeping in at the edge of the screen
-    for(let j=-nj;j<=nj;j++)for(let i=-ni;i<=ni;i++){if(R()>.22)continue;const px=i*S+(j&1?0:S/2),py=(j+.5)*S/2+(j<0?-6:6),rr=S*.085,pin=[snip(ngon(rr,8,PI/8),R),BP.pin[floor(R()*3)]],eye=[snip(ngon(rr*.36,10,R()),R),W];if(room(px,py,rr+6))continue;
-      L.push({x:px,y:py,dl:far(px,py)*.0004+.12+R()*.08,pin:1,pc:[pin,eye]})}
-    return L})();
-  /* the four changes of screen. Every one opens out of the dot on the i: the new ground spreads from the dot over the screen before, which stays whole underneath, and the new
-     screen is full of its pieces edge to edge from the first moment. What differs is how the pieces settle:
-       1 the cut-outs    swirl: the whole pattern is turned round the dot and swirls round into place (SW: which way, how far in radians, how long)
-       2 the dots        ripple: each dot swells up as the spreading edge passes it, a ring of swelling running outwards
-       3 the diamonds    turn: each piece gives a quarter turn on the spot as the edge passes, every other one the other way
-       4 the blue net    settle: the net arrives a little too big and eases down to size round the dot */
-  const SW={s:1,tw:.9,d:.9},QI=idot(0,0,306),ZR=RR()*1.25,see=(px,py,r)=>abs(px)<X+r+2&&py>-VT-r-2&&py<VB+r+2;
-  const edge=v=>.5*(v<.5?Math.cbrt(v/4):1-Math.cbrt((1-v)*2)/2),since=(o,hx,hy,g)=>{if(o.tg==null)o.tg=edge(min(.999,hypot(hx-QI[0],hy-QI[1])/ZR));return g-o.tg};   // since: how long ago the spreading edge passed a piece
-  const swirl=(o,hx0,hy0,g)=>{if(o.ro==null){o.ro=hypot(hx0-QI[0],hy0-QI[1]);o.ph=Math.atan2(hy0-QI[1],hx0-QI[0]);o.tf=1.15-.3*min(1,o.ro/ZC)}
-    const k=cl(g/SW.d);if(k>=1)return[hx0,hy0,0];const tw=SW.s*(1-out(k))*SW.tw*o.tf;return[QI[0]+cos(o.ph+tw)*o.ro,QI[1]+sin(o.ph+tw)*o.ro,tw]};
-  const PAT=[
-   g=>{for(const s of SKY){const[px,py,tw]=swirl(s,s.x,s.y,g);if(!see(px,py,40))continue;x.fillStyle=s.c;x.save();x.translate(px,py);if(tw)x.rotate(tw*.7);x.fill(s.P);x.restore()}},
-   (g,t)=>{for(const o of NET){const gr=mix(.7,1,back(cl(since(o,o.X,o.Y,g)/.5),3.2)),rr=gr*o.r+min(.16*o.r,1.15)*sin(t*(1+o.h*3)+o.h2*40),px=o.X+.6*sin(t*(.6+o.h3*2)+o.h4*30),py=o.Y+.6*cos(t*(.7+o.h2*1.6)+o.h*50);
-     if(o.h3<.06&&o.r>6.5&&o.r<13)cutout(o.i%2?5:3,o.c,px,py,rr*1.08,o.i*1.3,o.i);else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}},
-   g=>{BAYS.forEach((e,n)=>{const k=cl(since(e,e.x,e.y,g)/.62);at(e.x,e.y,1-.2*sin(PI*k),(n%2?1:-1)*(1-out(k))*PI/2,()=>{for(const[q,c]of e.pc)fill(q,c)})})}];   // (a turning piece draws in a little, so it never knocks its neighbours)
   /* the kaleidoscope: a settled screen is kept as a picture, and shown sixteen times in mirrored wedges, turning and drawing nearer */
   const SNAP=[null,null,null],drop=i=>{if(SNAP[i]){SNAP[i].o.width=0;SNAP[i]=null}};
   const snap=i=>{const m=x.getTransform(),o=document.createElement('canvas'),keep=x,f=min(1,Math.sqrt(2.6e6/(keep.canvas.width*keep.canvas.height)));o.width=round(keep.canvas.width*f);o.height=round(keep.canvas.height*f);x=o.getContext('2d');x.setTransform(m.a*f,0,0,m.d*f,m.e*f,m.f*f);bg(TRI[i][0]);PAT[i](9,9);x=keep;SNAP[i]={o,a:m.a*f,ox:-m.e/m.a,oy:-m.f/m.a}};   // (on a big screen the picture is kept a little smaller: it is only ever seen turning)
@@ -241,31 +249,15 @@ const mT=()=>{const W2=X+14,T2=-VT-14,B2=VB+14,far=(px,py)=>hypot(px,py),ZC=RR()
 
 
 
-/* ---------- the opening of a person's page: three screens of its own ----------
-   ribs of dots, a patchwork of cut paper, loops of beads; the colours come from LOOK. A person with two names gets the first and the last. */
-let BEAD=1,NETK=null;   // the size of the last screen's beads, and how far the dots round the card have come up (null: all the way)
+/* ---------- the opening of a person's page: the home opening's three patterns, in colours of its own ----------
+   One screen for each name, on the same three patterns as the home page and in the same order: the cut-outs of the Events band, the loose net of
+   dots, the cut-paper Bays. Each opens out of the middle of the screen over the one before, already full of its pieces, and settles as it does at
+   home: the cut-outs swirl round, the dots ripple, the diamonds turn on the spot. A person with two names gets the first and the last screen.
+   The colours are in LOOK, one line for each screen: g the ground, n the name, then the colours of its pieces (skyc: the cut-outs; bag: the dots;
+   bp: the Bays, as in BP above, whose g must be the same ground). NWT says when each name, and then the card, arrives (seconds). */
+let NETK=null;   // how far the dots round the card have come up (null: all the way)
 const soft=k=>k*k*(3-2*k);
-const wide=(px,py,a=130,b=84)=>{const h=hypot(px,py)||1,w=1+.014*sin(3*Math.atan2(py,px)+1);return h-w/hypot(px/h/a,py/h/b)};   // how far a point is from the edge of the oval kept for the name
-/* the colours of the three screens (blue, purple, yellow): [ground, name, the rest] */
-const LOOK=[[B,C,[P,G,C,V]],[V,C,[C,B,G,O,P]],[G,B,[B,C,O,P]]];
-const NP=[
- /* ribs: columns of dots swelling and shrinking like the ribs of a pumpkin, neighbours sliding opposite ways; dots shrink as they pass the name */
- (g,t,bgc,q)=>{const n=ceil(X/132)+1;for(let k=-n;k<=n;k++)[[0,17,38],[-32,8.5,22],[32,8.5,22],[-51,4.4,13],[51,4.4,13]].forEach(([dx,r0,st],m)=>{
-   const px=k*132+dx,od=abs(k)%2,dir=(k+(m>0?1:0))%2?1:-1,go=1-out(cl((g-abs(px)*.0005)/.55)),sh=dir*(t*26+go*(Y*2+80)),c=m==0?q[od]:m<3?q[2]:q[od?0:3],lo=floor((-Y-20-sh)/st),hi=ceil((Y+20-sh)/st);
-   for(let i=lo;i<=hi;i++){const py=i*st+sh;if(abs(py)>Y+20)continue;const r=min(r0*(.86+.14*cos(py*.016+k*1.7+t*3)),wide(px,py)-1);if(r<1)continue;const id=((i*7+k*13+m*5)%48+48)%48;m==0&&id%4==1?logoO(px,py,r,c,id):dot(px,py,r,c,id,id)}})},
- /* patchwork: hand-cut squares of paper, each with a shape cut from another colour, turning over one after the other; the name on an oval of paper laid on top */
- (g,t,bgc,q)=>{const Q=80,nx=ceil(X/Q)+1,ny=ceil(Y/Q)+1;for(let a=-nx;a<=nx;a++)for(let b=-ny;b<ny;b++){if(!a&&(b==0||b==-1))continue;
-   const id=abs(a*31+b*17+400),h=hs(id+3),px=a*Q,py=(b+.5)*Q,dl=hypot(px,py)*.0004,k=back(cl((g-dl)/.32),1.5);if(k<=0)continue;
-   const w=((a+2*b)%5+5)%5,pc=q[w],sc=q[(w+2)%5],fl=cl((t-.42-h*.75)/.3),tu=fl<1?abs(cos(fl*PI)):1,sw=fl>.5;   // each square turns over once, and shows its two colours the other way round
-   at(px,py,[k*tu,k],(1-k)*.5+(h-.5)*.09,()=>{fill(PATCH[id%8],sw?sc:pc);const s=21+hs(id)*4,ro=t*.5*(id%2?1:-1)+h*6,kd=id%7,cc=sw?pc:sc;kd==6?logoO(0,0,s,cc,id):cutout(kd,cc,0,0,s,ro,id)})}
-  const k=back(cl(g/.3),1.2);fill_oval(bgc,k)},
- /* loops: rings of beads turning against each other like wheels, each round one open circle or cut-out, small dots in the gaps; all of it stops at the oval */
- (g,t,bgc,q)=>{const D=112,H=98,ny=ceil(Y/H)+1,nx=ceil(X/D)+1;for(let b=-ny;b<=ny;b++)for(let a=-nx;a<=nx;a++){const px=(a+(b&1?0:.5))*D,py=b*H,id=abs(a*29+b*53+300),dl=hypot(px,py)*.0004;if(g<dl)continue;
-   const k=spring(g-dl,11,6.5)*BEAD,w=((a-b)%4+4)%4,c=q[w],c2=q[(w+2)%4],dir=(a+b)&1?1:-1,rot=dir*(t*.9+(1-out(cl((g-dl)/.7)))*3),n=12;
-   for(let i=0;i<n;i++){const h=i/n*TAU+rot,R=41*k,bx=px+cos(h)*R,by=py+sin(h)*R,r=min((i%2?5.2:8.2)*(1+.1*sin(t*5+i+id))*cl(k),wide(bx,by)-1);if(r>1)dot(bx,by,r,i%2?c2:c,(id+i)%48,i)}
-   for(const f of[1,-1]){const fx=px,fy=py+f*H*.655,r=min(5.5*cl(k),wide(fx,fy)-1);if(r>1)dot(fx,fy,r,c2,id%48,id)}
-   const s=min(16.5*cl(k,0,1.2),wide(px,py)-1);if(s>3){id%3==0?cutout([1,5,2][id%2+(id%5==0?1:0)],c,px,py,s,-rot*.6,id):logoO(px,py,s,c,id,-rot*.4)}}},
-];
+const LOOK=[{g:B,n:C,skyc:[C,C,C,G,G,P,P,O,T]},{g:V,n:C,bag:[C,C,C,G,G,B,B,P,O,T]},{g:T,n:B,bp:{g:T,cs:[B,C,G,O,P],x:V,pin:[O,B,C]}}],NWT=[.12,1.12,2.12,3.3];
 /* the dots round the profile card, and round the people cards on the home page: the loose net of the home page's medialoop screen, in the site's colours on cream. Dots of every size packed wherever they fit,
    open circles among them, a very few octagons and Netsch stars; they thin to specks towards the menu and the foot, and tuck in under the card */
 const cardNet=(sec,cards)=>{if(!sec||!cards.length)return;const cv=document.createElement('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;cv.className='pn-cv';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';cv.style.setProperty('display','block','important');sec.prepend(cv);
@@ -285,13 +277,14 @@ const cardNet=(sec,cards)=>{if(!sec||!cards.length)return;const cv=document.crea
       if(o.h3<.06&&o.r>6.5&&o.r<13){const ro=o.i*1.3+sin(t*(.3+o.h)+o.i)*.2;cutout(o.i%2?5:3,o.c,px,py,rr*1.08,ro,o.i)}else if(o.r>5.5&&o.h2>(o.r>11?.45:.74))logoO(px,py,rr,o.c,o.i);else dot(px,py,rr,o.c,o.i,o.i)}x=keep};
   build();const ro=new ResizeObserver(build);for(const e of[sec,...cards])ro.observe(e);if(still)return;new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe(sec);
   const tick=n=>{requestAnimationFrame(tick);if(!seen||(NETK==null&&(n-last<30||document.querySelector('.nt-cv'))))return;last=n;draw(n/1000+1)};requestAnimationFrame(tick)};
-const fill_oval=(c,k)=>{if(k>0)at(0,0,[134*k,88*k],0,()=>fill(disc,c))};
-const PATCH=[...Array(8)].map((_,i)=>box(73,73,4,i+21));
 const TUBE=1.1,LEAD=.04;   // how long the last screen takes to turn into the card, and how long before the last name has gone it sets off (seconds)
-const nT=(nm,co)=>({end:4,draw(t){const z=RR(),L=nm.map((w,i)=>w?i:-1).filter(i=>i>=0),tp=pr(t,WT[3]-LEAD,WT[3]-LEAD+TUBE);let top=0;L.forEach((i,j)=>{if(t>WT[i]+.3)top=j});
-  L.forEach((i,j)=>{if(j<top||(j&&t<WT[i]-.08))return;const S=co[i],g=t-WT[i]+.06,k=j?out(pr(g,0,.34)):1;x.save();if(j){x.beginPath();if(k<1){const m=x.getTransform();x.save();x.rotate(k*.6);x.scale(z*1.3*k,z*1.3*k);const q=new Path2D;q.addPath(i==1?HEX:disc,new DOMMatrix().rotateSelf(k*34).scaleSelf(z*1.35*k));x.restore();x.setTransform(m);x.clip(q)}}
-   bg(S[0]);if(j==L.length-1&&tp>0){const q=1+tp*tp*.35;x.scale(q,q);BEAD=1-soft(pr(tp,.1,.66))}NP[i](g,max(0,t-WT[i]),S[0],S[2]);BEAD=1;x.restore()});
-  nm.forEach((w,i)=>w&&word(w,t,WT[i]+.05,WT[i+1],0,0,196,78,co[i][1],i))}});
+const nT=(nm,co)=>{const L=nm.map((w,i)=>w?i:-1).filter(i=>i>=0),keep=[X,Y,VT,VB];X+=40;Y+=40;VT+=40;VB+=40;   // (laid out a little past the screen, in case the page shifts while it plays)
+  const{PAT}=mkPat({a:124,b:58,ra:128,rb:46,skyc:co[0].skyc,bag:co[1].bag,bp:co[2].bp,Q:[0,0]});[X,Y,VT,VB]=keep;
+  return{end:4,draw(t){const z=RR(),tp=pr(t,WT[3]-LEAD,WT[3]-LEAD+TUBE);let top=0;L.forEach((i,j)=>{if(t>WT[i]+.46)top=j});
+  L.forEach((i,j)=>{if(j<top)return;const g=t-WT[i]+.06;if(j&&g<=0)return;const k=j?io(pr(g,0,.5)):1;x.save();
+   if(k<1){const q=new Path2D;q.addPath(disc,new DOMMatrix().scaleSelf(z*1.25*k));x.clip(q)}   // each ground opens out of the middle, where the name is
+   bg(co[i].g);if(j==L.length-1&&tp>0){const q=1+tp*tp*.35;x.scale(q,q);BEAD=1-soft(pr(tp,.1,.66))}PAT[i](g,max(0,t-WT[i])+1);BEAD=1;x.restore()});
+  nm.forEach((w,i)=>w&&word(w,t,WT[i]+.05,WT[i+1],0,0,196,78,co[i].n,i))}}};
 /* ---------- the opening on the page ----------
    The scene is pinned by the browser (position: sticky), plays once by the clock, and never holds the scroll. The description card is ordinary page
    content: it slides up over the scene, and the dots fly away as it comes (FLY follows the scroll, both ways). */
@@ -299,15 +292,15 @@ const home=document.getElementById('home'),pg=document.getElementById('mo'),R=do
 /* a person's page: their names take the three turns, then the tube opens onto the page. It lies over the page and is gone afterwards; a scroll or a tap skips ahead */
 /* the home page: the same net behind the people cards */
 if(home){const f=()=>cardNet(document.querySelector('#people .pp-band'),[...document.querySelectorAll('#people .people .card')]);if(document.readyState=='loading')addEventListener('DOMContentLoaded',f);else f()}
-const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.ph'),cd=sc.querySelector('.ph-in');if(cd)cardNet(sc,[cd])}const R=document.documentElement,WT3=WT;
+const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.ph'),cd=sc.querySelector('.ph-in');if(cd)cardNet(sc,[cd])}const R=document.documentElement;
   /* one animation for each name; an initial stays with the name that follows it: Samuel / Hardman / Taylor, but Y. Anthony / Chen */
   const parts=s=>{const L=[];let ini='';for(const w of s.trim().split(/\s+/)){if(/^[A-Z]\.?$/.test(w)&&w.length<3)ini+=w+' ';else{L.push(ini+w);ini=''}}if(ini&&L.length)L[L.length-1]+=' '+ini.trim();return L};
   let stop=null;
-  const play=str=>{if(stop)stop();const L=parts(str),two=L.length<3,nm=two?[L[0],'',L[1]||'']:[L[0],L.slice(1,-1).join(' '),L[L.length-1]];SANS=two?[nm[0]]:[nm[0],nm[2]];   /* as on the card: Figtree Black, Fraunces italic, Figtree Black */WT=two?(L.length<2?[.12,1.1,.98,1.02]:[.12,.98,.98,2.22]):WT3;
+  const play=str=>{if(stop)stop();const L=parts(str),two=L.length<3,nm=two?[L[0],'',L[1]||'']:[L[0],L.slice(1,-1).join(' '),L[L.length-1]];SANS=two?[nm[0]]:[nm[0],nm[2]];   /* as on the card: Figtree Black, Fraunces italic, Figtree Black */WT=two?(L.length<2?[.12,1.1,.98,1.02]:[NWT[0],NWT[1],NWT[1],NWT[3]-NWT[2]+NWT[1]]):NWT;
     const cv=document.createElement('canvas');cv.className='nt-cv';cv.setAttribute('aria-hidden','true');/* on a phone the canvas lies on the page itself, not fixed to the window: Safari (iOS 26) never paints fixed things behind its floating toolbar, only the page, so a fixed canvas left the card and its dots showing down there. It reaches UNDER px past the foot of the window to cover that strip */
     const tch=matchMedia('(pointer: coarse)').matches,T0=tch?round(scrollY):0,UNDER=tch?120:0,off=()=>tch?scrollY-T0:0;
     cv.style.cssText=`position:${tch?'absolute':'fixed'};left:0;top:${T0}px;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block`;
-    let W=0,H=0,Hv=0,u=1,dpr=1,on=true,t0=performance.now();const ctx=cv.getContext('2d'),scene=nT(nm,LOOK),S={tn:0};
+    let W=0,H=0,Hv=0,u=1,dpr=1,on=true,t0=0,scene=null;const ctx=cv.getContext('2d'),S={tn:0};
     const size=()=>{W=innerWidth;Hv=innerHeight;H=Hv+UNDER;if(tch)cv.style.height=H+'px';dpr=min(2,devicePixelRatio||1);cv.width=round(W*dpr);cv.height=round(H*dpr);u=min(W/390,Hv/640);centre()},EV=['wheel','touchmove','pointerdown','keydown'];
     const skip=()=>{const t=(performance.now()-t0)/1000;if(t>.3&&t<WT[3]-.1)t0-=(WT[3]-.1-t)*1000};
     stop=()=>{on=false;stop=null;free();cv.remove();R.classList.remove('nt-on');removeEventListener('resize',size);for(const e of EV)removeEventListener(e,skip)};
@@ -330,9 +323,9 @@ const h1=document.querySelector('.ph h1');if(h1&&!home){{const sc=h1.closest('.p
       x.globalAlpha=soft(pr(k,.4,.92));x.fillRect(0,0,W,H);x.globalAlpha=1;
       if(d>.5){x.beginPath();x.moveTo((l+rt)/2,tp);x.arcTo(rt,tp,rt,b,q[0]);x.arcTo(rt,b,l,b,q[1]);x.arcTo(l,b,l,tp,q[2]);x.arcTo(l,tp,rt,tp,q[3]);x.closePath();x.fill()}
       x.globalCompositeOperation='source-over'};
-    size();document.body.append(cv);requestAnimationFrame(frame);addEventListener('resize',size);for(const e of EV)addEventListener(e,skip,{passive:true})};
+    size();scene=nT(nm,LOOK);t0=performance.now();document.body.append(cv);requestAnimationFrame(frame);addEventListener('resize',size);for(const e of EV)addEventListener(e,skip,{passive:true})};
   window.mlNames=play;if(!R.classList.contains('nt-on'))return;
-  let go=false;const once=()=>{if(!go){go=true;play(h1.textContent)}},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,900);return}
+  let go=false;const once=()=>{if(go)return;go=true;if(scrollY>40){R.classList.remove('nt-on');return}play(h1.textContent)},f=document.fonts;if(f&&f.load)Promise.all([f.load('900 40px Figtree'),f.load('italic 800 40px Fraunces')]).then(once,once);setTimeout(once,900);return}   // (not when a refresh comes back part-way down the page)
 if(!home||!pg)return;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;R.classList.add('mi-on','mi-nomark');window.mlVirt=true;window.mlCardGo=()=>true;
 const hsh=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};let run=0,stage=null,first=true,inPlay=false;
